@@ -29,8 +29,8 @@ export const Plan: React.FC<PlanProps> = ({
   return (
     <div
       className={classNames(
-        'flex flex-col items-stretch h-full py-4 md:col-span-3',
-        highlighted && 'bg-primary-10 px-5 rounded-lg md:col-span-4'
+        'flex flex-col items-stretch h-full py-4 lg:col-span-3',
+        highlighted && 'bg-primary-10 px-5 rounded-lg lg:col-span-4'
       )}
     >
       <div>
@@ -41,7 +41,7 @@ export const Plan: React.FC<PlanProps> = ({
           ) : null}
         </div>
 
-        <ul className='list-disc pl-0 ml-6 mt-4 h-fit md:min-h-[280px] lg:min-h-[180px] text-dark-950'>
+        <ul className='list-disc pl-0 ml-6 mt-4 h-fit lg:min-h-[180px] text-dark-950'>
           {advantages.map((advantage) => (
             <li className='mt-3 text-sm' key={`${advantage.toLowerCase().replace(' ', '-')}`}>
               {advantage}
@@ -50,7 +50,7 @@ export const Plan: React.FC<PlanProps> = ({
         </ul>
       </div>
 
-      <div className={'mt-6 pt-6 md:border-t border-gray-300 w-full flex flex-col'}>
+      <div className={'mt-6 pt-6 lg:border-t border-gray-300 w-full flex flex-col'}>
         {typeof actionsHeader === 'string' ? <b>{actionsHeader}</b> : actionsHeader}
         {actions}
       </div>

@@ -1,3 +1,4 @@
+import { LockClosedIcon } from '@heroicons/react/20/solid';
 import { useInView } from 'framer-motion';
 import React, { CSSProperties, useRef, useState } from 'react';
 import { useIsSSR } from 'react-aria';
@@ -10,7 +11,7 @@ import { NavButton, NavButtonProps } from '#/src/components/NavButton';
 import { usePageMainSize } from '../Page/PageLayout/usePageMainSize';
 
 export type LatestContentListItemProps = Pick<NavButtonProps, 'to' | 'className'> &
-  Pick<ContentItem, 'id' | 'name' | 'updatedAt' | 'createdAt'> & {
+  Pick<ContentItem, 'id' | 'name' | 'updatedAt' | 'createdAt' | 'blocked'> & {
     description: any;
     children: any;
     icon?: React.FC<any>;
@@ -29,7 +30,8 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
     icon: Icon,
     children,
     className,
-    onClick
+    onClick,
+    blocked
   } = props;
 
   const isSSR = useIsSSR();
@@ -87,8 +89,9 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
           'w-full sm:max-w-full flex flex-1 flex-col items-start justify-start h-full text-left gap-y-2  p-3 pr-4 sm:p-4 sm:pr-6 min-h-6'
         }
       >
-        <div className={'flex max-w-full items-center gap-2.5'}>
+        <div className={'flex max-w-full items-center'}>
           <span className={'text-sm text-black truncate'}>{name}</span>
+          {blocked && <LockClosedIcon className='inline w-3 h-3 ml-1.5 text-black/45' />}
         </div>
 
         <div className='max-w-full'>

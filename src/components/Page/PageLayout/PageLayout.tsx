@@ -14,6 +14,7 @@ import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceLis
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import layoutStyles from './layout.module.css';
+import { NavButton } from '../../NavButton';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 
 interface PageLayoutProps {
@@ -51,7 +52,7 @@ const toggleScroll = (enabled: boolean) => {
 
 export default function PageLayout(props: PageLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { sidebarContentItems, contentItems } = useContentItems({});
+  const { sidebarContentItems, contentItems, contentItemsMap } = useContentItems({});
   const firstFolderId = sidebarContentItems?.find((it) => isFolderContentItem(it))?.id;
   const [openedFolders, setOpenedFolders] = useState<Record<string, boolean>>(
     firstFolderId
@@ -157,11 +158,18 @@ export default function PageLayout(props: PageLayoutProps) {
 
   useWorkspaceListener();
 
+  const [isReportBlocked, setIsReportBlocked] = useState(false);
+
   useEffect(() => {
     const match = pathname.match(/\/(report|board)\/([^/]+)/);
 
     if (match) {
       const id = match[2];
+
+      if (id) {
+        setIsReportBlocked(Boolean(contentItemsMap?.get(id)?.blocked));
+      }
+
       const parentPath = findParentPath(id, contentItems);
 
       if (!parentPath.some((key) => !openedFolders[key])) {
@@ -178,9 +186,10 @@ export default function PageLayout(props: PageLayoutProps) {
       };
 
       setOpenedFolders(updatedOpenedFolders);
+    } else {
+      setIsReportBlocked(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, openedFolders]);
+  }, [pathname, openedFolders, contentItems, contentItemsMap]);
 
   return (
     <LayoutContext.Provider value={layoutContextValue}>
@@ -209,12 +218,41 @@ export default function PageLayout(props: PageLayoutProps) {
           ) : null}
           <div
             data-test-id={'page-main'}
-            className='max-lg:!pl-0 h-screen flex-1 overflow-y-auto transition-all'
+            className='max-lg:!pl-0 h-screen flex-1 overflow-y-auto transition-all relative'
             style={{
               paddingLeft: `${sidebarWidth}px`,
-              paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px'
+              paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px',
+              overflow: isReportBlocked ? 'hidden' : undefined
             }}
           >
+            {isReportBlocked ? (
+              <div
+                className='absolute top-0 bottom-0 z-[100000] max-lg:!left-0 max-lg:!w-full  bg-gradient-to-t from-white to-transparent from-35% h-screen flex items-end justify-center backdrop-blur-[5px]'
+                style={{ left: `${sidebarWidth}px`, width: `calc(100% - ${sidebarWidth}px)` }}
+              >
+                <div className='flex gap-5 flex-col w-full items-center justify-center text-center px-24 py-16'>
+                  <span className='text-2xl font-medium'>
+                    Unlock unlimited reports and premium features
+                  </span>
+                  <p>
+                    You’ve reached the 10-report limit on the free plan, so exceeding reports got
+                    locked. Upgrade to Professional to create and edit unlimited reports and unlock
+                    new features like AI-powered breakdowns and multi-account reporting.
+                  </p>
+
+                  <NavButton
+                    to={'/settings/upgrade'}
+                    color={'primary'}
+                    weight={'solid'}
+                    size={'xl'}
+                    className={'px-14 w-fit mt-1'}
+                  >
+                    Upgrade now
+                  </NavButton>
+                </div>
+              </div>
+            ) : null}
+
             <MobileHeader
               mobileSidebar={mobileSidebar}
               from={from}

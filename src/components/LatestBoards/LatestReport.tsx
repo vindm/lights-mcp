@@ -13,10 +13,13 @@ import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher'
 import { ChartType } from '#/src/types/ChartType';
 
 export const LatestReport: React.FC<
-  Pick<ContentItem, 'id' | 'name' | 'description' | 'specs' | 'updatedAt' | 'createdAt'> & {
+  Pick<
+    ContentItem,
+    'id' | 'name' | 'description' | 'specs' | 'updatedAt' | 'createdAt' | 'blocked'
+  > & {
     className: string;
   }
-> = ({ name, description, id, updatedAt, createdAt, specs, className }) => {
+> = ({ name, description, id, updatedAt, createdAt, specs, blocked, className }) => {
   const selectedVisualization = specs?.config?.selectedVisualization;
 
   const analytics = useAnalytics();
@@ -51,6 +54,7 @@ export const LatestReport: React.FC<
           type: ContentItemType.BREAKDOWN_REPORT
         });
       }}
+      blocked={blocked}
     >
       <div className={'flex-0 h-full w-full relative bg-neutral-50 rounded-t'}>
         <div

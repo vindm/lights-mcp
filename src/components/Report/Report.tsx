@@ -23,6 +23,7 @@ export interface ReportProps {
   disabled?: boolean;
   loading?: boolean;
   disableUI?: boolean;
+  blocked?: boolean;
 }
 
 const NOOP = () => null;
@@ -47,7 +48,16 @@ export const useReportModel = (props) => {
 };
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {
-  const { id, block, loading, disabled, adAccounts, updateFunction = NOOP, disableUI } = props;
+  const {
+    id,
+    block,
+    loading,
+    disabled,
+    adAccounts,
+    updateFunction = NOOP,
+    disableUI,
+    blocked
+  } = props;
 
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
@@ -89,6 +99,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       height={props?.disableUI ? 530 : 450}
       openData={setBreakdownModalData}
       openMedia={openMediaModal}
+      isStatic={blocked}
       {...props}
     />
   );
@@ -101,7 +112,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
     <div>
       <ReportAccountInfo adsAccountIds={adsAccountIds} />
       <div className='mt-6 flex items-start'>
-        <ReportFilters model={model} loading={loading} disabled={disabled} />
+        <ReportFilters model={model} loading={loading} disabled={disabled || blocked} />
       </div>
 
       {!width || loading ? (
@@ -115,28 +126,28 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
         />
       ) : null}
 
-      {width ? (
+      {width && !blocked ? (
         <AdBreakdownReportSidebar
           id={id}
           model={model}
-          disabled={disabled}
+          disabled={disabled || blocked}
           data={breakdownModalData}
           adAccounts={adAccounts}
           maxWidth={width + 80}
           closeModal={hideBreakdownModal}
         />
       ) : null}
-      {width ? (
+      {width && !blocked ? (
         <AdCreativesModal
           key={mediaModalData?.[breakdown]}
           model={model}
           show={Boolean(isMediaModalShown && adsAccountIds?.length)}
-          disabled={disabled}
+          disabled={disabled || blocked}
           adBreakdownData={mediaModalData}
           onClose={hideCreativeModal}
         />
       ) : null}
-      {width ? reportVisualizationsComponent() : null}
+      {width ? reportVisualizationsComponent({ disableUI: blocked }) : null}
     </div>
   );
 });

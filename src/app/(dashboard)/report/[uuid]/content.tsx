@@ -7,10 +7,12 @@ import { ContentItemBreadcrumbs } from '#/packages/content-item/components/Conte
 import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
 import { ContentItemNameInput } from '#/packages/content-item/components/ContentItemNameInput';
 import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Skeleton } from '#/packages/ui';
+import { NavButton } from '#/src/components/NavButton';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report } from '#/src/components/Report/Report';
@@ -82,25 +84,28 @@ export function DashboardReportContent(props: {
   const { isLoading, report, data, updateFunction } = props;
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
+  const { contentItemsMap } = useContentItems();
+  const blocked = contentItemsMap.get(report?.id as ContentItem['id'])?.blocked;
+
   return (
     <div className='relative' data-updated-at={updatedAt}>
       <PageHeader
         breadcrumbs={
           <div className={'flex items-start justify-between min-h-8 gap-4 w-full'}>
             <ContentItemBreadcrumbs id={report?.id} />
-            <ContentItemTopBar contentItem={report} isLoading={isLoading} />
+            {!blocked && <ContentItemTopBar contentItem={report} isLoading={isLoading} />}
           </div>
         }
         title={
           <Skeleton active={isLoading} width={'250px'}>
             <div className={'flex-1 max-w-full'}>
-              <ContentItemNameInput contentItem={report} />
+              <ContentItemNameInput contentItem={report} disabled={blocked} />
             </div>
           </Skeleton>
         }
         subtitle={
           <Skeleton active={isLoading} width={'400px'}>
-            <ContentItemDescriptionInput contentItem={report} />
+            <ContentItemDescriptionInput contentItem={report} disabled={blocked} />
           </Skeleton>
         }
       />
@@ -111,6 +116,7 @@ export function DashboardReportContent(props: {
         loading={isLoading}
         block={isLoading ? undefined : data}
         updateFunction={updateFunction}
+        blocked={blocked}
       />
     </div>
   );

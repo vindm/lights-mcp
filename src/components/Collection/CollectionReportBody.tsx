@@ -5,9 +5,10 @@ import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownCha
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 import { ChartType } from '#/src/types/ChartType';
+import { NavButton } from '../NavButton';
 
 export const CollectionReportBody = (props) => {
-  const { model, width, height = 460, publicMode, isStatic, disabled, offset } = props;
+  const { model, width, height = 460, publicMode, isStatic, disabled, offset, blocked } = props;
 
   const finalHeight = height - offset;
 
@@ -18,6 +19,22 @@ export const CollectionReportBody = (props) => {
       className={classNames('relative overflow-hidden rounded-b')}
       style={{ height: finalHeight }}
     >
+      {blocked && (
+        <div className='absolute z-[9999]  bg-gradient-to-t from-white to-transparent from-15% bg-opacity-85 backdrop-blur-[2.5px] top-0 left-0 w-full h-full flex items-center justify-center'>
+          <div className='z-[9999] flex gap-2 flex-col w-full items-center justify-center text-center px-4 py-4'>
+            <NavButton
+              to={'/settings/upgrade'}
+              color={'primary'}
+              weight={'solid'}
+              size={'xl'}
+              className={'w-fit mt-1'}
+            >
+              Upgrade now to unlock report
+            </NavButton>
+          </div>
+          <div className='absolute z-[9998] top-0 left-0 w-full h-full bg-white/80'></div>
+        </div>
+      )}
       <AdBreakdownChart
         id={`${model.id}-${normalizeKey(model.modelData.config.breakdown)}`}
         model={model}

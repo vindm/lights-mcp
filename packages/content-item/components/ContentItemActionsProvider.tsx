@@ -4,7 +4,7 @@ import React, { ReactNode, createContext, useContext, useState } from 'react';
 import { ContentItemDeleteModal } from '#/packages/content-item/components/ContentItemDeleteModal';
 import { ContentItemUpdateModal } from '#/packages/content-item/components/ContentItemUpdateModal';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { ContentItemLimitModal } from './ContentItemLimitModal';
+import { ContentItemLimitModalV2 } from './ContentItemLimitModalV2';
 
 type ActionAndContentItemType = {
   name: string;
@@ -52,7 +52,7 @@ export const ContentItemActionsProvider: React.FC<{
       {actionAndContentItem?.action === 'delete' && <ContentItemDeleteModal onClose={onClose} />}
 
       {Boolean(paywallType) && (
-        <ContentItemLimitModal onClose={() => setPaywallType(undefined)} type={paywallType} />
+        <ContentItemLimitModalV2 onClose={() => setPaywallType(undefined)} />
       )}
 
       {children}
