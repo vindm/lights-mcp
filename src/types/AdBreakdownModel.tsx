@@ -34,10 +34,20 @@ interface AdBreakdownSpecsConfig {
 
 export interface AdBreakdownSpecs {
   pagination?: Pagination;
+  layout: {
+    mode: AdBreakdownSpecsLayoutMode;
+    chartSize: number;
+  };
   config: AdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
   visualization?: AdBreakdownSpecsVisualization;
   visualizations: Partial<Record<ChartType | 'common', AdBreakdownSpecsVisualization>> | null;
+}
+
+export enum AdBreakdownSpecsLayoutMode {
+  FULL = 'ALL',
+  CHART = 'CHART',
+  TABLE = 'TABLE'
 }
 
 export interface DynamicAdBreakdownSpecs {

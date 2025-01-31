@@ -248,6 +248,16 @@ export function createModel(
       }));
     },
 
+    setLayout(layout) {
+      setValue((modelData) => ({
+        ...modelData,
+        layout: {
+          mode: layout.mode || layout.layoutMode,
+          chartSize: layout.chartSize
+        }
+      }));
+    },
+
     setSelectedRows(items: string[]) {
       setValue((modelData) => ({
         ...modelData,

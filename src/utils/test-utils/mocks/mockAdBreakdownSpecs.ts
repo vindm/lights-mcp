@@ -1,6 +1,10 @@
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownSpecs, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsLayoutMode,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
@@ -369,6 +373,10 @@ export const mockInitiatedAdBreakdownSpecs: AdBreakdownSpecs = {
         aggregationType: null
       }
     ]
+  },
+  layout: {
+    mode: AdBreakdownSpecsLayoutMode.FULL,
+    chartSize: 420
   },
   pagination: {
     pageSize: 20,

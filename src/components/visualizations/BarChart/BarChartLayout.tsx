@@ -57,15 +57,14 @@ export const BarChartLayout = React.memo(
     const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
 
     const placeholder = usePlaceholder({
-      count:
+      count: Math.min(
         selectedRows?.length ||
-        Math.min(
           Math.min(
             countAdId || Infinity,
             settingsModel.config?.axes[AxisAssignment.Y].max || Infinity
           ),
-          8
-        ),
+        10
+      ),
       breakdown: xKey,
       yAxisColumns: selectedColumns
     });
@@ -104,7 +103,7 @@ export const BarChartLayout = React.memo(
                 : d
             )
           : data,
-      [data]
+      [data, withCompare]
     );
     const barKeyGroupsWithCompare = useMemo(
       () =>

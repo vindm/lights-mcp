@@ -51,7 +51,7 @@ export const ReportFilters: React.FC<{
   } = useReportFilters({ model });
 
   return (
-    <div className='flex grow flex-wrap items-start gap-2'>
+    <div className='flex grow flex-wrap max-w-full items-start gap-2'>
       <Skeleton active={loading || !model.adsAccounts?.length} width={'196px'}>
         <AdAccountSelect
           size={'sm'}

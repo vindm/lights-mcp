@@ -24,19 +24,19 @@ export const DateRangeLabel: React.FC<
     props.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? '' : TIME_RANGE_LABELS[props.timeRangeType];
 
   return label ? (
-    <div className={'flex items-center truncate gap-x-1'}>
+    <div className={'inline truncate space-x-1'}>
       {timeRangeLabel ? (
         <span className={classNames('text-gray-200', !props.isActive && 'text-gray-500')}>
-          {timeRangeLabel}:
+          {timeRangeLabel?.trim()}:
         </span>
       ) : null}
-      <span>{label}</span>
+      <span>{label?.trim()}</span>
       {props.compareStart?.value && props.compareEnd?.value ? (
         <>
           <span className={classNames('text-gray-200', !props.isActive && 'text-gray-500')}>
             vs.
           </span>
-          <span>{compareDateRange.label}</span>
+          <span>{compareDateRange.label?.trim()}</span>
         </>
       ) : null}
     </div>

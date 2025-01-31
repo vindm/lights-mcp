@@ -53,7 +53,7 @@ export const BarChartContent = React.memo(
       height,
       stacked,
       loadedBreakdown,
-      includeThumbnail: initialIncludeThumbnail,
+      includeThumbnail,
       barKeyGroups,
       xBandwidth,
       xMax,
@@ -83,8 +83,6 @@ export const BarChartContent = React.memo(
 
     const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
     const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
-
-    const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
 
     const barGroups = useBarGroups({
       data: data,
@@ -194,7 +192,7 @@ export const BarChartContent = React.memo(
         data-testid={stacked ? 'chart-stacked-bar-chart' : 'chart-bar-chart'}
       >
         <div
-          style={{ height: `${headerHeight}px` }}
+          style={{ height: `${height ? headerHeight : 0}px` }}
           className={'flex items-center gap-2 px-2 pb-1 justify-between'}
         >
           {disableScales ? null : (
@@ -257,11 +255,12 @@ export const BarChartContent = React.memo(
                 : 'overflow-x-auto overflow-y-hidden relative touch-auto scrollbar'
             }
             style={{
-              height: height - margin.top + offset.top + offset.bottom,
+              height: height ? height - margin.top + offset.top + offset.bottom : 0,
               marginTop: `-${offset.top}px`,
               marginLeft: `-${offset.left}px`,
               marginRight: `-${offset.right}px`,
-              marginBottom: `-${offset.bottom}px`
+              marginBottom: `-${offset.bottom}px`,
+              scrollbarGutter: 'stable'
             }}
             onPointerMove={
               showPlaceholder || disableToolTip || disableScales ? undefined : handleBarsPointerMove

@@ -88,7 +88,7 @@ export function DashboardReportContent(props: {
   const blocked = contentItemsMap.get(report?.id as ContentItem['id'])?.blocked;
 
   return (
-    <div className='relative' data-updated-at={updatedAt}>
+    <div className='flex flex-1 flex-col relative -mb-[72px]' data-updated-at={updatedAt}>
       <PageHeader
         breadcrumbs={
           <div className={'flex items-start justify-between min-h-8 gap-4 w-full'}>

@@ -10,7 +10,7 @@ import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
 import { useShyCheckout } from '#/packages/subscription/hooks/useShyCheckout';
-import { Button, ResizeHandler, useResizableElement } from '#/packages/ui';
+import { Button, ResizeHandler, useLocalStorage, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
@@ -75,20 +75,23 @@ export default function PageLayout(props: PageLayoutProps) {
     mobileSidebar = desktopSidebar
   } = props;
 
-  const {
-    handlerRef,
-    value: sidebarWidth,
-    isResizing,
-    handleHandlerPointerDown,
-    toggleSidebar,
-    hiddenSidebar
-  } = useResizableElement({
+  const [hiddenSidebar, setHiddenSidebar] = useLocalStorage<string | null>('hiddenSidebar', '0');
+
+  const toggleSidebar = () => {
+    analytics.track(hiddenSidebar === '0' ? 'sidebar.hide' : 'sidebar.open');
+    setHiddenSidebar(hiddenSidebar === '0' ? '1' : '0');
+  };
+
+  const { handlerRef, value, isResizing, handleHandlerPointerDown } = useResizableElement({
     minValue: 180,
     defaultValue: (defaultSidebarWidth && Number(defaultSidebarWidth)) || 260,
     maxValue: 550,
     direction: 'right',
     cookieKey: 'nav-sidebar-width'
   });
+
+  const sidebarWidth = hiddenSidebar === '1' ? 0 : value;
+  const isHiddenSidebar = hiddenSidebar === '1';
 
   const {
     ref: rightSidebarRef,
@@ -114,9 +117,9 @@ export default function PageLayout(props: PageLayoutProps) {
       openedFolders,
       setOpenedFolders,
       toggleSidebar,
-      hiddenSidebar
+      hiddenSidebar: isHiddenSidebar
     }),
-    [sidebarWidth, rightSidebarWidth, sidebarOpen, openedFolders, toggleSidebar, hiddenSidebar]
+    [sidebarWidth, rightSidebarWidth, sidebarOpen, openedFolders, toggleSidebar, isHiddenSidebar]
   );
 
   const analytics = useAnalytics();
@@ -207,7 +210,7 @@ export default function PageLayout(props: PageLayoutProps) {
                 {desktopSidebar}
               </DesktopSidebar>
 
-              {!hiddenSidebar && (
+              {!isHiddenSidebar && (
                 <ResizeHandler
                   ref={handlerRef}
                   className={layoutStyles.pageLayout__resizer}
@@ -220,7 +223,7 @@ export default function PageLayout(props: PageLayoutProps) {
           ) : null}
           <div
             data-test-id={'page-main'}
-            className='max-lg:!pl-0 h-screen flex-1 overflow-y-auto transition-all relative'
+            className='max-lg:!pl-0 min-h-full flex flex-col flex-1 overflow-y-auto transition-all relative'
             style={{
               paddingLeft: `${sidebarWidth}px`,
               paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px',

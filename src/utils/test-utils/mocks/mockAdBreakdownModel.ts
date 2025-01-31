@@ -26,6 +26,7 @@ export const mockAdBreakdownSetters: AdBreakdownModelSetters = {
   setPagination: () => null,
   setSelectedRows: () => null,
   setColumns: () => null,
+  setLayout: () => null,
   setVisualization: () => null,
   setVisualizationConfig: () => null,
   setVisualizationColumns: () => null

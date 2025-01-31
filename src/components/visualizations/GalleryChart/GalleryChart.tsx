@@ -40,7 +40,9 @@ export const GalleryChart = (
     disableUI,
     disableScales,
     isStatic,
-    isWidget
+    isWidget,
+    chartViewportRef,
+    layoutMode
   } = props;
 
   const {
@@ -125,6 +127,9 @@ export const GalleryChart = (
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
       compareTimeRangeType={compareTimeRangeType}
+      chartViewportRef={chartViewportRef}
+      chartContainerRef={chartViewportRef}
+      layoutMode={layoutMode}
     >
       <ChartLayout
         id={id}
@@ -132,7 +137,10 @@ export const GalleryChart = (
         height={height}
         style={
           data?.length
-            ? { height: disableScales || isWidget ? height : 'auto', minHeight: height }
+            ? {
+                height: height === 0 ? 0 : disableScales || isWidget ? height : 'auto',
+                minHeight: height
+              }
             : undefined
         }
         setChartType={model.setChartType}

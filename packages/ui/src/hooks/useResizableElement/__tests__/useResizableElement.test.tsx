@@ -143,6 +143,9 @@ describe('useResizableElement', () => {
 
     await act(() => {
       window.dispatchEvent(new MouseEvent('pointermove', { clientX: 777 }));
+    });
+
+    await act(() => {
       window.dispatchEvent(new MouseEvent('pointerup', { clientX: 777 }));
     });
 
@@ -280,6 +283,8 @@ describe('useResizableElement', () => {
 
     await act(() => {
       window.dispatchEvent(new MouseEvent('pointermove', { clientX: 999 }));
+    });
+    await act(() => {
       window.dispatchEvent(new MouseEvent('pointerup'));
     });
 

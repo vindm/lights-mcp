@@ -91,9 +91,9 @@ export const TableBody: React.FC<
                       openMedia={openMedia}
                       excludeData={excludeData}
                       setAxisFocusedKey={setAxisFocusedKey}
-                      canExpand={row.getCanExpand()}
-                      getToggleExpandedHandler={row.getToggleExpandedHandler}
-                      isExpanded={row.getIsExpanded()}
+                      // canExpand={row.getCanExpand()}
+                      // getToggleExpandedHandler={row.getToggleExpandedHandler}
+                      // isExpanded={row.getIsExpanded()}
                     >
                       {content}
                     </FirstTD>

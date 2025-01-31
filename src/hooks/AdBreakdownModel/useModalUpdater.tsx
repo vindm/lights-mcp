@@ -47,6 +47,7 @@ export const useModalUpdater = (
 
     updateFunction({
       config: modelValue.config,
+      layout: modelValue.layout,
       columns: modelValue.columns,
       visualizations: { common: modelValue.visualization }
     });
