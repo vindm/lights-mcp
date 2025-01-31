@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { useCheckout } from '#/packages/subscription/hooks/useCheckout';
+import { useAnalytics } from '#/packages/analytics';
 import { useShyCheckout } from '#/packages/subscription/hooks/useShyCheckout';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
-import { Button, Image, Modal, ModalCloseButton, Skeleton } from '#/packages/ui';
+import { Button, Image, Modal, ModalCloseButton } from '#/packages/ui';
 import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
 import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
 import { SignalIcon } from '#/packages/ui/src/icons/SignalIcon';
@@ -34,6 +33,7 @@ const Loader = () => {
 export const ContentItemLimitModalV2: React.FC<{
   onClose: () => void;
 }> = ({ onClose }) => {
+  const analytics = useAnalytics();
   const { shyLoading, handleClick } = useShyCheckout();
   const { subscription } = useSubscription();
 
@@ -97,22 +97,32 @@ export const ContentItemLimitModalV2: React.FC<{
             wFull
             isLoading={shyLoading}
             className={'justify-center mb-2'}
-            onClick={handleClick}
+            onClick={() => {
+              handleClick();
+              analytics.track(
+                `upgrade.paywall.${subscription?.status === SubscriberStatus.CANCELLED ? 'upgrade-now' : 'start-trial'}`
+              );
+            }}
           >
             {subscription?.status === SubscriberStatus.CANCELLED
               ? 'Upgrade now'
               : 'Start 30-day free trial'}
           </Button>
 
-          <Button
+          <NavButton
+            href={'https://superside.chilipiper.com/book/me/jing-kjeldsen'}
+            target={'_blank'}
             color={'secondary'}
             weight={'outline'}
+            className={'justify-center mb-2'}
             size={'xl'}
-            onClick={() => onClose()}
             wFull
+            onClick={() => {
+              analytics.track('upgrade.paywall.book-a-demo');
+            }}
           >
-            Cancel
-          </Button>
+            Book a demo
+          </NavButton>
         </div>
 
         <div className='md:min-w-[300px] lg:min-w-[500px] hidden md:block'>
