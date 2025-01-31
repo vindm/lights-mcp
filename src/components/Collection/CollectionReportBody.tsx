@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
-import { classNames } from '#/packages/ui';
+import { useShyCheckout } from '#/packages/subscription/hooks/useShyCheckout';
+import { Button, classNames } from '#/packages/ui';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
@@ -9,6 +10,7 @@ import { NavButton } from '../NavButton';
 
 export const CollectionReportBody = (props) => {
   const { model, width, height = 460, publicMode, isStatic, disabled, offset, blocked } = props;
+  const { shyLoading, handleClick } = useShyCheckout();
 
   const finalHeight = height - offset;
 
@@ -22,15 +24,16 @@ export const CollectionReportBody = (props) => {
       {blocked && (
         <div className='absolute z-[9999]  bg-gradient-to-t from-white to-transparent from-15% bg-opacity-85 backdrop-blur-[2.5px] top-0 left-0 w-full h-full flex items-center justify-center'>
           <div className='z-[9999] flex gap-2 flex-col w-full items-center justify-center text-center px-4 py-4'>
-            <NavButton
-              to={'/settings/upgrade'}
+            <Button
               color={'primary'}
               weight={'solid'}
               size={'xl'}
               className={'w-fit mt-1'}
+              isLoading={shyLoading}
+              onClick={handleClick}
             >
               Upgrade now to unlock report
-            </NavButton>
+            </Button>
           </div>
           <div className='absolute z-[9998] top-0 left-0 w-full h-full bg-white/80'></div>
         </div>

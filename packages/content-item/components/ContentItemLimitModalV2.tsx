@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCheckout } from '#/packages/subscription/hooks/useCheckout';
+import { useShyCheckout } from '#/packages/subscription/hooks/useShyCheckout';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
 import { Button, Image, Modal, ModalCloseButton, Skeleton } from '#/packages/ui';
 import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
 import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
@@ -31,23 +34,8 @@ const Loader = () => {
 export const ContentItemLimitModalV2: React.FC<{
   onClose: () => void;
 }> = ({ onClose }) => {
-  const { checkoutURL, isLoadingCheckoutURL } = useCheckout();
-  const [shyLoading, setShyLoading] = useState(false);
-
-  useEffect(() => {
-    if (shyLoading && checkoutURL) {
-      window.open(checkoutURL, '_self');
-      setShyLoading(false);
-    }
-  }, [checkoutURL, shyLoading]);
-
-  const handleClick = () => {
-    if (isLoadingCheckoutURL) {
-      setShyLoading(true);
-    } else if (checkoutURL) {
-      window.open(checkoutURL, '_self');
-    }
-  };
+  const { shyLoading, handleClick } = useShyCheckout();
+  const { subscription } = useSubscription();
 
   return (
     <Modal
@@ -74,8 +62,8 @@ export const ContentItemLimitModalV2: React.FC<{
         <div className='md:p-10 p-6 w-full'>
           <h1 className='text-2xl font-medium text-gray-900'>Try Superads Professional for free</h1>
           <p className='mt-8 max-md:hidden'>
-            Unlock all Superads features and supercharge your creative and marketing teams, free for
-            30 days.
+            Unlock all Superads features and supercharge your creative and marketing teams
+            {subscription?.status === SubscriberStatus.CANCELLED ? '.' : ', free for 30 days.'}
           </p>
 
           <div className='flex flex-col gap-4 mt-6 mb-10'>
@@ -103,7 +91,7 @@ export const ContentItemLimitModalV2: React.FC<{
             </div>
           </div>
 
-          <NavButton
+          <Button
             size={'xl'}
             color={'primary'}
             wFull
@@ -111,8 +99,10 @@ export const ContentItemLimitModalV2: React.FC<{
             className={'justify-center mb-2'}
             onClick={handleClick}
           >
-            Start 30-day free trial
-          </NavButton>
+            {subscription?.status === SubscriberStatus.CANCELLED
+              ? 'Upgrade now'
+              : 'Start 30-day free trial'}
+          </Button>
 
           <Button
             color={'secondary'}

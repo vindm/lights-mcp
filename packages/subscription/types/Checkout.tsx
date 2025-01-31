@@ -43,6 +43,7 @@ export type Subscriber = {
 };
 
 export enum PAYWALL_TYPE {
+  GENERAL = 'general',
   CONTENT_ITEMS_LIMIT = 'content-items-limit',
   MULTI_ACCOUNT = 'multi-account',
   AI_DIMENSION = 'ai-dimension'
