@@ -34,6 +34,7 @@ export const ValueController = (props: ValueControllerProps) => {
 
   const isAutoComplete = [
     STRING_COMPARISON.IN,
+    STRING_COMPARISON.NOT_IN,
     STRING_COMPARISON.EQUALS,
     STRING_COMPARISON.NOT_EQUALS
   ].includes(operator);

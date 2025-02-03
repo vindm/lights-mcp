@@ -273,18 +273,30 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   );
 
   const excludeData = (key, value) => {
+    const filter = model.modelData.config.filters.find(
+      (f) =>
+        f.operator === LOGICAL_OPERATOR.AND &&
+        f.conditions[0].propertyName === key &&
+        f.conditions[0].operator === STRING_COMPARISON.NOT_IN
+    );
+
     model.setFilters([
-      ...model.modelData.config.filters,
-      {
-        operator: LOGICAL_OPERATOR.AND,
-        conditions: [
-          {
-            propertyName: key,
-            operator: STRING_COMPARISON.NOT_EQUALS,
-            value
+      ...model.modelData.config.filters.filter((f) => f !== filter),
+      filter
+        ? {
+            ...filter,
+            conditions: [{ ...filter.conditions[0], value: [...filter.conditions[0].value, value] }]
           }
-        ]
-      }
+        : {
+            operator: LOGICAL_OPERATOR.AND,
+            conditions: [
+              {
+                propertyName: key,
+                operator: STRING_COMPARISON.NOT_IN,
+                value: [value]
+              }
+            ]
+          }
     ]);
   };
 

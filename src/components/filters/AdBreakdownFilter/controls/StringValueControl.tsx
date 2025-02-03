@@ -116,7 +116,7 @@ export const AutoCompleteStringValueControl: React.FC<
     isPublic: publicMode
   });
 
-  const isMultiple = operator === STRING_COMPARISON.IN;
+  const isMultiple = operator === STRING_COMPARISON.IN || operator === STRING_COMPARISON.NOT_IN;
   const adsAccounts = useWorkspaceAdsAccount(adsAccountIds);
 
   const options = useMemo(() => {
