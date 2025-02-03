@@ -1,5 +1,5 @@
 'use client';
-import { useFlag } from '@unleash/nextjs';
+
 import React, { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
@@ -143,7 +143,6 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
-  const aiDimensionUnleashFlag = useFlag('ai-dimension');
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
 
   const state = {
@@ -205,11 +204,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleBreakdownChange = useCallback(
     (breakdown: MenuKey) => {
-      if (
-        breakdown.toString().startsWith('ai') &&
-        !subscription?.flags?.aiDimension &&
-        !aiDimensionUnleashFlag
-      ) {
+      if (breakdown.toString().startsWith('ai') && !subscription?.flags?.aiDimension) {
         paywallTrigger(PAYWALL_TYPE.AI_DIMENSION);
         analytics.track('upgrade.paywall', {
           currentSubscription: subscription?.type,
@@ -236,7 +231,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
       model.setBreakdown(breakdown as Breakdown);
     },
-    [model.setBreakdown]
+    [analytics, model, modelFieldsMap, paywallTrigger, subscription]
   );
 
   const handleValuedFiltersChange = useCallback(
