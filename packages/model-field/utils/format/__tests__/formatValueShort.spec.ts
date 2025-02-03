@@ -22,13 +22,13 @@ describe('formatValueShort', () => {
   test.each([
     [538, '538%'],
     [10, '10%'],
-    [5.84, '5.84%'],
+    [5.84, '6%'],
     [0.5, '0.5%'],
-    [0.009, '0.01%'],
-    [0.0091, '0.01%'],
-    [0.0099, '0.01%'],
-    [0.0001, '0.01%'],
-    [-0.0001, '−0.01%']
+    [0.009, '0%'],
+    [0.0091, '0%'],
+    [0.0099, '0%'],
+    [0.0001, '0%'],
+    [-0.0001, '0%']
   ])('should format value as percentage for PERCENTAGE format', (value, expected) => {
     expect(formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE)).toEqual(expected);
   });

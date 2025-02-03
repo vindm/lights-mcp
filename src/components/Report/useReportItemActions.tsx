@@ -26,7 +26,7 @@ export const useReportItemActions = (props: {
       openMedia || openData
         ? {
             id: ItemDropdownActions.VIEW_DETAILS,
-            label: 'View insights',
+            label: 'View creative',
             icon: InformationCircleIcon,
             onPress: () => {
               if (openMedia) {

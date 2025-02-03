@@ -260,6 +260,7 @@ export const LineChartContent = memo(
                       xDomain={xDomain}
                       showPlaceholder={showPlaceholder}
                       tickWidth={tickWidth}
+                      timeBucket={timeBucket}
                     />
                   )}
                 </div>

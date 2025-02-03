@@ -41,8 +41,8 @@ export function MotionAreaPath<Datum>({
   return <MotionPath {...rest} d={dataPath} />;
 }
 
-const defaultInitial = { opacity: 0, pathLength: 0 };
-const defaultAnimate = { opacity: 1, pathLength: 1 };
+export const defaultMotionPathInitial = { opacity: 0, pathLength: 0 };
+export const defaultMotionPathAnimate = { opacity: 1, pathLength: 1 };
 
 export const MotionPath = React.memo((props: any) => {
   const {
@@ -51,13 +51,18 @@ export const MotionPath = React.memo((props: any) => {
     strokeWidth,
     className,
     opacity = 1,
-    initial = { ...defaultInitial, opacity: 0, strokeWidth: 1 },
-    animate = { ...defaultAnimate, opacity, strokeWidth },
+    initial = {
+      ...defaultMotionPathInitial,
+      opacity: 0,
+      strokeWidth: 1
+    },
+    animate = { ...defaultMotionPathAnimate, opacity, strokeWidth },
     exit = initial,
+    isStatic = false,
     ...restProps
   } = props;
 
-  return (
+  return !isStatic ? (
     <motion.path
       initial={{ ...initial, d }}
       animate={{ ...animate, d }}
@@ -66,6 +71,16 @@ export const MotionPath = React.memo((props: any) => {
       strokeWidth={strokeWidth}
       strokeLinecap='round'
       fill='none'
+      {...restProps}
+    />
+  ) : (
+    <path
+      d={d}
+      className={classNames(`stroke-${color} transition-stroke transition-opacity`, className)}
+      strokeWidth={strokeWidth}
+      strokeLinecap='round'
+      fill='none'
+      opacity={opacity}
       {...restProps}
     />
   );

@@ -21,6 +21,7 @@ export const FirstTDDropdown: React.FC<{
       items={items}
       open={isOpen}
       onOpenChange={setIsOpen}
+      hidden
       buttonClassName={classNames('hidden group-hover:flex', isOpen ? 'flex' : '')}
     />
   ) : null;

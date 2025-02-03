@@ -14,6 +14,11 @@ export const DateRangeLabel: React.FC<
     start: props.start,
     end: props.end
   });
+  const compareDateRange = useDateRange({
+    dateFormat: props.dateFormat,
+    start: props.compareStart,
+    end: props.compareEnd
+  });
 
   const timeRangeLabel =
     props.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? '' : TIME_RANGE_LABELS[props.timeRangeType];
@@ -26,6 +31,14 @@ export const DateRangeLabel: React.FC<
         </span>
       ) : null}
       <span>{label}</span>
+      {props.compareStart?.value && props.compareEnd?.value ? (
+        <>
+          <span className={classNames('text-gray-200', !props.isActive && 'text-gray-500')}>
+            vs.
+          </span>
+          <span>{compareDateRange.label}</span>
+        </>
+      ) : null}
     </div>
   ) : null;
 };

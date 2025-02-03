@@ -3,6 +3,7 @@ import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useM
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
 import { MeasurementsSelect } from '#/src/components/visualizations/BarChart/MeasurementsSelect';
+import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
@@ -48,13 +49,14 @@ export const BarChartWrapper = React.memo(
       setSelectedColumns,
       setChartType,
       selectedVisualization,
-      openData,
-      openMedia,
       isStatic,
       isWidget,
       disableUI,
       disableScales,
-      onExclude
+      openData,
+      openMedia,
+      onExclude,
+      size = disableScales ? 'xs' : isWidget ? 'sm' : 'md'
     } = props;
 
     const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -71,6 +73,7 @@ export const BarChartWrapper = React.memo(
     return (
       <ChartLayout
         id={id}
+        size={size}
         width={width}
         height={height}
         className='flex overflow-x-hidden overflow-y-hidden'

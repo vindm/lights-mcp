@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useMemo } from 'react';
+import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
@@ -30,7 +31,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disableScales,
     disabled,
     isStatic,
-    isWidget
+    isWidget,
+    size = disableScales ? 'xs' : isWidget ? 'sm' : 'md'
   } = props;
 
   const {
@@ -65,8 +67,9 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disableLoaderWithoutTable: disableScales || isWidget
   });
 
-  const selectedVisualization = model.modelData.config.selectedVisualization;
   const { setChartType } = model;
+  const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
+    model.modelData.config;
 
   const xColumn = visualization?.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
@@ -118,47 +121,62 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   );
 
   return (
-    <LineChartWrapper
+    <ChartContextProvider
       id={id}
-      width={width}
-      height={height}
-      countAdId={countAdId}
-      stacked={stacked}
-      data={data}
-      isLoading={isLoading}
-      isProcessing={isProcessing}
-      isError={isError}
-      isEmpty={isEmpty}
-      isEmptyFiltered={isEmptyFiltered}
-      isDataEmpty={isDataEmpty}
-      isDataError={isDataError}
-      isDataLoading={isDataLoading}
-      isDataSyncCompleted={isDataSyncCompleted}
-      dataSyncPercentage={dataSyncPercentage}
-      showPlaceholder={showPlaceholder}
-      loadedBreakdown={loadedBreakdown}
-      includeThumbnail={includeThumbnail}
-      xAxisColumns={xAxisColumns}
-      yAxisColumns={yAxisColumns}
-      seriesAxisColumns={seriesAxisColumns}
-      selectedRows={selectedRows}
-      selectedColumns={selectedColumns}
-      countByBreakdown={countByBreakdown}
-      setSelectedColumns={setSelectedColumns}
-      selectedVisualization={selectedVisualization}
-      settingsModel={settingsModel}
       adsAccountIds={adsAccountIds}
-      timeBucket={timeBucket}
-      setChartType={setChartType}
-      openMedia={openMedia}
-      openData={openData}
-      onExclude={onExclude}
-      onTimeBucketChange={handleTimeBucketChange}
-      disableUI={disableUI}
+      selectedChartType={selectedVisualization}
       disableScales={disableScales}
-      datePeriod={datePeriod}
-      isStatic={isStatic}
       isWidget={isWidget}
-    />
+      isStatic={isStatic}
+      size={size}
+      currency={data?.[0]?.currency}
+      period={period}
+      timeRangeType={timeRangeType}
+      comparePeriod={comparePeriod}
+      compareTimeRangeType={compareTimeRangeType}
+    >
+      <LineChartWrapper
+        id={id}
+        width={width}
+        height={height}
+        countAdId={countAdId}
+        stacked={stacked}
+        data={data}
+        isLoading={isLoading}
+        isProcessing={isProcessing}
+        isError={isError}
+        isEmpty={isEmpty}
+        isEmptyFiltered={isEmptyFiltered}
+        isDataEmpty={isDataEmpty}
+        isDataError={isDataError}
+        isDataLoading={isDataLoading}
+        isDataSyncCompleted={isDataSyncCompleted}
+        dataSyncPercentage={dataSyncPercentage}
+        showPlaceholder={showPlaceholder}
+        loadedBreakdown={loadedBreakdown}
+        includeThumbnail={includeThumbnail}
+        xAxisColumns={xAxisColumns}
+        yAxisColumns={yAxisColumns}
+        seriesAxisColumns={seriesAxisColumns}
+        selectedRows={selectedRows}
+        selectedColumns={selectedColumns}
+        countByBreakdown={countByBreakdown}
+        setSelectedColumns={setSelectedColumns}
+        selectedVisualization={selectedVisualization}
+        settingsModel={settingsModel}
+        adsAccountIds={adsAccountIds}
+        timeBucket={timeBucket}
+        setChartType={setChartType}
+        openMedia={openMedia}
+        openData={openData}
+        onExclude={onExclude}
+        onTimeBucketChange={handleTimeBucketChange}
+        disableUI={disableUI}
+        disableScales={disableScales}
+        datePeriod={datePeriod}
+        isStatic={isStatic}
+        isWidget={isWidget}
+      />
+    </ChartContextProvider>
   );
 };

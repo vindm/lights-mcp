@@ -64,7 +64,19 @@ export const GallerySnippetInfo = (props) => {
       <MetricsList
         size={size === 'xs' || size === 'sm' ? 'xs' : 'sm'}
         loading={showPlaceholder}
-        items={selectedColumns.map((key: string) => ({ key, value: item[key] }))}
+        items={selectedColumns.map((key: string) => {
+          const prevValue = item?.compare?.[key];
+          const positive = !key.startsWith('cost')
+            ? item?.[key] > prevValue
+            : item?.[key] < prevValue;
+
+          return {
+            key,
+            value: item[key],
+            compareValue: prevValue,
+            positive: positive
+          };
+        })}
         currency={currency}
         modelFieldsMap={modelFieldsMap}
         colorScale={colorScale}

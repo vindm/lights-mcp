@@ -4,8 +4,10 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
+import { useDataWithComparison } from '#/src/components/visualizations/useVisualizationData/useDataWithComparison';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 
 export interface ReportVisualizationsProps {
   id: string;
@@ -47,21 +49,27 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
     model,
     disabled
   });
+  const { data: dataWithCompare, isLoading: isComparisonLoading } = useDataWithComparison({
+    model,
+    isPublic: disabled,
+    type: ChartType.TABLE,
+    data
+  });
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
 
-  const isEmpty = !data?.result?.length && !disabled;
+  const isEmpty = !dataWithCompare?.result?.length && !disabled;
 
   const adBreakdownVisualizationComponent = (props?: Partial<AdBreakdownVisualizationProps>) => (
     <AdBreakdownChart
       id={id}
       model={model}
-      data={data}
+      data={dataWithCompare}
       width={width}
       height={height}
       isDataEmpty={isEmpty}
       isDataError={isError}
-      isDataLoading={isLoading}
+      isDataLoading={isLoading || isComparisonLoading}
       selectedColumns={selectedColumns}
       setSelectedColumns={setSelectedColumns}
       publicMode={disabled}
@@ -85,11 +93,11 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
         <AdBreakdownTable
           id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
           model={model}
-          data={data}
+          data={dataWithCompare}
           width={width}
           disabled={disabled}
           isError={isError}
-          isLoading={isLoading}
+          isLoading={isLoading || isComparisonLoading}
           selectedRowsLimit={selectedRowsLimit}
           selectedColumnsLimit={selectedColumnsLimit}
           selectedColumns={selectedColumns}

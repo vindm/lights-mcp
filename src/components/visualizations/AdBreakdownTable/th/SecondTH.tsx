@@ -16,6 +16,7 @@ export const SecondTH = React.memo<
   THProps &
     Pick<TableProps, 'selectedColumns' | 'selectedColumnsLimit'> & {
       tableId: string;
+      isStatic?: boolean;
       tip?: ColumnMeta['tip'];
       header?: Header<AdBreakdownResult['result'], unknown>;
       isSelectionAllowed: boolean;
@@ -33,14 +34,15 @@ export const SecondTH = React.memo<
     showHeaderPlaceholder,
     selectedColumns,
     selectedColumnsLimit,
+    isStatic,
     ...rest
   } = props;
 
+  const id = header?.column.id;
   const { attributes, isDragging, listeners, setNodeRef, transform } = useSortable({
-    id: header?.column.id || ''
+    id: id || ''
   });
 
-  const id = header?.id;
   const tipId = id && tip && `${tableId}-th-tooltip-${id}`;
   const tipContent =
     !isSelectionAllowed && id && !selectedColumns.includes(id) ? (
@@ -66,8 +68,7 @@ export const SecondTH = React.memo<
         {...rest}
         header={header}
         showHeaderPlaceholder={showHeaderPlaceholder}
-        className={classNames(rest.className, 'relative')}
-        colSpan={header?.colSpan}
+        className={classNames(rest.className, 'relative hover:bg-neutral-50')}
         ref={setNodeRef}
         style={style}
       >
@@ -75,7 +76,7 @@ export const SecondTH = React.memo<
           className={'flex grow shrink truncate items-center gap-x-2 h-full'}
           data-tooltip-id={isSelectionAllowed ? tipId : undefined}
         >
-          {!id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
+          {isStatic || !id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
             <div
               className={'flex flex-1 h-full items-center truncate'}
               data-tooltip-id={!isSelectionAllowed ? tipId : undefined}

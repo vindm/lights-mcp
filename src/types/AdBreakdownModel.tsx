@@ -18,7 +18,10 @@ interface AdBreakdownSpecsConfig {
   workspaceId?: string;
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
+  comparePeriod: AdBreakdownSpecsPeriod | null;
+  compareTimeRangeType: TIME_RANGE_TYPE;
   breakdown: Breakdown | null;
+  breakdowns: Breakdown[];
   sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
   selectedVisualization: ChartType;
@@ -127,9 +130,13 @@ export interface AdBreakdownModelSetters {
   setAdsAccountId(accountIds: string[]): void;
 
   setDateRange(
-    period?: AdBreakdownSpecsPeriod | null,
-    timeRangeType?: TIME_RANGE_TYPE | null,
-    timeBucket?: TimeBucket | null
+    period: AdBreakdownSpecsPeriod | null,
+    timeRangeType: TIME_RANGE_TYPE | null,
+    timeBucket: TimeBucket | null,
+    compare?: {
+      period?: AdBreakdownSpecsPeriod | null;
+      timeRangeType?: TIME_RANGE_TYPE | null;
+    }
   ): void;
 
   setBreakdown(

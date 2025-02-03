@@ -35,6 +35,24 @@ export const LineSeries: React.FC<
               x={scales.x}
               y={scales.y}
             />
+            {s[0].prev ? (
+              <MotionLinePath
+                isStatic
+                strokeDasharray={'2,4'}
+                curve={curveCatmullRom}
+                strokeWidth={focused ? 3 : 2}
+                data={s}
+                color={colorScale(s.key)}
+                transition={{
+                  duration: focused ? 0.1 : focusedKey ? 1 : 0.3
+                }}
+                opacity={!focusedKey || focused ? 1 : 0.5}
+                pointerEvents={'stroke'}
+                data-group-id={s.key}
+                x={(d) => scales.x(d)}
+                y={(d) => scales.y({ ...d, y: d.prev?.y || 0 })}
+              />
+            ) : null}
           </g>
         ) : null;
       })}

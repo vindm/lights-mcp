@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useFlagWithAnalytics } from '#/packages/analytics';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -17,6 +18,7 @@ export const useModelValue = (props: {
 }): [AdBreakdownSpecs, Dispatch<SetStateAction<AdBreakdownSpecs>>] => {
   const { modelData: initialModelData, initSpecs, allAdsAccounts } = props;
 
+  const withCompare = useFlagWithAnalytics('superads.report.compare.dates');
   const modelData = useModelDataWithAdsAccount({ modelData: initialModelData, allAdsAccounts });
 
   const workspace = useWorkspace()[0] as Workspace;
@@ -28,6 +30,7 @@ export const useModelValue = (props: {
 
   const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(() =>
     initSpecs(modelData, {
+      withCompare,
       adsAccounts: allAdsAccounts,
       workspace,
       modelFieldsMap
@@ -38,6 +41,7 @@ export const useModelValue = (props: {
     if (workspaceRef.current !== workspace || modelFieldsMapRef.current !== modelFieldsMap)
       setModelValue((prev) =>
         initSpecs(prev, {
+          withCompare,
           adsAccounts: allAdsAccounts,
           workspace,
           modelFieldsMap
@@ -51,6 +55,7 @@ export const useModelValue = (props: {
       modelDataRef.current = modelData;
       setModelValue(
         initSpecs(modelData, {
+          withCompare,
           adsAccounts: allAdsAccounts,
           workspace,
           modelFieldsMap

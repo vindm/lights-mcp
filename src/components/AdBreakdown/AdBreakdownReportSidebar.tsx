@@ -129,6 +129,20 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
 
   const subModel = useAdDetailedBreakdownModel(id, input);
 
+  const compareDateRange = useMemo(
+    () => ({
+      period:
+        subModel.modelData?.config.comparePeriod || subModel.modelData?.config.compareTimeRangeType
+          ? createPeriod(
+              subModel.modelData?.config.comparePeriod as AdBreakdownSpecsPeriod,
+              subModel.modelData?.config.compareTimeRangeType
+            )
+          : null,
+      timeRangeType: subModel.modelData?.config.compareTimeRangeType
+    }),
+    [subModel.modelData?.config.comparePeriod, subModel.modelData?.config.compareTimeRangeType]
+  );
+
   return (
     <>
       <SidebarHeader>
@@ -153,6 +167,7 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
               ),
               timeRangeType: subModel.modelData.config.timeRangeType
             }}
+            compareValue={compareDateRange}
             onChange={(period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
               subModel.setDateRange(
                 period?.start

@@ -32,6 +32,13 @@ export const buildAreaStackedSeries = (props: {
               [seriesKey]: datum[seriesKey],
               [xKey]: datum[xKey],
               [yKey]: datum[yKey],
+              compare: datum.compare,
+              prev: datum.compare
+                ? {
+                    x: datum.compare[xKey],
+                    y: datum.compare[yKey]
+                  }
+                : null,
               countAdId: datum.countAdId,
               thumbnailUrl: datum.thumbnailUrl
             }
@@ -39,6 +46,8 @@ export const buildAreaStackedSeries = (props: {
         };
       }, {})
   );
+
+  console.log({ series });
 
   const frameTotals = data.reduce<Record<string, number>>(
     (acc, s) => ({

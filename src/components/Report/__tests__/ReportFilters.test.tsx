@@ -144,7 +144,12 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(mockModel.setDateRange).toHaveBeenCalledWith(null, TIME_RANGE_TYPE.LAST_30_DAYS);
+      expect(mockModel.setDateRange).toHaveBeenCalledWith(
+        null,
+        TIME_RANGE_TYPE.LAST_30_DAYS,
+        null,
+        undefined
+      );
     });
   });
 

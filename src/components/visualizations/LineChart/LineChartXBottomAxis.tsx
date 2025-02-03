@@ -7,8 +7,9 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
+import { TimeBucket } from '#/src/types/AdBreakdownModel';
 
-export const LineChartXBottomAxis = (props) => {
+export const LineChartXBottomAxis = React.memo((props) => {
   const {
     top = 0,
     left = 0,
@@ -21,6 +22,7 @@ export const LineChartXBottomAxis = (props) => {
   } = props;
 
   const ticksWidth = xDomain.length * tickWidth;
+
   const isOverflow = width > ticksWidth;
   const widthRatio = Math.ceil(ticksWidth / width);
 
@@ -43,7 +45,7 @@ export const LineChartXBottomAxis = (props) => {
         tickValues={xDomain}
         tickFormat={(v: any, i) => {
           if (v && (isOverflow || i % widthRatio === 0)) {
-            return v && format(v, 'MMM d');
+            return v && format(v, props.timeBucket === TimeBucket.DAILY ? 'EEE, MMM d' : 'MMM d');
           }
 
           return '';
@@ -51,4 +53,4 @@ export const LineChartXBottomAxis = (props) => {
       />
     </svg>
   );
-};
+});

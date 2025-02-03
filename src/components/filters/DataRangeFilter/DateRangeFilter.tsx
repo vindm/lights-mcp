@@ -23,9 +23,16 @@ export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
 
   const labelId = useId();
   const state = useDateRangePickerState({ ...props, value: props.value?.period });
+  const compareState = useDateRangePickerState({ ...props, value: props.compareValue?.period });
+
   const { startFieldProps, endFieldProps, calendarProps } = useDateRangePicker(
     { ...props, value: props.value?.period, 'aria-labelledby': labelId },
     state,
+    ref
+  );
+  const compareDateRangePicker = useDateRangePicker(
+    { ...props, value: props.compareValue?.period, 'aria-labelledby': labelId },
+    compareState,
     ref
   );
 
@@ -48,6 +55,8 @@ export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
           id={labelId}
           start={startFieldProps}
           end={endFieldProps}
+          compareStart={compareDateRangePicker.startFieldProps}
+          compareEnd={compareDateRangePicker.endFieldProps}
           isActive={state.isOpen}
           timeRangeType={props.value?.timeRangeType}
         />

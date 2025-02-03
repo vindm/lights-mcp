@@ -46,7 +46,7 @@ export const SecondaryTD: React.FC<
       isLast={isLast}
       isFirstRow={isFirstRow}
       isLastRow={isLastRow}
-      className={classNames(className, clusterClassNames[cluster])}
+      className={classNames(clusterClassNames[cluster], className)}
       {...rest}
       tip={
         summary &&
@@ -57,6 +57,7 @@ export const SecondaryTD: React.FC<
             value={value}
             breakdown={breakdown}
             avg={summary.avg}
+            compare={summary}
             shouldBeMore={summary.goalDirection === FieldGoalDirection.HIGHER}
           />
         )

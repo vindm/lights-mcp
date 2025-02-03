@@ -1,6 +1,7 @@
 import isEqual from 'lodash.isequal';
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
+import { useDataWithComparison } from '#/src/components/visualizations/useVisualizationData/useDataWithComparison';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -17,10 +18,6 @@ export const useTableData = (props: {
   const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
 
   const config = model.modelData.config;
-  const pageNumber = model.modelData.pagination?.pageNumber || 0;
-
-  const selectedRows = config?.selectedRows;
-  const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
 
   const selectedRowsLimit = Infinity;
   const selectedVisualization = config?.selectedVisualization;
@@ -39,6 +36,10 @@ export const useTableData = (props: {
       keepPreviousData: true
     }
   );
+
+  const selectedRows = config?.selectedRows;
+  const pageNumber = model.modelData.pagination?.pageNumber || 0;
+  const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
 
   // Sets selectedRows when selectedRows is undefined
   useEffect(() => {
