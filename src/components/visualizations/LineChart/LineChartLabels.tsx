@@ -37,7 +37,7 @@ export const LineChartLabels: React.FC<
     const data = s.map((datum) => ({
       x: scales.x(datum as Datum),
       y: scales.y(datum as Datum),
-      compare: datum.compare,
+      previousPeriod: datum.previousPeriod,
       prev: {
         y: scales.y({ ...datum, y: datum.prev?.y || 0 } as Datum)
       }

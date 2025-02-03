@@ -189,7 +189,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
                   }),
                   !compareMetrics[it.propertyName]
                     ? null
-                    : columnHelper.accessor((value) => value.compare?.[it.propertyName], {
+                    : columnHelper.accessor((value) => value.previousPeriod?.[it.propertyName], {
                         id: `${it.propertyName}_prev`,
                         size: Math.max(columnSizes[i] / 4, 130),
                         meta: columnMetas[i],
@@ -205,7 +205,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
                   !compareMetrics[it.propertyName]
                     ? null
                     : columnHelper.accessor(
-                        (value) => value[it.propertyName] - value.compare?.[it.propertyName],
+                        (value) => value[it.propertyName] - value.previousPeriod?.[it.propertyName],
                         {
                           id: `${it.propertyName}_prev_change`,
                           size: Math.max(columnSizes[i] / 4, 130),
@@ -219,13 +219,13 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
                     ? null
                     : columnHelper.accessor(
                         (value) => {
-                          return value.compare?.[it.propertyName] === 0
+                          return value.previousPeriod?.[it.propertyName] === 0
                             ? value[it.propertyName] > 0
                               ? 1
                               : 0
-                            : value.compare?.[it.propertyName]
-                              ? (value[it.propertyName] - value.compare?.[it.propertyName]) /
-                                value.compare?.[it.propertyName]
+                            : value.previousPeriod?.[it.propertyName]
+                              ? (value[it.propertyName] - value.previousPeriod?.[it.propertyName]) /
+                                value.previousPeriod?.[it.propertyName]
                               : null;
                         },
                         {

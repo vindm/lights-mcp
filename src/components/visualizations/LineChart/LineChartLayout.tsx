@@ -210,7 +210,9 @@ export const LineChartLayout = React.memo(
           data: withCompare
             ? [
                 ...data,
-                ...data.map((d) => (d.compare ? { ...d, [yKey]: d.compare[yKey], y: d.prev.y } : d))
+                ...data.map((d) =>
+                  d.previousPeriod ? { ...d, [yKey]: d.previousPeriod[yKey], y: d.prev.y } : d
+                )
               ]
             : data,
           keys: [yKey],

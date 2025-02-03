@@ -43,8 +43,8 @@ export const useXAxis = (props) => {
     [width]
   );
 
-  const dataWithComparison = data?.[0]?.compare
-    ? [...data, ...data.map((d) => ({ ...d, ...d.compare }))]
+  const dataWithComparison = data?.[0]?.previousPeriod
+    ? [...data, ...data.map((d) => ({ ...d, ...d.previousPeriod }))]
     : data;
 
   const finalData = dataWithComparison;

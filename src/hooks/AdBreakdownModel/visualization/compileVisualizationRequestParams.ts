@@ -21,7 +21,8 @@ export const compileVisualizationRequestParams = (
       pageNumber: 0,
       pageSize: DEFAULT_SELECTED_ITEMS_COUNT,
       currentDate,
-      convertToCurrency: config?.convertToCurrency
+      convertToCurrency: config?.convertToCurrency,
+      compareTo: config?.compareTimeRangeType
     }
   };
 };

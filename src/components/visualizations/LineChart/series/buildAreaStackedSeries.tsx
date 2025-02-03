@@ -32,11 +32,11 @@ export const buildAreaStackedSeries = (props: {
               [seriesKey]: datum[seriesKey],
               [xKey]: datum[xKey],
               [yKey]: datum[yKey],
-              compare: datum.compare,
-              prev: datum.compare
+              previousPeriod: datum.previousPeriod,
+              prev: datum.previousPeriod
                 ? {
-                    x: datum.compare[xKey],
-                    y: datum.compare[yKey]
+                    x: datum.previousPeriod[xKey],
+                    y: datum.previousPeriod[yKey]
                   }
                 : null,
               countAdId: datum.countAdId,
