@@ -72,7 +72,8 @@ export const LineChartLayout = React.memo(
       datePeriod
     } = props;
 
-    const { disableScales, adsAccountIds, setDisableToolTip } = useContext(ChartContext);
+    const { disableScales, adsAccountIds, setDisableToolTip, withCompare } =
+      useContext(ChartContext);
     const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const xKey = xAxisColumns?.[0];
@@ -116,7 +117,14 @@ export const LineChartLayout = React.memo(
     const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
     const data: Data[] = showPlaceholder ? normalizedLoadingData : normalizedLoadedData;
 
-    const tickWidth = breakdownAxisOrientation === 'vertical' ? 50 : 70;
+    const tickWidth =
+      breakdownAxisOrientation === 'vertical'
+        ? timeBucket === TimeBucket.DAILY
+          ? 80
+          : 50
+        : timeBucket === TimeBucket.DAILY
+          ? 100
+          : 70;
 
     const {
       ref,
@@ -199,7 +207,12 @@ export const LineChartLayout = React.memo(
     const yScaleBySeries = useMemo<Record<number, any>>(() => {
       return xDomain.reduce<Record<string, number>>((acc, series) => {
         const scale = createYScale({
-          data: data,
+          data: withCompare
+            ? [
+                ...data,
+                ...data.map((d) => (d.compare ? { ...d, [yKey]: d.compare[yKey], y: d.prev.y } : d))
+              ]
+            : data,
           keys: [yKey],
           type: scaleType,
           yMin: offset.top,

@@ -87,7 +87,7 @@ export const BarChartContent = React.memo(
     const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
 
     const barGroups = useBarGroups({
-      data,
+      data: data,
       keys,
       keyGroups: barKeyGroups,
       relative: stacked && yAxesSettings[0]?.relative,
@@ -110,10 +110,12 @@ export const BarChartContent = React.memo(
     const focusedXAxisKey = useDeferredValue(focusedAxes.focusedXAxisKey);
 
     const focusedLeftAxisKeyGroup =
-      focusedXAxisKey && leftAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey));
+      focusedXAxisKey &&
+      leftAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey?.replace('-prev', '')));
 
     const focusedRightAxisKeyGroup =
-      focusedXAxisKey && rightAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey));
+      focusedXAxisKey &&
+      rightAxisConfigs.find((group) => group.keys?.includes(focusedXAxisKey?.replace('-prev', '')));
 
     const leftAxisKeyGroup = focusedLeftAxisKeyGroup || leftAxisConfigs[0];
     const rightAxisKeyGroup = focusedRightAxisKeyGroup || rightAxisConfigs[0];
@@ -153,8 +155,8 @@ export const BarChartContent = React.memo(
       tickValues: leftAxisTickValues,
       tickFormat: leftAxisTickFormat
     } = useAxisScale({
-      key: !showPlaceholder && leftAxisKeyGroup?.keys?.[0],
-      scale: yScale[leftAxisKeyGroup?.keys?.[0]],
+      key: !showPlaceholder && leftAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
+      scale: yScale[leftAxisKeyGroup?.keys?.[0].replace('-prev', '')],
       scaleType: leftAxisKeyGroup?.scale,
       relative: stacked && leftAxisKeyGroup?.relative,
       height
@@ -165,8 +167,8 @@ export const BarChartContent = React.memo(
       tickValues: rightAxisTickValues,
       tickFormat: rightAxisTickFormat
     } = useAxisScale({
-      key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0],
-      scale: yScale[rightAxisKeyGroup?.keys?.[0]],
+      key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
+      scale: yScale[rightAxisKeyGroup?.keys?.[0].replace('-prev', '')],
       scaleType: leftAxisKeyGroup?.scale,
       relative: stacked && leftAxisKeyGroup?.relative,
       height
@@ -203,7 +205,7 @@ export const BarChartContent = React.memo(
               rowColorScale={xColorScale}
               settingsModel={settingsModel}
               width={width}
-              focusedXAxisKey={focusedXAxisKey}
+              focusedXAxisKey={focusedXAxisKey?.replace('-prev', '')}
               showPlaceholder={showPlaceholder}
               isStatic={!openData}
             />
@@ -216,7 +218,7 @@ export const BarChartContent = React.memo(
               rowColorScale={xColorScale}
               settingsModel={settingsModel}
               width={width}
-              focusedXAxisKey={focusedXAxisKey}
+              focusedXAxisKey={focusedXAxisKey?.replace('-prev', '')}
               showPlaceholder={showPlaceholder}
               isStatic={!openData}
             />
@@ -240,7 +242,7 @@ export const BarChartContent = React.memo(
               bottom={margin.bottom}
               cover={xAxisOrientation !== 'vertical'}
               axisKeys={leftAxisKeyGroup?.keys}
-              focusedXAxisKey={focusedXAxisKey}
+              focusedXAxisKey={focusedXAxisKey?.replace('-prev', '')}
               scale={leftAxisScale}
               tickValues={leftAxisTickValues}
               tickFormat={leftAxisTickFormat}
@@ -323,7 +325,7 @@ export const BarChartContent = React.memo(
               cover
               height={height - margin.top + yAxisOffset * 2}
               axisKeys={rightAxisKeyGroup?.keys}
-              focusedXAxisKey={focusedXAxisKey}
+              focusedXAxisKey={focusedXAxisKey?.replace('-prev', '')}
               scale={rightAxisScale}
               tickValues={rightAxisTickValues}
               tickFormat={rightAxisTickFormat}
@@ -343,7 +345,7 @@ export const BarChartContent = React.memo(
               barGroup={tooltipData}
               tooltipLeft={tooltipLeft}
               tooltipTop={tooltipTop}
-              focusedKey={focusedXAxisKey}
+              focusedKey={focusedXAxisKey?.replace('-prev', '')}
               focusedSeriesAxisKey={focusedSeriesAxisKey}
             />
           )}

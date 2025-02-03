@@ -1,3 +1,4 @@
+import { differenceInDays, formatISO, subDays } from 'date-fns';
 import type { Dispatch, SetStateAction } from 'react';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -27,6 +28,7 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createPeriod } from '#/src/utils/date/createPeriod';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';
 import { getVisualizationAxisColumns } from './visualization/columns/getVisualizationAxisColumns';
@@ -91,17 +93,42 @@ export function createModel(
 
     setDateRange(
       period: AdBreakdownSpecsPeriod | null,
-      timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM,
-      timeBucket?: TimeBucket
+      timeRangeType: TIME_RANGE_TYPE | null = TIME_RANGE_TYPE.CUSTOM,
+      timeBucket: TimeBucket | null,
+      compare: {
+        period?: AdBreakdownSpecsPeriod | null;
+        timeRangeType?: TIME_RANGE_TYPE | null;
+      }
     ) {
       setValue((modelData) => {
-        const nextModelData = {
+        const actualPeriod = period || createPeriod(period, timeRangeType);
+        const compareStart = subDays(
+          new Date(actualPeriod?.start),
+          1 + differenceInDays(new Date(actualPeriod?.end), new Date(actualPeriod?.start))
+        );
+        const compareEnd = subDays(new Date(actualPeriod?.start), 1);
+
+        const comparePeriod =
+          !compare || compare?.timeRangeType === TIME_RANGE_TYPE.CUSTOM
+            ? compare?.period || {
+                start: formatISO(compareStart, {
+                  representation: 'date'
+                }),
+                end: formatISO(compareEnd, {
+                  representation: 'date'
+                })
+              }
+            : null;
+
+        const nextModelData: AdBreakdownSpecs = {
           ...modelData,
           pagination: resetPagination(modelData.pagination),
           config: {
             ...modelData.config,
             period,
-            timeRangeType,
+            timeRangeType: timeRangeType || TIME_RANGE_TYPE.CUSTOM,
+            comparePeriod,
+            compareTimeRangeType: compare?.timeRangeType || null,
             selectedRows: undefined
           }
         };
@@ -116,7 +143,7 @@ export function createModel(
 
         const finalTimeBucket = timeBucket || getTimeBucketByRangeType(period, timeRangeType);
 
-        const nextModelValue = setVisualizationColumns(
+        const nextModelDataWithUpdatedColumns = setVisualizationColumns(
           nextModelData,
           [
             {
@@ -128,7 +155,7 @@ export function createModel(
           modelFieldsMap
         );
 
-        return nextModelValue;
+        return nextModelDataWithUpdatedColumns;
       });
     },
 

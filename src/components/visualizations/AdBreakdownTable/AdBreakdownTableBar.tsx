@@ -75,7 +75,9 @@ export const AdBreakdownTableBar = forwardRef<
               (acc, headerGroup) =>
                 acc +
                 headerGroup.headers.reduce(
-                  (acc, header, i) => acc + getHeaderSize(i, headerGroup.headers, width),
+                  (acc, header, i) =>
+                    acc +
+                    (headerGroup.depth === 0 ? getHeaderSize(i, headerGroup.headers, width) : 0),
                   0
                 ),
               0

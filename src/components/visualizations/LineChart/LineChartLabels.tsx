@@ -36,11 +36,15 @@ export const LineChartLabels: React.FC<
   return series.map((s) => {
     const data = s.map((datum) => ({
       x: scales.x(datum as Datum),
-      y: scales.y(datum as Datum)
+      y: scales.y(datum as Datum),
+      compare: datum.compare,
+      prev: {
+        y: scales.y({ ...datum, y: datum.prev?.y || 0 } as Datum)
+      }
     }));
 
     return s.map((datum, index) => {
-      const { x, y } = data[index];
+      const { x, y, prev } = data[index];
       const { y: prevY } = lastLabel || {};
 
       const xFocused = Boolean(xKey && focusedXKey === datum?.[xKey]);
@@ -60,7 +64,7 @@ export const LineChartLabels: React.FC<
         y: y + yOffset
       };
 
-      return (
+      return [
         <React.Fragment key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group`}>
           <Circle x={x} y={y} xFocused={xFocused} yFocused={yFocused} />
           <ChartLabel
@@ -80,8 +84,16 @@ export const LineChartLabels: React.FC<
           >
             {label}
           </ChartLabel>
-        </React.Fragment>
-      );
+        </React.Fragment>,
+
+        prev ? (
+          <React.Fragment
+            key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group-compare`}
+          >
+            <Circle x={x} y={prev?.y} xFocused={xFocused} yFocused={yFocused} />
+          </React.Fragment>
+        ) : null
+      ];
     });
   });
 });

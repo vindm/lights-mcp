@@ -1,6 +1,6 @@
 import { Row } from '@tanstack/react-table';
 import React, { useContext } from 'react';
-import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
+import { classNames } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableSummaryCell } from '#/src/components/visualizations/AdBreakdownTable/summary/TableSummaryCell';
 import { TableCellProps } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
@@ -43,71 +43,79 @@ export const TableBody: React.FC<
     ...rest
   } = props;
 
-  const { id, currency } = useContext(AdBreakdownTableContext);
+  const { id, currency, compareMetrics } = useContext(AdBreakdownTableContext);
 
   return (
     <tbody {...rest} ref={ref}>
       {rows.map((row, rowIndex) => {
         return (
-          <tr key={row.id} className={'flex w-fit border-b border-neutral-200'}>
-            {row.getVisibleCells().map((cell, cellIndex, cells) => {
-              const value = cell.getValue() as string | number;
-              const data = cell.row.original;
+          <React.Fragment key={row.id}>
+            <tr className={'flex w-fit border-b border-neutral-200'}>
+              {row.getVisibleCells().map((cell, cellIndex, cells) => {
+                const data = cell.row.original;
 
-              const content = showPlaceholder
-                ? undefined
-                : formatValueFull(
-                    value,
-                    (cell.column.columnDef.meta as ColumnMeta)?.field?.renderFormat,
-                    currency
-                  );
+                const content = showPlaceholder
+                  ? undefined
+                  : cell.column.columnDef.cell(cell.getContext());
 
-              const cellProps: TableCellProps = {
-                id: cell.column.id,
-                rowId: row.id,
-                tableId: id,
-                width: getCellSize(cellIndex, cells, width),
-                isFirst: cellIndex === 0,
-                isLast: cellIndex === cells.length - 1,
-                isFirstRow: rowIndex === 0,
-                isLastRow: rowIndex === rows.length - 1
-              };
+                const cellProps: TableCellProps = {
+                  id: cell.column.id,
+                  rowId: row.id,
+                  tableId: id,
+                  data,
+                  breakdown,
+                  showPlaceholder,
+                  width: getCellSize(cellIndex, cells, width),
+                  isFirst: cellIndex === 0,
+                  isLast: cellIndex === cells.length - 1,
+                  isFirstRow: rowIndex === 0,
+                  isLastRow: rowIndex === rows.length - 1
+                };
 
-              return cellIndex === 0 ? (
-                <FirstTD
-                  key={cell.id}
-                  {...cellProps}
-                  className={
-                    breakdown && getAxisFocusedKey?.(AxisAssignment.SERIES) === data[breakdown]
-                      ? 'bg-gray-100'
-                      : ''
-                  }
-                  data={data}
-                  breakdown={breakdown}
-                  showPlaceholder={showPlaceholder}
-                  includeThumbnail={includeThumbnail}
-                  openData={openData}
-                  openMedia={openMedia}
-                  excludeData={excludeData}
-                  setAxisFocusedKey={setAxisFocusedKey}
-                >
-                  {content}
-                </FirstTD>
-              ) : (
-                <SecondaryTD
-                  key={cell.id}
-                  {...cellProps}
-                  data={data}
-                  breakdown={breakdown}
-                  showPlaceholder={showPlaceholder}
-                  value={value}
-                  summary={summary?.[cell.column.id]}
-                >
-                  {content}
-                </SecondaryTD>
-              );
-            })}
-          </tr>
+                return cellIndex === 0 ? (
+                  row.depth > 0 ? (
+                    <FirstTD key={cell.id} {...cellProps} labelClassName={'justify-end'}>
+                      {content}
+                    </FirstTD>
+                  ) : (
+                    <FirstTD
+                      key={cell.id}
+                      {...cellProps}
+                      className={
+                        breakdown && getAxisFocusedKey?.(AxisAssignment.SERIES) === data[breakdown]
+                          ? 'bg-gray-100'
+                          : ''
+                      }
+                      includeThumbnail={includeThumbnail}
+                      openData={openData}
+                      openMedia={openMedia}
+                      excludeData={excludeData}
+                      setAxisFocusedKey={setAxisFocusedKey}
+                      canExpand={row.getCanExpand()}
+                      getToggleExpandedHandler={row.getToggleExpandedHandler}
+                      isExpanded={row.getIsExpanded()}
+                    >
+                      {content}
+                    </FirstTD>
+                  )
+                ) : (
+                  <SecondaryTD
+                    key={cell.id}
+                    {...cellProps}
+                    value={cell.getValue()}
+                    summary={summary?.[cell.column.id.replace('_current', '')]}
+                    className={classNames({
+                      'border-r border-r-neutral-100':
+                        cell.column.id.endsWith('_prev_change_rate') ||
+                        compareMetrics[cells[cellIndex + 1]?.column.id.replace('_current', '')]
+                    })}
+                  >
+                    {content}
+                  </SecondaryTD>
+                );
+              })}
+            </tr>
+          </React.Fragment>
         );
       })}
       {summary ? (
@@ -117,13 +125,13 @@ export const TableBody: React.FC<
               <TableSummaryCell
                 key={`${cell.id}-summary`}
                 tableId={id}
-                id={cell.column.id}
+                id={cell.column.id.replace('_current', '')}
                 renderFormat={(cell.column.columnDef.meta as ColumnMeta)?.field?.renderFormat}
                 width={getCellSize(cellIndex, cells, width)}
                 isFirst={cellIndex === 0}
                 isLast={cellIndex === cells.length - 1}
                 isLastRow={true}
-                summary={summary?.[cell.column.id]}
+                summary={summary?.[cell.column.id.replace('_current', '')]}
                 currency={currency}
               />
             );

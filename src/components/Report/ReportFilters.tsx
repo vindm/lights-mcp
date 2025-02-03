@@ -41,6 +41,7 @@ export const ReportFilters: React.FC<{
   const {
     state,
     dateRange,
+    compareDateRange,
     handleAdAccountChange,
     handleDateRangeChange,
     handleBreakdownChange,
@@ -80,6 +81,7 @@ export const ReportFilters: React.FC<{
           size={'sm'}
           value={dateRange}
           onChange={handleDateRangeChange}
+          compareValue={compareDateRange}
         />
       </Skeleton>
 
@@ -161,6 +163,20 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
     [config.period, config.timeRangeType]
   );
 
+  const compareDateRange = useMemo(
+    () => ({
+      period:
+        config.comparePeriod || config.compareTimeRangeType
+          ? createPeriod(
+              config.comparePeriod as AdBreakdownSpecsPeriod,
+              config.compareTimeRangeType
+            )
+          : null,
+      timeRangeType: config.compareTimeRangeType
+    }),
+    [config.comparePeriod, config.compareTimeRangeType]
+  );
+
   const handleAdAccountChange = useCallback(
     (adsAccountIds: Selection) => {
       model.setAdsAccountId(Array.from(adsAccountIds) as string[]);
@@ -169,10 +185,19 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleDateRangeChange = useCallback(
-    (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) => {
+    (
+      period: any,
+      timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM,
+      compare?: {
+        period?: AdBreakdownSpecsPeriod | null;
+        timeRangeType?: TIME_RANGE_TYPE | null;
+      }
+    ) => {
       model.setDateRange(
         period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
-        timeRangeType
+        timeRangeType,
+        null,
+        compare
       );
     },
     [model.setDateRange]
@@ -250,6 +275,7 @@ const useReportFilters = (props: { model: AdBreakdownModel }) => {
   return {
     state,
     dateRange,
+    compareDateRange,
     handleAdAccountChange,
     handleDateRangeChange,
     handleBreakdownChange,

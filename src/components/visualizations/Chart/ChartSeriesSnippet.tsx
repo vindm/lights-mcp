@@ -7,7 +7,6 @@ import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdo
 import { ReportItemDropdown } from '#/src/components/Report/ReportItemDropdown';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
-import { LineChartItemDropdown } from '#/src/components/visualizations/LineChart/LineChartItemDropdown';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
@@ -92,10 +91,14 @@ export const ChartSeriesSnippet = React.memo(
         />
         {actions?.length ? (
           <ReportItemDropdown
+            hidden
             items={actions}
             open={isActionsOpen}
             onOpenChange={setIsActionsOpen}
-            buttonClassName={focused ? 'opacity-100' : ''}
+            buttonClassName={classNames(
+              'my-0 group-hover:-mx-0.5 group-hover:my-0',
+              focused ? 'opacity-50 w-6 mx-0.5 px-1' : ''
+            )}
           />
         ) : null}
       </div>

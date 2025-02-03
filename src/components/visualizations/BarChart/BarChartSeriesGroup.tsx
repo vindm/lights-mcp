@@ -44,7 +44,8 @@ export const BarChartSeriesGroup: React.FC<
     useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const getStackLabel = useCallback(
-    (stack: BarStack) => getFieldLabel(stack.key, stack.value, modelFieldsMap, currency),
+    (stack: BarStack) =>
+      getFieldLabel(stack.key.replace('-prev', ''), stack.value, modelFieldsMap, currency),
     [currency, modelFieldsMap]
   );
 
@@ -93,9 +94,13 @@ export const BarChartSeriesGroup: React.FC<
               bars={stack.bars}
               x={stack.x}
               y={stack.y}
+              stackKey={stack.key}
+              dashed={stack.dashed}
               offset={Math.max(0.5, stack.width / 10)}
               loading={showPlaceholder}
               selected={selected}
+              hasSelected={hasSelected}
+              focused={stack.bars.some((bar) => focusedXAxisKey === bar.key)}
             />
           ))}
         </AnimatePresence>

@@ -1,10 +1,8 @@
-import React, { useContext } from 'react';
-import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import React from 'react';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
-import { MetricLabel } from '#/src/components/metrics/MetricsList';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { ChangeLabel, MetricLabel } from '#/src/components/metrics/MetricsList';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale } from '#/src/components/visualizations/utils';
 
@@ -17,6 +15,7 @@ export type ChartTooltipProps = TooltipProps & {
   children: React.ReactNode;
   colorScale: ColorScale;
   colorOpacity?: number;
+  contentClassName?: string;
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
@@ -31,6 +30,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
     colorScale,
     colorOpacity,
     data,
+    contentClassName,
     ...rest
   } = props;
 
@@ -43,7 +43,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
       {...rest}
     >
       {isOpen ? (
-        <div className={'flex flex-col gap-y-2 w-[250px]'}>
+        <div className={classNames('flex flex-col gap-y-2 w-[300px]', contentClassName)}>
           <ChartSeriesSnippet
             className={classNames(
               'bg-gray-100 border-b border-gray-100 -m-3 mb-0 rounded-t',
@@ -75,20 +75,12 @@ export const SummaryItemDiff = (props) => {
       )}
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
-      <span className={'ml-3 truncate font-medium'}>
-        <span
-          className={
-            value === 0
-              ? ''
-              : (shouldBePositive ? value > 0 : value < 0)
-                ? 'text-green-600'
-                : 'text-red-600'
-          }
-        >
-          {value > 0 ? '+' : ''}
-          {formatValueShort(value, format)}
-        </span>
-      </span>
+      <ChangeLabel
+        diff={value}
+        format={format}
+        className={'ml-3 truncate font-medium'}
+        shouldBePositive={shouldBePositive}
+      />
     </div>
   );
 };
@@ -103,7 +95,9 @@ export const SummaryItem = (props) => {
       }
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
-      <span className={'ml-3 truncate font-medium'}>{formatValueShort(value, format)}</span>
+      <span className={'ml-3 truncate font-medium'}>
+        {value === 0 ? 0 : formatValueShort(value, format)}
+      </span>
     </div>
   );
 };

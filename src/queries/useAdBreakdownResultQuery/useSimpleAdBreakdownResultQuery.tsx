@@ -29,10 +29,7 @@ export function useSimpleAdBreakdownResultQuery(
     refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
   }
-): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> & {
-  isWaiting: boolean;
-  isNew: boolean;
-} {
+): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> {
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
     () => compileRequestParams(modelData, selectedChart),
     [modelData, selectedChart]

@@ -8,6 +8,7 @@ import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 export type InitModelContext = {
+  withCompare?: boolean;
   workspace: Workspace;
   modelFieldsMap?: ModelFieldsMap;
   adsAccounts?: AdsAccount[];

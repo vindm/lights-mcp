@@ -11,7 +11,6 @@ import {
 import { FirstTDDropdown } from '#/src/components/visualizations/AdBreakdownTable/td/FirstTDDropdown';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
-import { GallerySnippetDropdown } from '#/src/components/visualizations/GalleryChart/GallerySnippetDropdown';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
@@ -44,6 +43,7 @@ export const FirstTD: React.FC<
     openMedia,
     openData,
     excludeData,
+    labelClassName,
     ...rest
   } = props;
 
@@ -106,7 +106,8 @@ export const FirstTD: React.FC<
             className={classNames(
               'truncate flex-1 flex items-center mr-3 py-3',
               includeThumbnail ? '' : 'ml-3',
-              openData ? 'cursor-pointer' : ''
+              openData ? 'cursor-pointer' : '',
+              labelClassName
             )}
             onClick={openData ? () => openData(data) : undefined}
           >

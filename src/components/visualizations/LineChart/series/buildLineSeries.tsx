@@ -47,8 +47,15 @@ export const buildLineSeries = (props: {
         index,
         x: d[xKey],
         y: d[yKey],
+        prev: d.compare
+          ? {
+              x: d.compare[xKey],
+              y: d.compare[yKey]
+            }
+          : null,
         summary: buildSummary({
           datum: d as Datum,
+          compare: d.compare?.[yKey],
           frameTotal: frameTotals[d[xKey]],
           groupTotal: groupTotals[d[seriesKey]],
           prevY: values[index - 1]?.[yKey],

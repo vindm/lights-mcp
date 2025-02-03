@@ -4,6 +4,7 @@ import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
 
+import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
@@ -74,7 +75,8 @@ export const GalleryChart = (
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = getMeasurementOptions(modelFields);
-  const selectedVisualization = model.modelData.config.selectedVisualization;
+  const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
+    model.modelData.config;
 
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
@@ -108,76 +110,90 @@ export const GalleryChart = (
     settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.galleryCardsOrientation;
 
   return (
-    <ChartLayout
+    <ChartContextProvider
       id={id}
-      width={width}
-      height={height}
-      style={
-        data?.length
-          ? { height: disableScales || isWidget ? height : 'auto', minHeight: height }
-          : undefined
-      }
-      setChartType={model.setChartType}
-      selectedChartType={ChartType.GALLERY}
-      isLoading={Boolean(isLoading)}
-      isProcessing={isProcessing}
-      isError={isError}
-      isEmpty={isEmpty}
-      isEmptyFiltered={isEmptyFiltered}
-      noColumns={selectedColumns?.length === 0}
-      noRows={selectedRows?.length === 0}
       adsAccountIds={adsAccountIds}
-      isDataEmpty={isDataEmpty}
-      isDataError={isDataError}
-      isDataLoading={isDataLoading}
-      isDataSyncCompleted={isDataSyncCompleted}
-      dataSyncPercentage={dataSyncPercentage}
-      settingsModel={settingsModel}
-      settingsComponent={GalleryChartSettings}
-      chartOptions={
-        <MeasurementsSelect
-          selectedColumns={selectedColumns}
-          setSelectedColumns={setSelectedColumns}
-          options={measurementOptions}
-        />
-      }
+      selectedChartType={selectedVisualization}
       disableScales={disableScales}
-      disableUI={disableUI}
-      isStatic={isStatic}
       isWidget={isWidget}
+      isStatic={isStatic}
+      size={size}
       currency={data?.[0]?.currency}
+      period={period}
+      timeRangeType={timeRangeType}
+      comparePeriod={comparePeriod}
+      compareTimeRangeType={compareTimeRangeType}
     >
-      <GalleryLayout
-        className={'chart-content'}
-        data-testid='chart-gallery-chart'
+      <ChartLayout
+        id={id}
+        width={width}
+        height={height}
+        style={
+          data?.length
+            ? { height: disableScales || isWidget ? height : 'auto', minHeight: height }
+            : undefined
+        }
+        setChartType={model.setChartType}
+        selectedChartType={ChartType.GALLERY}
+        isLoading={Boolean(isLoading)}
+        isProcessing={isProcessing}
+        isError={isError}
+        isEmpty={isEmpty}
+        isEmptyFiltered={isEmptyFiltered}
+        noColumns={selectedColumns?.length === 0}
+        noRows={selectedRows?.length === 0}
+        adsAccountIds={adsAccountIds}
+        isDataEmpty={isDataEmpty}
+        isDataError={isDataError}
+        isDataLoading={isDataLoading}
+        isDataSyncCompleted={isDataSyncCompleted}
+        dataSyncPercentage={dataSyncPercentage}
+        settingsModel={settingsModel}
+        settingsComponent={GalleryChartSettings}
+        chartOptions={
+          <MeasurementsSelect
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+            options={measurementOptions}
+          />
+        }
         disableScales={disableScales}
-        itemsPerRow={itemsPerRow}
+        disableUI={disableUI}
+        isStatic={isStatic}
+        isWidget={isWidget}
       >
-        {xKey &&
-          data?.map((item, i) =>
-            item[xKey] ? (
-              <GallerySnippet
-                key={`${item[xKey]}_${i}`}
-                item={item}
-                keys={keys}
-                xKey={xKey}
-                parentHeight={height}
-                size={size}
-                selectedColumns={selectedColumns}
-                adsAccounts={model.adsAccounts}
-                adsAccountIds={adsAccountIds}
-                includeThumbnail={includeThumbnail}
-                showPlaceholder={showPlaceholder}
-                colorScale={columnColorScale}
-                openMedia={openMedia}
-                openData={openData}
-                galleryCardsOrientation={galleryCardsOrientation}
-                onExclude={onExclude}
-              />
-            ) : null
-          )}
-      </GalleryLayout>
-    </ChartLayout>
+        <GalleryLayout
+          className={'chart-content'}
+          data-testid='chart-gallery-chart'
+          disableScales={disableScales}
+          itemsPerRow={itemsPerRow}
+        >
+          {xKey &&
+            data?.map((item, i) =>
+              item[xKey] ? (
+                <GallerySnippet
+                  key={`${item[xKey]}_${i}`}
+                  item={item}
+                  keys={keys}
+                  xKey={xKey}
+                  parentHeight={height}
+                  size={size}
+                  selectedColumns={selectedColumns}
+                  adsAccounts={model.adsAccounts}
+                  adsAccountIds={adsAccountIds}
+                  includeThumbnail={includeThumbnail}
+                  showPlaceholder={showPlaceholder}
+                  colorScale={columnColorScale}
+                  openMedia={openMedia}
+                  openData={openData}
+                  galleryCardsOrientation={galleryCardsOrientation}
+                  onExclude={onExclude}
+                />
+              ) : null
+            )}
+        </GalleryLayout>
+      </ChartLayout>
+    </ChartContextProvider>
   );
 };
 

@@ -12,6 +12,7 @@ import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
   getCoreRowModel,
+  getExpandedRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable
@@ -79,7 +80,12 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+
+    // getSubRows: (row) => row.subRows,
+    // getRowCanExpand: (row) => true, // Add your logic to determine if a row can be expanded. True means all rows include expanded data
+
     pageCount: paginationMeta?.maxPage,
     rowCount: paginationMeta?.count,
     state: {
@@ -90,6 +96,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
       },
       columnOrder
     },
+    enableSorting: true,
     manualSorting: true,
     manualPagination: true,
     onSortingChange: onSortChange,

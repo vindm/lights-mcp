@@ -46,22 +46,27 @@ export const buildBarSeries = (props: {
       const x: number = (x0Scale(datum[breakdownKey] || 0) || 0) + (x1Scale(keyGroup[0] || 0) || 0);
 
       let lastPos = 0;
-      const bars: Bar[] = keyGroup.map<Bar>((key, keyIndex) => {
-        const y = lastPos;
+      const bars: Bar[] = keyGroup
+        .map<Bar>((key, keyIndex) => {
+          const y = lastPos;
 
-        lastPos += series[key].size;
+          lastPos += series[key].size;
 
-        return {
-          key,
-          x,
-          y,
-          index: keyIndex,
-          width,
-          height: series[key].size,
-          value: datum[key] || 0,
-          color: colorScale(key)
-        };
-      });
+          return [
+            {
+              key,
+              x,
+              y,
+              index: keyIndex,
+              width,
+              height: series[key].size,
+              value: datum[key] || 0,
+              color: colorScale(key.replace('-prev', ''))
+            }
+          ];
+        })
+        .flat()
+        .filter(Boolean);
 
       const stackHeight: number = bars.reduce((acc, bar) => acc + bar.height, 0);
 
@@ -74,6 +79,7 @@ export const buildBarSeries = (props: {
         height: stackHeight,
         xKey: datum[breakdownKey],
         value: totalValue,
+        dashed: keyGroup[0].includes('-prev'),
         bars
       };
 

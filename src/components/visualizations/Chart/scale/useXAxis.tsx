@@ -11,7 +11,7 @@ export const useXAxis = (props) => {
   const {
     xKey,
     data,
-    barKeyGroups,
+    count,
     width,
     withLeftYAxis,
     withRightYAxis,
@@ -43,16 +43,22 @@ export const useXAxis = (props) => {
     [width]
   );
 
-  const xMax = calculateDynamicWidth(data?.length, barKeyGroups.length, bodyWidth);
+  const dataWithComparison = data?.[0]?.compare
+    ? [...data, ...data.map((d) => ({ ...d, ...d.compare }))]
+    : data;
+
+  const finalData = dataWithComparison;
+
+  const xMax = calculateDynamicWidth(finalData?.length, count, bodyWidth);
 
   const xScale = useMemo(
     () =>
       scaleBand<string>({
-        domain: (data || []).map((d) => (xKey && d[xKey]) || 'None'),
-        paddingOuter: withoutOuterPadding ? 0 : paddingScale(data.length * barKeyGroups.length),
+        domain: Array.from(new Set((finalData || []).map((d) => (xKey && d[xKey]) || 'None'))),
+        paddingOuter: withoutOuterPadding ? 0 : paddingScale(finalData.length * count),
         range: [0, xMax]
       }),
-    [data, xKey, xMax, barKeyGroups.length, paddingScale, withoutOuterPadding]
+    [finalData, xKey, xMax, count, paddingScale, withoutOuterPadding]
   );
 
   const xBandwidth = xScale.bandwidth();
@@ -68,8 +74,8 @@ export const useXAxis = (props) => {
       withBottomAxis ? VERTICAL_TEXT_WIDTH - xScale(firstKey) - xBandwidth / 2 - marginLeft : 0
     );
     const xMax = calculateDynamicWidth(
-      data?.length,
-      barKeyGroups.length,
+      finalData?.length,
+      count,
       width - Math.max(marginLeft, xMin) - marginRight
     );
 
@@ -78,7 +84,7 @@ export const useXAxis = (props) => {
     newXScale.range([xMin, xMax]);
 
     return newXScale;
-  }, [isVertical, xScale, firstKey, data, barKeyGroups.length, marginLeft, marginRight, width]);
+  }, [isVertical, xScale, firstKey, finalData, count, marginLeft, marginRight, width]);
 
   const [finalXMin, finalXMax] = finalXScale.range();
   const finalXBandwidth = finalXScale.bandwidth();

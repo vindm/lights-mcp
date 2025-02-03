@@ -1,20 +1,26 @@
 'use client';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import type { ModelField } from '#/packages/model-field/types/ModelField';
+import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
+import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
+import { firstLetterUp } from '#/packages/ui';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
+import { CellChangeLabel } from '#/src/components/visualizations/AdBreakdownTable/CellChangeLabel';
+import { useTableFieldsWitCompare } from '#/src/components/visualizations/AdBreakdownTable/useTableFieldsWitCompare';
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { getDateRangeLabel } from '#/src/utils/date/getDateRangeLabel';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import { useTableSummary } from './useTableSummary';
@@ -78,7 +84,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const setModelColumns = model.setColumns;
 
-  const dataFields = useMemo<ModelField[]>(() => {
+  const allFields = useMemo<ModelField[]>(() => {
     const fields: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
       .filter(
         (column) =>
@@ -98,7 +104,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const columnMetas = useMemo(
     () =>
-      dataFields.map(
+      allFields.map(
         (it: ModelField) =>
           ({
             label: it.name,
@@ -106,24 +112,134 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
             tip: getMetricCardDataFromField(it)
           }) as ColumnMeta
       ),
-    [dataFields]
+    [allFields]
   );
+
+  const [compareMetrics, setCompareMetrics] = useState({});
+  const withCompare = modelData.config.comparePeriod || modelData.config.compareTimeRangeType;
+
   const columnSizes = useMemo(
-    () => dataFields.map((it: ModelField, i) => getFieldDefaultColumnSize(i, dataFields, width)),
-    [dataFields]
+    () => allFields.map((it: ModelField, i) => getFieldDefaultColumnSize(i, allFields, width)),
+    [allFields, width]
   );
 
   const columns = useMemo(
     () =>
-      dataFields.map((it: ModelField, i: number) =>
-        columnHelper.accessor(it.propertyName, {
-          size: columnSizes[i],
-          meta: columnMetas[i],
-          header: it.name,
-          cell: (value) => formatValueFull(value.getValue(), it.renderFormat, currency)
-        })
+      allFields.map((it: ModelField, i: number) =>
+        i === 0 || !withCompare || NOT_MEASURABLE_MODEL_FIELDS.includes(it.propertyName)
+          ? columnHelper.accessor(it.propertyName, {
+              size: columnSizes[i],
+              meta: columnMetas[i],
+              header: getGroupingLabel(it)?.split(' ').map(firstLetterUp).join(' '),
+              cell: (value) => formatValueFull(value.getValue(), it.renderFormat, currency)
+            })
+          : !compareMetrics[it.propertyName] && !Object.values(compareMetrics).includes(true)
+            ? columnHelper.accessor((value) => value[it.propertyName], {
+                id: it.propertyName,
+                size: columnSizes[i],
+                meta: columnMetas[i],
+                header: getGroupingLabel(it)?.split(' ').map(firstLetterUp).join(' '),
+                cell: (info) => (
+                  <div className={'flex items-center gap-2 truncate max-w-full'}>
+                    <div className={'truncate'}>
+                      {formatValueFull(info.getValue(), it.renderFormat, currency)}
+                    </div>
+
+                    <CellChangeLabel
+                      field={it}
+                      datum={info.row.original}
+                      onClick={() =>
+                        setCompareMetrics((prev) => ({ ...prev, [it.propertyName]: true }))
+                      }
+                    />
+                  </div>
+                )
+              })
+            : columnHelper.group({
+                id: it.propertyName,
+                header: it.name,
+                meta: columnMetas[i],
+                columns: [
+                  columnHelper.accessor((value) => value[it.propertyName], {
+                    id: `${it.propertyName}_current`,
+                    size: Math.max(columnSizes[i] / 4, 130),
+                    meta: columnMetas[i],
+                    header:
+                      getDateRangeLabel(
+                        modelData.config.period,
+                        modelData.config.timeRangeType,
+                        {}
+                      ) || '',
+                    cell: (info) => {
+                      return (
+                        <div className={'inline-flex items-center gap-2 truncate max-w-full'}>
+                          <div>{formatValueFull(info.getValue(), it.renderFormat, currency)}</div>
+                          {!compareMetrics[it.propertyName] ? (
+                            <CellChangeLabel
+                              field={it}
+                              datum={info.row.original}
+                              onClick={() =>
+                                setCompareMetrics((prev) => ({ ...prev, [it.propertyName]: true }))
+                              }
+                            />
+                          ) : null}
+                        </div>
+                      );
+                    }
+                  }),
+                  !compareMetrics[it.propertyName]
+                    ? null
+                    : columnHelper.accessor((value) => value.compare?.[it.propertyName], {
+                        id: `${it.propertyName}_prev`,
+                        size: Math.max(columnSizes[i] / 4, 130),
+                        meta: columnMetas[i],
+                        header:
+                          getDateRangeLabel(
+                            modelData.config.comparePeriod,
+                            modelData.config.compareTimeRangeType,
+                            {}
+                          ) || '',
+                        cell: (value) =>
+                          formatValueFull(value.getValue(), it.renderFormat, currency)
+                      }),
+                  !compareMetrics[it.propertyName]
+                    ? null
+                    : columnHelper.accessor(
+                        (value) => value[it.propertyName] - value.compare?.[it.propertyName],
+                        {
+                          id: `${it.propertyName}_prev_change`,
+                          size: Math.max(columnSizes[i] / 4, 130),
+                          meta: columnMetas[i],
+                          header: 'Change',
+                          cell: (value) =>
+                            formatValueFull(value.getValue(), it.renderFormat, currency)
+                        }
+                      ),
+                  !compareMetrics[it.propertyName]
+                    ? null
+                    : columnHelper.accessor(
+                        (value) => {
+                          return value.compare?.[it.propertyName] === 0
+                            ? value[it.propertyName] > 0
+                              ? 1
+                              : 0
+                            : value.compare?.[it.propertyName]
+                              ? (value[it.propertyName] - value.compare?.[it.propertyName]) /
+                                value.compare?.[it.propertyName]
+                              : null;
+                        },
+                        {
+                          id: `${it.propertyName}_prev_change_rate`,
+                          size: Math.max(columnSizes[i] / 4, 130),
+                          meta: { ...columnMetas[i], renderFormat: FieldRenderFormat.PERCENTAGE },
+                          header: 'Change (%)',
+                          cell: (info) => <CellChangeLabel field={it} datum={info.row.original} />
+                        }
+                      )
+                ].filter(Boolean)
+              })
       ),
-    [dataFields, columnSizes, columnMetas, currency]
+    [allFields, columnSizes, columnMetas, currency, modelData.config, compareMetrics]
   );
 
   const isImporting = !isLoading && !isError && !data?.completed;
@@ -132,8 +248,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
   const placeholderData = useMemo(
-    () => getPlaceholderData(dataFields, countAdId),
-    [dataFields, countAdId]
+    () => getPlaceholderData(allFields, countAdId),
+    [allFields, countAdId]
   );
 
   const { sortConfig, handleSortChange } = useTableSort({ model });
@@ -145,17 +261,16 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const summary = useTableSummary({
     model,
-    enabled: Boolean(data?.result?.length && !model.isProcessing),
-    dataFields: dataFields,
+    enabled: Boolean(!withCompare && data?.result?.length && !model.isProcessing),
+    dataFields: allFields,
     queryResult: data?.result,
     isPublic: disabled
   });
 
-  if (!isLoading && !data?.result) {
-    return null;
-  }
-
-  const finalData = showPlaceholder ? placeholderData : data?.result;
+  const finalData = useMemo(
+    () => (showPlaceholder ? placeholderData : data?.result),
+    [data?.result, placeholderData]
+  );
 
   const excludeData = (key, value) => {
     model.setFilters([
@@ -173,13 +288,20 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     ]);
   };
 
+  if (!isLoading && !data?.result) {
+    return null;
+  }
+
   return (
     <AdBreakdownTableContext.Provider
       value={{
         tableId: id,
         id: model.id,
         adsAccountIds,
-        currency
+        currency,
+        withCompare,
+        compareMetrics,
+        setCompareMetrics
       }}
     >
       <Table

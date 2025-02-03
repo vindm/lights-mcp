@@ -27,11 +27,10 @@ export const LineChartTooltip = (props) => {
     timeBucket,
     colorScale,
     xColorScale,
-    includeThumbnail,
-    datePeriod
+    includeThumbnail
   } = props;
 
-  const { adsAccountIds, currency } = useContext(ChartContext);
+  const { adsAccountIds, currency, dateRange, compareDateRange } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const nextData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index + 1];
@@ -41,33 +40,53 @@ export const LineChartTooltip = (props) => {
     (timeBucket !== TimeBucket.DAILY && nextData?.[xKey] !== tooltipData?.[xKey]
       ? formatDateRange(
           new Date(tooltipData?.[xKey]),
-          new Date(nextData?.[xKey] || datePeriod.end),
+          new Date(nextData?.[xKey] || dateRange.period.end),
           {
-            month: 'long',
+            month: 'short',
             day: 'numeric'
           }
         )
       : format(tooltipData?.[xKey], 'EEE MMM dd, yyyy'));
 
-  const items = useMemo(
-    () =>
-      tooltipData
-        ? [
-            {
-              key: yKey,
-              value: tooltipData[yKey],
-              children: (
-                <Summary
-                  field={modelFieldsMap?.get(yKey)}
-                  summary={tooltipData.summary}
-                  timeBucket={timeBucket}
-                />
-              )
-            }
-          ]
-        : [],
-    [tooltipData, modelFieldsMap, yKey, timeBucket]
-  );
+  const compareDateLabel =
+    compareDateRange?.period &&
+    tooltipData?.[xKey] &&
+    tooltipData?.compare?.[xKey] &&
+    (timeBucket !== TimeBucket.DAILY && nextData?.compare?.[xKey] !== tooltipData?.compare?.[xKey]
+      ? formatDateRange(
+          new Date(tooltipData?.compare?.[xKey]),
+          new Date(nextData?.compare?.[xKey] || compareDateRange.period.end),
+          {
+            month: 'short',
+            day: 'numeric'
+          }
+        )
+      : format(tooltipData?.compare?.[xKey], 'EEE MMM dd, yyyy'));
+
+  const items = useMemo(() => {
+    const prevValue = tooltipData?.compare?.[yKey];
+    const positive = !yKey.startsWith('cost')
+      ? tooltipData?.[yKey] > prevValue
+      : tooltipData?.[yKey] < prevValue;
+
+    return tooltipData
+      ? [
+          {
+            key: yKey,
+            value: tooltipData[yKey],
+            compareValue: prevValue,
+            positive: positive,
+            children: compareDateRange ? null : (
+              <Summary
+                field={modelFieldsMap?.get(yKey)}
+                summary={tooltipData.summary}
+                timeBucket={timeBucket}
+              />
+            )
+          }
+        ]
+      : [];
+  }, [tooltipData, modelFieldsMap, yKey, timeBucket]);
 
   return (
     <ChartTooltip
@@ -90,7 +109,13 @@ export const LineChartTooltip = (props) => {
       <div className={'pt-1'}>
         <div className={'flex items-center gap-x-1.5'}>
           <CalendarIcon className={'w-3 h-3 -ml-0.5 text-gray-500'} />
-          <span className={'text-gray-500 text-xs'}>{dateLabel}</span>
+          <span>
+            <span className={'text-gray-500 text-xs'}>{dateLabel}</span>
+            {compareDateLabel ? <span className={'text-gray-500 text-xs'}> vs. </span> : null}
+            {compareDateLabel ? (
+              <span className={'text-gray-500 text-xs'}>{compareDateLabel}</span>
+            ) : null}
+          </span>
         </div>
 
         <MetricsList
@@ -116,6 +141,14 @@ const Summary: React.FC<{
 
   return (
     <div className={'pl-4 space-y-1 mt-1'}>
+      {typeof summary?.[SummaryField.FROM_COMPARE] === 'number' ? (
+        <SummaryItemDiff
+          label={`Change`}
+          value={summary[SummaryField.FROM_COMPARE]}
+          format={FieldRenderFormat.PERCENTAGE}
+          shouldBePositive={!field?.name.startsWith('cost')}
+        />
+      ) : null}
       {typeof summary?.[SummaryField.FROM_PREV_FRAME] === 'number' ? (
         <SummaryItemDiff
           label={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}

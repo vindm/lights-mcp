@@ -18,19 +18,33 @@ export const getFieldDefaultColumnSize = (
 ) => {
   return index === 0
     ? Math.max(
-        (COL_SIZES[fields[index].propertyName] || 350) + checkboxSize,
-        parentWidth -
-          2 -
-          fields
-            .slice(1)
-            .reduce(
-              (acc, f) => acc + (COL_SIZES[f.propertyName] || defaultCellSize) + checkboxSize,
-              0
-            )
+        COL_SIZES[fields[index].propertyName] || 350,
+        Math.min(
+          parentWidth -
+            2 -
+            fields
+              .slice(1)
+              .reduce(
+                (acc, f) =>
+                  acc +
+                  Math.max(
+                    (COL_SIZES[f.propertyName] || defaultCellSize) +
+                      (f.propertyName.includes('_prev') ? 0 : checkboxSize),
+                    (parentWidth -
+                      parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)) /
+                      (fields.length - 1)
+                  ),
+                0
+              )
+        ),
+        parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)
       )
-    : COL_SIZES[fields[index].propertyName]
-      ? COL_SIZES[fields[index].propertyName] + checkboxSize
-      : 150;
+    : Math.max(
+        (COL_SIZES[fields[index].propertyName] || defaultCellSize) +
+          (fields[index].propertyName.includes('_prev') ? 0 : checkboxSize),
+        (parentWidth - parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)) /
+          (fields.length - 1)
+      );
 };
 
 const normalizeSize = (size: number): number =>
@@ -85,36 +99,7 @@ export const COL_SIZES = {
   campaignName: 200,
   videoAsset: 350,
   body: 350,
-  title: 350,
-  clicks: 84,
-  comments: 92,
-  cpc: 54,
-  cpl: 61,
-  cpm: 56,
-  cppe: 60,
-  cpplead: 69,
-  cppurchase: 69,
-  ctr: 54,
-  impressions: 98,
-  landingPageViews: 143,
-  leadValue: 92,
-  leads: 64,
-  linkClicks: 89,
-  postEngagements: 137,
-  postReactions: 110,
-  purchaseValue: 117,
-  purchases: 89,
-  reach: 91,
-  roas: 127,
-  spend: 115,
-  video15sWatched: 136,
-  video30sWatched: 139,
-  videoP100Watched: 149,
-  videoP25Watched: 141,
-  videoP50Watched: 142,
-  videoP75Watched: 141,
-  videoP95Watched: 141,
-  videoViews: 97
+  title: 350
 } as Record<string, number>;
 
 export const CELL_PLACEHOLDER = 'LOADING';

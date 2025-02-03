@@ -18,7 +18,7 @@ export interface TableProps {
   columns: any[];
   modelColumns: AdBreakdownSpecs['columns'];
   pagination: AdBreakdownSpecs['pagination'];
-  breakdown: AdBreakdownSpecs['config']['breakdown'];
+  breakdowns: AdBreakdownSpecs['config']['breakdowns'];
   selectedVisualization: AdBreakdownSpecs['config']['selectedVisualization'];
   paginationMeta?: PaginationMeta;
   onPaginationChange: OnChangeFn<TablePaginationState>;

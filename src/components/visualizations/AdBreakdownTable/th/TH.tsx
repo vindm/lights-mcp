@@ -1,8 +1,10 @@
 import { Header, SortDirection } from '@tanstack/react-table';
 import React from 'react';
+import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
 import { classNames } from '#/packages/ui';
-import { ColResizer } from '#/src/components/visualizations/AdBreakdownTable/ColResizer';
-import { ColSorter } from '#/src/components/visualizations/AdBreakdownTable/ColSorter';
+import { ColExpander } from '#/src/components/visualizations/AdBreakdownTable/th/ColExpander';
+import { ColResizer } from '#/src/components/visualizations/AdBreakdownTable/th/ColResizer';
+import { ColSorter } from '#/src/components/visualizations/AdBreakdownTable/th/ColSorter';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
@@ -13,6 +15,7 @@ export type THProps = React.ComponentProps<'th'> &
     canSort: boolean;
     isSorted: false | SortDirection;
     isLast: boolean;
+    isLastRow: boolean;
     width: number;
   };
 
@@ -21,12 +24,15 @@ export const TH: React.FC<THProps> = React.forwardRef((props, ref) => {
     header,
     width,
     isLast,
+    isLastRow,
     isLoading,
     showHeaderPlaceholder,
     isResizing,
     canSort,
     isSorted,
     style,
+    compared,
+    setCompared,
     ...rest
   } = props;
 
@@ -43,8 +49,9 @@ export const TH: React.FC<THProps> = React.forwardRef((props, ref) => {
       <div
         className={classNames(
           'group flex shrink h-10 items-center',
-          'border-b border-t border-r border-dark-100',
-          isLast ? 'rounded-br' : ''
+          'border-b border-r border-dark-100',
+          header?.depth === 1 ? 'border-t' : '',
+          isLastRow && isLast ? 'rounded-br ' : ''
         )}
       >
         <div
@@ -54,13 +61,20 @@ export const TH: React.FC<THProps> = React.forwardRef((props, ref) => {
           )}
         >
           {props.children}
-          {showHeaderPlaceholder || !header || isResizing ? null : (
+          {showHeaderPlaceholder ||
+          !header ||
+          header.isPlaceholder ||
+          isResizing ||
+          !canSort ? null : (
             <ColSorter
               isDisabled={isLoading}
               sortDir={isSorted}
               onClick={header.column.getToggleSortingHandler()}
             />
           )}
+          {setCompared && !NOT_MEASURABLE_MODEL_FIELDS.includes(header?.column.id) ? (
+            <ColExpander compared={compared} setCompared={setCompared} />
+          ) : null}
         </div>
         {isLast || !header ? null : (
           <ColResizer isResizing={isResizing} onResize={header.getResizeHandler()} />

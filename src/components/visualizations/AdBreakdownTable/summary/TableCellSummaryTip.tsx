@@ -4,7 +4,6 @@ import { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 export const TableCellSummaryTip: React.FC<{
   value: number;
-  breakdown: Breakdown;
   avg?: number;
   shouldBeMore?: boolean;
 }> = (props) => {
@@ -15,7 +14,7 @@ export const TableCellSummaryTip: React.FC<{
 
   return (
     <span>
-      Diff from avg{' '}
+      From Average{' '}
       <span className={value === avg ? '' : positive ? 'text-green-400' : 'text-red-300'}>
         {value === avg ? '' : value > avg ? '+' : '-'}
         {value === avg ? 0 : numeral(diff < 0.01 ? '.2~%' : '.0~%')(diff)}

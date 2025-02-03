@@ -247,7 +247,7 @@ const SeriesTick = React.memo(
 
         {!isVertical && withImage ? (
           <foreignObject x='16' y='20' width='30' height='40' className='absolute z-[99999]'>
-            <div className='absolute w-full h-full group z-[99999]'>
+            <div className='absolute w-full h-full group z-[99999] flex items-start justify-start'>
               <ReportItemDropdown
                 items={items}
                 open={isOpen}
@@ -255,6 +255,7 @@ const SeriesTick = React.memo(
                 color={'neutral'}
                 buttonProps={{ noBorder: true, style: { width: xBandwidth / 7, maxWidth: 24 } }}
                 buttonClassName={classNames(
+                  'mx-auto',
                   isOpen && 'bg-opacity-100',
                   isBreakdownAxisFocused && 'opacity-100'
                 )}

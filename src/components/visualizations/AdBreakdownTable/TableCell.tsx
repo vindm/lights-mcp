@@ -9,6 +9,7 @@ export interface TableCellProps extends React.ComponentProps<'td'> {
   isFirstRow?: boolean;
   isLastRow?: boolean;
   tip?: any;
+  labelClassName?: string;
 }
 
 export const TableCell: React.FC<TableCellProps> = (props) => {
@@ -22,6 +23,7 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
     isLastRow,
     tip,
     className,
+    labelClassName,
     width = 'auto',
     ...rest
   } = props;
@@ -40,18 +42,26 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
       {...rest}
     >
       {isFirst ? (
-        <div className='flex shrink content-center border-r border-r-dark-100 items-center'>
+        <div
+          className={classNames(
+            'flex shrink content-center border-r border-r-dark-100 items-center',
+            labelClassName
+          )}
+        >
           {props.children}
         </div>
-      ) : tooltipId ? (
-        <div className={'px-3 py-1 flex shrink h-full items-center'} data-tooltip-id={tooltipId}>
-          <span className={'w-fit'}>{props.children}</span>
-          <Tooltip id={tooltipId} place={'top'} positionStrategy={'fixed'}>
-            {tip}
-          </Tooltip>
-        </div>
       ) : (
-        <div className={'px-3 py-1 flex shrink h-full items-center'}>{props.children}</div>
+        <div
+          className={classNames('px-3 py-1 flex shrink h-full items-center', labelClassName)}
+          data-tooltip-id={tooltipId}
+        >
+          {props.children}
+          {tooltipId ? (
+            <Tooltip id={tooltipId} place={'top'} positionStrategy={'fixed'}>
+              {tip}
+            </Tooltip>
+          ) : null}
+        </div>
       )}
     </td>
   );

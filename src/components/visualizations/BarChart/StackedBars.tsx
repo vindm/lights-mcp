@@ -21,7 +21,20 @@ interface StackedBarsProps extends React.ComponentProps<'g'> {
 const parse = (x) => Number(x.toFixed(2));
 
 export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
-  const { id, x, y, offset, bars, loading, selected, ...rest } = props;
+  const {
+    id,
+    x,
+    y,
+    offset,
+    bars,
+    loading,
+    focused,
+    selected,
+    hasSelected,
+    stackKey,
+    dashed,
+    ...rest
+  } = props;
 
   const { disableScales } = useContext(ChartContext);
 
@@ -34,7 +47,13 @@ export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
       className={'group/stacked-bar-group'}
     >
       <defs>
-        <StackedBarsGradient id={id} bars={bars} selected={selected} />
+        <StackedBarsGradient
+          id={id}
+          bars={bars}
+          selected={selected}
+          hasSelected={hasSelected}
+          focused={focused}
+        />
       </defs>
       <StackedBarsPath
         id={id}
@@ -47,6 +66,13 @@ export const StackedBars: React.FC<StackedBarsProps> = React.memo((props) => {
           loading
             ? 'animate-pulse'
             : 'group-hover/stacked-bar-group:stroke-black/50 group-hover/stacked-bar-group:stroke-1'
+        }
+        style={
+          dashed
+            ? {
+                maskImage: 'repeating-linear-gradient(-45deg,black 0 2px,transparent 3px 5px)'
+              }
+            : null
         }
       />
       {disableScales ? null : <StackedBarsTriggers id={id} bars={bars} top={y} />}
@@ -119,10 +145,12 @@ const StackedBarsGradient: React.FC<
   React.ComponentProps<'linearGradient'> & {
     id: string;
     bars: Bar[];
+    focused?: boolean;
     selected?: boolean;
+    hasSelected?: boolean;
   }
 > = (props) => {
-  const { id, bars, selected, ...rest } = props;
+  const { id, bars, focused, selected, hasSelected, ...rest } = props;
   const height = bars.reduce((acc, bar) => acc + bar.height, 0);
 
   const offsets = bars.map((bar) => {
@@ -146,9 +174,9 @@ const StackedBarsGradient: React.FC<
           const color = bar.color || 'loader';
 
           const stopColor = `var(--color-${color})`;
-          const stopOpacity = 1;
+          const stopOpacity = hasSelected ? (focused ? 1 : selected ? 1 : 0.9) : 1;
           const duration = 0.5;
-          const opacityDuration = selected ? 0.1 : 0.5;
+          const opacityDuration = 0;
           const opacityDelay = 0;
 
           const barOffset = offsets[barIndex];
@@ -163,7 +191,9 @@ const StackedBarsGradient: React.FC<
                 duration,
                 type: 'spring',
                 bounce: 0,
-                opacity: { duration: opacityDuration, delay: opacityDelay }
+                opacity: { duration: opacityDuration, delay: opacityDelay },
+                stopOpacity: { duration: opacityDuration, delay: opacityDelay },
+                stopColor: { duration: opacityDuration, delay: opacityDelay }
               }
             }),
             hidden: () => ({

@@ -18,10 +18,9 @@ export const FirstTH = React.memo<
       showHeaderPlaceholder={showHeaderPlaceholder}
       className={classNames(
         rest.className,
-        'sm:sticky left-0 z-20 [&>div]:border-l [&>div]:rounded-bl'
+        'sm:sticky left-0 z-20 [&>div]:border-l',
+        rest.isLastRow ? '[&>div]:rounded-bl' : ''
       )}
-    >
-      {getGroupingLabel(field).split(' ').map(firstLetterUp).join(' ')}
-    </TH>
+    />
   );
 });
