@@ -168,7 +168,7 @@ export const BarChartContent = React.memo(
       tickFormat: rightAxisTickFormat
     } = useAxisScale({
       key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
-      scale: yScale[rightAxisKeyGroup?.keys?.[0].replace('-prev', '')],
+      scale: yScale?.[rightAxisKeyGroup?.keys?.[0]?.replace('-prev', '')],
       scaleType: leftAxisKeyGroup?.scale,
       relative: stacked && leftAxisKeyGroup?.relative,
       height
