@@ -109,7 +109,7 @@ export function createModel(
         const compareEnd = subDays(new Date(actualPeriod?.start), 1);
 
         const comparePeriod =
-          !compare || compare?.timeRangeType === TIME_RANGE_TYPE.CUSTOM
+          compare?.timeRangeType === TIME_RANGE_TYPE.CUSTOM
             ? compare?.period || {
                 start: formatISO(compareStart, {
                   representation: 'date'
