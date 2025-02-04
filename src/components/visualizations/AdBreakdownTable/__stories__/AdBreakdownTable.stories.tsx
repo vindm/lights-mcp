@@ -1,9 +1,7 @@
 import type { Meta, StoryFn, StoryObj } from '@storybook/react';
 import { HttpResponse, http } from 'msw';
 import React from 'react';
-import { useDataWithComparison } from '#/src/components/visualizations/useVisualizationData/useDataWithComparison';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { mockAdBreakdownResultQueryRes } from '#/src/utils/test-utils/mocks/mockAdBreakdownResultQueryRes';
 import { mockContentItem } from '#/src/utils/test-utils/mocks/mockContentItemQueryRes';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
@@ -63,12 +61,6 @@ const Template: StoryFn<typeof AdBreakdownTable> = (args) => {
     model,
     disabled: false
   });
-  const { data: dataWithCompare, isLoading: isComparisonLoading } = useDataWithComparison({
-    model,
-    isPublic: false,
-    type: ChartType.TABLE,
-    data
-  });
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
 
@@ -76,11 +68,11 @@ const Template: StoryFn<typeof AdBreakdownTable> = (args) => {
     <AdBreakdownTable
       {...args}
       model={model}
-      data={dataWithCompare}
+      data={data}
       selectedColumns={selectedColumns}
       setSelectedColumns={setSelectedColumns}
       isError={isError}
-      isLoading={isLoading || isComparisonLoading}
+      isLoading={isLoading}
       selectedRowsLimit={selectedRowsLimit}
       selectedColumnsLimit={selectedColumnsLimit}
     />

@@ -65,7 +65,7 @@ export const GallerySnippetInfo = (props) => {
         size={size === 'xs' || size === 'sm' ? 'xs' : 'sm'}
         loading={showPlaceholder}
         items={selectedColumns.map((key: string) => {
-          const prevValue = item?.compare?.[key];
+          const prevValue = item?.previousPeriod?.[key];
           const positive = !key.startsWith('cost')
             ? item?.[key] > prevValue
             : item?.[key] < prevValue;

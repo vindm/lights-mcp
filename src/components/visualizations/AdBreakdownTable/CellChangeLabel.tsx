@@ -7,11 +7,11 @@ export const CellChangeLabel = (props) => {
   const shouldBePositive = !field.propertyName.startsWith('cost');
 
   const diff =
-    datum.compare?.[field.propertyName] === 0
+    datum.previousPeriod?.[field.propertyName] === 0
       ? Infinity
-      : datum.compare?.[field.propertyName]
-        ? (datum[field.propertyName] - datum.compare?.[field.propertyName]) /
-          datum.compare?.[field.propertyName]
+      : datum.previousPeriod?.[field.propertyName]
+        ? (datum[field.propertyName] - datum.previousPeriod?.[field.propertyName]) /
+          datum.previousPeriod?.[field.propertyName]
         : Infinity;
 
   return (

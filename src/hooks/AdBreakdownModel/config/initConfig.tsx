@@ -1,10 +1,10 @@
-import { differenceInDays, formatISO, subDays } from 'date-fns';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 
 export const initConfig = (
@@ -60,21 +60,12 @@ export const initConfig = (
   const period = config.period || createPeriodFromRangeType(config.timeRangeType);
 
   if (context?.withCompare && period) {
-    config.compareTimeRangeType = TIME_RANGE_TYPE.CUSTOM;
-    config.comparePeriod = {
-      start: formatISO(
-        subDays(
-          new Date(period?.start),
-          1 + differenceInDays(new Date(period?.end), new Date(period?.start))
-        ),
-        {
-          representation: 'date'
-        }
-      ),
-      end: formatISO(subDays(new Date(period?.start), 1), {
-        representation: 'date'
-      })
-    };
+    config.compareTimeRangeType = COMPARE_RANGE_TYPE.PREVIOUS_PERIOD;
+    config.comparePeriod = createComparePeriod(
+      period,
+      config.comparePeriod,
+      config.compareTimeRangeType
+    );
   } else {
     config.comparePeriod = null;
     config.compareTimeRangeType = null;

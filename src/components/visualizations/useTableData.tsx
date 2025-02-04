@@ -1,7 +1,6 @@
 import isEqual from 'lodash.isequal';
 import { MutableRefObject, useEffect, useRef } from 'react';
 import { useIsSSR } from 'react-aria';
-import { useDataWithComparison } from '#/src/components/visualizations/useVisualizationData/useDataWithComparison';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';

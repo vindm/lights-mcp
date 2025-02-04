@@ -12,7 +12,6 @@ import {
   getState,
   useDataHandler
 } from '#/src/components/visualizations/useVisualizationData/useDataHandler';
-import { useDataWithComparison } from '#/src/components/visualizations/useVisualizationData/useDataWithComparison';
 import { useNeedToLoadData } from '#/src/components/visualizations/useVisualizationData/useNeedToLoadData';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
@@ -87,19 +86,12 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     public: publicMode
   });
 
-  const { data: loadedDataWithCompare, isLoading: isComparisonLoading } = useDataWithComparison({
-    model,
-    type,
-    data: loadedData,
-    isPublic: publicMode
-  });
-
-  const finalData = (loadedData && loadedDataWithCompare) || initialData;
+  const finalData = loadedData || initialData;
 
   const isDataSyncCompleted = finalData?.completed ?? true;
   const dataSyncPercentage = finalData?.percentage ?? (isDataSyncCompleted ? 1 : 0);
 
-  const isFinalLoading = requestEnabled ? isDataLoading || isComparisonLoading : isInitialLoading;
+  const isFinalLoading = requestEnabled ? isDataLoading : isInitialLoading;
 
   const selectedRows = useMemo(
     () => Array.from(new Set(finalData?.result?.map((item) => item[state.loadedBreakdown]))),
@@ -139,17 +131,10 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   const showPlaceholder = (isProcessing || isFinalLoading) && isEmpty;
 
   useEffect(() => {
-    if (loadedDataWithCompare && needToLoadData) {
-      handleDataChange(loadedDataWithCompare);
+    if (loadedData && needToLoadData) {
+      handleDataChange(loadedData);
     }
-  }, [
-    loadedDataWithCompare,
-    needToLoadData,
-    type,
-    disabled,
-    isFinalLoading,
-    initialSelectedColumns
-  ]);
+  }, [loadedData, needToLoadData, type, disabled, isFinalLoading, initialSelectedColumns]);
 
   useEffect(() => {
     if (initialData && !needToLoadData) {

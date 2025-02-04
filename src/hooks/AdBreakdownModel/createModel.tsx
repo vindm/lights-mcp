@@ -27,7 +27,8 @@ import {
   TimeBucket
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 import { createColumn } from './utils/columns';
@@ -97,28 +98,17 @@ export function createModel(
       timeBucket: TimeBucket | null,
       compare: {
         period?: AdBreakdownSpecsPeriod | null;
-        timeRangeType?: TIME_RANGE_TYPE | null;
+        timeRangeType?: COMPARE_RANGE_TYPE | null;
       }
     ) {
       setValue((modelData) => {
         const actualPeriod = period || createPeriod(period, timeRangeType);
-        const compareStart = subDays(
-          new Date(actualPeriod?.start),
-          1 + differenceInDays(new Date(actualPeriod?.end), new Date(actualPeriod?.start))
-        );
-        const compareEnd = subDays(new Date(actualPeriod?.start), 1);
 
-        const comparePeriod =
-          compare?.timeRangeType === TIME_RANGE_TYPE.CUSTOM
-            ? compare?.period || {
-                start: formatISO(compareStart, {
-                  representation: 'date'
-                }),
-                end: formatISO(compareEnd, {
-                  representation: 'date'
-                })
-              }
-            : null;
+        const comparePeriod = createComparePeriod(
+          actualPeriod,
+          compare?.period,
+          compare?.timeRangeType
+        );
 
         const nextModelData: AdBreakdownSpecs = {
           ...modelData,

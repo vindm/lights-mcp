@@ -51,20 +51,21 @@ export const LineChartTooltip = (props) => {
   const compareDateLabel =
     compareDateRange?.period &&
     tooltipData?.[xKey] &&
-    tooltipData?.compare?.[xKey] &&
-    (timeBucket !== TimeBucket.DAILY && nextData?.compare?.[xKey] !== tooltipData?.compare?.[xKey]
+    tooltipData?.previousPeriod?.[xKey] &&
+    (timeBucket !== TimeBucket.DAILY &&
+    nextData?.previousPeriod?.[xKey] !== tooltipData?.previousPeriod?.[xKey]
       ? formatDateRange(
-          new Date(tooltipData?.compare?.[xKey]),
-          new Date(nextData?.compare?.[xKey] || compareDateRange.period.end),
+          new Date(tooltipData?.previousPeriod?.[xKey]),
+          new Date(nextData?.previousPeriod?.[xKey] || compareDateRange.period.end),
           {
             month: 'short',
             day: 'numeric'
           }
         )
-      : format(tooltipData?.compare?.[xKey], 'EEE MMM dd, yyyy'));
+      : format(tooltipData?.previousPeriod?.[xKey], 'EEE MMM dd, yyyy'));
 
   const items = useMemo(() => {
-    const prevValue = tooltipData?.compare?.[yKey];
+    const prevValue = tooltipData?.previousPeriod?.[yKey];
     const positive = !yKey.startsWith('cost')
       ? tooltipData?.[yKey] > prevValue
       : tooltipData?.[yKey] < prevValue;

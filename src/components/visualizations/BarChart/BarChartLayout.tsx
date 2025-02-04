@@ -93,11 +93,11 @@ export const BarChartLayout = React.memo(
       () =>
         withCompare
           ? data.map((d) =>
-              d.compare
+              d.previousPeriod
                 ? {
                     ...d,
-                    ...Object.keys(d.compare).reduce(
-                      (acc, g) => ({ ...acc, [`${g}-prev`]: d.compare?.[g] || null }),
+                    ...Object.keys(d.previousPeriod).reduce(
+                      (acc, g) => ({ ...acc, [`${g}-prev`]: d.previousPeriod?.[g] || null }),
                       {}
                     )
                   }
