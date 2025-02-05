@@ -136,14 +136,15 @@ export const ContentItemBreadcrumbs: React.FC<{ id?: string; withLogo?: boolean 
 export const ContentItemPublicBreadcrumbs: React.FC<{
   contentItem?: ContentItem;
   parentContentItem?: ContentItem;
+  utmSource?: string;
 }> = (props) => {
   const [workspace] = useWorkspace();
-  const { contentItem, parentContentItem } = props;
+  const { contentItem, parentContentItem, utmSource = PUBLIC_CONTENT_SOURCE } = props;
 
   return (
     <Breadcrumbs>
       <Breadcrumb
-        href={workspace ? `/` : `https://superads.ai?utm_from=${PUBLIC_CONTENT_SOURCE}`}
+        href={workspace ? `/` : `https://superads.ai?utm_from=${utmSource}`}
         target={workspace ? '_self' : '_blank'}
       >
         <div className={'flex items-center gap-x-1.5'}>

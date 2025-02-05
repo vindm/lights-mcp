@@ -1,4 +1,5 @@
 import {
+  ArrowUpOnSquareIcon,
   ChartBarIcon,
   DocumentDuplicateIcon,
   PencilSquareIcon,
@@ -13,6 +14,8 @@ import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { IMenuItemsGroup } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useCreateContentItems } from './useCreateContentItems';
+import { ContentItem } from '../types';
+import { useExportToPdf } from './useExportToPdf';
 
 export enum ContentItemDropMenuItems {
   CREATE_REPORT = 'create-report',
@@ -20,7 +23,8 @@ export enum ContentItemDropMenuItems {
   DUPLICATE = 'duplicate',
   DELETE = 'delete',
   MOVE_TO = 'move-to',
-  RENAME = 'rename'
+  RENAME = 'rename',
+  EXPORT_TO_PDF = 'export-to-pdf'
 }
 
 // const defaultHiddenKeys = Object.values(ContentItemDropMenuItems);
@@ -28,6 +32,8 @@ export enum ContentItemDropMenuItems {
 export const useContentItemDropMenu = ({
   isFolder,
   id,
+  published,
+  publicKey,
   name,
   setDropOpened
 }: {
@@ -35,6 +41,8 @@ export const useContentItemDropMenu = ({
   id: string;
   name: string;
   setDropOpened?: Dispatch<SetStateAction<boolean>>;
+  published?: boolean;
+  publicKey?: string;
 }) => {
   const navigate = useRouter();
   const { openFolder } = useOpenFolder();
@@ -48,9 +56,15 @@ export const useContentItemDropMenu = ({
       }
     });
 
+  const { exportToPdf } = useExportToPdf({
+    id,
+    published,
+    publicKey
+  });
+
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'board-actions-menu',
-    onCreated: useCallback((data) => {
+    onCreated: useCallback((data: ContentItem) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
     }, [])
   });
@@ -110,12 +124,22 @@ export const useContentItemDropMenu = ({
               });
               setDropOpened?.(false);
             }
+          },
+          !isFolder && {
+            id: ContentItemDropMenuItems.EXPORT_TO_PDF,
+            'data-testid': 'export-to-pdf',
+            icon: ArrowUpOnSquareIcon,
+            label: 'Export to PDF',
+            onClick: () => {
+              exportToPdf();
+            }
           }
         ].filter(Boolean)
       }
     ].filter(Boolean);
   }, [
     duplicateContentItemMutate,
+    exportToPdf,
     id,
     isFolder,
     name,

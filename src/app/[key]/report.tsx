@@ -10,19 +10,24 @@ import type {
   ContentItem,
   ContentItemByPublicKey
 } from '#/packages/content-item/types/ContentItem';
+import { PDF_EXPORT_SOURCE, PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { Report, ReportProps } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
-export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } }) => {
+export const PublicReport = (props: {
+  isExport: boolean;
+  params: { key: ContentItem['publicKey'] };
+}) => {
   const publicKey = props.params.key as string;
 
   const searchParams = useSearchParams();
   const publicBoardKey = searchParams.get('pid');
   const noui = searchParams.get('noui');
   const disableUI = noui === '1';
+  const isExport = props.isExport;
 
   const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(publicKey);
   const { data: parentData } = useContentItemByPublicKeyQuery(publicBoardKey);
@@ -81,13 +86,14 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
             <ContentItemPublicBreadcrumbs
               contentItem={report}
               parentContentItem={parentData?.item}
+              utmSource={isExport ? PDF_EXPORT_SOURCE : PUBLIC_CONTENT_SOURCE}
             />
-            <ContentItemPublicTopBar contentItem={report} />
+            {!isExport && <ContentItemPublicTopBar contentItem={report} />}
           </div>
         }
         title={report?.name || 'Untitled report'}
         subtitle={
-          report?.description ? (
+          report?.description && report?.description !== '<br>' ? (
             <div
               dangerouslySetInnerHTML={{ __html: report?.description || '' }}
               className='outline-none text-sm text-gray-500'
@@ -96,7 +102,7 @@ export const PublicReport = (props: { params: { key: ContentItem['publicKey'] } 
         }
       />
 
-      {reportComponent()}
+      {reportComponent({ isExport })}
     </PageMain>
   );
 };

@@ -4,13 +4,13 @@ import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/api/backendHttpClient';
 
-export type ContentItemsQueryKey = [string, Workspace['id'] | undefined];
+export type ContentItemsQueryKey = [string, Workspace['id'] | undefined | null];
 
-export const getContentItemsQueryKey = (workspaceId?: string): ContentItemsQueryKey => [
+export const getContentItemsQueryKey = (workspaceId?: string | null): ContentItemsQueryKey => [
   'contentItems',
   workspaceId
 ];
-export const getContentItemsQueryUrl = (workspaceId?: string) =>
+export const getContentItemsQueryUrl = (workspaceId?: string | null) =>
   `/content-item?workspaceId=${workspaceId}`;
 
 export const useContentItemsQuery = (

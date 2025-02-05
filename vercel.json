@@ -2,6 +2,16 @@
   "functions": {
     "app/api/**/*": {
       "maxDuration": 60
+    },
+    "app/api/pdf/route.js": {
+      "maxDuration": 300,
+      "includeFiles": "node_modules/playwright/**/*,node_modules/playwright-core/**/*"
     }
+  },
+  "build": {
+    "env": {
+      "PLAYWRIGHT_BROWSERS_PATH": "0"
+    },
+    "installCommand": "playwright install --with-deps"
   }
 }

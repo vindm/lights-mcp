@@ -16,7 +16,7 @@ export const PageHeader: React.FC<{
   const { hiddenSidebar, toggleSidebar } = useContext(LayoutContext) || {};
 
   return (
-    <div>
+    <div className={classNames(!props.subtitle && 'mb-6')}>
       {props.breadcrumbs ? (
         <div className='flex w-full items-center'>
           {hiddenSidebar && !props.disableToggleSidebar && (
@@ -73,8 +73,6 @@ export const PageHeader: React.FC<{
             props.subtitle
           )}
         </div>
-      ) : props.title ? (
-        <div className={'w-full sm:max-w-[75%] pb-3'} />
       ) : null}
       {props.children}
     </div>

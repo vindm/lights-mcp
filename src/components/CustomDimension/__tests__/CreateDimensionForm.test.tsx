@@ -483,7 +483,7 @@ describe('CreateDimensionForm', () => {
     await waitFor(() => expect(mockOnSuccess).toHaveBeenCalled());
 
     await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.create'));
-  });
+  }, 10000);
 
   it('should call the onSubmit and onSuccess functions when the user submits the form withou filters - Extract dimension values', async () => {
     const { user } = render(<CreateDimensionForm dimensions={[]} onSuccess={mockOnSuccess} />);

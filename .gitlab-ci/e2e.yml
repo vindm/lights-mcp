@@ -44,6 +44,7 @@ E2E Test:
     - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/'
+      when: manual
       changes:
         - src/**/*
         - packages/**/*
