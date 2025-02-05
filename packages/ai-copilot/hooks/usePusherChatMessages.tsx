@@ -35,7 +35,7 @@ export const usePusherChatMessages = (props: {
           }
         : message;
 
-      if (processedMessage.apply_immediately && processedMessage.actions) {
+      if (processedMessage.actions) {
         immediateActionMessages.push(processedMessage);
         processedMessage.hasAppliedActions = true;
       }

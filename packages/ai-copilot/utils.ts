@@ -1,20 +1,20 @@
-import { IChatAction } from '#/packages/ai-copilot/types';
+import { ModelAction } from '#/packages/ai-copilot/handleModelAction';
 import { AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
-export function getLabel(action: IChatAction): string {
+export function getLabel(action: ModelAction): string {
   switch (action.name) {
-    case 'setChartType':
-      return `Set chart type to ${formatChartType(action.args[0] as ChartType)}`;
-    case 'setDateRange':
-      return formatDateRangeLabel(action.args[0], action.args[1], action.args[2]);
-    case 'setBreakdown':
-      return `Set breakdown to ${action.args[0]}`;
-    case 'setSorting':
-      return `Set sorting to ${action.args[0].map((sort) => `${sort.propertyName} ${sort.direction}`).join(', ')}`;
-    case 'setFilters': {
-      const filters = action.args[0]
+    case 'set_chart_type':
+      return `Set chart type to ${formatChartType(action.chart_type)}`;
+    case 'set_date_range':
+      return formatDateRangeLabel(action.period, action.time_range_type, action.time_bucket);
+    case 'set_breakdown':
+      return `Set breakdown to ${action.breakdown_column}`;
+    case 'set_sorting':
+      return `Set sorting to ${action.sort.map((sort) => `${sort.propertyName} ${sort.direction}`).join(', ')}`;
+    case 'set_filters': {
+      const filters = action.filters
         .map((x) =>
           x.conditions
             .map((filter) => `${filter.propertyName} ${filter.operator} ${filter.value}`)
@@ -27,14 +27,20 @@ export function getLabel(action: IChatAction): string {
       }
       return `Set filters to ${filters}`;
     }
-    case 'addColumns':
-      return `Add columns to table: ${(action.args[0] as string[]).join(', ')}`;
-    case 'removeColumns':
-      return `Remove columns from table: ${(action.args[0] as string[]).join(', ')}`;
-    case 'setVisualizationYColumns':
-      return `Set visualization metrics: ${(action.args[0] as string[]).join(', ')}`;
-    case 'setAdsAccountId':
-      return `Change selected ad accounts: ${(action.args[0] as string[]).join(', ')}`;
+    case 'add_table_columns':
+      return `Add columns to table: ${action.columns.join(', ')}`;
+    case 'remove_table_columns':
+      return `Remove columns from table: ${action.columns.join(', ')}`;
+    case 'set_table_columns':
+      return `Set table columns to: ${action.columns.join(', ')}`;
+    case 'set_visualization_columns':
+      return `Set visualization metrics to: ${action.columns.join(', ')}`;
+    case 'add_visualization_columns':
+      return `Add visualization metrics: ${action.columns.join(', ')}`;
+    case 'remove_visualization_columns':
+      return `Remove visualization metrics: ${action.columns.join(', ')}`;
+    case 'set_ad_accounts':
+      return `Change selected ad accounts: ${action.ad_account_ids.join(', ')}`;
     default:
       return `Unknown action: ${action.name}`;
   }
