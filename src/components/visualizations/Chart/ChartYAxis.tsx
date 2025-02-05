@@ -108,6 +108,7 @@ export const ChartYAxis: React.FC<
             ) : null}
           </div>
           <div
+            data-testid={'chart-axis-blur'}
             className={classNames(
               'absolute bottom-0 translate-y-full left-0 from-white via-white to-transparent from-0% via-50% to-100%',
               type === 0 ? 'bg-gradient-to-r' : 'bg-gradient-to-l',

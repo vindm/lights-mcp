@@ -68,6 +68,8 @@ export const ContentItemTopBar = (props) => {
           <ActionsMenu
             id={contentItem?.id}
             name={contentItem?.name}
+            published={contentItem?.published}
+            publicKey={contentItem?.publicKey}
             isFolder={isFolderContentItem(contentItem)}
           />
         ) : null}

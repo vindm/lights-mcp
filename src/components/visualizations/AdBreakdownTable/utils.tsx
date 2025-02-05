@@ -11,6 +11,15 @@ export interface ColumnMeta {
   tip?: MetricCardProps;
 }
 
+export const getFieldExportColumnSize = (
+  index: number,
+  fields: ModelField[],
+  parentWidth: number
+) => {
+  const firstSize = (1.5 * parentWidth) / fields.length;
+  return index === 0 ? firstSize : (parentWidth - firstSize) / (fields.length - 1);
+};
+
 export const getFieldDefaultColumnSize = (
   index: number,
   fields: ModelField[],

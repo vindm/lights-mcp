@@ -25,6 +25,9 @@ export const TableCell: React.FC<TableCellProps> = (props) => {
     className,
     labelClassName,
     width = 'auto',
+    canExpand,
+    getToggleExpandedHandler,
+    isExpanded,
     ...rest
   } = props;
 

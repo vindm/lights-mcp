@@ -7,7 +7,9 @@ export const ActionsMenu: React.FC<{
   isFolder: boolean;
   id: string;
   name: string;
-}> = ({ id, name, isFolder }) => {
+  published?: boolean;
+  publicKey?: string;
+}> = ({ id, name, isFolder, published, publicKey }) => {
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
   const {
@@ -20,6 +22,8 @@ export const ActionsMenu: React.FC<{
   } = useContentItemDropMenu({
     id,
     name,
+    published,
+    publicKey,
     isFolder,
     setDropOpened
   });

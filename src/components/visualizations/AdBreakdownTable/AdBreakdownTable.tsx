@@ -28,6 +28,7 @@ import {
   ColumnMeta,
   buildPlaceholderDataFields,
   getFieldDefaultColumnSize,
+  getFieldExportColumnSize,
   getPlaceholderData
 } from './utils';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
@@ -52,6 +53,7 @@ export interface AdBreakdownTableProps {
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   excludeData?: (key: string, value: any) => void;
+  isExport?: boolean;
 }
 
 export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
@@ -68,7 +70,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     openData,
     openMedia,
     selectedColumns,
-    setSelectedColumns
+    setSelectedColumns,
+    isExport
   } = props;
 
   const { modelData, adsAccounts } = model;
@@ -119,8 +122,13 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const withCompare = modelData.config.comparePeriod || modelData.config.compareTimeRangeType;
 
   const columnSizes = useMemo(
-    () => allFields.map((it: ModelField, i) => getFieldDefaultColumnSize(i, allFields, width)),
-    [allFields, width]
+    () =>
+      allFields.map((it: ModelField, i) =>
+        isExport
+          ? getFieldExportColumnSize(i, allFields, width)
+          : getFieldDefaultColumnSize(i, allFields, width)
+      ),
+    [allFields, isExport, width]
   );
 
   const columns = useMemo(

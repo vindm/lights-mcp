@@ -170,6 +170,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
             className={
               'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
             }
+            data-testid={'ad-breakdown-table-shadow'}
           />
           <table className='block relative w-full border-spacing-0'>
             <TableHeader

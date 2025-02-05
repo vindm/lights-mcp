@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import React from 'react';
 import { Platform } from '#/packages/ads-account/constants/Platform';
+import { PUBLIC_AD_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
@@ -19,7 +20,7 @@ export const Content: React.FC<ContentProps> = (props) => {
   return (
     <PageMain className='mx-auto max-w-7xl min-h-screen flex pb-12'>
       <Link
-        href={workspaceId ? `/` : `https://superads.ai?utm_from=superads_public_ad`}
+        href={workspaceId ? `/` : `https://superads.ai?utm_from=${PUBLIC_AD_SOURCE}`}
         target={workspaceId ? '_self' : '_blank'}
         className='w-full flex justify-center items-center mt-4 mb-8'
       >

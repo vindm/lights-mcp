@@ -24,6 +24,7 @@ export interface ReportProps {
   loading?: boolean;
   disableUI?: boolean;
   blocked?: boolean;
+  isExport?: boolean;
 }
 
 const NOOP = () => null;
@@ -56,7 +57,8 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
     adAccounts,
     updateFunction = NOOP,
     disableUI,
-    blocked
+    blocked,
+    isExport
   } = props;
 
   const isSSR = useIsSSR();
@@ -94,7 +96,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       key={model.id}
       model={model}
       loading={loading}
-      disabled={disabled}
+      disabled={disabled || isExport}
       width={width}
       height={props?.disableUI ? 530 : 450}
       openData={setBreakdownModalData}
@@ -147,7 +149,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           onClose={hideCreativeModal}
         />
       ) : null}
-      {width ? reportVisualizationsComponent({ disableUI: blocked }) : null}
+      {width ? reportVisualizationsComponent({ disableUI: blocked, isExport }) : null}
     </div>
   );
 });

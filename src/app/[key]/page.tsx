@@ -20,6 +20,9 @@ type PageProps = {
     key: string;
     pid: string;
   };
+  searchParams: {
+    export: string;
+  };
 };
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +46,7 @@ export async function generateMetadata(
 export default async function PublicReportPage(props: PageProps) {
   const queryClient = getQueryClient();
   const key = props.params.key;
+  const isExport = props.searchParams.export === '1';
 
   let publicReportData = null;
 
@@ -71,9 +75,9 @@ export default async function PublicReportPage(props: PageProps) {
       {isBoard ? (
         <PublicBoard publicChildren={publicReportData?.publicChildren} {...props} />
       ) : (
-        <PublicReport {...props} />
+        <PublicReport isExport={isExport} {...props} />
       )}
-      <CreatedWithSuperAds showIfScroll />
+      {!isExport && <CreatedWithSuperAds showIfScroll />}
     </HydrationBoundary>
   );
 }
