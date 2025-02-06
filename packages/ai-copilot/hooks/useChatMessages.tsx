@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
+import { handleModelAction } from '#/packages/ai-copilot/handleModelAction';
 import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatHistory } from '#/packages/ai-copilot/hooks/useChatHistory';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
@@ -188,7 +189,7 @@ export const useChatMessages = () => {
     analytics.track('ai-copilot.chat.action.applied');
 
     actions.forEach((action) => {
-      model[action.name](...action.args);
+      handleModelAction(model, action);
     });
 
     // If not all actions were applied, we need to summarize the changes,
@@ -251,7 +252,7 @@ export const useChatMessages = () => {
 
     const newMessages = messages.slice(0, index);
     setMessages(newMessages);
-    sendChatMessage(newMessages);
+    sendMessage(newMessages);
 
     // Remove the stored state
     setModelStateHistory((prev) => {
