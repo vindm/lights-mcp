@@ -6,6 +6,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { handleModelAction } from '#/packages/ai-copilot/handleModelAction';
@@ -77,6 +78,7 @@ export const useChatMessages = () => {
     modelFields,
     tableData,
     report,
+    reportIsLoading,
     tablePagination,
     tableSummary,
     visualizationData
@@ -110,8 +112,11 @@ export const useChatMessages = () => {
   const [modelStateHistory, setModelStateHistory] = useState<Map<string, any>>(new Map());
 
   const sendMessage = (newMessages: typeof messages) => {
-    // If metrics are loading for ad copilot, store the message and wait
-    if (copilotType === CopilotType.AD && ad?.isLoading) {
+    // If metrics are loading for ad copilot or report data, store the message and wait
+    if (
+      (copilotType === CopilotType.AD && ad?.isLoading) ||
+      (copilotType === CopilotType.REPORT && reportIsLoading)
+    ) {
       setIsMessageComplete(false);
       pendingMessageRef.current = newMessages;
       return;
@@ -381,20 +386,28 @@ export const useChatMessages = () => {
       return backendHttpClient.post(`/adgen/copilot/${copilotApiSlug}`, payload);
     },
     onError: (error) => {
+      toast.error(`Something went wrong. Please try again later`);
       console.error('Error sending message:', error);
       setIsMessageComplete(true);
       pendingMessageRef.current = null; // Clear pending message on error
     }
   });
 
-  // Add this effect to handle delayed message sending
+  // Effect to handle delayed message sending
   useEffect(() => {
-    if (pendingMessageRef.current && !ad?.isLoading) {
+    if (
+      pendingMessageRef.current &&
+      !(
+        (copilotType === CopilotType.AD && ad?.isLoading) ||
+        (copilotType === CopilotType.REPORT && reportIsLoading)
+      )
+    ) {
+      console.log('Sending pending message');
       const messages = pendingMessageRef.current;
       pendingMessageRef.current = null;
       sendMessageMutation.mutate(messages);
     }
-  }, [ad?.isLoading, sendMessageMutation]);
+  }, [ad?.isLoading, reportIsLoading, copilotType, sendMessageMutation]);
 
   usePusherChatMessages({
     chatId,
