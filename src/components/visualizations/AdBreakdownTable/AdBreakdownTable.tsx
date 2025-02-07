@@ -277,7 +277,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const finalData = useMemo(
     () => (showPlaceholder ? placeholderData : data?.result),
-    [data?.result, placeholderData]
+    [data?.result, placeholderData, showPlaceholder]
   );
 
   const excludeData = (key, value) => {
