@@ -154,9 +154,11 @@ export interface AdBreakdownModelSetters {
 
   setColumns(columns: AdBreakdownSpecsColumn[]): void;
 
-  addColumns(propertyNames: string[]): void;
+  setTableColumns(columns: AdBreakdownSpecsColumn[]): void;
 
-  removeColumns(propertyNames: string[]): void;
+  addTableColumns(propertyNames: string[]): void;
+
+  removeTableColumns(propertyNames: string[]): void;
 
   setVisualization(visualizations: AdBreakdownSpecsVisualization, viz: ChartType): void;
 

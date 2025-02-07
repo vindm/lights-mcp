@@ -53,7 +53,7 @@ export function handleModelAction(model: AdBreakdownModel, action: ModelAction) 
       break;
 
     case 'set_table_columns':
-      model.setColumns(
+      model.setTableColumns(
         action.columns.map((col: string) => ({
           propertyName: col,
           name: null,
@@ -64,11 +64,11 @@ export function handleModelAction(model: AdBreakdownModel, action: ModelAction) 
       break;
 
     case 'add_table_columns':
-      model.addColumns(action.columns);
+      model.addTableColumns(action.columns);
       break;
 
     case 'remove_table_columns':
-      model.removeColumns(action.columns);
+      model.removeTableColumns(action.columns);
       break;
 
     case 'set_visualization_columns':

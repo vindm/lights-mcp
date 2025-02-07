@@ -29,6 +29,7 @@ export const useReportAICopilotContext = (props: {
     modelData: AdBreakdownModel['modelData'];
     adsAccounts: AdBreakdownModel['adsAccounts'];
   };
+  reportIsLoading: boolean;
   tableData?: AdBreakdownResult['result'];
   tableSummary?: Summary;
   tablePagination?: PaginationMeta;
@@ -105,10 +106,20 @@ export const useReportAICopilotContext = (props: {
       }) ||
     undefined;
 
+  const reportIsLoading = !(
+    contentItem &&
+    parentContentItem &&
+    model &&
+    model.modelData &&
+    tableData &&
+    visualizationData
+  );
+
   return {
     adsAccounts,
     modelFields,
     report,
+    reportIsLoading,
     tableData,
     tableSummary,
     tablePagination,

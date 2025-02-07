@@ -265,7 +265,25 @@ export function createModel(
       }));
     },
 
-    addColumns(propertyNames: string[]) {
+    setTableColumns(columns: AdBreakdownSpecsColumn[]) {
+      setValue((modelData) => {
+        // When setting columns, make sure that all visualization columns are included,
+        // and that the columns are unique
+        const nextColumns = [...columns, ...(modelData.visualization?.columns || [])].filter(
+          (column, index, self) =>
+            index === self.findIndex((t) => t.propertyName === column.propertyName)
+        );
+
+        console.log('nextColumns', nextColumns);
+
+        return {
+          ...modelData,
+          columns: nextColumns
+        };
+      });
+    },
+
+    addTableColumns(propertyNames: string[]) {
       setValue((modelData) => {
         const existingColumnNames = new Set(modelData.columns.map((col) => col.propertyName));
         const uniqueNewColumnNames = propertyNames.filter(
@@ -284,7 +302,7 @@ export function createModel(
       });
     },
 
-    removeColumns(propertyNames: string[]) {
+    removeTableColumns(propertyNames: string[]) {
       setValue((modelData) => ({
         ...modelData,
         columns: modelData.columns.filter((column) => !propertyNames.includes(column.propertyName))
