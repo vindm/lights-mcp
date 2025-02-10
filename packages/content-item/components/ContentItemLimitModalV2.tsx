@@ -110,7 +110,7 @@ export const ContentItemLimitModalV2: React.FC<{
           </Button>
 
           <NavButton
-            href={'https://superside.chilipiper.com/book/me/jing-kjeldsen'}
+            href={'https://calendly.com/andres-levinton/30min'}
             target={'_blank'}
             color={'secondary'}
             weight={'outline'}
