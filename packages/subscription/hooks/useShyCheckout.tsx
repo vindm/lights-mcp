@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { useCheckout } from './useCheckout';
 
 export const useShyCheckout = () => {
   const { checkoutURL, isLoadingCheckoutURL } = useCheckout();
   const [shyLoading, setShyLoading] = useState(false);
+  const analytics = useAnalytics();
 
   useEffect(() => {
     if (shyLoading && checkoutURL) {
@@ -13,6 +15,7 @@ export const useShyCheckout = () => {
   }, [checkoutURL, shyLoading]);
 
   const handleClick = () => {
+    analytics.track('upgrade.settings.checkout');
     if (isLoadingCheckoutURL) {
       setShyLoading(true);
     } else if (checkoutURL) {

@@ -1,4 +1,4 @@
-interface QueryResultItem {
+export interface QueryResultItem {
   [prop: string]: any;
 }
 

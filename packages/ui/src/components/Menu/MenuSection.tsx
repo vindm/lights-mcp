@@ -1,8 +1,14 @@
 'use client';
-import { ChevronDownIcon } from '@heroicons/react/20/solid';
+import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 import React, { useEffect, useState } from 'react';
-import { Header, Section } from 'react-aria-components';
-import { MenuButtonItem, MenuItem } from './MenuItem';
+import {
+  MenuSection as BaseMenuSection,
+  Header,
+  Popover,
+  SubmenuTrigger
+} from 'react-aria-components';
+import { Menu } from './Menu';
+import { MenuButtonItem, MenuItem, MenuItemContainer } from './MenuItem';
 import { UseMenuSearch } from './MenuSearch/useMenuSearch';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
 import { IMenuItem, MenuItems, MenuKey, MenuSelectionMode } from './types';
@@ -166,7 +172,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   }, [collapsible, expanded]);
 
   return (
-    <Section
+    <BaseMenuSection
       className={classNames(
         'flex flex-col',
         isHidden ? 'hidden' : 'mx-2',
@@ -188,6 +194,34 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       {visibleItems.map((item, i) =>
         item === MenuSeparatorPlaceholder ? (
           <MenuSeparator key={i} />
+        ) : item.submenu ? (
+          <SubmenuTrigger>
+            <MenuButtonItem
+              size={size}
+              key={item.id}
+              item={{
+                ...item,
+                label: (
+                  <div className='flex justify-between w-full items-center'>
+                    <span>{item.label}</span>
+                    <ChevronRightIcon className='w-4 h-4' />
+                  </div>
+                )
+              }}
+              className={'mb-px'}
+              hidden={
+                (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
+              }
+            />
+            <Popover
+              className={classNames(
+                'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[calc(100vw-2rem)]',
+                'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+              )}
+            >
+              <Menu items={item.submenu} />
+            </Popover>
+          </SubmenuTrigger>
         ) : item.onClick || item.to || item.href ? (
           <MenuButtonItem
             size={size}
@@ -225,6 +259,6 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       {limitable && !nextWithSeparator && !last && expanded ? (
         <MenuSeparator className={'mt-1'} />
       ) : null}
-    </Section>
+    </BaseMenuSection>
   );
 };
