@@ -19,7 +19,9 @@ export const compileVisualizationRequestParams = (
       dateRange: config?.period || null,
       timeRangeType: config?.timeRangeType,
       pageNumber: 0,
-      pageSize: DEFAULT_SELECTED_ITEMS_COUNT,
+      pageSize:
+        modelData?.visualization?.config?.['X']?.[0]?.numberAdsLoaded ||
+        DEFAULT_SELECTED_ITEMS_COUNT,
       currentDate,
       convertToCurrency: config?.convertToCurrency,
       compareTo: config?.compareTimeRangeType
