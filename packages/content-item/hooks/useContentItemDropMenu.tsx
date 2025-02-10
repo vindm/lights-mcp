@@ -12,10 +12,13 @@ import { useContentItemsActionsContext } from '#/packages/content-item/component
 import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { IMenuItemsGroup } from '#/packages/ui';
+import CsvExtensionIcon from '#/packages/ui/src/icons/CsvExtensionIcon';
+import PdfExtensionIcon from '#/packages/ui/src/icons/PdfExtensionIcon';
+import XlsxExtensionIcon from '#/packages/ui/src/icons/XlsxExtensionIcon';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useCreateContentItems } from './useCreateContentItems';
 import { ContentItem } from '../types';
-import { useExportToPdf } from './useExportToPdf';
+import { useExportToFile } from './useExportToFile';
 
 export enum ContentItemDropMenuItems {
   CREATE_REPORT = 'create-report',
@@ -24,7 +27,10 @@ export enum ContentItemDropMenuItems {
   DELETE = 'delete',
   MOVE_TO = 'move-to',
   RENAME = 'rename',
-  EXPORT_TO_PDF = 'export-to-pdf'
+  EXPORT_TO_PDF = 'export-to-pdf',
+  EXPORT_TO_CSV = 'export-to-csv',
+  EXPORT_TO_XLSX = 'export-to-xlsx',
+  EXPORT_SUBMENU = 'export-submenu'
 }
 
 // const defaultHiddenKeys = Object.values(ContentItemDropMenuItems);
@@ -56,7 +62,7 @@ export const useContentItemDropMenu = ({
       }
     });
 
-  const { exportToPdf } = useExportToPdf({
+  const { exportToPdf, exportToCsv, exportToExcel } = useExportToFile({
     id,
     published,
     publicKey
@@ -66,6 +72,7 @@ export const useContentItemDropMenu = ({
     source: 'board-actions-menu',
     onCreated: useCallback((data: ContentItem) => {
       navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
   });
 
@@ -110,6 +117,45 @@ export const useContentItemDropMenu = ({
               setDropOpened?.(false);
             }
           },
+          !isFolder && {
+            submenu: [
+              {
+                id: ContentItemDropMenuItems.EXPORT_TO_PDF,
+                'data-testid': 'export-to-pdf',
+                icon: PdfExtensionIcon,
+                label: 'PDF',
+                onClick: () => {
+                  exportToPdf();
+                }
+              },
+              {
+                id: ContentItemDropMenuItems.EXPORT_TO_CSV,
+                'data-testid': 'export-to-csv',
+                icon: CsvExtensionIcon,
+                label: 'CSV',
+                tip: 'Export results are limited to 10,000 rows',
+                tipProps: { positionStrategy: 'fixed', place: 'left' },
+                onClick: () => {
+                  exportToCsv();
+                }
+              },
+              {
+                id: ContentItemDropMenuItems.EXPORT_TO_XLSX,
+                'data-testid': 'export-to-xlsx',
+                icon: XlsxExtensionIcon,
+                label: 'Excel',
+                tip: 'Export results are limited to 10,000 rows',
+                tipProps: { positionStrategy: 'fixed', place: 'left' },
+                onClick: () => {
+                  exportToExcel();
+                }
+              }
+            ],
+            id: ContentItemDropMenuItems.EXPORT_SUBMENU,
+            'data-testid': 'export-submenu',
+            icon: ArrowUpOnSquareIcon,
+            label: 'Export'
+          },
           {
             id: ContentItemDropMenuItems.DELETE,
             'data-testid': 'delete-content-item',
@@ -124,21 +170,14 @@ export const useContentItemDropMenu = ({
               });
               setDropOpened?.(false);
             }
-          },
-          !isFolder && {
-            id: ContentItemDropMenuItems.EXPORT_TO_PDF,
-            'data-testid': 'export-to-pdf',
-            icon: ArrowUpOnSquareIcon,
-            label: 'Export to PDF',
-            onClick: () => {
-              exportToPdf();
-            }
           }
         ].filter(Boolean)
       }
     ].filter(Boolean);
   }, [
     duplicateContentItemMutate,
+    exportToCsv,
+    exportToExcel,
     exportToPdf,
     id,
     isFolder,

@@ -7,8 +7,6 @@ import React from 'react';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Button, Skeleton, Tooltip } from '#/packages/ui';
-import { NavButton } from '#/src/components/NavButton';
-import { useCheckout } from '../hooks/useCheckout';
 import { useShyCheckout } from '../hooks/useShyCheckout';
 import { useSubscription } from '../hooks/useSubscription';
 import { SubscriberStatus } from '../types/Checkout';
@@ -19,12 +17,11 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
   isLoading: isLoadingSpend
 }) => {
   const pathname = usePathname();
-  const { checkoutURL, isLoadingCheckoutURL } = useCheckout();
   const { subscription } = useSubscription();
   const { shyLoading, handleClick } = useShyCheckout();
   const estimatedPrice = getScaledValue(sum).price;
 
-  const isLoading = isLoadingSpend || isLoadingCheckoutURL;
+  const isLoading = isLoadingSpend || shyLoading;
 
   if (pathname !== '/settings/upgrade') {
     return null;

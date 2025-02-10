@@ -29,8 +29,8 @@ export interface ContentItem {
   isFolder: boolean;
   name: string;
   icon?: string | null;
-  publicKey: ContentItemPublicKey | null;
-  published: boolean;
+  publicKey?: ContentItemPublicKey | null;
+  published?: boolean;
   parentId: string | null;
 
   temp?: boolean; // fixme

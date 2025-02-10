@@ -4,6 +4,7 @@ export const runtime = 'nodejs';
 
 import chromium from '@sparticuz/chromium-min';
 import { NextRequest, NextResponse } from 'next/server';
+import { sanitizeFilename } from '#/src/utils/sanitizeFilename';
 
 const IS_DEV = process.env.NODE_ENV === 'development';
 
@@ -29,14 +30,6 @@ async function getBrowser() {
     ],
     headless: true
   });
-}
-
-function sanitizeFilename(title: string): string {
-  return title
-    .replace(/[\\/\\?<>\\:\\*\\|"]/g, '')
-    .replace(/\s+/g, '_')
-    .substring(0, 100)
-    .trim();
 }
 
 export async function GET(request: NextRequest) {
