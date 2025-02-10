@@ -34,6 +34,8 @@ export interface XAxisConfig {
   guidelines: boolean | undefined;
   thumbnails: boolean | undefined;
   galleryCardsOrientation: GALLERY_CARDS_ORIENTATION;
+  numberAdsLoaded?: number;
+  itemsPerRow?: number;
 }
 
 export interface SeriesAxisConfig {

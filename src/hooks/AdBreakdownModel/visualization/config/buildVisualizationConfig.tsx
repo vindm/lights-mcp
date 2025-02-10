@@ -96,6 +96,8 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         thumbnails?: boolean;
         relative?: boolean;
         galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
+        numberAdsLoaded?: number;
+        itemsPerRow?: number;
       };
 
       const axisConfig: T[AxisAssignmentGroup] = {
@@ -105,7 +107,9 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         guidelines: groupConfig?.guidelines ?? true,
         thumbnails: groupConfig?.thumbnails ?? true,
         galleryCardsOrientation:
-          groupConfig?.galleryCardsOrientation ?? GALLERY_CARDS_ORIENTATION.SQUARE
+          groupConfig?.galleryCardsOrientation ?? GALLERY_CARDS_ORIENTATION.SQUARE,
+        numberAdsLoaded: groupConfig?.numberAdsLoaded ?? undefined,
+        itemsPerRow: groupConfig?.itemsPerRow ?? undefined
       };
 
       return {

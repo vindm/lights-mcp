@@ -81,11 +81,13 @@ export const GalleryChart = (
   const xKey = xAxisColumns?.[0] || loadedBreakdown;
   const yKeys = yAxisColumns || [];
 
+  const modelItemsPerRow = settingsModel?.modelValue?.X?.[0]?.itemsPerRow;
+
   const itemWidth = disableScales
     ? Math.max(width / 5, 24)
     : Math.min(Math.max(height - 61 - 32 - 24 - 48, 100), 250);
 
-  const itemsPerRow = Math.max(1, Math.floor(width / itemWidth));
+  const itemsPerRow = modelItemsPerRow || Math.max(1, Math.floor(width / itemWidth));
 
   const placeholder = usePlaceholder({
     count: disableScales ? itemsPerRow * 2 : countAdId || selectedRows?.length || itemsPerRow,
