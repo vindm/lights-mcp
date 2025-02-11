@@ -40,17 +40,15 @@ const transformData = (
   breakdown?: Breakdown | null
 ) =>
   data.map((item: { [s: string]: unknown } | ArrayLike<unknown>) => {
+    const filteredEntries = Object.entries(item)
+      .filter(([key]) => !exclude.has(key))
+      .sort(([keyA], [keyB]) => (keyA === breakdown ? -1 : keyB === breakdown ? 1 : 0));
+
     const transformed = Object.fromEntries(
-      Object.entries(item)
-        .filter(([key]) => !exclude.has(key))
-        .map(([key, value]) => [metadata?.get(key)?.name || key, value])
+      filteredEntries.map(([key, value]) => [metadata?.get(key)?.name || key, value])
     );
 
-    return Object.fromEntries(
-      Object.entries(transformed).sort(([keyA], [keyB]) =>
-        keyA === breakdown ? -1 : keyB === breakdown ? 1 : 0
-      )
-    );
+    return transformed;
   });
 
 const createBlobAndDownload = (data: BlobPart, type: string, extension: string) => {
