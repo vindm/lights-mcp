@@ -31,20 +31,27 @@ import {
 } from '../queries/usePublishReportMutation';
 import { ContentItem } from '../types';
 
-const EXCLUDED_KEYS = new Set(['countAdId', Breakdown.THUMBNAIL_URL, 'currency']);
+const EXCLUDED_KEYS = new Set(['countAdId', Breakdown.THUMBNAIL_URL, 'currency', 'previousPeriod']);
 
 const transformData = (
   data: QueryResultItem,
   metadata: ModelFieldsMap | undefined,
-  exclude = new Set()
+  exclude = new Set(),
+  breakdown?: Breakdown | null
 ) =>
-  data.map((item: { [s: string]: unknown } | ArrayLike<unknown>) =>
-    Object.fromEntries(
+  data.map((item: { [s: string]: unknown } | ArrayLike<unknown>) => {
+    const transformed = Object.fromEntries(
       Object.entries(item)
         .filter(([key]) => !exclude.has(key))
         .map(([key, value]) => [metadata?.get(key)?.name || key, value])
-    )
-  );
+    );
+
+    return Object.fromEntries(
+      Object.entries(transformed).sort(([keyA], [keyB]) =>
+        keyA === breakdown ? -1 : keyB === breakdown ? 1 : 0
+      )
+    );
+  });
 
 const createBlobAndDownload = (data: BlobPart, type: string, extension: string) => {
   const blob = new Blob([data], { type });
@@ -133,7 +140,14 @@ export const useExportToFile = ({
       (async () => {
         await fetchData(queryKey, adsAccounts, model).then((data) => {
           createBlobAndDownload(
-            unparse(transformData(data, modelFieldsMap, EXCLUDED_KEYS)),
+            unparse(
+              transformData(
+                data,
+                modelFieldsMap,
+                EXCLUDED_KEYS,
+                model?.modelData?.config?.breakdown
+              )
+            ),
             'text/csv;charset=utf-8;',
             'csv'
           );
@@ -169,7 +183,7 @@ export const useExportToFile = ({
       (async () => {
         await fetchData(queryKey, adsAccounts, model).then((data) => {
           const worksheet = XLSX.utils.json_to_sheet(
-            transformData(data, modelFieldsMap, EXCLUDED_KEYS)
+            transformData(data, modelFieldsMap, EXCLUDED_KEYS, model?.modelData?.config?.breakdown)
           );
           const workbook = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');

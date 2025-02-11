@@ -15,7 +15,11 @@ import {
 import { useNeedToLoadData } from '#/src/components/visualizations/useVisualizationData/useNeedToLoadData';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -140,7 +144,11 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     if (initialData && !needToLoadData) {
       handleDataChange({
         ...initialData,
-        result: initialData.result.slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
+        result: initialData.result.slice(
+          0,
+          settingsModel?.modelValue?.[AxisAssignment.X]?.[0].numberAdsLoaded ||
+            DEFAULT_SELECTED_ITEMS_COUNT
+        )
       });
     }
   }, [
@@ -150,7 +158,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     model.modelData,
     disabled,
     isFinalLoading,
-    initialSelectedColumns
+    initialSelectedColumns,
+    settingsModel.modelValue
   ]);
 
   const onExclude = (key, value) => {

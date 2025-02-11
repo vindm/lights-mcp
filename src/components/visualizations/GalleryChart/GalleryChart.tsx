@@ -208,7 +208,7 @@ const GalleryGrid = (props) => {
       className={classNames(
         rest.className,
         'max-w-full grid',
-        disableScales ? 'max-h-full overflow-hidden gap-1' : 'gap-4 py-4'
+        disableScales ? 'max-h-full overflow-hidden gap-1' : 'gap-4 py-4 max-sm:!grid-cols-1'
       )}
       style={{
         gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
