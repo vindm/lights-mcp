@@ -52,6 +52,10 @@ export const usePusherChatMessages = (props: {
     });
   };
 
+  const handleMessageStream = (data: any) => {
+    setChatState((prevState) => ({ ...prevState, streamedMessage: data.message }));
+  };
+
   const handleComplete = () => {
     setIsMessageComplete(true);
     setChatState((prevState) => ({ ...prevState, status: null }));
@@ -89,6 +93,7 @@ export const usePusherChatMessages = (props: {
 
     const channel = pusher.subscribe(channelName);
     channel.bind('chatwdata_message', handleMessageReceived);
+    channel.bind('chatwdata_message_stream', handleMessageStream);
     channel.bind('chatwdata_complete', handleComplete);
     channel.bind('chatwdata_state', handleChatStateUpdated);
     channel.bind('chatwdata_hints', handleSuggestions);
@@ -99,6 +104,7 @@ export const usePusherChatMessages = (props: {
 
     return () => {
       channel.unbind('chatwdata_message', handleMessageReceived);
+      channel.unbind('chatwdata_message_stream', handleMessageStream);
       channel.unbind('chatwdata_complete', handleComplete);
       channel.unbind('chatwdata_hints', handleSuggestions);
       channel.unbind('chatwdata_state', handleChatStateUpdated);

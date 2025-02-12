@@ -122,6 +122,8 @@ export const useChatMessages = () => {
       return;
     }
 
+    setChatState((prevState) => ({ ...prevState, streamedMessage: undefined }));
+
     // Otherwise, proceed with the mutation
     sendMessageMutation.mutate(newMessages);
   };
