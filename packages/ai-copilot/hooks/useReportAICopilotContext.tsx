@@ -1,4 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { QueriesObserver, QueryObserver, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
@@ -39,6 +40,7 @@ export const useReportAICopilotContext = (props: {
   const { id, modelData: specs } = model || {};
 
   const queryClient = useQueryClient();
+  const [counterHack, setCounterHack] = useState(0);
 
   const { modelFields } = useModelFieldsByAdsAccountIds(specs?.config.adsAccountIds);
 
@@ -76,21 +78,46 @@ export const useReportAICopilotContext = (props: {
 
   const tableData = queryClient.getQueryData<AdBreakdownResult>(tableQueryKey)?.result;
 
-  const tableSummary = queryClient.getQueryData<Summary>([
-    'summary',
-    model?.id,
-    tableQueryKey[2],
-    tableQueryKey[3],
-    contentItem?.specs.config.filters
-  ]);
+  const tableSummaryKey = useMemo(
+    () => [
+      'summary',
+      model?.id,
+      tableQueryKey[2],
+      tableQueryKey[3],
+      contentItem?.specs.config.filters
+    ],
+    [model?.id, tableQueryKey, contentItem?.specs.config.filters]
+  );
+  const tableSummary = queryClient.getQueryData<Summary>(tableSummaryKey);
 
-  const tablePagination = queryClient.getQueryData<PaginationMeta>([
-    'pagination-meta',
-    model?.id,
-    tableQueryKey[2],
-    tableQueryKey[3],
-    contentItem?.specs.config.filters
-  ]);
+  const tablePaginationKey = useMemo(
+    () => [
+      'pagination-meta',
+      model?.id,
+      tableQueryKey[2],
+      tableQueryKey[3],
+      contentItem?.specs.config.filters
+    ],
+    [model?.id, tableQueryKey, contentItem?.specs?.config?.filters]
+  );
+  const tablePagination = queryClient.getQueryData<PaginationMeta>(tablePaginationKey);
+
+  useEffect(() => {
+    const observer = new QueriesObserver(queryClient, [
+      { queryKey: getContentItemQueryKey(model?.id) },
+      { queryKey: visQueryKey },
+      { queryKey: tableQueryKey },
+      { queryKey: tableSummaryKey },
+      { queryKey: tablePaginationKey }
+    ]);
+
+    const unsubscribe = observer.subscribe((result) => {
+      // This is a hack to force the re-render with the new data from query cache
+      setCounterHack((prev) => prev + 1);
+    });
+
+    return () => unsubscribe();
+  }, [queryClient, model?.id, visQueryKey, tableQueryKey, tableSummaryKey, tablePaginationKey]);
 
   const report =
     (contentItem &&

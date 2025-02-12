@@ -98,7 +98,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
           <div className='flex flex-col flex-grow gap-4'>
             <div className='flex flex-row flex-grow justify-between'>
               <div className={'flex items-center gap-2'}>
-                <SidebarHeading>AI Copilot</SidebarHeading>
+                <SidebarHeading>Ask AI</SidebarHeading>
                 <Badge
                   color={'neutral'}
                   type={'rounded'}
@@ -190,6 +190,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                   isLast
                   message={{ role: IChatMessageRole.ASSISTANT }}
                   chatStatus={chatState.status}
+                  chatState={chatState}
                   className={'px-3 pb-1'}
                 />
               )}

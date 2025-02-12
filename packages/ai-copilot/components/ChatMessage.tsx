@@ -26,6 +26,7 @@ interface MessageProps {
   onResponseClick?: (message: IChatMessage, isBadResponse: boolean) => void;
   onResponseRegenerate?: (message: IChatMessage) => void;
   chatStatus?: string | null;
+  chatState?: any;
 }
 
 export const ChatMessage: React.FC<MessageProps> = ({
@@ -39,6 +40,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
   onResponseClick,
   onResponseRegenerate,
   chatStatus,
+  chatState,
   className
 }) => {
   const hasActions = Boolean(message.actions?.length);
@@ -90,10 +92,16 @@ export const ChatMessage: React.FC<MessageProps> = ({
           )}
         >
           {loading ? (
-            <div className='flex flex-row items-center gap-2'>
-              {/*<Spinner size={'lg'} />*/}
-              <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
-            </div>
+            <>
+              <div className='flex flex-row items-center gap-2'>
+                <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
+              </div>
+              {message.role === IChatMessageRole.ASSISTANT && chatState?.streamedMessage && (
+                <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
+                  {chatState.streamedMessage}
+                </ReactMarkdown>
+              )}
+            </>
           ) : (
             <>
               <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
