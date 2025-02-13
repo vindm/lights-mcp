@@ -161,7 +161,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
           className={classNames(
             layoutMode === AdBreakdownSpecsLayoutMode.CHART &&
               selectedChartType !== ChartType.GALLERY
-              ? classNames('absolute left-0 right-0', view ? 'pr-64' : 'pr-0')
+              ? classNames('absolute left-0 right-0')
               : 'relative',
             className
           )}

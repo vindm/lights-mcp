@@ -22,10 +22,12 @@ export const ReportResizer = (props) => {
       {isResizable || layoutMode === AdBreakdownSpecsLayoutMode.CHART ? (
         <div
           className={classNames(
-            'bg-transparent h-[5px] w-full lg:mr-10 absolute top-1/2 left-0 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all border-y border-t-white border-b-gray-50',
+            'bg-transparent w-full lg:mr-10 absolute top-1/2 left-0 -translate-y-1/2 group-hover:opacity-100 transition-all',
+            layoutMode === AdBreakdownSpecsLayoutMode.CHART
+              ? 'bg-neutral-100 h-px'
+              : 'opacity-0 h-[5px] border-y border-t-white border-b-gray-50',
             isResizable ? 'hover:bg-primary-300 cursor-row-resize' : '',
-            isResizing ? 'bg-primary-300 opacity-100' : '',
-            layoutMode === AdBreakdownSpecsLayoutMode.CHART ? 'opacity-100' : ''
+            isResizing ? 'bg-primary-300 opacity-100' : ''
           )}
           ref={handlerRef}
           onPointerDown={isResizable ? handleHandlerPointerDown : null}
