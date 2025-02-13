@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { AdBreakdownVisualizationProps } from '#/src/components/Report/ReportVisualizations';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
@@ -15,15 +15,17 @@ const chartByType: Partial<Record<ChartType, React.FC<any>>> = {
   [ChartType.GALLERY]: GalleryChart
 };
 
-export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = (props) => {
-  const modelValue = props.model.modelData;
-  const selectedVisualization = modelValue.config?.selectedVisualization;
+export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = React.forwardRef(
+  (props, ref) => {
+    const modelValue = props.model.modelData;
+    const selectedVisualization = modelValue.config?.selectedVisualization;
 
-  const Component = chartByType[selectedVisualization];
+    const Component = chartByType[selectedVisualization];
 
-  if (!Component) {
-    return null;
+    if (!Component) {
+      return null;
+    }
+
+    return <Component ref={ref} {...props} />;
   }
-
-  return <Component {...props} />;
-};
+);

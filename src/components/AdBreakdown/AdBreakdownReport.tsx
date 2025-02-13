@@ -20,7 +20,7 @@ export const AdBreakdownReport: React.FC<{
   }, []);
 
   return (
-    <div>
+    <div className={'flex-1'}>
       <AdCreativesModal
         key={mediaModalData?.[modelData.config.breakdown]}
         model={model}
@@ -30,7 +30,7 @@ export const AdBreakdownReport: React.FC<{
         onClose={() => setIsMediaModalShown(false)}
       />
 
-      <ParentSize className={'w-full'}>
+      <ParentSize className={'flex flex-col w-full'}>
         {({ width }) => {
           return (
             <ReportVisualizations
@@ -39,7 +39,6 @@ export const AdBreakdownReport: React.FC<{
               disabled={disabled}
               countAdId={countAdId}
               width={width}
-              height={450}
               openMedia={openMediaModal}
             />
           );

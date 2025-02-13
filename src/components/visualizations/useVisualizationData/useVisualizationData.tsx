@@ -14,6 +14,7 @@ import {
 } from '#/src/components/visualizations/useVisualizationData/useDataHandler';
 import { useNeedToLoadData } from '#/src/components/visualizations/useVisualizationData/useNeedToLoadData';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
+import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import {
   AdBreakdownModel,
@@ -90,7 +91,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     public: publicMode
   });
 
-  const finalData = loadedData || initialData;
+  const finalData = requestEnabled ? loadedData : initialData;
 
   const isDataSyncCompleted = finalData?.completed ?? true;
   const dataSyncPercentage = finalData?.percentage ?? (isDataSyncCompleted ? 1 : 0);
@@ -192,6 +193,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
 
   return {
     ...state,
+    includeThumbnail: shouldIncludeThumbnail(state.loadedBreakdown, modelFieldsMap),
     selectedRows,
     breakdown: state.loadedBreakdown,
     selectedColumns,

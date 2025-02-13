@@ -4,7 +4,7 @@ import { Skeleton, classNames, truncateText } from '#/packages/ui';
 import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 
 export const GallerySnippetTextPreview = (props) => {
-  const { size, adsAccounts, item, xKey, width, showPlaceholder, openData } = props;
+  const { size, adsAccounts, item, xKey, showPlaceholder, openData } = props;
 
   return (
     <div
@@ -13,9 +13,6 @@ export const GallerySnippetTextPreview = (props) => {
         openData ? 'cursor-pointer' : '',
         size === 'xs' ? 'p-1' : 'p-4 border-0 border-b'
       )}
-      style={{
-        height: `${width}px`
-      }}
       onClick={openData ? () => openData?.(item) : undefined}
     >
       <div

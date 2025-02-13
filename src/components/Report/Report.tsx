@@ -98,7 +98,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       loading={loading}
       disabled={disabled || isExport}
       width={width}
-      height={props?.disableUI ? 530 : 450}
+      height={props?.disableUI ? 530 : undefined}
       openData={setBreakdownModalData}
       openMedia={openMediaModal}
       isStatic={blocked}
@@ -111,9 +111,9 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   }
 
   return (
-    <div>
+    <div className={'flex flex-1 flex-col w-full h-full'}>
       <ReportAccountInfo adsAccountIds={adsAccountIds} />
-      <div className='mt-6 flex items-start'>
+      <div className='flex items-start'>
         <ReportFilters model={model} loading={loading} disabled={disabled || blocked} />
       </div>
 

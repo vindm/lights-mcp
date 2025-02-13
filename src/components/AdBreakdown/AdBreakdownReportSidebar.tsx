@@ -77,7 +77,7 @@ export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps)
 
   return (
     <SidebarContainer ref={ref} width={`${width}px`} position={'right'}>
-      <SidebarDialog>
+      <SidebarDialog className={'flex flex-col'}>
         {data ? (
           <AdBreakdownReportSidebarBody
             id={id}

@@ -2,15 +2,7 @@
 import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import cookie from 'js-cookie';
 import debounce from 'lodash/debounce';
-import React, {
-  PointerEventHandler,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react';
-import { useAnalytics } from '#/packages/analytics';
+import { PointerEventHandler, Ref, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalStorage } from '../useLocalStorage';
 import { getElemOffset } from './utils/getElemOffset';
 import { getPointerShift } from './utils/getPointerShift';
@@ -21,6 +13,8 @@ export type UseResizableElementProps = {
   minValue?: number;
   defaultValue?: number;
   maxValue?: number;
+  hideValue?: number;
+  showValue?: number;
   orientation?: 'horizontal' | 'vertical';
   direction?: 'top' | 'bottom' | 'left' | 'right';
   isDynamicPosition?: boolean;
@@ -29,6 +23,8 @@ export type UseResizableElementProps = {
   generation?: number;
   parseStorage?: (value: number) => number;
   formatStorage?: (value: number) => number;
+  elemRef?: Ref<HTMLDivElement>;
+  handlerRef?: Ref<HTMLDivElement>;
   onStart?(): void;
   onEnd?(): void;
   onResize?(value: number): void;
@@ -40,6 +36,8 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     enabled = true,
     offset = 0,
     minValue = 0,
+    hideValue = 0,
+    showValue = 0,
     maxValue = Infinity,
     defaultValue,
     direction = 'left',
@@ -55,19 +53,18 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     onEnd,
     onResize,
     onChange,
-
     isDynamicPosition
   } = props;
-  const analytics = useAnalytics();
+
   const [storageValue, setStorageValue] = useLocalStorage<number | null>(storageKey || '', null, {
     generation
   });
   const cookieValue = cookieKey ? cookie.get(cookieKey) : undefined;
 
-  const rowStoredValue = cookieValue || storageValue;
+  const rawStoredValue = cookieValue || storageValue;
   const storedValue =
-    typeof rowStoredValue !== 'undefined' && rowStoredValue !== null
-      ? parseStorage(rowStoredValue)
+    typeof rawStoredValue !== 'undefined' && rawStoredValue !== null
+      ? parseStorage(rawStoredValue)
       : undefined;
 
   const saveValue = useMemo(
@@ -156,7 +153,13 @@ export const useResizableElement = (props: UseResizableElementProps) => {
   const handlePointerUp = useCallback(() => {
     setIsResizing(false);
     onEnd?.();
-  }, [onEnd]);
+
+    if (hideValue && showValue && staticValue === 0) {
+      setValue(value > showValue ? Math.max(hideValue, value) : 0);
+    } else if (hideValue) {
+      setValue(value < hideValue ? 0 : value);
+    }
+  }, [onEnd, staticValue, value, showValue, hideValue]);
 
   useEffect(() => {
     if (isResizing) {
@@ -186,7 +189,15 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     setValue((previousValue) =>
       Math.max(Math.min(previousValue ?? defaultValue, maxValue), minValue)
     );
-  }, [minValue, maxValue, defaultValue, enabled]);
+  }, [minValue, maxValue, enabled]);
+
+  useEffect(() => {
+    if (!enabled || isResizing || typeof defaultValue === 'undefined') {
+      return;
+    }
+
+    setValue(Math.max(Math.min(defaultValue, maxValue), minValue));
+  }, [defaultValue]);
 
   const prevValue = useRef(value);
   useEffect(() => {
@@ -203,22 +214,14 @@ export const useResizableElement = (props: UseResizableElementProps) => {
     }
   }, [enabled, isResizing, value]);
 
-  const [hiddenSidebar, setHiddenSidebar] = useLocalStorage<string | null>('hiddenSidebar', '0');
-
-  const toggleSidebar = () => {
-    analytics.track(hiddenSidebar === '0' ? 'sidebar.hide' : 'sidebar.open');
-    setHiddenSidebar(hiddenSidebar === '0' ? '1' : '0');
-  };
-
   return {
-    ref,
+    ref: initialElemRef ? ref : elemRef,
     handlerRef,
-    value: hiddenSidebar === '1' ? 0 : value,
+    value,
+    setValue,
     staticValue,
     isResizing,
     handleHandlerPointerDown: handlePointerDown,
-    width: hiddenSidebar === '1' ? 0 : value,
-    toggleSidebar,
-    hiddenSidebar: hiddenSidebar === '1'
+    width: value
   };
 };

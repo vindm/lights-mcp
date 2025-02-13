@@ -32,6 +32,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disabled,
     isStatic,
     isWidget,
+    chartViewportRef,
+    layoutMode,
     size = disableScales ? 'xs' : isWidget ? 'sm' : 'md'
   } = props;
 
@@ -134,6 +136,9 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
       compareTimeRangeType={compareTimeRangeType}
+      chartContainerRef={chartViewportRef}
+      chartViewportRef={chartViewportRef}
+      layoutMode={layoutMode}
     >
       <LineChartWrapper
         id={id}

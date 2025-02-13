@@ -1,15 +1,18 @@
 'use client';
-import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { useContext, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import type { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
+import { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
@@ -84,6 +87,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     ...rest
   } = props;
 
+  const { chartContainerRef, layoutMode } = useContext(ChartContext);
   const [view, setView] = useState<SideScreen | null>(null);
 
   const noRows =
@@ -111,24 +115,59 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
   const showInitialLoader = isInitialLoading || (isImporting && !isImportAnimationReady);
 
   return (
-    <div className={classNames(!disableUI && 'mt-6')} data-testid={'chart'} {...rest}>
-      {!disableUI && (
-        <div className='flex items-start p-2 gap-6 border border-dark-100 bg-neutral-50 rounded justify-between max-sm:flex-col-reverse'>
-          {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
-          <ChartLayoutSettingButtons
-            view={view}
-            setView={setView}
-            selectedChartType={selectedChartType}
-            withSettings={Boolean(settingsComponent)}
-          />
-        </div>
-      )}
-
-      <div className={classNames('flex', view ? 'space-x-2' : '')}>
+    <div
+      className={classNames('flex flex-col flex-1 overflow-hidden')}
+      data-testid={'chart'}
+      {...rest}
+    >
+      <AnimatePresence>
+        {!disableUI && height ? (
+          <motion.div
+            initial={false}
+            animate={{
+              height: 'auto',
+              padding: '8px',
+              borderWidth: '1px',
+              marginTop: '24px'
+            }}
+            exit={{
+              height: 0,
+              padding: 0,
+              borderWidth: 0,
+              marginTop: 0
+            }}
+            className='flex items-start p-2 gap-6 border border-dark-100 bg-neutral-50 rounded justify-between max-sm:flex-col-reverse'
+          >
+            {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
+            <ChartLayoutSettingButtons
+              view={view}
+              setView={setView}
+              selectedChartType={selectedChartType}
+              withSettings={Boolean(settingsComponent)}
+            />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+      <div
+        className={classNames(
+          'flex flex-1 relative',
+          view ? 'space-x-2' : '',
+          layoutMode === AdBreakdownSpecsLayoutMode.CHART && selectedChartType !== ChartType.GALLERY
+            ? 'min-h-[300px]'
+            : ''
+        )}
+      >
         <div
-          className={classNames('relative', className)}
+          className={classNames(
+            layoutMode === AdBreakdownSpecsLayoutMode.CHART &&
+              selectedChartType !== ChartType.GALLERY
+              ? classNames('absolute left-0 right-0', view ? 'pr-64' : 'pr-0')
+              : 'relative',
+            className
+          )}
+          ref={chartContainerRef}
           style={{
-            height: height ? `${height}px` : 'auto',
+            height: height || height === 0 ? `${height}px` : 'auto',
             width: width && width > 0 ? `${width}px` : '100%',
             ...style
           }}

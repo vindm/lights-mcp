@@ -4,8 +4,11 @@ import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { initColumns } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import { initConfig } from '#/src/hooks/AdBreakdownModel/config/initConfig';
 import { initVisualization } from '#/src/hooks/AdBreakdownModel/visualization/initVisualization';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsLayoutMode,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 
 export type InitModelContext = {
   withCompare?: boolean;
@@ -24,6 +27,7 @@ export function initModelSpecs(
   initConfig(value, context);
   initVisualization(value, context);
   initColumns(value, context);
+  initLayout(value, context);
 
   if (
     value.config.sort === null ||
@@ -51,4 +55,19 @@ const initPagination = (value: Partial<AdBreakdownSpecs>, context: InitModelCont
     pageSize: 20,
     pageNumber: 0
   };
+};
+
+const initLayout = (value: Partial<AdBreakdownSpecs>, context: InitModelContext) => {
+  const layout = value.layout || (value.layout = {} as AdBreakdownSpecs['layout']);
+
+  if (!layout.mode) {
+    layout.mode = AdBreakdownSpecsLayoutMode.FULL;
+  }
+
+  if (
+    (typeof layout.chartSize === 'undefined' || layout.chartSize === 20) &&
+    layout.mode === AdBreakdownSpecsLayoutMode.FULL
+  ) {
+    layout.chartSize = 420;
+  }
 };
