@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AvatarInitials, Button, Skeleton, classNames, formatURLLabel } from '#/packages/ui';
-import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
+import { type AdCreative, type AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
 import { AdCreativeMedia } from '../AdCreativeMedia';
 
 export const FacebookFeed: React.FC<{
@@ -14,12 +14,17 @@ export const FacebookFeed: React.FC<{
   isLoading?: boolean;
   onLoad: () => void;
 }> = (props) => {
-  const { ad, assets, width, isLoading, onLoad } = props;
+  const { ad, assets: adAssets, width, isLoading, onLoad } = props;
   const { title, body, landingPage, cta, ctaUrl = landingPage } = (ad || {}) as AdCreative;
   const [currentAssetIndex, setCurrentAssetIndex] = useState(0);
 
+  const assets = ad?.assetType === AdCreativeAssetType.CAROUSEL ? adAssets : [adAssets?.[0]];
+
   return (
-    <div key={assets?.[0]?.id} className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}>
+    <div
+      key={assets?.[currentAssetIndex]?.id}
+      className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}
+    >
       {ad?.[Breakdown.FACEBOOK_PAGE_NAME] ? (
         <div className={'flex gap-3 px-3 pt-4'}>
           <AvatarInitials

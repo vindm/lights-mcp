@@ -100,10 +100,6 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
     />
   );
 
-  console.log({
-    chartHeight
-  });
-
   if (disableUI) {
     return <div>{!isReportLoading && adBreakdownVisualizationComponent({ disableUI: true })}</div>;
   }
