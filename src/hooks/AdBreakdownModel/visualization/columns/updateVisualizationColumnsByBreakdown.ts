@@ -37,11 +37,18 @@ export const updateVisualizationColumnsByBreakdown = (
       createColumn(breakdown, visualizationsConfig[visualizationType]?.breakdownAxis)
     );
 
-  if (shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
+  if (
+    shouldIncludeThumbnail(breakdown, modelFieldsMap) &&
+    ![Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(breakdown)
+  ) {
     appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
 
     if (visualizationType === ChartType.GALLERY) {
-      ['assetType', 'largeThumbnailUrl'].filter(Boolean).forEach((field) => {
+      ['largeThumbnailUrl'].filter(Boolean).forEach((field) => {
+        appendColumn(columns, createSeriesAxisColumn(field));
+      });
+
+      ['assetType'].filter(Boolean).forEach((field) => {
         appendColumn(columns, createSeriesAxisColumn(field));
       });
     }
