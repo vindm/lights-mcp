@@ -24,6 +24,9 @@ export const buildInsightItem = (
   }
 
   if (isAIDimension(field)) {
+    if (!ad?.[field.propertyName] || ad?.[field.propertyName] === 'None') {
+      return null;
+    }
     return {
       ...it,
       name: field.name.replace('[AI] ', '')
