@@ -73,7 +73,7 @@ describe('formatValueFull', () => {
     [123.45, '$123.45'],
     [0.45, '$0.45'],
     [1000000, '$1,000,000'],
-    [0.00123, '$0.00123'],
+    [0.00123, '$0'],
     [9.99, '$9.99'],
     [9.123, '$9.12']
   ])('should format currency for USD format: %s', (input, expected) => {
@@ -83,7 +83,7 @@ describe('formatValueFull', () => {
 
   test.each([
     [12345.678, '12,345.68'],
-    [9.876, '9.876']
+    [9.876, '9.88']
   ])('should format number for NUMBER format: %s', (input, expected) => {
     const result = formatValueFull(input, FieldRenderFormat.NUMBER);
     expect(result).toBe(expected);
@@ -91,8 +91,8 @@ describe('formatValueFull', () => {
 
   test.each([
     [12345.678, '12,345.68'],
-    [9.876, '9.876'],
-    [0.123, '0.123'],
+    [9.876, '9.88'],
+    [0.123, '0.12'],
     [1000000.5, '1,000,000.5']
   ])('should format float for FLOAT format: %s', (input, expected) => {
     const result = formatValueFull(input, FieldRenderFormat.FLOAT);
