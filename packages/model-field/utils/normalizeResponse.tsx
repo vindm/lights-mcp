@@ -5,14 +5,23 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const normalizeResponse = (
   res: AdBreakdownResult,
-  opts: { breakdown?: Breakdown | null; adsAccounts?: AdsAccount[] }
+  opts: { breakdown?: Breakdown | null; adsAccounts?: AdsAccount[]; keepEmpty?: boolean }
 ) => {
-  const { adsAccounts, breakdown } = opts;
+  const { adsAccounts, breakdown, keepEmpty = false } = opts;
+
+  let finalRes = res;
+
+  if (!keepEmpty) {
+    finalRes = {
+      ...finalRes,
+      result: finalRes.result.filter((datum) => datum[breakdown])
+    };
+  }
 
   if (adsAccounts && breakdown && [Breakdown.AD_ACCOUNT_ID].includes(breakdown)) {
-    return {
-      ...res,
-      result: res.result.map((item) => {
+    finalRes = {
+      ...finalRes,
+      result: finalRes.result.map((item) => {
         const acc = adsAccounts.find((acc) => acc.adsAccountId === item[Breakdown.AD_ACCOUNT_ID]);
 
         return acc
@@ -24,9 +33,9 @@ export const normalizeResponse = (
       })
     };
   } else if (breakdown && [Breakdown.PLATFORM].includes(breakdown)) {
-    return {
-      ...res,
-      result: res.result.map((item) => {
+    finalRes = {
+      ...finalRes,
+      result: finalRes.result.map((item) => {
         const platform = item[Breakdown.PLATFORM] as Platform;
         const logo = PLATFORM_DECL[platform]?.logo;
 
@@ -40,5 +49,5 @@ export const normalizeResponse = (
     };
   }
 
-  return res;
+  return finalRes;
 };
