@@ -16,13 +16,13 @@ export const useDimensionsSectionData = (props) => {
     () => ({
       columns: [
         createBaseColumn(AD_ID_BY_PLATFORM[adsAccount?.type]),
-        ...config.items.map((key) =>
+        ...(config.items || []).map((key) =>
           key === AD_ID_BY_PLATFORM[adsAccount?.type] ? null : createBaseColumn(key)
         )
       ].filter(Boolean),
       config: {
         ...(modelConfig || {}),
-        sort: [{ propertyName: config.items[0], direction: 'ASC' }],
+        sort: [{ propertyName: (config.items || [])[0], direction: 'ASC' }],
         dynamicFilters: [
           {
             operator: LOGICAL_OPERATOR.AND,

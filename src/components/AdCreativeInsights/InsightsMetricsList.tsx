@@ -91,7 +91,7 @@ export const InsightsMetricsListItem: React.FC<{
           truncate ? 'truncate' : 'shrink-0'
         )}
       >
-        <Skeleton active={Boolean(loading)}>
+        <Skeleton active={Boolean(loading)} className={'h-5 mt-0.5'}>
           <InsightsMetricsListItemValue
             label={label}
             icon={labelIcon}

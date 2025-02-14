@@ -1,9 +1,9 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence, MotionProps, motion } from 'framer-motion';
-import React from 'react';
+import React, { memo } from 'react';
 import { Skeleton, classNames } from '#/packages/ui';
 
-export const InsightsSection = (props) => {
+export const InsightsSection = memo((props) => {
   const {
     id,
     title,
@@ -28,7 +28,7 @@ export const InsightsSection = (props) => {
           )}
           onClick={setExpanded ? () => setExpanded((prev) => (prev === id ? null : id)) : null}
         >
-          <Skeleton active={loading}>
+          <Skeleton active={loading || title === 'PLACEHOLDER'}>
             <div className={'flex flex-1 gap-2 items-center justify-between'}>
               <div className={'flex flex-1 gap-2 items-center'}>
                 {Icon && <Icon className={'w-4 h-4 text-gray-500'} />}
@@ -75,4 +75,4 @@ export const InsightsSection = (props) => {
       </AnimatePresence>
     </div>
   );
-};
+});

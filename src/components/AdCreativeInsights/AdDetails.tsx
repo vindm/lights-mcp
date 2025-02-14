@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { isChannelDimension } from '#/packages/model-field/utils';
+import { useWhyDidYouUpdate } from '#/packages/ui';
 import { buildInsightItem } from '#/src/components/AdCreativeInsights/buildInsightItem';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
 import { useDimensionsSectionData } from '#/src/components/AdCreativeInsights/useDimensionsSectionData';
@@ -29,7 +30,7 @@ export const AdDetails: React.FC<{
   exclude: string[];
   getSort?;
   setExpanded?;
-}> = (props) => {
+}> = memo((props) => {
   const {
     id,
     modelConfig,
@@ -42,6 +43,7 @@ export const AdDetails: React.FC<{
     exclude,
     getSort = getSortByGroupName
   } = props;
+
   const { modelFieldsMap } = useModelFieldsByAdsAccounts([adsAccount].filter(Boolean));
   const isLoading = !(modelFieldsMap && ad);
 
@@ -54,8 +56,25 @@ export const AdDetails: React.FC<{
 
   const selectedIndex = finalGroups.findIndex((item) => item.id === expanded);
 
+  if (isLoading) {
+    return (
+      <DimensionsSection
+        adsAccount={adsAccount}
+        asset={asset}
+        id={id}
+        modelConfig={modelConfig}
+        disabled={disabled}
+        isLoading={isLoading}
+        enabled={false}
+        config={{ id: ModelFieldGroupName.CHANNEL_DIMENSION, title: 'PLACEHOLDER' }}
+        expanded
+        setExpanded
+      />
+    );
+  }
+
   return finalGroups.map((config, index) => {
-    return config.items?.length ? (
+    return config.items?.length || isLoading ? (
       <DimensionsSection
         key={config.id}
         adId={ad?.[AD_ID_BY_PLATFORM[adsAccount?.type]]}
@@ -66,15 +85,15 @@ export const AdDetails: React.FC<{
         disabled={disabled}
         isLoading={isLoading}
         config={config}
-        expanded={expanded}
+        expanded={expanded === config.id}
+        enabled={expanded === config.id || Math.abs(selectedIndex - index) < 2}
         setExpanded={setExpanded}
-        enabled={config.id === expanded || Math.abs(selectedIndex - index) < 2}
       />
     ) : null;
   });
-};
+});
 
-export const DimensionsSection = (props) => {
+export const DimensionsSection = memo((props) => {
   const {
     initialAd,
     id,
@@ -82,7 +101,7 @@ export const DimensionsSection = (props) => {
     adId,
     adsAccount,
     disabled,
-    config,
+    config = {},
     enabled = !initialAd,
     expanded,
     setExpanded
@@ -105,8 +124,10 @@ export const DimensionsSection = (props) => {
 
   const items = useMemo(
     () =>
-      loading
-        ? generatePlaceholderItemsGroup(Math.min(placehodlers, config.items.length || placehodlers))
+      loading || isLoading
+        ? generatePlaceholderItemsGroup(
+            Math.min(placehodlers, config.items?.length || placehodlers)
+          )
         : (config.items || [])
             .map(
               (key) =>
@@ -119,7 +140,7 @@ export const DimensionsSection = (props) => {
                 )
             )
             .filter(Boolean),
-    [loading, config.items, ad, modelFieldsMap]
+    [loading, isLoading, config.items, ad, modelFieldsMap]
   );
 
   return (
@@ -127,7 +148,7 @@ export const DimensionsSection = (props) => {
       id={config.id}
       title={setExpanded ? config.title : null}
       icon={setExpanded ? config.icon : null}
-      expanded={expanded === config.id}
+      expanded={expanded}
       setExpanded={setExpanded}
     >
       {isError ? (
@@ -142,4 +163,4 @@ export const DimensionsSection = (props) => {
       )}
     </InsightsSection>
   );
-};
+});
