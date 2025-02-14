@@ -34,7 +34,7 @@ export const buildInsightItem = (
   }
 
   if (it.key === Breakdown.ASSET_TYPE) {
-    return ad?.[Breakdown.ASSET_TYPE]
+    return it.value
       ? {
           ...it,
           renderFormat: 'assetType'
@@ -43,13 +43,13 @@ export const buildInsightItem = (
   }
 
   if (it.key === Breakdown.CALL_TO_ACTION_TYPE) {
-    return ad?.[Breakdown.CALL_TO_ACTION_TYPE]
-      ? {
-          ...it,
-          // todo support more labels!
-          value: { LEARN_MORE: 'Learn more' }[it.value]
-        }
-      : null;
+    return {
+      ...it,
+      // todo support more labels!
+      value:
+        { LEARN_MORE: 'Learn more', DOWNLOAD: 'Download', BOOK_TRAVEL: 'Book now' }[it.value] ||
+        it.value
+    };
   }
 
   if (adsAccount?.type === Platform.META) {
