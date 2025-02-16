@@ -89,16 +89,18 @@ export const FacebookFeed: React.FC<{
         ) : null}
 
         <div className='absolute z-20 bottom-3 right-0 left-0 w-fit m-auto flex gap-1 group-hover:opacity-100 opacity-0 transition-all'>
-          {assets?.map((_, index) => (
-            <div
-              className={classNames(
-                'w-2 h-2 rounded-full bg-white cursor-pointer',
-                index === currentAssetIndex ? 'opacity-100' : 'opacity-50'
-              )}
-              onClick={() => setCurrentAssetIndex(index)}
-              key={index}
-            />
-          ))}
+          {assets?.length &&
+            assets?.length > 1 &&
+            assets?.map((_, index) => (
+              <div
+                className={classNames(
+                  'w-2 h-2 rounded-full bg-white cursor-pointer',
+                  index === currentAssetIndex ? 'opacity-100' : 'opacity-50'
+                )}
+                onClick={() => setCurrentAssetIndex(index)}
+                key={index}
+              />
+            ))}
         </div>
 
         <AnimatePresence>
