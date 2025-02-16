@@ -1,7 +1,7 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import React from 'react';
 import SelectWorkspaceScreen from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
-import { WithUserAuthRequired } from '#/src/api/session/user';
+import { WithUserAuthRequired } from '#/src/api/session/WithUserAuthRequired';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import PageLayout from '#/src/components/Page/PageLayout';
 import { getQueryClient } from '#/src/utils/getQueryClient';

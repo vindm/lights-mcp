@@ -18,8 +18,7 @@ export const useSubscriberQuery = (workspaceId?: Workspace['id'] | null, opts?: 
   return useQuery<Subscriber | null, AxiosError, Subscriber | null, SubscriberQueryKey>({
     queryKey: getSubscriberQueryKey(workspaceId),
     queryFn: ({ queryKey }) =>
-      queryKey[1] &&
-      backendHttpClient.get(getSubscriberQueryUrl(queryKey[1] as Workspace['id'] | null)),
+      queryKey[1] && backendHttpClient.get(getSubscriberQueryUrl(queryKey[1])),
     enabled: Boolean(workspaceId),
     ...opts
   });

@@ -14,6 +14,7 @@ import { Button, ResizeHandler, useLocalStorage, useResizableElement } from '#/p
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { useUserflow } from '#/src/hooks/useUserflow';
 import layoutStyles from './layout.module.css';
 import { NavButton } from '../../NavButton';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
@@ -161,6 +162,7 @@ export default function PageLayout(props: PageLayoutProps) {
   }, [pathname]);
 
   useWorkspaceListener();
+  useUserflow();
 
   const [isReportBlocked, setIsReportBlocked] = useState(false);
   const { shyLoading, handleClick } = useShyCheckout();

@@ -5,7 +5,7 @@ import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscribe
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import { REPORTS_LIMIT } from '../constants/subscription-info';
-import { SubscriptionType } from '../types/Checkout';
+import { Subscriber, SubscriptionType } from '../types/Checkout';
 import { getScaledValue } from '../utils/getScaledValue';
 
 // TODO: It's a fallback to check if we don't lie to user about amount of actual content-items.
@@ -35,7 +35,15 @@ export const useSubscription = () => {
   const subscriptionCostLimit = scaledValue.value;
   const subscriptionCost = scaledValue.price;
 
-  const subscription = useMemo(() => {
+  const subscription = useMemo<
+    | (Subscriber & {
+        paid: boolean;
+        subscriptionCost: string | number;
+        subscriptionCostLimit: number | undefined;
+        subscriptionOwnerIsMe: boolean | undefined;
+      })
+    | undefined
+  >(() => {
     if (!subscriptionData) return undefined;
 
     return {

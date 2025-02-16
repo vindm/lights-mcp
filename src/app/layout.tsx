@@ -5,6 +5,7 @@ import { getUserId, getUserSid } from '#/src/api/session/user';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 import Providers from '#/src/app/providers';
 import '../styles/globals.css';
+import { getSessionSubscription } from '#/src/api/session/subscription';
 
 export const metadata: Metadata = {
   title: 'Superads',
