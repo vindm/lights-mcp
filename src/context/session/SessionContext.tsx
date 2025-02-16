@@ -1,6 +1,7 @@
 'use client';
 import cookie from 'js-cookie';
 import React, { ReactNode, useState } from 'react';
+import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 
 interface SessionContextType {

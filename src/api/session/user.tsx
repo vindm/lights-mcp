@@ -1,6 +1,9 @@
 import { getCurrentUser } from '@aws-amplify/auth/server';
+import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { serverFetch } from '#/src/api/serverFetch';
+import { IUserInfo, getUseUserQueryKey, getUseUserQueryUrl } from '#/src/queries/useUserQuery';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 
 export const userSidCookieName = 'connect.sid';
@@ -37,13 +40,22 @@ export async function checkUserAuth(opts?: { onError: (err: any) => any }) {
   }
 }
 
-export const WithUserAuthRequired = (Component: any) => async (props: any) => {
+export async function getSessionUser(queryClient: QueryClient) {
+  let res: any[];
+
   try {
-    await checkUserAuth();
-  } catch (error) {
-    console.error(error);
-    return redirect('/login');
+    res = await Promise.all([
+      queryClient.fetchQuery<IUserInfo, DefaultError, IUserInfo, string[]>({
+        queryKey: getUseUserQueryKey(),
+        queryFn: () => serverFetch(getUseUserQueryUrl())
+      })
+    ]);
+  } catch (e) {
+    console.error('[ERROR] Failed to fetch server session data', e);
+    res = [];
   }
 
-  return <Component {...props} />;
-};
+  const [sessionUser] = res as [IUserInfo | null | undefined];
+
+  return sessionUser;
+}

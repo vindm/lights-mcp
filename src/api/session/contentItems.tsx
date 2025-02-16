@@ -17,18 +17,25 @@ export async function getContentItems(
 ) {
   queryClient || (queryClient = getQueryClient());
   const workspaceId = await getSessionWorkspaceId();
-  const method = opts?.prefetch ? 'prefetchQuery' : 'fetchQuery';
 
   try {
-    return queryClient.prefetchQuery<
-      ContentItem[],
-      DefaultError,
-      ContentItem[],
-      ContentItemsQueryKey
-    >({
-      queryKey: getContentItemsQueryKey(workspaceId),
-      queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1]))
-    });
+    if (opts?.prefetch) {
+      return queryClient.prefetchQuery<
+        ContentItem[],
+        DefaultError,
+        ContentItem[],
+        ContentItemsQueryKey
+      >({
+        queryKey: getContentItemsQueryKey(workspaceId),
+        queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1]))
+      });
+    }
+    return queryClient.fetchQuery<ContentItem[], DefaultError, ContentItem[], ContentItemsQueryKey>(
+      {
+        queryKey: getContentItemsQueryKey(workspaceId),
+        queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1]))
+      }
+    );
   } catch (e) {
     console.error('[ERROR] Failed to fetch server session data', e);
 

@@ -3,7 +3,9 @@ import { cookies } from 'next/headers';
 import React from 'react';
 import SelectWorkspaceScreen from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
 import { getContentItems } from '#/src/api/session/contentItems';
-import { WithUserAuthRequired } from '#/src/api/session/user';
+import { getSessionSubscription } from '#/src/api/session/subscription';
+import { getSessionUser } from '#/src/api/session/user';
+import { WithUserAuthRequired } from '#/src/api/session/WithUserAuthRequired';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import { SidebarMenu } from '#/src/app/(dashboard)/SidebarMenu';
 import { ErrorPage } from '#/src/components/ErrorPage';
@@ -36,9 +38,11 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
     );
   }
 
-  if (workspace) {
-    await getContentItems(queryClient, { prefetch: true });
-  }
+  await Promise.all([
+    getSessionUser(queryClient),
+    getSessionSubscription(queryClient),
+    getContentItems(queryClient, { prefetch: true })
+  ]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

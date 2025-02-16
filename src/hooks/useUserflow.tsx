@@ -1,16 +1,18 @@
+'use client';
+
 import { format, fromUnixTime } from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
-import { ReactNode, useEffect } from 'react';
+import { useEffect } from 'react';
 import userflow from 'userflow.js';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 
 const USERFLOW_TOKEN = process.env.NEXT_PUBLIC_USERFLOW_TOKEN;
 
-export const UserflowProvider: React.FC<{
-  children: ReactNode;
-  enabled: boolean;
-}> = ({ children, enabled }) => {
-  const { data: userInfo } = useUserQuery({ enabled });
+export const useUserflow = () => {
+  const workspaceId = useSessionWorkspaceId();
+
+  const { data: userInfo } = useUserQuery({ enabled: Boolean(workspaceId) });
 
   useEffect(() => {
     if (USERFLOW_TOKEN && userInfo?.user.id) {
@@ -34,6 +36,4 @@ export const UserflowProvider: React.FC<{
       }
     }
   }, [userInfo]);
-
-  return children;
 };

@@ -16,16 +16,21 @@ export type IUserInfo = {
   isNewUser?: boolean;
 };
 
+export const getUseUserQueryKey = () => ['current-user'];
+
+export const getUseUserQueryUrl = () => '/user/me';
+export const getUseUpdateUserMutationUrl = () => '/user/profile';
+
 export const useUserQuery = (opts?: { enabled?: boolean }) =>
   useQuery<IUserInfo>({
-    queryKey: ['current-user'],
-    queryFn: () => httpClient.get<IUserInfo>('/user/me'),
+    queryKey: getUseUserQueryKey(),
+    queryFn: () => httpClient.get<IUserInfo>(getUseUserQueryUrl()),
     ...opts
   });
 
 export const useUpdateUserMutation = () =>
   useMutation({
-    mutationKey: ['current-user'],
+    mutationKey: getUseUserQueryKey(),
     mutationFn: (userInfo: IUserInfo['user']) =>
-      httpClient.put<IUserInfo>('/user/profile', userInfo)
+      httpClient.put<IUserInfo>(getUseUpdateUserMutationUrl(), userInfo)
   });

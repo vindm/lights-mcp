@@ -9,7 +9,6 @@ import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithD
 import { AnalyticsProvider } from '#/packages/analytics';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
-import { UserflowProvider } from '#/src/context/userflow';
 import { getQueryClient } from '#/src/utils/getQueryClient';
 import { ContentItemActionsProvider } from '../../packages/content-item/components/ContentItemActionsProvider';
 import { ToastifyProvider } from '../context/toastify';
@@ -61,13 +60,11 @@ export default function Providers(props: {
       <QueryClientProvider client={queryClient}>
         <SessionProvider session={session}>
           <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
-            <UserflowProvider enabled={Boolean(session?.workspaceId)}>
-              <ToastifyProvider>
-                <ChatWithDataProvider>
-                  <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
-                </ChatWithDataProvider>
-              </ToastifyProvider>
-            </UserflowProvider>
+            <ToastifyProvider>
+              <ChatWithDataProvider>
+                <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
+              </ChatWithDataProvider>
+            </ToastifyProvider>
           </AnalyticsProvider>
         </SessionProvider>
       </QueryClientProvider>
