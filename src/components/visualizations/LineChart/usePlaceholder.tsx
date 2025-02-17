@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 export const usePlaceholder = (props: {
   count: number;
-  breakdown: Breakdown;
+  breakdowns: Breakdown[];
   yAxisColumns?: string[];
 }) => {
-  const { count, breakdown, yAxisColumns } = props;
+  const { count, breakdowns, yAxisColumns } = props;
 
   const placeholderMeasurements = useMemo<string[]>(
     () => yAxisColumns || ['key-1'],
@@ -14,13 +15,13 @@ export const usePlaceholder = (props: {
   );
 
   const placeholderData: Record<string, any>[] = useMemo(
-    () => getPlaceholderData(count, breakdown, placeholderMeasurements),
-    [count, breakdown, placeholderMeasurements]
+    () => getPlaceholderData(count, breakdowns, placeholderMeasurements),
+    [count, breakdowns, placeholderMeasurements]
   );
 
   const placeholderKeys = useMemo(
-    () => Array.from(new Set(placeholderData.map((p) => p[breakdown]))),
-    [placeholderData, breakdown]
+    () => Array.from(new Set(placeholderData.map((p) => buildDataAxisKey(p, breakdowns)))),
+    [placeholderData, breakdowns]
   );
 
   return {
@@ -30,7 +31,11 @@ export const usePlaceholder = (props: {
   };
 };
 
-const getPlaceholderData = (count: number, loadedBreakdown: Breakdown, measurements: string[]) => {
+const getPlaceholderData = (
+  count: number,
+  loadedBreakdowns: Breakdown[],
+  measurements: string[]
+) => {
   return [
     new Date('01/04/2024'),
     new Date('01/05/2024'),
@@ -43,7 +48,13 @@ const getPlaceholderData = (count: number, loadedBreakdown: Breakdown, measureme
       return [
         ...acc,
         ...new Array(Math.min(count, 8)).fill('').map((_, i, datums) => ({
-          [loadedBreakdown]: `placeholder${i}`,
+          ...loadedBreakdowns.reduce(
+            (acc, loadedBreakdown) => ({
+              ...acc,
+              [loadedBreakdown]: `placeholder_${loadedBreakdown}_${i}`
+            }),
+            {}
+          ),
           dateStart: date,
           [measurements[0]]:
             (j === 0

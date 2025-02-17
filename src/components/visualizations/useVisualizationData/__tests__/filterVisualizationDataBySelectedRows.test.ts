@@ -16,7 +16,7 @@ describe('filterVisualizationDataBySelectedRows', () => {
     const state: VisualizationState = {
       selectedRows: ['Campaign 1', 'Campaign 3'],
       // @ts-expect-error - mock
-      loadedBreakdown: 'campaignName'
+      loadedBreakdowns: ['campaignName']
       // other state properties
     };
 
@@ -31,7 +31,7 @@ describe('filterVisualizationDataBySelectedRows', () => {
     const state: VisualizationState = {
       selectedRows: ['Campaign 1', 'Campaign 3'],
       // @ts-expect-error - mock
-      loadedBreakdown: undefined
+      loadedBreakdowns: undefined
       // other state properties
     };
 
@@ -43,7 +43,7 @@ describe('filterVisualizationDataBySelectedRows', () => {
     const state: VisualizationState = {
       selectedRows: undefined,
       // @ts-expect-error - mock
-      loadedBreakdown: 'campaignName'
+      loadedBreakdowns: ['campaignName']
       // other state properties
     };
 
@@ -55,7 +55,7 @@ describe('filterVisualizationDataBySelectedRows', () => {
     const state: VisualizationState = {
       selectedRows: ['Campaign 1', 'Campaign 3'],
       // @ts-expect-error - mock
-      loadedBreakdown: 'campaignName'
+      loadedBreakdown: ['campaignName']
       // other state properties
     };
 
@@ -68,7 +68,7 @@ describe('filterVisualizationDataBySelectedRows', () => {
     const state: VisualizationState = {
       selectedRows: ['Campaign 1', 'Campaign 3'],
       // @ts-expect-error - mock
-      loadedBreakdown: 'campaignName'
+      loadedBreakdown: ['campaignName']
       // other state properties
     };
 

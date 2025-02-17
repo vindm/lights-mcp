@@ -5,7 +5,6 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelFieldGroupName } from '#/packages/model-field';
 import { AvatarStack, Icon, MenuSectionHeader, classNames } from '#/packages/ui';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';

@@ -128,7 +128,10 @@ export const useReportAICopilotContext = (props: {
         description: contentItem?.description,
         parentName: parentContentItem?.name,
         parentDescription: parentContentItem?.description,
-        modelData: model?.modelData,
+        modelData: {
+          ...model?.modelData,
+          config: { ...model.modelData.config, breakdown: model.modelData.config.breakdowns[0] }
+        },
         adsAccounts: model?.adsAccounts
       }) ||
     undefined;

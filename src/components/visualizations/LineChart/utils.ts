@@ -46,24 +46,17 @@ export type DatumSummary = Partial<Record<SummaryField, number>>;
 
 export const buildSummary = (props: {
   datum: Datum;
-  compare: number;
   average?: number;
   frameTotal: number;
   groupTotal: number;
   prevY: number;
-  yKey: string;
+  getters;
 }): DatumSummary => {
-  const { datum, groupTotal, frameTotal, compare, prevY, yKey, average } = props;
-
-  if (compare) {
-    return {
-      [SummaryField.FROM_COMPARE]: compare ? (datum[yKey] - compare) / compare : 0
-    };
-  }
+  const { datum, groupTotal, frameTotal, prevY, getters } = props;
 
   return {
-    [SummaryField.FROM_PREV_FRAME]: prevY ? (datum[yKey] - prevY) / prevY : Infinity,
-    [SummaryField.OF_FRAME_TOTAL]: frameTotal ? datum[yKey] / frameTotal : Infinity,
-    [SummaryField.OF_GROUP_TOTAL]: groupTotal ? datum[yKey] / groupTotal : Infinity
+    [SummaryField.FROM_PREV_FRAME]: prevY ? (getters.y(datum) - prevY) / prevY : Infinity,
+    [SummaryField.OF_FRAME_TOTAL]: frameTotal ? getters.y(datum) / frameTotal : Infinity,
+    [SummaryField.OF_GROUP_TOTAL]: groupTotal ? getters.y(datum) / groupTotal : Infinity
   };
 };

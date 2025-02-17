@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
@@ -9,147 +9,133 @@ import { LineChartMeasurementSelect } from '#/src/components/visualizations/Line
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
-import { AdBreakdownModel, AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
-export const LineChartWrapper = React.memo(
-  (
-    props: Omit<ChartProps, 'data'> &
-      Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
-        stacked?: boolean;
-        selectedVisualization: ChartType;
-        setChartType: AdBreakdownModel['setChartType'];
-        timeBucket?: TimeBucket | null;
-        onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
-        datePeriod: AdBreakdownSpecsPeriod | null;
-        countByBreakdown?: Map<string, number>;
+export const LineChartWrapper = (
+  props: Omit<ChartProps, 'data'> &
+    Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
+      stacked?: boolean;
+      selectedVisualization: ChartType;
+      setChartType: AdBreakdownModel['setChartType'];
+      timeBucket?: TimeBucket | null;
+      onTimeBucketChange: (timeBucket: TimeBucket | null) => void;
+      countByBreakdown?: Map<string, number>;
+    }
+) => {
+  const {
+    id,
+    width,
+    height,
+    countAdId,
+    stacked,
+    isDataEmpty,
+    isDataError,
+    isDataLoading,
+    isDataSyncCompleted,
+    dataSyncPercentage,
+    isLoading,
+    isProcessing,
+    data,
+    isError,
+    isEmpty,
+    isEmptyFiltered,
+    showPlaceholder,
+    includeThumbnail,
+    xAxisColumns,
+    yAxisColumns,
+    seriesAxisColumns,
+    selectedRows,
+    selectedColumns,
+    selectedVisualization,
+    countByBreakdown,
+    setChartType,
+    settingsModel,
+    adsAccountIds,
+    timeBucket,
+    setSelectedColumns,
+    openMedia,
+    openData,
+    onTimeBucketChange,
+    onExclude,
+    focusedSeriesAxisKey,
+    setFocusedAxisKey
+  } = props;
+
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
+
+  const { rowColorScale, columnColorScale } = useVisualizationColorScales({
+    rows: selectedRows,
+    columns: selectedColumns,
+    showPlaceholder,
+    selectedVisualization,
+    modelFieldsMap
+  });
+
+  return (
+    <ChartLayout
+      id={id}
+      width={width}
+      height={height}
+      className='overflow-x-auto scrollbar'
+      selectedChartType={selectedVisualization}
+      isLoading={isLoading}
+      isProcessing={isProcessing || showPlaceholder}
+      isError={isError}
+      isEmpty={isEmpty}
+      isEmptyFiltered={isEmptyFiltered}
+      noColumns={selectedColumns?.length === 0}
+      noRows={selectedRows?.length === 0}
+      rowColorScale={rowColorScale}
+      columnColorScale={columnColorScale}
+      adsAccountIds={adsAccountIds}
+      isDataEmpty={isDataEmpty}
+      isDataError={isDataError}
+      isDataLoading={isDataLoading}
+      isDataSyncCompleted={isDataSyncCompleted}
+      dataSyncPercentage={dataSyncPercentage}
+      setChartType={setChartType}
+      settingsModel={settingsModel}
+      settingsComponent={AxesSettings}
+      chartOptions={
+        <div className={'flex flex-1 items-center justify-start gap-x-2'}>
+          <LineChartMeasurementSelect
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+            options={measurementOptions}
+          />
+          <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />
+        </div>
       }
-  ) => {
-    const {
-      id,
-      width,
-      height,
-      openMedia,
-      openData,
-      countAdId,
-      stacked,
-      isDataEmpty,
-      isDataError,
-      isDataLoading,
-      isDataSyncCompleted,
-      dataSyncPercentage,
-      isLoading,
-      isProcessing,
-      data,
-      isError,
-      isEmpty,
-      isEmptyFiltered,
-      showPlaceholder,
-      loadedBreakdown,
-      includeThumbnail,
-      xAxisColumns,
-      yAxisColumns,
-      seriesAxisColumns,
-      selectedRows,
-      selectedColumns,
-      selectedVisualization,
-      countByBreakdown,
-      setChartType,
-      settingsModel,
-      adsAccountIds,
-      timeBucket,
-      setSelectedColumns,
-      onTimeBucketChange,
-      onExclude,
-      disableUI,
-      disableScales,
-      datePeriod,
-      isStatic,
-      isWidget
-    } = props;
-
-    const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-    const measurementOptions = getMeasurementOptions(modelFields);
-
-    const { rowColorScale, columnColorScale } = useVisualizationColorScales({
-      rows: selectedRows,
-      columns: selectedColumns,
-      showPlaceholder,
-      selectedVisualization,
-      modelFieldsMap
-    });
-
-    return (
-      <ChartLayout
+      currency={data?.[0]?.currency}
+    >
+      <LineChartLayout
         id={id}
+        data={data}
+        stacked={stacked}
+        settingsModel={settingsModel}
+        measurementOptions={measurementOptions}
+        showPlaceholder={showPlaceholder}
         width={width}
         height={height}
-        className='overflow-x-auto scrollbar'
-        selectedChartType={selectedVisualization}
-        isLoading={isLoading}
-        isProcessing={isProcessing || showPlaceholder}
-        isError={isError}
-        isEmpty={isEmpty}
-        isEmptyFiltered={isEmptyFiltered}
-        noColumns={selectedColumns?.length === 0}
-        noRows={selectedRows?.length === 0}
-        rowColorScale={rowColorScale}
-        columnColorScale={columnColorScale}
-        adsAccountIds={adsAccountIds}
-        isDataEmpty={isDataEmpty}
-        isDataError={isDataError}
-        isDataLoading={isDataLoading}
-        isDataSyncCompleted={isDataSyncCompleted}
-        dataSyncPercentage={dataSyncPercentage}
-        setChartType={setChartType}
-        settingsModel={settingsModel}
-        settingsComponent={AxesSettings}
-        chartOptions={
-          <div className={'flex flex-1 items-center justify-start gap-x-2'}>
-            <LineChartMeasurementSelect
-              selectedColumns={selectedColumns}
-              setSelectedColumns={setSelectedColumns}
-              options={measurementOptions}
-            />
-            <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />
-          </div>
-        }
-        disableUI={disableUI}
-        disableScales={disableScales}
-        isStatic={isStatic}
-        isWidget={isWidget}
-        currency={data?.[0]?.currency}
-      >
-        <LineChartLayout
-          id={id}
-          data={data}
-          keys={selectedRows || EMPTY_ARR}
-          stacked={stacked}
-          settingsModel={settingsModel}
-          measurementOptions={measurementOptions}
-          showPlaceholder={showPlaceholder}
-          width={width}
-          height={height}
-          countAdId={countAdId}
-          loadedBreakdown={loadedBreakdown}
-          includeThumbnail={includeThumbnail}
-          xAxisColumns={xAxisColumns}
-          yAxisColumns={yAxisColumns}
-          seriesAxisColumns={seriesAxisColumns}
-          countByBreakdown={countByBreakdown}
-          selectedRows={selectedRows}
-          selectedColumns={selectedColumns}
-          colorScale={rowColorScale}
-          xColorScale={columnColorScale}
-          timeBucket={timeBucket || undefined}
-          openData={openData}
-          openMedia={openMedia}
-          onExclude={onExclude}
-          datePeriod={datePeriod}
-        />
-      </ChartLayout>
-    );
-  }
-);
-
-const EMPTY_ARR = [];
+        countAdId={countAdId}
+        includeThumbnail={includeThumbnail}
+        xAxisColumns={xAxisColumns}
+        yAxisColumns={yAxisColumns}
+        seriesAxisColumns={seriesAxisColumns}
+        countByBreakdown={countByBreakdown}
+        selectedRows={selectedRows}
+        selectedColumns={selectedColumns}
+        colorScale={rowColorScale}
+        xColorScale={columnColorScale}
+        timeBucket={timeBucket || undefined}
+        openData={openData}
+        openMedia={openMedia}
+        onExclude={onExclude}
+        focusedSeriesAxisKey={focusedSeriesAxisKey}
+        setFocusedAxisKey={setFocusedAxisKey}
+      />
+    </ChartLayout>
+  );
+};

@@ -10,11 +10,18 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const setVisualizationColumns = (
   modelData: AdBreakdownSpecs,
-  axisColumns: (AdBreakdownSpecsColumn | string)[],
-  axis: AxisAssignment,
-  modelFieldsMap?: ModelFieldsMap,
-  visualizationType: ChartType = modelData.config.selectedVisualization
+  value: {
+    axisColumns: (AdBreakdownSpecsColumn | string)[];
+    axis: AxisAssignment;
+  },
+  context: {
+    modelFieldsMap?: ModelFieldsMap;
+    visualizationType?: ChartType;
+  }
 ) => {
+  const { axis, axisColumns } = value;
+  const { modelFieldsMap, visualizationType = modelData.config.selectedVisualization } = context;
+
   const nextColumns =
     axis === AxisAssignment.Y
       ? // ensure selected visualization measurements are included in columns

@@ -15,7 +15,9 @@ export const useReportDescription: React.FC<{ model: AdBreakdownModel; report: C
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
 
   const config = model.modelData.config;
-  const groupedBy = config.breakdown && modelFieldsMap?.get(config.breakdown)?.name;
+  const groupedBy =
+    config.breakdowns &&
+    config.breakdowns.map((breakdown) => modelFieldsMap?.get(breakdown)?.name).join(', ');
 
   const serializedConfig = [
     adsAccounts?.map((acc) => acc.adsAccountName).join(', '),

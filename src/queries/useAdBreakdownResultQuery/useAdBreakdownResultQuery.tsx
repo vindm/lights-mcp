@@ -123,7 +123,7 @@ export function useAdBreakdownResultQuery(
 
           return normalizeResponse(res, {
             adsAccounts,
-            breakdown: modelData.config.breakdown
+            breakdowns: modelData.config.breakdowns
           });
         });
     },

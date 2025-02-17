@@ -45,12 +45,11 @@ export const TimeBucketSelect: React.FC<{
 
   return (
     <Select
+      color={'white'}
+      weight='outline'
       value={timeBucket}
       options={timeBucketOptions}
       onChange={handleChange}
-      buttonProps={{
-        className: 'bg-white'
-      }}
     />
   );
 };

@@ -5,6 +5,7 @@ import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarCha
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { ChartType } from '#/src/types/ChartType';
 
 const chartByType: Partial<Record<ChartType, React.FC<any>>> = {
@@ -15,17 +16,28 @@ const chartByType: Partial<Record<ChartType, React.FC<any>>> = {
   [ChartType.GALLERY]: GalleryChart
 };
 
-export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = React.forwardRef(
-  (props, ref) => {
+export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = memo(
+  React.forwardRef((props, ref) => {
     const modelValue = props.model.modelData;
     const selectedVisualization = modelValue.config?.selectedVisualization;
 
     const Component = chartByType[selectedVisualization];
 
+    const focusedAxes = useVisualizationFocusedAxesState();
+
     if (!Component) {
       return null;
     }
 
-    return <Component ref={ref} {...props} />;
-  }
+    return (
+      <Component
+        ref={ref}
+        {...props}
+        focusedXAxisKey={focusedAxes.focusedXAxisKey}
+        focusedYAxisKey={focusedAxes.focusedYAxisKey}
+        focusedSeriesAxisKey={focusedAxes.focusedSeriesAxisKey}
+        setFocusedAxisKey={focusedAxes.setAxisFocusedKey}
+      />
+    );
+  })
 );

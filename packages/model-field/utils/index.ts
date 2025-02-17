@@ -1,3 +1,4 @@
+import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import {
   ModelField,
   ModelFieldGroupName,
@@ -53,3 +54,9 @@ export const getMeasurementFields = (modelFields?: ModelField[]) => {
     ) || []
   );
 };
+
+export const isMeasurementField = (field: ModelField) =>
+  field?.visible &&
+  field.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
+  field.fieldType !== ModelFieldType.DIMENSION &&
+  isMeasurableField(field.propertyName);

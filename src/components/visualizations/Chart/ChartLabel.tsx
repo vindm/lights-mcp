@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { classNames } from '#/packages/ui';
 
-export const ChartLabel = React.memo(
+export const ChartLabel = memo(
   (props: {
     x: number;
     y: number;

@@ -1,7 +1,7 @@
 'use client';
 import React, { RefObject, useCallback, useRef } from 'react';
 
-export function useScrollSync(refs: RefObject<HTMLElement>[]) {
+export function useScrollSync(refs: RefObject<HTMLElement | null>[]) {
   return useCallback(
     (e: React.UIEvent<HTMLElement>) => {
       refs

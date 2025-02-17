@@ -1,9 +1,10 @@
-import React from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { MetricCardProps } from '#/src/components/metrics/MetricCard';
 
 const checkboxSize = 30;
-const defaultCellSize = 150;
+const defaultSecondCellSize = 150;
+const defaultFirstCellSize = 350;
 
 export interface ColumnMeta {
   field: ModelField;
@@ -20,44 +21,81 @@ export const getFieldExportColumnSize = (
   return index === 0 ? firstSize : (parentWidth - firstSize) / (fields.length - 1);
 };
 
+export const getFieldExportColumnSizes = (
+  fields: ModelField[],
+  parentWidth: number,
+  breakdwons: Breakdown[]
+) => {
+  const firstSize = (1.5 * parentWidth) / fields.length;
+  const secondSize = (parentWidth - firstSize) / (fields.length - 1);
+
+  return fields.map((field, i) => {
+    return breakdwons.includes(field.propertyName) ? firstSize : secondSize;
+  });
+};
+
+export const getFieldDefaultColumnSizes = (
+  fields: ModelField[],
+  parentWidth: number,
+  breakdwons: Breakdown[]
+) => {
+  const baseSizes = fields.map((field) =>
+    breakdwons.includes(field.propertyName)
+      ? COL_SIZES[field.propertyName] || defaultFirstCellSize
+      : (COL_SIZES[field.propertyName] || defaultSecondCellSize) +
+        (field.propertyName.includes('_prev') ? 0 : checkboxSize)
+  );
+
+  const sum = baseSizes.reduce((sum, size) => sum + size, 0);
+  const diff = parentWidth - sum;
+
+  const normalizedSizes =
+    diff > 0 ? baseSizes.map((size) => size + diff * (size / sum)) : baseSizes;
+
+  return normalizedSizes;
+};
+
 export const getFieldDefaultColumnSize = (
   index: number,
   fields: ModelField[],
   parentWidth: number
 ) => {
-  return index === 0
-    ? Math.max(
-        COL_SIZES[fields[index].propertyName] || 350,
-        Math.min(
-          parentWidth -
-            2 -
-            fields
-              .slice(1)
-              .reduce(
-                (acc, f) =>
-                  acc +
-                  Math.max(
-                    (COL_SIZES[f.propertyName] || defaultCellSize) +
-                      (f.propertyName.includes('_prev') ? 0 : checkboxSize),
-                    (parentWidth -
-                      parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)) /
-                      (fields.length - 1)
-                  ),
-                0
-              )
-        ),
-        parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)
-      )
-    : Math.max(
-        (COL_SIZES[fields[index].propertyName] || defaultCellSize) +
-          (fields[index].propertyName.includes('_prev') ? 0 : checkboxSize),
-        (parentWidth - parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)) /
-          (fields.length - 1)
-      );
+  const finalSize =
+    index === 0
+      ? Math.max(
+          COL_SIZES[fields[index].propertyName] || 350,
+          Math.min(
+            parentWidth -
+              2 -
+              fields
+                .slice(1)
+                .reduce(
+                  (acc, f) =>
+                    acc +
+                    Math.max(
+                      (COL_SIZES[f.propertyName] || defaultSecondCellSize) +
+                        (f.propertyName.includes('_prev') ? 0 : checkboxSize),
+                      (parentWidth -
+                        parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)) /
+                        (fields.length - 1)
+                    ),
+                  0
+                ),
+            parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)
+          )
+        )
+      : Math.max(
+          (COL_SIZES[fields[index].propertyName] || defaultSecondCellSize) +
+            (fields[index].propertyName.includes('_prev') ? 0 : checkboxSize),
+          (parentWidth - parentWidth / (fields.length > 5 ? 4 : fields.length > 4 ? 3 : 2)) /
+            (fields.length - 1)
+        );
+
+  return finalSize;
 };
 
 const normalizeSize = (size: number): number =>
-  size === Number.MAX_SAFE_INTEGER ? defaultCellSize + checkboxSize : size;
+  size === Number.MAX_SAFE_INTEGER ? defaultSecondCellSize + checkboxSize : size;
 
 export const getHeaderSize = (
   index: number,
@@ -102,13 +140,12 @@ export const getCellSize = (
 };
 
 export const COL_SIZES = {
-  adName: 200,
-  adsetName: 350,
-  landingPage: 350,
-  campaignName: 200,
-  videoAsset: 350,
-  body: 350,
-  title: 350
+  [Breakdown.AD_NAME]: 300,
+  [Breakdown.CAMPAIGN_NAME]: 200,
+  [Breakdown.ASSET_TYPE]: 150,
+  [Breakdown.CALL_TO_ACTION_TYPE]: 150,
+  [Breakdown.IMAGE_ASSET]: 200,
+  [Breakdown.HEADLINE]: 200
 } as Record<string, number>;
 
 export const CELL_PLACEHOLDER = 'LOADING';

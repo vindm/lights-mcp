@@ -1,14 +1,15 @@
 import { useCallback, useMemo } from 'react';
 import { BarGroupSummary } from '#/src/components/visualizations/BarChart/series/types';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const useBarsSummary = (props: {
   data: AdBreakdownResult['result'];
-  xKey: string;
+  xKeys: string[];
   keyGroups: string[][];
   keys?: string[];
 }) => {
-  const { data, keys, xKey, keyGroups } = props;
+  const { data, keys, xKeys, keyGroups } = props;
 
   const store = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -20,7 +21,7 @@ export const useBarsSummary = (props: {
         totals[key] = (totals[key] || 0) + d[key];
         averages[key] = totals[key] / data.length;
       });
-      totalsByGroup[d[xKey]] = keyGroups.map((group) =>
+      totalsByGroup[buildDataAxisKey(d, xKeys)] = keyGroups.map((group) =>
         group.reduce((acc, key) => acc + d[key], 0)
       );
     });
@@ -30,7 +31,7 @@ export const useBarsSummary = (props: {
       totalsByGroup,
       averages
     };
-  }, [data, keys, keyGroups, xKey]);
+  }, [data, keys, keyGroups, xKeys]);
 
   const getSummary = useCallback(
     (datum: AdBreakdownResult['result'][number]): BarGroupSummary => ({
@@ -42,8 +43,8 @@ export const useBarsSummary = (props: {
         const groupIndex = keyGroups.findIndex((group) => group.includes(key));
         return {
           ...acc,
-          [key]: store.totalsByGroup[datum[xKey]]?.[groupIndex]
-            ? datum[key] / store.totalsByGroup[datum[xKey]][groupIndex]
+          [key]: store.totalsByGroup[buildDataAxisKey(datum, xKeys)]?.[groupIndex]
+            ? datum[key] / store.totalsByGroup[buildDataAxisKey(datum, xKeys)][groupIndex]
             : 0
         };
       }, {}),
@@ -57,7 +58,7 @@ export const useBarsSummary = (props: {
         };
       }, {})
     }),
-    [store]
+    [store, xKeys, keys, keyGroups]
   );
 
   return {

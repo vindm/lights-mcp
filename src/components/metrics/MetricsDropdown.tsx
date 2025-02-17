@@ -117,7 +117,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       width={'350px'}
       buttonProps={{
         flex: true,
-        toggleIconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0 ml-2' } : {},
+        iconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0' } : {},
         className: !open ? 'bg-white' : '',
         isActive: open,
         ...buttonProps

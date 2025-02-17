@@ -1,17 +1,16 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { BarChartWrapper } from '#/src/components/visualizations/BarChart/BarChartWrapper';
 import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 
-export const BarChart = React.forwardRef(
+export const BarChart = memo(
   (
     props: ChartProps & {
       stacked?: boolean;
       model: AdBreakdownModel;
-    },
-    ref
+    }
   ) => {
     const {
       id,
@@ -36,12 +35,15 @@ export const BarChart = React.forwardRef(
       isWidget,
       chartViewportRef,
       layoutMode,
-      size = disableScales ? 'xs' : isWidget ? 'sm' : 'md'
+      size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
+      focusedXAxisKey,
+      focusedSeriesAxisKey,
+      setFocusedAxisKey
     } = props;
 
     const {
       data,
-      loadedBreakdown,
+      loadedBreakdowns,
       isLoading,
       isError,
       isEmpty,
@@ -78,9 +80,10 @@ export const BarChart = React.forwardRef(
         id={id}
         adsAccountIds={adsAccountIds}
         selectedChartType={selectedVisualization}
-        disableScales={disableScales}
         isWidget={isWidget}
         isStatic={isStatic}
+        disableUI={disableUI}
+        disableScales={disableScales}
         size={size}
         currency={data?.[0]?.currency}
         period={period}
@@ -89,6 +92,7 @@ export const BarChart = React.forwardRef(
         compareTimeRangeType={compareTimeRangeType}
         chartContainerRef={chartViewportRef}
         layoutMode={layoutMode}
+        breakdowns={loadedBreakdowns}
       >
         <BarChartWrapper
           id={id}
@@ -110,7 +114,6 @@ export const BarChart = React.forwardRef(
           isDataLoading={isLoading}
           isDataSyncCompleted={isDataSyncCompleted}
           dataSyncPercentage={dataSyncPercentage}
-          loadedBreakdown={loadedBreakdown}
           showPlaceholder={showPlaceholder}
           includeThumbnail={includeThumbnail}
           xAxisColumns={xAxisColumns}
@@ -120,13 +123,12 @@ export const BarChart = React.forwardRef(
           setSelectedColumns={setSelectedColumns}
           setChartType={setChartType}
           selectedVisualization={selectedVisualization}
-          isStatic={isStatic}
-          isWidget={isWidget}
-          disableUI={disableUI}
-          disableScales={disableScales}
           openData={openData}
           openMedia={openMedia}
           onExclude={onExclude}
+          focusedXAxisKey={focusedXAxisKey}
+          focusedSeriesAxisKey={focusedSeriesAxisKey}
+          setFocusedAxisKey={setFocusedAxisKey}
         />
       </ChartContextProvider>
     );

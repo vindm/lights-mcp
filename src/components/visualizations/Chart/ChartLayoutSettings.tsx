@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction } from 'react';
+import React, { Dispatch, SetStateAction, memo } from 'react';
 import { classNames } from '#/packages/ui';
 import { ChartSwitcher } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
@@ -20,7 +20,7 @@ export const ChartLayoutSettings: React.FC<{
   settingsComponent?: React.FC<{ settingsModel: AdBreakdownChartSettingsModel }>;
   selectedChartType?: ChartType;
   setChartType?: (chartType: ChartType) => void;
-}> = React.memo((props) => {
+}> = memo((props) => {
   const {
     view,
     setView,

@@ -30,7 +30,9 @@ export const ReportDescription: React.FC<{
 
   const config = model.modelData.config;
   const groupedBy =
-    config.breakdown && modelFieldsMap && modelFieldsMap.get(config.breakdown)?.name;
+    config.breakdowns &&
+    modelFieldsMap &&
+    config.breakdowns.map((breakdown) => modelFieldsMap.get(breakdown)?.name).join(', ');
 
   const serializedConfig = [
     adsAccounts?.map((adsAccount) => adsAccount?.adsAccountName).join(', '),

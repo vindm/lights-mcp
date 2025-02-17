@@ -1,3 +1,4 @@
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AxisDecl, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { appendColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
@@ -16,7 +17,7 @@ export const buildVisualization = (
   context: Pick<InitModelContext, 'modelFieldsMap'>
 ) => {
   const { modelFieldsMap } = context;
-  const breakdown = specs.config?.breakdown;
+  const breakdowns = specs.config?.breakdowns;
   const visualizationType = specs.config?.selectedVisualization || ChartType.BAR;
 
   const visualization =
@@ -32,7 +33,9 @@ export const buildVisualization = (
       : 'dateStart',
     'thumbnailUrl',
     'largeThumbnailUrl',
-    breakdown === 'assetType' && visualizationType !== ChartType.GALLERY ? null : 'assetType'
+    breakdowns?.includes(Breakdown.ASSET_TYPE) && visualizationType !== ChartType.GALLERY
+      ? null
+      : Breakdown.ASSET_TYPE
   ].filter(Boolean);
 
   let columns = (
@@ -64,10 +67,10 @@ export const buildVisualization = (
     }
   );
 
-  if (breakdown) {
+  if (breakdowns) {
     columns = updateVisualizationColumnsByBreakdown(
       visualizationType,
-      breakdown,
+      breakdowns,
       columns,
       modelFieldsMap
     );
@@ -76,7 +79,6 @@ export const buildVisualization = (
   const config = initVisualizationConfig({
     config: visualization?.config,
     columns,
-    breakdown,
     includeThumbnail: true,
     modelFieldsMap,
     visualizationType

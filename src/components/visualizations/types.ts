@@ -14,7 +14,7 @@ export type VisualizationState = {
   data: AdBreakdownResult['result'];
   keys: string[];
   measurements: string[];
-  loadedBreakdown: Breakdown | null;
+  loadedBreakdowns: Breakdown[] | null;
   includeThumbnail: boolean;
   selectedRows?: string[];
   visualization?: AdBreakdownSpecsVisualization;

@@ -1,5 +1,5 @@
 import { Line } from '@visx/shape';
-import React from 'react';
+import React, { memo } from 'react';
 import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 
 export const LineChartCursor: React.FC<{
@@ -8,7 +8,7 @@ export const LineChartCursor: React.FC<{
   width: number;
   height: number;
   offset: OffsetConfig;
-}> = React.memo((props) => {
+}> = memo((props) => {
   const { x, y, width, height, offset } = props;
 
   return (

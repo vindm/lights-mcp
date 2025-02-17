@@ -1,5 +1,5 @@
 import React from 'react';
-import type { MenuKey } from '#/packages/ui';
+import { MenuKey } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags } from '#/src/components/metrics/MetricsTags';

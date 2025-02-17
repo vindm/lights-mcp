@@ -1,5 +1,6 @@
 import React, { createContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
@@ -16,6 +17,7 @@ export const ChartContext = createContext<{
   currency?: string;
   dateRange?: { period: AdBreakdownSpecsPeriod; timeRangeType: TIME_RANGE_TYPE };
   compareDateRange?: { period: AdBreakdownSpecsPeriod; timeRangeType: TIME_RANGE_TYPE };
+  breakdowns: Breakdown[];
 }>({
   id: '',
   disableScales: false,
@@ -25,6 +27,7 @@ export const ChartContext = createContext<{
   adsAccountIds: undefined,
   currency: 'USD',
   disableToolTip: true,
+  breakdowns: [],
   setDisableToolTip: () => {
     console.log('setDisableToolTip');
   }

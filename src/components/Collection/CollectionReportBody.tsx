@@ -39,7 +39,7 @@ export const CollectionReportBody = (props) => {
         </div>
       )}
       <AdBreakdownChart
-        id={`${model.id}-${normalizeKey(model.modelData.config.breakdown)}`}
+        id={`${model.id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
         model={model}
         width={width}
         height={finalHeight}

@@ -1,8 +1,10 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { usePathname } from 'next/navigation';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Key } from 'react-aria-components';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useFlagWithAnalytics } from '#/packages/analytics';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import {
@@ -17,7 +19,9 @@ import {
   Icon,
   MenuSearchEmptyResult,
   MenuSectionHeader,
+  MenuSelectionMode,
   Modal,
+  Switch,
   classNames,
   useDropdownMenu
 } from '#/packages/ui';
@@ -31,11 +35,20 @@ export const BreakdownSelect = (
     value?: string;
     onChange: DropdownMenuProps['onAction'];
     adsAccounts?: AdsAccount[];
+    selectionMode?: MenuSelectionMode;
+    maxSelectedPropertiesToShow?: number;
     withAdId: boolean;
     exclude: string[];
   }
 ) => {
-  const { adsAccounts, withAdId, exclude, onChange, ...rest } = props;
+  const {
+    adsAccounts,
+    withAdId,
+    exclude,
+    onChange,
+    maxSelectedPropertiesToShow = 3,
+    ...rest
+  } = props;
 
   const pathName = usePathname();
   const platforms = usePlatforms();
@@ -44,7 +57,7 @@ export const BreakdownSelect = (
   const platform = adsAccountPlatform && platforms.get(adsAccountPlatform);
 
   const { data } = useCustomBreakdownQuery();
-  const referenceValueRef = useRef<string | undefined>(undefined);
+  // const referenceValueRef = useRef<string | undefined>(undefined);
   const [editModal, setEditModal] = useState<CustomDimension | null>(null);
 
   const openEditModal = (fieldPropertyName: string) => {
@@ -67,20 +80,28 @@ export const BreakdownSelect = (
 
   const [addModal, setAddModal] = useState(false);
 
+  const isMultipleBreakdownsEnabled = useFlagWithAnalytics('superads.report.breakdown.multiple');
+
   const {
     open,
     groups,
     filter,
+    value,
+    setValue,
     hiddenKeys,
     selectedKeys,
     disabledKeys,
     selectedProperties,
+    multiple,
+    setMultiple,
     onOpenChange,
     onFilterChange,
     sort
   } = useDropdownMenu({
     options: dimensionOptions,
-    value: rest.value
+    value: rest.value,
+    onChange,
+    withMultiple: isMultipleBreakdownsEnabled
   });
 
   const usedPlatforms = useMemo(
@@ -88,7 +109,31 @@ export const BreakdownSelect = (
     [adsAccounts]
   );
 
-  const isMultiple = usedPlatforms.length > 1;
+  const isMultiplePlatformsUsed = usedPlatforms.length > 1;
+
+  const onAction = useCallback(
+    (breakdown: Key | Key[]) => {
+      Array.isArray(breakdown) && (breakdown = breakdown[0]);
+      if (multiple) {
+        let selection;
+
+        if (selectedKeys.includes(breakdown)) {
+          selection = selectedKeys.length > 1 && selectedKeys?.filter((key) => key !== breakdown);
+        } else {
+          selection = [...selectedKeys, breakdown];
+        }
+
+        if (selection) {
+          const value = selection;
+
+          setValue?.(value);
+        }
+      } else {
+        setValue([breakdown]);
+      }
+    },
+    [multiple, onOpenChange, adsAccounts, selectedKeys]
+  );
 
   const MenuSectionHeaderComponent = useCallback(
     (menuSectionHeaderComponentProps) => {
@@ -96,7 +141,7 @@ export const BreakdownSelect = (
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
           group={
-            isMultiple ? (
+            isMultiplePlatformsUsed ? (
               <div className={'flex items-center gap-x-2 sticky top-0'}>
                 <AvatarStack
                   size={'sm'}
@@ -162,7 +207,7 @@ export const BreakdownSelect = (
           <EditDimensionForm
             value={editModal}
             dimensions={data}
-            referenceValue={referenceValueRef.current}
+            // referenceValue={referenceValueRef.current}
             onSuccess={(res) => {
               onChange?.(res?.propertyName);
               setEditModal(null);
@@ -176,20 +221,31 @@ export const BreakdownSelect = (
         color={'white'}
         weight='outline'
         width={'350px'}
-        withChevron
+        withChevron={Boolean(selectedProperties?.length)}
         data-test-id={'select-breakdown-dropdown'}
         buttonProps={{
           'data-userflow-id': 'group-by-popover',
           flex: true
         }}
+        tip={
+          selectedProperties?.length > maxSelectedPropertiesToShow
+            ? `Group by ${selectedProperties
+                .slice(0, selectedProperties?.length - 1)
+                .map((it) => it.label)
+                .join(', ')} and ${selectedProperties[selectedProperties?.length - 1].label}`
+            : ''
+        }
         open={open}
         onOpenChange={onOpenChange}
+        icon={!selectedProperties?.length ? PlusIcon : null}
         label={
           <DropdownMenuLabel
             selectedProperties={selectedProperties}
-            placeholder={'Select dimension'}
-            prefix={'Group by'}
+            placeholder={'Add dimension'}
+            prefix={!selectedProperties?.length ? '' : 'Group by'}
             open={open}
+            max={maxSelectedPropertiesToShow}
+            multiple={multiple}
           />
         }
         {...rest}
@@ -201,7 +257,7 @@ export const BreakdownSelect = (
           aria-label={'Search dimension'}
           onChange={(e) => onFilterChange(e.target.value)}
           suffix={
-            !isMultiple && (
+            !isMultiplePlatformsUsed && (
               <Button
                 size={'xs'}
                 color={'primary'}
@@ -228,15 +284,28 @@ export const BreakdownSelect = (
         <DropdownMenu
           groups={groups}
           autoFocus={false}
-          selectedKeys={selectedKeys}
+          selectedKeys={value}
           disabledKeys={disabledKeys}
           hiddenKeys={hiddenKeys}
-          selectionMode={'single'}
+          selectionMode={multiple ? 'multiple' : 'single'}
           emptyList={filter ? <MenuSearchEmptyResult /> : 'No dimensions found'}
           MenuSectionHeaderComponent={MenuSectionHeaderComponent}
           sortFn={sort}
+          onAction={onAction}
           data-userflow-id={'group-by-dropdown'}
         />
+        {isMultipleBreakdownsEnabled ? (
+          <div className={'px-4 py-3 border-t z-50'}>
+            <Switch className={'cursor-pointer w-fit'} isSelected={multiple} onChange={setMultiple}>
+              <span className={'text-xs font-medium'}>Multiple selection</span>
+              {value && value?.length > 1 && !multiple ? (
+                <span className={'text-[11px] font-normal text-gray-400 -ml-1 mt-0.5'}>
+                  Select one ad account
+                </span>
+              ) : null}
+            </Switch>
+          </div>
+        ) : null}
       </Dropdown>
     </>
   );

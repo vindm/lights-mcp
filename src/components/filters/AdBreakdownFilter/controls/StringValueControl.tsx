@@ -79,7 +79,7 @@ export const AutoCompleteStringValueControl: React.FC<
   const requestData = compileRequestParams({
     columns: [createBaseColumn(propertyName) as AdBreakdownSpecsColumn].filter(Boolean),
     config: {
-      breakdown: propertyName as Breakdown,
+      breakdowns: [propertyName] as Breakdown[],
       selectedVisualization: ChartType.PREVIEW,
       adsAccountIds,
       dynamicFilters: filterAsync ? [filterAsync] : [],
@@ -137,7 +137,7 @@ export const AutoCompleteStringValueControl: React.FC<
 
             return {
               label: normalizeBreakdownTitle({
-                propertyName,
+                keys: [propertyName],
                 data: item,
                 adsAccounts,
                 title: item[propertyName]

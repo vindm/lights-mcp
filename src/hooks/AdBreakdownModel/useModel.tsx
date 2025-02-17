@@ -66,9 +66,7 @@ export const useModel = (props: {
 
   const hashes = useModelHashes(value);
 
-  const includeThumbnail = Boolean(
-    value.config.breakdown && shouldIncludeThumbnail(value.config.breakdown, modelFieldsMap)
-  );
+  const includeThumbnail = shouldIncludeThumbnail(value.config.breakdowns, modelFieldsMap);
 
   // Updates breakdown if it's empty once ads account model fields are ready
   useEffect(() => {
@@ -79,24 +77,25 @@ export const useModel = (props: {
       });
 
       if (
-        !value.config.breakdown ||
-        (!dimensionFields.some(
-          (field) =>
-            field.propertyName === value.config.breakdown &&
-            (field.visible ||
-              [Breakdown.AD_ID, Breakdown.CREATIVE_ID, Breakdown.AD_ACCOUNT_ID].includes(
-                field.propertyName
-              ))
-        ) &&
-          !getCustomDimensionFields(modelFields).some(
-            (field) => field.propertyName === value.config.breakdown
-          ))
+        !value.config.breakdowns ||
+        value.config.breakdowns.some(
+          (breakdown) =>
+            !dimensionFields.some(
+              (field) =>
+                field.propertyName === breakdown &&
+                (field.visible ||
+                  [Breakdown.AD_ID, Breakdown.CREATIVE_ID, Breakdown.AD_ACCOUNT_ID].includes(
+                    field.propertyName
+                  ))
+            ) &&
+            !getCustomDimensionFields(modelFields).some((field) => field.propertyName === breakdown)
+        )
       ) {
         const breakdown =
           dimensionFields.filter((field) => field.visible)[0]?.propertyName ||
           dimensionFields[0]?.propertyName;
 
-        model.setBreakdown(breakdown || null);
+        model.setBreakdown([breakdown].filter(Boolean) as Breakdown[]);
       }
     }
 

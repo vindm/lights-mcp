@@ -3,48 +3,51 @@ import { LinePathProps } from '@visx/shape/lib/shapes/LinePath';
 import { AddSVGProps } from '@visx/shape/lib/types';
 import { AreaPathConfig } from '@visx/shape/lib/types/D3ShapeConfig';
 import { motion } from 'framer-motion';
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 
-export function MotionLinePath<Datum>({
-  data = [],
-  x,
-  y,
-  curve,
-  defined = () => true,
-  ...rest
-}: AddSVGProps<LinePathProps<Datum>, SVGPathElement>) {
-  const path = line<Datum>({ x, y, defined, curve });
-  const dataPath = path(data);
+export const MotionLinePath = memo(
+  <Datum,>(props: AddSVGProps<LinePathProps<Datum>, SVGPathElement>) => {
+    const { data = [], x, y, curve, defined = () => true, ...rest } = props;
 
-  return <MotionPath {...rest} d={dataPath} />;
-}
+    const path = useMemo(
+      () => line<Datum>({ x, y, defined: defined || (() => true), curve }),
+      [x, y, defined, curve]
+    );
 
-export function MotionAreaPath<Datum>({
-  data = [],
-  x,
-  y0,
-  y1,
-  curve,
-  defined = () => true,
-  ...rest
-}: AddSVGProps<AreaPathConfig<Datum> & { data: Datum[] }, SVGPathElement>) {
-  const path = area({
+    const dataPath = useMemo(() => path(data), [path, data]);
+
+    return <MotionPath {...rest} d={dataPath} />;
+  }
+);
+
+export const MotionAreaPath = memo(
+  <Datum,>({
+    data = [],
     x,
     y0,
     y1,
-    defined,
-    curve
-  });
-  const dataPath = path(data);
+    curve,
+    defined = () => true,
+    ...rest
+  }: AddSVGProps<AreaPathConfig<Datum> & { data: Datum[] }, SVGPathElement>) => {
+    const path = area({
+      x,
+      y0,
+      y1,
+      defined,
+      curve
+    });
+    const dataPath = path(data);
 
-  return <MotionPath {...rest} d={dataPath} />;
-}
+    return <MotionPath {...rest} d={dataPath} />;
+  }
+);
 
 export const defaultMotionPathInitial = { opacity: 0, pathLength: 0 };
 export const defaultMotionPathAnimate = { opacity: 1, pathLength: 1 };
 
-export const MotionPath = React.memo((props: any) => {
+export const MotionPath = memo((props: any) => {
   const {
     d,
     color,
@@ -59,6 +62,8 @@ export const MotionPath = React.memo((props: any) => {
     animate = { ...defaultMotionPathAnimate, opacity, strokeWidth },
     exit = initial,
     isStatic = false,
+    duration,
+    transition = { duration },
     ...restProps
   } = props;
 
@@ -71,6 +76,7 @@ export const MotionPath = React.memo((props: any) => {
       strokeWidth={strokeWidth}
       strokeLinecap='round'
       fill='none'
+      transition={transition}
       {...restProps}
     />
   ) : (

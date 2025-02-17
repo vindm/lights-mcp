@@ -16,7 +16,7 @@ import { customSort } from '#/src/utils/custom-sort';
 
 export const useDimensionsSections = (props) => {
   const { ad, adsAccount, exclude, getSort = getSortByGroupName } = props;
-  const { modelFields } = useModelFieldsByAdsAccounts([adsAccount].filter(Boolean));
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts([adsAccount].filter(Boolean));
   const dimensionsByGroups = useGroupedDimensionModelFields([adsAccount?.id].filter(Boolean), {
     include: [
       Breakdown.CAMPAIGN_ID,
@@ -35,11 +35,6 @@ export const useDimensionsSections = (props) => {
     ]
   });
 
-  const sortMap = useMemo(
-    () => new Map(modelFields?.map((field, i) => [field.propertyName, i])),
-    [modelFields]
-  );
-
   const finalGroups = useMemo(
     () =>
       (Object.keys(dimensionsByGroups) as ModelFieldGroupName[]).map((groupName) => ({
@@ -52,10 +47,10 @@ export const useDimensionsSections = (props) => {
         items: customSort(
           dimensionsByGroups[groupName] as ModelField['groupName'][],
           getSort(groupName, adsAccount?.type),
-          (a, b) => (sortMap.get(a) - sortMap.get(b) > 0 ? 1 : -1)
+          (a, b) => (modelFieldsMap?.get(a).index - modelFieldsMap.get(b).index > 0 ? 1 : -1)
         )
       })),
-    [adsAccount?.type, dimensionsByGroups, modelFields, sortMap]
+    [adsAccount?.type, dimensionsByGroups, modelFieldsMap]
   );
 
   return finalGroups;

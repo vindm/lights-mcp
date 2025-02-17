@@ -6,17 +6,24 @@ import {
   SeriesPointWithKey
 } from '#/src/components/visualizations/LineChart/types';
 import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 export const buildLineSeries = (props: {
   data: Data[];
   keys: string[];
   xKey: string;
   yKey: string;
-  seriesKey: string;
+  seriesKeys: string[];
   xScale(key: any): number;
   yScale: Record<string, AnyYScale>;
 }): SeriesConfig<number> => {
-  const { keys, data, xKey, xScale, yKey, yScale, seriesKey } = props;
+  const { keys, data, xKey, xScale, yKey, yScale, seriesKeys } = props;
+
+  const getters = {
+    x: (d: Data) => d?.[xKey] as number,
+    y: (d: Data) => d?.[yKey] as number,
+    series: (d: Data) => buildDataAxisKey(d, seriesKeys)
+  };
 
   const ancestors = {
     x: (d: Datum) => d.x as number,
@@ -29,38 +36,49 @@ export const buildLineSeries = (props: {
   };
 
   const frameTotals = data.reduce((acc, d) => {
-    return { ...acc, [d[xKey]]: (acc[d[xKey]] || 0) + d[yKey] };
+    return { ...acc, [getters.x(d)]: (acc[getters.x(d)] || 0) + getters.y(d) };
   }, {});
 
   const groupTotals = data.reduce((acc, d) => {
-    return { ...acc, [d[seriesKey]]: (acc[d[seriesKey]] || 0) + d[yKey] };
+    return { ...acc, [getters.series(d)]: (acc[getters.series(d)] || 0) + getters.y(d) };
   }, {});
 
   const series = keys.map<SeriesPointWithKey>((key) => {
-    const values: Data[] = seriesKey ? data.filter((d) => d[seriesKey] === key) : data;
-    const sortedValues = values.sort((a, b) => Number(a[xKey]) - Number(b[xKey]));
+    const values: Data[] = seriesKeys?.length
+      ? data.filter((d) => getters.series(d) === key)
+      : data;
+
+    const sortedValues = values.sort((a, b) => Number(getters.x(a)) - Number(getters.x(b)));
 
     const res: Datum[] = sortedValues.map<Datum>((d, index) => {
+      const x = getters.x(d);
+      const y = getters.y(d);
+
+      const summary = buildSummary({
+        datum: d as Datum,
+        previousPeriod: getters.y(d.previousPeriod),
+        frameTotal: frameTotals[x],
+        groupTotal: groupTotals[getters.series(d)],
+        prevY: getters.y(sortedValues[index - 1]),
+        getters,
+        yKey
+      });
+
+      const prev = d.previousPeriod
+        ? {
+            x: getters.x(d.previousPeriod),
+            y: getters.y(d.previousPeriod)
+          }
+        : null;
+
       return {
         ...d,
         key,
         index,
-        x: d[xKey],
-        y: d[yKey],
-        prev: d.previousPeriod
-          ? {
-              x: d.previousPeriod[xKey],
-              y: d.previousPeriod[yKey]
-            }
-          : null,
-        summary: buildSummary({
-          datum: d as Datum,
-          previousPeriod: d.previousPeriod?.[yKey],
-          frameTotal: frameTotals[d[xKey]],
-          groupTotal: groupTotals[d[seriesKey]],
-          prevY: values[index - 1]?.[yKey],
-          yKey
-        })
+        x,
+        y,
+        prev,
+        summary
       };
     });
 

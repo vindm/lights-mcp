@@ -1,5 +1,4 @@
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
@@ -13,7 +12,6 @@ export const initVisualizationConfig = (props: {
   includeThumbnail?: boolean;
   modelFieldsMap?: ModelFieldsMap;
   visualizationType: ChartType;
-  breakdown: Breakdown | undefined | null;
 }): AxisSettingsModelValue => {
   const { config, columns, modelFieldsMap, visualizationType } = props;
 

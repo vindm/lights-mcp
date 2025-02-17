@@ -1,3 +1,4 @@
+import { isDimension } from '#/packages/model-field';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { tablesConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
@@ -18,7 +19,7 @@ const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
 export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModelContext) => {
   const { modelFieldsMap } = context;
-  const breakdown = specs.config?.breakdown;
+  const breakdowns = specs.config?.breakdowns;
   const selectedVisualization = specs.config?.selectedVisualization;
   const decl =
     tablesConfig[selectedVisualization || ChartType.TABLE] || tablesConfig[ChartType.TABLE];
@@ -29,7 +30,7 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModel
       (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
     ) as AdBreakdownSpecsColumn[];
 
-  columns = updateSpecsColumnsByBreakdown(breakdown, columns, modelFieldsMap);
+  columns = updateSpecsColumnsByBreakdown(breakdowns, columns, modelFieldsMap);
 
   decl.requiredColumns
     ?.map((column) => createBaseColumn(column))
@@ -47,7 +48,7 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModel
 };
 
 export const updateSpecsColumnsByBreakdown = (
-  breakdown: Breakdown,
+  breakdown: Breakdown | Breakdown[],
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap,
   withThumbnail = true
@@ -56,12 +57,18 @@ export const updateSpecsColumnsByBreakdown = (
     return columns;
   }
 
+  const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
+
   columns = columns.filter((column) => !clearColumns.includes(column.propertyName));
 
-  if (breakdown) {
-    appendColumn(columns, createBaseColumn(breakdown));
+  if (breakdowns.length) {
+    columns = columns.filter((column) => !isDimension(modelFieldsMap.get(column.propertyName)));
 
-    if (withThumbnail && shouldIncludeThumbnail(breakdown, modelFieldsMap)) {
+    breakdowns.forEach((breakdown) => {
+      appendColumn(columns, createBaseColumn(breakdown));
+    });
+
+    if (withThumbnail && shouldIncludeThumbnail(breakdowns, modelFieldsMap)) {
       appendColumn(columns, createBaseColumn('thumbnailUrl'));
     }
   }

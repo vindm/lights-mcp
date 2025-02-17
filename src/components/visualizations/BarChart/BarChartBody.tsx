@@ -1,6 +1,5 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import React, { useContext } from 'react';
-import { ModelField } from '#/packages/model-field/types/ModelField';
 import { BarChartSeries } from '#/src/components/visualizations/BarChart/BarChartSeries';
 import { BarChartSeriesAxisBottom } from '#/src/components/visualizations/BarChart/BarChartSeriesAxisBottom';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -10,13 +9,13 @@ import { ColorScale } from '#/src/components/visualizations/utils';
 export const BarChartBody: React.FC<
   {
     barGroups?: any;
-    breakdownField?: ModelField;
     top?: number;
     left?: number;
     width: number;
     height: number;
     seriesAxisHeight: number;
     yMax: number;
+    xKeys: string[];
     xBandwidth: number;
     xScale: AnyScaleBand;
     xColorScale: ColorScale;
@@ -38,24 +37,30 @@ export const BarChartBody: React.FC<
     focusedSeriesAxisKey,
     setFocusedSeriesAxisKey,
     barGroups,
-    breakdownField,
     yMax,
-    xBandwidth,
+    xKeys,
     xScale,
+    xBandwidth,
     xColorScale,
     showPlaceholder,
     includeThumbnail,
     openData,
     openMedia,
-    onExclude,
-    xKey
+    onExclude
   } = props;
 
-  const { disableScales } = useContext(ChartContext);
+  const { id, adsAccountIds, currency, disableToolTip, disableScales, isStatic, breakdowns } =
+    useContext(ChartContext);
 
   return (
     <div className={'relative z-10 h-full select-none'}>
       <BarChartSeries
+        id={id}
+        adsAccountIds={adsAccountIds}
+        currency={currency}
+        disableToolTip={disableToolTip}
+        disableScales={disableScales}
+        isStatic={isStatic}
         top={top}
         left={left}
         width={width}
@@ -69,15 +74,18 @@ export const BarChartBody: React.FC<
       />
       {disableScales ? null : (
         <BarChartSeriesAxisBottom
+          id={id}
+          adsAccountIds={adsAccountIds}
+          breakdowns={breakdowns}
           data={data}
           width={width}
           left={left}
           height={seriesAxisHeight}
           numTicks={data.length}
+          xKeys={xKeys}
           xScale={xScale}
           xBandwidth={xBandwidth}
           xColorScale={xColorScale}
-          breakdownField={breakdownField}
           includeThumbnail={includeThumbnail}
           showPlaceholder={showPlaceholder}
           focusedKey={focusedSeriesAxisKey}
@@ -85,7 +93,6 @@ export const BarChartBody: React.FC<
           openData={openData}
           openMedia={openMedia}
           onExclude={onExclude}
-          xKey={xKey}
         />
       )}
     </div>

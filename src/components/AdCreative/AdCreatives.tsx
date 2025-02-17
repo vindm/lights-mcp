@@ -1,12 +1,8 @@
-import { ShareIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { Button, Skeleton } from '#/packages/ui';
-import { copyToClipboard } from '#/packages/ui/src/hooks/useCopyToClipboard/useCopyToClipboard';
 import { AdCreativesFilters } from '#/src/components/AdCreative/AdCreativesFilters';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
 import { useCreativeAssetQuery } from '#/src/components/AdCreative/useCreativeAssetQuery';
@@ -18,7 +14,6 @@ import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AdCreative } from '#/src/types/AdCreative';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdCreativeInsightType } from './enums';
-import { useGeneratePublicAdPreviewMutation } from './useAdPreviewCreateMutation';
 
 export const AdCreatives: React.FC<{
   id: ContentItem['id'];

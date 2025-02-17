@@ -68,7 +68,7 @@ const fetchData = async (
   if (response?.status === 'NOT_SET') throw new Error('Report is not ready');
   return normalizeResponse(response, {
     adsAccounts,
-    breakdown: model?.modelData?.config.breakdown
+    breakdowns: model?.modelData?.config.breakdowns
   }).result;
 };
 

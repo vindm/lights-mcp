@@ -84,7 +84,7 @@ const ModelContent = (
     <>
       {title || subtitle || withClose ? (
         <ModalHeader absolute={absoluteHeader} className={headerClassName}>
-          <div className={classNames('flex flex-col gap-y-4')}>
+          <div className={'flex flex-col gap-y-4 overflow-hidden'}>
             {title ? <ModalHeading>{title}</ModalHeading> : null}
             {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
           </div>

@@ -22,7 +22,7 @@ describe('useIsWaitingForReportUpdate', () => {
     modelData: {
       config: {
         filters: [{ id: 2 }],
-        breakdown: Breakdown.AD_ID
+        breakdowns: [Breakdown.AD_ID]
       }
     },
     enabled: true,

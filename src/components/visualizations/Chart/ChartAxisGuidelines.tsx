@@ -1,6 +1,6 @@
 import { GridColumns, GridRows } from '@visx/grid';
 import { AnyD3Scale } from '@visx/scale';
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 
 export const ChartAxisGuidelines: React.FC<{
@@ -21,7 +21,7 @@ export const ChartAxisGuidelines: React.FC<{
   rowsLeft?: number;
   offset?: OffsetConfig;
   margin?: OffsetConfig;
-}> = React.memo((props) => {
+}> = memo((props) => {
   const {
     width,
     height,

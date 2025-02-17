@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { classNames } from '#/packages/ui';
 import { SvgElementProps } from '#/src/components/visualizations/Chart/types';
 
@@ -7,7 +7,7 @@ export const BarGroupOverlay: React.FC<
     focused?: boolean;
     className?: string;
   }
-> = (props) => {
+> = memo((props) => {
   const { className, width, height, left, top, focused, ...rest } = props;
 
   return (
@@ -22,4 +22,4 @@ export const BarGroupOverlay: React.FC<
       {...rest}
     />
   );
-};
+});

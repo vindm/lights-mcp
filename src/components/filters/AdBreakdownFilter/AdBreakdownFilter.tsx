@@ -2,7 +2,7 @@
 
 import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { Formula } from '#/src/components/Formula';
@@ -19,7 +19,7 @@ export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> 
   currency?: string;
 }
 
-export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
+export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) => {
   const {
     adsAccounts,
     disabled,
@@ -103,13 +103,13 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = (props) => {
       ) : null}
     </div>
   );
-};
+});
 
-const FilterTip: React.FC<{ children: React.ReactNode }> = (props) => {
+const FilterTip: React.FC<{ children: React.ReactNode }> = memo((props) => {
   return (
     <div className={'flex flex-col gap-y-1 max-w-full'}>
       <span className={'text-white text-sm font-medium'}>Filter by</span>
       <Formula>{props.children}</Formula>
     </div>
   );
-};
+});

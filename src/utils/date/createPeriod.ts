@@ -3,7 +3,7 @@ import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 
 export function createPeriod(
-  period?: { start: string; end: string },
+  period?: { start: string; end: string } | null,
   timeRangeType?: TIME_RANGE_TYPE
 ) {
   const finalPeriod =

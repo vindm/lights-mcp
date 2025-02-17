@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { classNames } from '#/packages/ui';
 import { TEXT_SIZE } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { ChartLabel } from '#/src/components/visualizations/Chart/ChartLabel';
@@ -10,7 +10,7 @@ export const LineChartLabels: React.FC<
   SeriesConfig<number> & {
     xKey?: string;
     xBandwidth: number;
-    focusedYKey?: string | null;
+    focusedSeriesKey?: string | null;
     focusedXKey?: string | null;
     width: number;
     height: number;
@@ -21,9 +21,8 @@ export const LineChartLabels: React.FC<
   const {
     series,
     scales,
-    xKey,
     xBandwidth,
-    focusedYKey,
+    focusedSeriesKey,
     focusedXKey,
     width,
     height,
@@ -31,71 +30,121 @@ export const LineChartLabels: React.FC<
     getPointLabel
   } = props;
 
-  let lastLabel = null;
+  const items = useMemo(() => {
+    const res: {
+      key: string;
+      datum: any;
+      x: number;
+      y: number;
+      prevY: number;
+      side: string;
+      yOffset: number;
+      withoutLabel: boolean;
+    }[] = [];
 
-  return series.map((s) => {
-    const data = s.map((datum) => ({
-      x: scales.x(datum as Datum),
-      y: scales.y(datum as Datum),
-      previousPeriod: datum.previousPeriod,
-      prev: {
-        y: scales.y({ ...datum, y: datum.prev?.y || 0 } as Datum)
-      }
-    }));
+    series.forEach((s) => {
+      const data = s.map((datum) => ({
+        x: scales.x(datum as Datum),
+        y: scales.y(datum as Datum),
+        previousPeriod: datum.previousPeriod,
+        prev: {
+          y: scales.y({ ...datum, y: datum.prev?.y || 0 } as Datum)
+        }
+      }));
 
-    return s.map((datum, index) => {
-      const { x, y, prev } = data[index];
-      const { y: prevY } = lastLabel || {};
+      s.forEach((datum, index) => {
+        const { x, y, prev } = data[index];
+        const prevY = res[res.length - 1]?.y || 0 + res[res.length - 1]?.yOffset || 0;
 
-      const xFocused = Boolean(xKey && focusedXKey === datum?.[xKey]);
-      const yFocused = focusedYKey === s.key;
+        const withoutLabel = xBandwidth <= 50 && index % Math.ceil(50 / 2 / xBandwidth) !== 0;
 
-      const withoutLabel =
-        (!xFocused || !yFocused) &&
-        xBandwidth <= 50 &&
-        index % Math.ceil(50 / 2 / xBandwidth) !== 0;
+        const side = prevY && y > prevY && y - prevY < 18 ? 'bottom' : 'top';
+        const yOffset = xBandwidth <= 50 && side === 'bottom' ? TEXT_SIZE + 10 : -6;
 
-      const label = !withoutLabel && getPointLabel(datum);
-
-      const side = prevY && y > prevY && y - prevY < 18 ? 'bottom' : 'top';
-      const yOffset = xBandwidth <= 50 && side === 'bottom' ? TEXT_SIZE + 10 : -6;
-
-      lastLabel = {
-        y: y + yOffset
-      };
-
-      return [
-        <React.Fragment key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group`}>
-          <Circle x={x} y={y} xFocused={xFocused} yFocused={yFocused} />
-          <ChartLabel
-            x={x}
-            y={y + yOffset}
-            width={0}
-            yMin={-(offset?.top || 0)}
-            xMax={width}
-            yMax={height}
-            opacity={label && yFocused ? 1 : 0}
-            className={classNames(
-              xFocused ? 'font-medium' : '',
-              xFocused ? 'delay-0' : !yFocused ? 'delay-50' : 'delay-500',
-              !(label && yFocused) && side === 'bottom' ? '-translate-y-1' : ''
-            )}
-            pointerEvents={'none'}
-          >
-            {label}
-          </ChartLabel>
-        </React.Fragment>,
-
-        prev ? (
-          <React.Fragment
-            key={`${normalizeKey(s.key)}-${normalizeKey(datum?.[xKey])}-group-compare`}
-          >
-            <Circle x={x} y={prev?.y} xFocused={xFocused} yFocused={yFocused} />
-          </React.Fragment>
-        ) : null
-      ];
+        res.push({
+          key: s.key,
+          datum,
+          x,
+          y,
+          prevY: prev?.y,
+          side,
+          yOffset,
+          withoutLabel
+        });
+      });
     });
+
+    return res;
+  }, [series, scales.x, scales.y, xBandwidth]);
+
+  return items.map((props) => {
+    const { key, datum, x, y, prevY, side, yOffset, withoutLabel } = props;
+
+    const xFocused = focusedXKey === datum?.x;
+    const seriesFocused = focusedSeriesKey === key;
+
+    const finalWithoutLabel = (!xFocused || !seriesFocused) && withoutLabel;
+    const label = !finalWithoutLabel && datum && getPointLabel(datum);
+
+    return (
+      <LineChartLabelItem
+        key={`${normalizeKey(key)}-${normalizeKey(datum?.x)}-group`}
+        x={x}
+        y={y}
+        yMin={-(offset?.top || 0)}
+        xMax={width}
+        yMax={height}
+        prevY={prevY}
+        yOffset={yOffset}
+        xFocused={xFocused}
+        seriesFocused={seriesFocused}
+        side={side}
+        label={label}
+      />
+    );
   });
+});
+
+const LineChartLabelItem = memo<{
+  x: number;
+  y: number;
+  prevY?: number;
+  yOffset: number;
+  xFocused: boolean;
+  seriesFocused: boolean;
+  label?: string;
+  side: string;
+  yMin: number;
+  yMax: number;
+  xMax: number;
+}>((props) => {
+  const { x, y, prevY, yOffset, xFocused, seriesFocused, label, side, yMin, yMax, xMax } = props;
+
+  return (
+    <>
+      <Circle x={x} y={y} xFocused={xFocused} yFocused={seriesFocused} />
+      <ChartLabel
+        x={x}
+        y={y + yOffset}
+        width={0}
+        yMin={yMin}
+        yMax={yMax}
+        xMax={xMax}
+        opacity={label && seriesFocused ? 1 : 0}
+        className={classNames(
+          xFocused ? 'font-medium' : '',
+          xFocused ? 'delay-0' : !seriesFocused ? 'delay-50' : 'delay-500',
+          !(label && seriesFocused) && side === 'bottom' ? '-translate-y-1' : ''
+        )}
+        pointerEvents={'none'}
+      >
+        {label}
+      </ChartLabel>
+      {typeof prevY === 'number' ? (
+        <Circle x={x} y={prevY} xFocused={xFocused} yFocused={seriesFocused} />
+      ) : null}
+    </>
+  );
 });
 
 const Circle: React.FC<{

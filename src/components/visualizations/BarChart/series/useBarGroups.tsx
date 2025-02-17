@@ -6,12 +6,12 @@ import { buildBarSeries } from '#/src/components/visualizations/BarChart/series/
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { useBarsSummary } from '#/src/components/visualizations/BarChart/series/useBarsSummary';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
-import { ColorScale } from '#/src/components/visualizations/utils';
+import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const useBarGroups = <Key extends undefined>(props: {
   data: AdBreakdownResult['result'];
-  xKey: string;
+  xKeys: string[];
   keys?: string[];
   keyGroups: string[][];
   relative?: boolean;
@@ -21,7 +21,7 @@ export const useBarGroups = <Key extends undefined>(props: {
   colorScale: ColorScale;
   height: number;
 }): BarGroup[] => {
-  const { data, keys, keyGroups, relative, xKey, x0Scale, x1Scale, yScale, colorScale, height } =
+  const { data, keys, keyGroups, relative, xKeys, x0Scale, x1Scale, yScale, colorScale, height } =
     props;
 
   const barStackWidth = getBandwidth(x1Scale);
@@ -29,7 +29,7 @@ export const useBarGroups = <Key extends undefined>(props: {
   const { getSummary } = useBarsSummary({
     data,
     keys,
-    xKey,
+    xKeys,
     keyGroups
   });
 
@@ -46,15 +46,15 @@ export const useBarGroups = <Key extends undefined>(props: {
         relative,
         width: barStackWidth,
         height,
-        breakdownKey: xKey,
+        xKeys,
         colorScale
       });
 
       return {
         index: datumIndex,
-        xKey: datum[xKey],
-        key: datum[xKey],
-        x0: x0Scale(datum[xKey])!,
+        xKey: buildDataAxisKey(datum, xKeys),
+        key: buildDataAxisKey(datum, xKeys),
+        x0: x0Scale(buildDataAxisKey(datum, xKeys))!,
         width: barStackWidth,
         summary,
         barStacks
@@ -65,7 +65,7 @@ export const useBarGroups = <Key extends undefined>(props: {
     keys,
     keyGroups,
     relative,
-    xKey,
+    xKeys,
     x0Scale,
     x1Scale,
     yScale,

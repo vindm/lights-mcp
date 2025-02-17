@@ -1,15 +1,15 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { classNames, firstLetterUp } from '#/packages/ui';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const ChartAxisHeaderLabel: React.FC<{
   type?: AxisAssignmentGroup;
-  top: number;
-  label: React.ReactNode;
+  children: React.ReactNode;
   align?: 'center' | 'side';
   className?: string;
-}> = (props) => {
-  const { type = 0, top, label, align, style = {}, className } = props;
+  style?: HTMLDivElement['style'];
+}> = memo((props) => {
+  const { type = 0, align, style = {}, children, className } = props;
 
   return (
     <div
@@ -26,13 +26,13 @@ export const ChartAxisHeaderLabel: React.FC<{
       )}
       style={style}
     >
-      {typeof label === 'string' ? (
+      {typeof children === 'string' ? (
         <span className={'text-gray-600 text-[10px] font-normal whitespace-nowrap'}>
-          {label.split(' ').map(firstLetterUp).join(' ')}
+          {children.split(' ').map(firstLetterUp).join(' ')}
         </span>
       ) : (
-        label
+        children
       )}
     </div>
   );
-};
+});

@@ -7,14 +7,14 @@ export const useNeedToLoadData = (props: {
   state: VisualizationState;
   model: AdBreakdownModel;
 }) => {
-  const { initialData, state, model } = props;
+  const { initialData, isInitialDataLoading, state, model } = props;
 
   return useMemo(() => {
     return (
-      !initialData ||
+      (!initialData && !isInitialDataLoading) ||
       !state.visualization?.columns.every((c) =>
         model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
       )
     );
-  }, [initialData, state.visualization?.columns, state.loadedBreakdown, model.modelData.columns]);
+  }, [initialData, isInitialDataLoading, state.visualization?.columns, model.modelData.columns]);
 };

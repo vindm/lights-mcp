@@ -1,39 +1,38 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Header } from '@tanstack/react-table';
-import React, { CSSProperties } from 'react';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
+import React, { CSSProperties, memo, useMemo } from 'react';
+import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { Skeleton, Tooltip, classNames, useToolTip } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
-import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
-export const SecondTH = React.memo<
-  THProps &
-    Pick<TableProps, 'selectedColumns' | 'selectedColumnsLimit'> & {
-      tableId: string;
-      isStatic?: boolean;
-      tip?: ColumnMeta['tip'];
-      header?: Header<AdBreakdownResult['result'], unknown>;
-      isSelectionAllowed: boolean;
-      columnColorScale: ColorScale;
-      onColumnSelection: (id: string, isSelected: boolean) => void;
-    }
+export const SecondTH = memo<
+  THProps & {
+    tableId: string;
+    isStatic?: boolean;
+    tip?: ColumnMeta['tip'];
+    header?: Header<AdBreakdownResult['result'], unknown>;
+    color: string;
+    isOverLimit: boolean;
+    isSelectionAllowed: boolean;
+    selected: boolean;
+    onSelected: (id: string, isSelected: boolean) => void;
+  }
 >((props) => {
   const {
     tableId,
     tip,
     header,
+    selected,
     isSelectionAllowed,
-    columnColorScale,
-    onColumnSelection,
+    isOverLimit,
+    color,
+    onSelected,
     showHeaderPlaceholder,
-    selectedColumns,
-    selectedColumnsLimit,
     isStatic,
     ...rest
   } = props;
@@ -44,23 +43,19 @@ export const SecondTH = React.memo<
   });
 
   const tipId = id && tip && `${tableId}-th-tooltip-${id}`;
-  const tipContent =
-    !isSelectionAllowed && id && !selectedColumns.includes(id) ? (
-      `Only ${selectedColumnsLimit} metrics can be selected`
-    ) : typeof tip === 'string' ? (
-      tip
-    ) : tip ? (
-      <MetricCard {...tip} />
-    ) : null;
+  const tipContent = typeof tip === 'string' ? tip : tip ? <MetricCard {...tip} /> : null;
   const tooltip = useToolTip(tipContent);
 
-  const style: CSSProperties = {
-    opacity: isDragging ? 0.8 : 1,
-    position: 'relative',
-    transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
-    transition: 'width transform 0.2s ease-in-out',
-    zIndex: isDragging ? 1 : 0
-  };
+  const style: CSSProperties = useMemo(
+    () => ({
+      opacity: isDragging ? 0.8 : 1,
+      position: 'relative',
+      transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
+      transition: 'width transform 0.2s ease-in-out',
+      zIndex: isDragging ? 1 : 0
+    }),
+    [isDragging, transform]
+  );
 
   return (
     <>
@@ -68,7 +63,7 @@ export const SecondTH = React.memo<
         {...rest}
         header={header}
         showHeaderPlaceholder={showHeaderPlaceholder}
-        className={classNames(rest.className, 'relative hover:bg-neutral-50')}
+        className={classNames(rest.className, 'hover:bg-neutral-50')}
         ref={setNodeRef}
         style={style}
       >
@@ -76,7 +71,7 @@ export const SecondTH = React.memo<
           className={'flex grow shrink truncate items-center gap-x-2 h-full'}
           data-tooltip-id={isSelectionAllowed ? tipId : undefined}
         >
-          {isStatic || !id || NOT_MEASURABLE_MODEL_FIELDS.includes(id) ? (
+          {isStatic || !id || !isMeasurableField(id) ? (
             <div
               className={'flex flex-1 h-full items-center truncate'}
               data-tooltip-id={!isSelectionAllowed ? tipId : undefined}
@@ -90,12 +85,12 @@ export const SecondTH = React.memo<
           ) : (
             <div className='flex items-center gap-x-1.5 w-full' data-tooltip-id={tooltip?.id}>
               <MeasurementSelectionCheckbox
-                selectedColumns={selectedColumns}
                 itemId={id}
+                isOverLimit={isOverLimit}
+                selected={selected}
                 isLoading={showHeaderPlaceholder}
-                limit={selectedColumnsLimit}
-                color={columnColorScale(id)}
-                onChange={onColumnSelection}
+                color={color}
+                onChange={onSelected}
               />
 
               <div

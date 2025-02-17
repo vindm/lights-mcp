@@ -10,7 +10,7 @@ export const ModalCloseButton: React.FC<ModalCloseButtonProps> = (props) => {
     <Button
       type='button'
       className={classNames(
-        'rounded-md bg-transparent text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2',
+        'shrink-0 rounded-md bg-transparent text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2',
         props.className
       )}
       {...props}

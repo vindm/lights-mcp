@@ -51,12 +51,13 @@ export const useAxisScale = (props: {
     [key, modelFieldsMap, currency, relative]
   );
 
-  const tickValues =
-    scaleType === 'log'
+  const tickValues = useMemo(() => {
+    return scaleType === 'log'
       ? relative
         ? relativeLogTickValues
         : generateLogTickValues(scale, Math.max(Math.round(height / 80), 2))
       : undefined;
+  }, [scaleType, relative, relativeLogTickValues, scale, height]);
 
   return {
     scale,

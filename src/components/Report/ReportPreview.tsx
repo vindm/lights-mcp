@@ -32,7 +32,7 @@ export const ReportPreview: React.FC<{
       <ParentSize>
         {({ width }) => (
           <AdBreakdownChart
-            id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
+            id={`${id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
             model={model}
             width={width}
             height={height - (selectedVisualization === ChartType.GALLERY ? -16 : -24)}

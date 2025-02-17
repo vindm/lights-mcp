@@ -1,9 +1,28 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { ReactNode, memo, useEffect, useMemo, useState } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
-export const ChartContextProvider = (props) => {
+export const ChartContextProvider = memo<{
+  id;
+  adsAccountIds;
+  selectedChartType;
+  disableUI?: boolean;
+  disableScales?: boolean;
+  isWidget?: boolean;
+  isStatic?: boolean;
+  size: 'small' | 'medium' | 'large';
+  currency;
+  period;
+  timeRangeType;
+  comparePeriod;
+  compareTimeRangeType;
+  chartContainerRef;
+  layoutMode?: string;
+  breakdowns: Breakdown[];
+  children: ReactNode;
+}>((props) => {
   const {
     id,
     adsAccountIds,
@@ -67,4 +86,4 @@ export const ChartContextProvider = (props) => {
       {props.children}
     </ChartContext.Provider>
   );
-};
+});

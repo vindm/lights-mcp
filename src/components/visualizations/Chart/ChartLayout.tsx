@@ -1,6 +1,6 @@
 'use client';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useContext, useState } from 'react';
+import React, { memo, useContext, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
@@ -49,7 +49,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   currency?: string;
 }
 
-export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
+export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
   const {
     id,
     adsAccountIds,
@@ -76,18 +76,23 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     isDataSyncCompleted,
     dataSyncPercentage,
     isInitialLoading = !(width && width > 0),
-    disableScales,
-    disableUI = disableScales,
-    isWidget = false,
-    isStatic = isWidget,
-    size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
     className,
     children,
     currency,
     ...rest
   } = props;
 
-  const { chartContainerRef, layoutMode } = useContext(ChartContext);
+  const {
+    chartContainerRef,
+    layoutMode,
+    disableScales,
+    disableUI = disableScales,
+    isWidget,
+    isStatic = isWidget,
+    setDisableToolTip
+  } = useContext(ChartContext);
+
+  const size = props.size || (disableScales ? 'xs' : isWidget ? 'sm' : 'md');
   const [view, setView] = useState<SideScreen | null>(null);
 
   const noRows =
@@ -118,6 +123,8 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
     <div
       className={classNames('flex flex-col flex-1 overflow-hidden')}
       data-testid={'chart'}
+      onPointerEnter={() => setDisableToolTip(false)}
+      onPointerLeave={() => setDisableToolTip(true)}
       {...rest}
     >
       <AnimatePresence>
@@ -213,4 +220,4 @@ export const ChartLayout: React.FC<ChartLayoutProps> = (props) => {
       </div>
     </div>
   );
-};
+});

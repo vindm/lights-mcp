@@ -1,5 +1,6 @@
 import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
@@ -8,25 +9,30 @@ import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 export const AdBreakdownTitle: React.FC<{
   data: any;
   adsAccounts: AdsAccount[];
-  breakDownField?: ModelField;
+  breakdowns: Breakdown[];
 }> = (props) => {
-  const { data, breakDownField, adsAccounts } = props;
+  const { data, breakdowns, adsAccounts } = props;
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
 
   return (
     <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
       <span className={'truncate'} data-testid='label'>
-        {breakDownField?.propertyName
+        {breakdowns
           ? normalizeBreakdownTitle({
               data,
               adsAccounts,
-              propertyName: breakDownField?.propertyName
+              keys: breakdowns
             })
           : null}
       </span>
       <span className={'font-normal text-xs text-gray-500'}>
-        {breakDownField?.propertyName === Breakdown.AD_ACCOUNT_ID
-          ? 'Account name'
-          : breakDownField?.name}
+        {breakdowns
+          ?.map((breakdown) =>
+            breakdown === Breakdown.AD_ACCOUNT_ID
+              ? 'Account name'
+              : modelFieldsMap?.get(breakdown)?.name
+          )
+          .join(', ')}
         {data?.countAdId > 1 ? (
           <span>
             {' | '}

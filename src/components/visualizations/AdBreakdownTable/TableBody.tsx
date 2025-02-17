@@ -1,5 +1,6 @@
 import { Row } from '@tanstack/react-table';
 import React, { useContext } from 'react';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableSummaryCell } from '#/src/components/visualizations/AdBreakdownTable/summary/TableSummaryCell';
@@ -8,23 +9,17 @@ import { FirstTD } from '#/src/components/visualizations/AdBreakdownTable/td/Fir
 import { SecondaryTD } from '#/src/components/visualizations/AdBreakdownTable/td/SecondaryTD';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
+import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 
 export const TableBody: React.FC<
   React.ComponentProps<'tbody'> &
     Pick<
       TableProps,
-      | 'width'
-      | 'summary'
-      | 'breakdown'
-      | 'showPlaceholder'
-      | 'getAxisFocusedKey'
-      | 'setAxisFocusedKey'
-      | 'includeThumbnail'
-      | 'openMedia'
-      | 'openData'
-      | 'excludeData'
+      'width' | 'summary' | 'showPlaceholder' | 'openMedia' | 'openData' | 'excludeData'
     > & {
+      focusedKey;
+      setFocusedKey;
       rows: Row<any>[];
     }
 > = React.forwardRef((props, ref) => {
@@ -32,39 +27,53 @@ export const TableBody: React.FC<
     width,
     rows,
     summary,
-    breakdown,
     showPlaceholder,
-    getAxisFocusedKey,
-    setAxisFocusedKey,
-    includeThumbnail,
     openMedia,
     openData,
     excludeData,
+    focusedKey,
+    setFocusedKey,
     ...rest
   } = props;
 
-  const { id, currency, compareMetrics } = useContext(AdBreakdownTableContext);
+  const { id, currency, compareMetrics, breakdowns, adsAccountIds } =
+    useContext(AdBreakdownTableContext);
+
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+
+  const withThumbnail = shouldIncludeThumbnail(breakdowns, modelFieldsMap);
 
   return (
     <tbody {...rest} ref={ref}>
       {rows.map((row, rowIndex) => {
         return (
           <React.Fragment key={row.id}>
-            <tr className={'flex w-fit border-b border-neutral-200'}>
+            <tr className={'group/row flex w-fit'}>
               {row.getVisibleCells().map((cell, cellIndex, cells) => {
                 const data = cell.row.original;
+                const loading = cells[0].getValue() === 'LOADING';
 
-                const content = showPlaceholder
-                  ? undefined
-                  : cell.column.columnDef.cell(cell.getContext());
+                const content =
+                  showPlaceholder || cell.getIsPlaceholder() || loading
+                    ? undefined
+                    : cell.column.columnDef.cell(cell.getContext());
+
+                const left =
+                  cellIndex === 0
+                    ? 0
+                    : cells
+                        .slice(0, cellIndex)
+                        .reduce((acc, cell) => acc + cell?.column.getSize() || 0, 0);
 
                 const cellProps: TableCellProps = {
                   id: cell.column.id,
-                  rowId: row.id,
+                  rowId: cell.row.id,
                   tableId: id,
+                  parentId: cell.row.parentId,
                   data,
-                  breakdown,
-                  showPlaceholder,
+                  breakdowns,
+                  children: content,
+                  showPlaceholder: showPlaceholder || loading,
                   width: getCellSize(cellIndex, cells, width),
                   isFirst: cellIndex === 0,
                   isLast: cellIndex === cells.length - 1,
@@ -72,46 +81,44 @@ export const TableBody: React.FC<
                   isLastRow: rowIndex === rows.length - 1
                 };
 
-                return cellIndex === 0 ? (
-                  row.depth > 0 ? (
-                    <FirstTD key={cell.id} {...cellProps} labelClassName={'justify-end'}>
-                      {content}
-                    </FirstTD>
-                  ) : (
-                    <FirstTD
-                      key={cell.id}
-                      {...cellProps}
-                      className={
-                        breakdown && getAxisFocusedKey?.(AxisAssignment.SERIES) === data[breakdown]
-                          ? 'bg-gray-100'
-                          : ''
-                      }
-                      includeThumbnail={includeThumbnail}
-                      openData={openData}
-                      openMedia={openMedia}
-                      excludeData={excludeData}
-                      setAxisFocusedKey={setAxisFocusedKey}
-                      // canExpand={row.getCanExpand()}
-                      // getToggleExpandedHandler={row.getToggleExpandedHandler}
-                      // isExpanded={row.getIsExpanded()}
-                    >
-                      {content}
-                    </FirstTD>
-                  )
+                return breakdowns.includes(cell.column.id) ? (
+                  <FirstTD
+                    key={cell.id}
+                    {...cellProps}
+                    focused={focusedKey === buildDataAxisKey(cell.row.original, breakdowns)}
+                    className={classNames(
+                      focusedKey === buildDataAxisKey(cell.row.original, breakdowns)
+                        ? 'bg-gray-100 border-l-dark-100'
+                        : '',
+                      cellIndex === 0 ? '' : 'line-clamp-2',
+                      'border-b border-b-neutral-200'
+                    )}
+                    sticky={cellIndex === 0}
+                    includeThumbnail={cellIndex === 0 && withThumbnail}
+                    left={left}
+                    isFirstFirst={breakdowns[0] === cell.column.id}
+                    isLastFirst={breakdowns[breakdowns.length - 1] === cell.column.id}
+                    openData={openData}
+                    openMedia={openMedia}
+                    excludeData={excludeData}
+                    setFocusedKey={setFocusedKey}
+                  />
                 ) : (
                   <SecondaryTD
                     key={cell.id}
                     {...cellProps}
                     value={cell.getValue()}
                     summary={summary?.[cell.column.id.replace('_current', '')]}
-                    className={classNames({
-                      'border-r border-r-neutral-100':
-                        cell.column.id.endsWith('_prev_change_rate') ||
-                        compareMetrics[cells[cellIndex + 1]?.column.id.replace('_current', '')]
-                    })}
-                  >
-                    {content}
-                  </SecondaryTD>
+                    className={classNames(
+                      {
+                        'border-r border-r-neutral-100':
+                          breakdowns[breakdowns.length - 1] === cell.column.id ||
+                          cell.column.id.endsWith('_prev_change_rate') ||
+                          compareMetrics[cells[cellIndex + 1]?.column.id.replace('_current', '')]
+                      },
+                      'border-b border-b-neutral-200'
+                    )}
+                  />
                 );
               })}
             </tr>

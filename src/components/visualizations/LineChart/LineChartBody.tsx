@@ -1,24 +1,23 @@
-import React, { useCallback, useContext } from 'react';
+import React, { memo, useCallback } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 import { LineChartCursor } from '#/src/components/visualizations/LineChart/LineChartCursor';
 import { LineChartLabels } from '#/src/components/visualizations/LineChart/LineChartLabels';
 import { AreaSeries } from '#/src/components/visualizations/LineChart/series/AreaSeries';
 import { LineSeries } from '#/src/components/visualizations/LineChart/series/LineSeries';
 import { Datum, SeriesConfig, TooltipData } from '#/src/components/visualizations/LineChart/types';
-import { ColorScale, normalizeKey } from '#/src/components/visualizations/utils';
+import { ColorScale, buildDataAxisKey, normalizeKey } from '#/src/components/visualizations/utils';
 
-export const LineChartBody = React.memo(
+export const LineChartBody = memo(
   (
     props: Omit<React.ComponentProps<'svg'>, 'offset'> &
       SeriesConfig<number> & {
         id: string;
         xKey?: string;
         yKey?: string;
-        seriesKey?: string | null;
+        seriesKeys?: string[] | null;
         focusedKey?: string;
         colorScale: ColorScale;
         offset: OffsetConfig;
@@ -33,7 +32,7 @@ export const LineChartBody = React.memo(
       id,
       xKey,
       yKey,
-      seriesKey,
+      seriesKeys,
       width,
       height,
       focusedKey,
@@ -45,17 +44,19 @@ export const LineChartBody = React.memo(
       ancestors,
       scales,
       offset,
+      adsAccountIds,
+      currency,
+      disableScales,
       ...rest
     } = props;
 
-    const finalFocusedKey = (seriesKey && tooltipData?.[seriesKey]) || focusedKey;
+    const finalFocusedKey = (seriesKeys && buildDataAxisKey(tooltipData, seriesKeys)) || focusedKey;
 
-    const { adsAccountIds, currency, disableScales } = useContext(ChartContext);
     const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const getPointLabel = useCallback(
       (datum: Datum) =>
-        (datum && yKey && getFieldLabel(yKey, datum[yKey], modelFieldsMap, currency)) || '',
+        (datum && yKey && getFieldLabel(yKey, datum.y, modelFieldsMap, currency)) || '',
       [currency, modelFieldsMap, yKey]
     );
 
@@ -108,13 +109,12 @@ export const LineChartBody = React.memo(
             width={width}
             height={height}
             offset={offset}
-            xKey={xKey}
             xBandwidth={xBandwidth}
             series={series}
             scales={scales}
             ancestors={ancestors}
             focusedXKey={xKey && tooltipData?.[xKey]}
-            focusedYKey={focusedKey}
+            focusedSeriesKey={focusedKey}
             getPointLabel={getPointLabel}
           />
         )}

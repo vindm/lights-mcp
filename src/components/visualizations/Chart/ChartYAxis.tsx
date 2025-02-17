@@ -1,6 +1,6 @@
 import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/axis';
 import { AnimatePresence, motion } from 'framer-motion';
-import React from 'react';
+import React, { memo } from 'react';
 import { classNames } from '#/packages/ui';
 import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 import {
@@ -22,9 +22,9 @@ export const ChartYAxis: React.FC<
   Partial<Omit<AxisRendererProps<any>, 'label'>> & {
     type?: AxisAssignmentGroup;
     scale: AxisRendererProps<any>['scale'];
-    axisKeys?: string[];
     tickValues?: any[];
     focusedXAxisKey?: string;
+    focused: boolean;
     height: number;
     width: number;
     top?: number;
@@ -36,11 +36,10 @@ export const ChartYAxis: React.FC<
     className?: string;
     offset?: OffsetConfig;
   }
-> = (props) => {
+> = memo((props) => {
   const {
     type = 0,
     scale,
-    axisKeys,
     tickValues,
     tickFormat,
     top = 0,
@@ -48,7 +47,7 @@ export const ChartYAxis: React.FC<
     bottom = 0,
     width,
     height,
-    focusedXAxisKey,
+    focused,
     showPlaceholder,
     cover,
     className,
@@ -70,11 +69,7 @@ export const ChartYAxis: React.FC<
           transition={{ duration: 0.3, delay: 0.3 }}
           initial={{ opacity: 0, transition: { delay: 0 } }}
           animate={{
-            opacity: showPlaceholder
-              ? 0.3
-              : focusedXAxisKey && !axisKeys?.includes(focusedXAxisKey)
-                ? 0
-                : 1
+            opacity: showPlaceholder ? 0.3 : focused ? 0 : 1
           }}
           exit={{ opacity: 0 }}
         >
@@ -120,4 +115,4 @@ export const ChartYAxis: React.FC<
       ) : null}
     </AnimatePresence>
   );
-};
+});

@@ -14,14 +14,13 @@ import type {
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
-import type { AdCreative } from '#/src/types/AdCreative';
 import { ChartType } from '#/src/types/ChartType';
 import { useAdBreakdownModel } from '../../hooks/AdBreakdownModel/useAdBreakdownModel';
 import { createBaseColumn } from '../../hooks/AdBreakdownModel/utils/columns';
 
 const createAdCreativeModelSpecs = (
   adsAccounts: AdsAccount[],
-  breakdown: Breakdown | undefined,
+  adBreakdownData: any,
   modelData: AdBreakdownSpecs
 ): AdBreakdownSpecs =>
   structuredClone({
@@ -34,18 +33,16 @@ const createAdCreativeModelSpecs = (
           direction: 'DESC'
         }
       ],
-      breakdown: AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID,
+      breakdowns: [AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID],
       selectedVisualization: ChartType.PREVIEW,
       dynamicFilters: [
-        breakdown && {
+        modelData.config.breakdowns && {
           operator: LOGICAL_OPERATOR.AND,
-          conditions: [
-            {
-              propertyName: modelData.config.breakdown,
-              operator: STRING_COMPARISON.EQUALS,
-              value: breakdown
-            }
-          ]
+          conditions: modelData.config.breakdowns.map((breakdown) => ({
+            propertyName: breakdown,
+            operator: STRING_COMPARISON.EQUALS,
+            value: adBreakdownData[breakdown]
+          }))
         }
       ].filter(Boolean) as AdBreakdownSpecsFilter[]
     },
@@ -71,20 +68,19 @@ const createAdCreativeModelSpecs = (
 export const useAdCreativeModel = (props: {
   id: ContentItem['id'];
   adsAccounts: AdsAccount[];
-  breakdown?: Breakdown;
   modelData?: AdBreakdownSpecs;
-  assetType?: AdCreative['assetType'];
+  adBreakdownData: any;
 }): AdBreakdownModel => {
-  const { id, adsAccounts, breakdown, modelData } = props;
+  const { id, adsAccounts, adBreakdownData, modelData } = props;
 
   const { modelFields } = useModelFieldsByAdsAccountIds(modelData?.config.adsAccountIds);
 
   const input = useMemo<AdBreakdownSpecs | undefined>(
     () =>
       modelData && modelFields?.length && adsAccounts?.length
-        ? createAdCreativeModelSpecs(adsAccounts, breakdown, modelData)
+        ? createAdCreativeModelSpecs(adsAccounts, adBreakdownData, modelData)
         : undefined,
-    [breakdown, modelData, adsAccounts]
+    [adBreakdownData, modelData, adsAccounts]
   );
 
   return useAdBreakdownModel(id, input);

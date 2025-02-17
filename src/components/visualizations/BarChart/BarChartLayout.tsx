@@ -10,243 +10,246 @@ import { createYScale } from '#/src/components/visualizations/Chart/scale/create
 import { useXAxis } from '#/src/components/visualizations/Chart/scale/useXAxis';
 import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
-export const BarChartLayout = React.memo(
-  (
-    props: Omit<ChartProps, 'id' | 'data' | 'selectedColumns' | 'setSelectedColumns'> &
-      Pick<
-        IVisualizationData,
-        | 'data'
-        | 'selectedRows'
-        | 'selectedColumns'
-        | 'loadedBreakdown'
-        | 'showPlaceholder'
-        | 'includeThumbnail'
-        | 'xAxisColumns'
-        | 'settingsModel'
-      > & {
-        stacked?: boolean;
-        colorScale: (key: string, index?: number) => string;
-        xColorScale: (key: string, index?: number) => string;
-      }
-  ) => {
-    const {
-      data: loadedData,
-      settingsModel,
-      showPlaceholder,
-      stacked,
-      width,
-      height,
-      countAdId,
-      loadedBreakdown,
-      includeThumbnail: initialIncludeThumbnail,
-      xAxisColumns,
-      selectedColumns,
-      selectedRows,
-      colorScale,
-      xColorScale,
-      openData,
-      openMedia,
-      onExclude
-    } = props;
+export const BarChartLayout = (
+  props: Omit<ChartProps, 'id' | 'data' | 'selectedColumns' | 'setSelectedColumns'> &
+    Pick<
+      IVisualizationData,
+      | 'data'
+      | 'selectedRows'
+      | 'selectedColumns'
+      | 'showPlaceholder'
+      | 'includeThumbnail'
+      | 'xAxisColumns'
+      | 'settingsModel'
+    > & {
+      stacked?: boolean;
+      colorScale: (key: string, index?: number) => string;
+      xColorScale: (key: string, index?: number) => string;
+    }
+) => {
+  const {
+    data: loadedData,
+    settingsModel,
+    showPlaceholder,
+    stacked,
+    width,
+    height,
+    countAdId,
+    includeThumbnail: initialIncludeThumbnail,
+    xAxisColumns,
+    selectedColumns,
+    selectedRows,
+    colorScale,
+    xColorScale,
+    openData,
+    openMedia,
+    onExclude,
+    focusedXAxisKey,
+    focusedSeriesAxisKey,
+    setFocusedAxisKey
+  } = props;
 
-    const { disableScales, compareDateRange } = useContext(ChartContext);
+  const { breakdowns, disableScales, compareDateRange } = useContext(ChartContext);
 
-    const xKey = (xAxisColumns?.[0] || loadedBreakdown) as Breakdown;
+  const xKeys = (xAxisColumns || breakdowns) as Breakdown[];
 
-    const placeholder = usePlaceholder({
-      count: Math.min(
-        selectedRows?.length ||
-          Math.min(
-            countAdId || Infinity,
-            settingsModel.config?.axes[AxisAssignment.Y].max || Infinity
-          ),
-        10
-      ),
-      breakdown: xKey,
-      yAxisColumns: selectedColumns
-    });
+  const placeholder = usePlaceholder({
+    count: Math.min(
+      selectedRows?.length ||
+        Math.min(
+          countAdId || Infinity,
+          settingsModel.config?.axes[AxisAssignment.Y].max || Infinity
+        ),
+      10
+    ),
+    xKeys,
+    yAxisColumns: selectedColumns
+  });
 
-    const data = (showPlaceholder ? placeholder.data : loadedData) as AdBreakdownResult['result'];
-    const keys = showPlaceholder
-      ? placeholder.keys
-      : selectedColumns?.map((c) => [c, `${c}-prev`]).flat();
+  const data = (showPlaceholder ? placeholder.data : loadedData) as AdBreakdownResult['result'];
+  const keys = useMemo(
+    () =>
+      showPlaceholder ? placeholder.keys : selectedColumns?.map((c) => [c, `${c}-prev`]).flat(),
+    [showPlaceholder, placeholder.keys, selectedColumns]
+  );
 
-    const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
-    const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
+  const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
+  const xAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0];
 
-    const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
+  const includeThumbnail = initialIncludeThumbnail && Boolean(xAxisSettings?.thumbnails);
 
-    const barKeyGroups = useMemo<string[][]>(
-      () =>
-        yAxesSettings?.[0]
-          ? (getKeyGroups(yAxesSettings, keys || [], stacked) as string[][])
-          : keys?.map((k) => [k]) || [],
-      [stacked, yAxesSettings, keys]
-    );
+  const barKeyGroups = useMemo<string[][]>(
+    () =>
+      yAxesSettings?.[0]
+        ? (getKeyGroups(yAxesSettings, keys || [], stacked) as string[][])
+        : keys?.map((k) => [k]) || [],
+    [stacked, yAxesSettings, keys]
+  );
 
-    const withCompare = Boolean(compareDateRange);
-    const dataWithCompare = useMemo(
-      () =>
-        withCompare
-          ? data.map((d) =>
-              d.previousPeriod
-                ? {
-                    ...d,
-                    ...Object.keys(d.previousPeriod).reduce(
-                      (acc, g) => ({ ...acc, [`${g}-prev`]: d.previousPeriod?.[g] || null }),
-                      {}
-                    )
-                  }
-                : d
-            )
-          : data,
-      [data, withCompare]
-    );
-    const barKeyGroupsWithCompare = useMemo(
-      () =>
-        withCompare ? barKeyGroups.map((g) => [g, g.map((i) => `${i}-prev`)]).flat() : barKeyGroups,
-      [withCompare, barKeyGroups]
-    );
+  const withCompare = Boolean(compareDateRange);
+  const dataWithCompare = useMemo(
+    () =>
+      withCompare
+        ? data.map((d) =>
+            d.previousPeriod
+              ? {
+                  ...d,
+                  ...Object.keys(d.previousPeriod).reduce(
+                    (acc, g) => ({ ...acc, [`${g}-prev`]: d.previousPeriod?.[g] || null }),
+                    {}
+                  )
+                }
+              : d
+          )
+        : data,
+    [data, withCompare]
+  );
+  const barKeyGroupsWithCompare = useMemo(
+    () =>
+      withCompare ? barKeyGroups.map((g) => [g, g.map((i) => `${i}-prev`)]).flat() : barKeyGroups,
+    [withCompare, barKeyGroups]
+  );
 
-    const [leftAxisConfigs, rightAxisConfigs] = useMemo(
-      () => getKeysBySide(yAxesSettings),
-      [yAxesSettings]
-    );
+  const [leftAxisConfigs, rightAxisConfigs] = useMemo(
+    () => getKeysBySide(yAxesSettings),
+    [yAxesSettings]
+  );
 
-    const withLeftYAxis = Boolean(!disableScales && leftAxisConfigs[0]?.keys?.length);
-    const withRightYAxis = Boolean(!disableScales && rightAxisConfigs[0]?.keys?.length);
+  const withLeftYAxis = Boolean(!disableScales && leftAxisConfigs[0]?.keys?.length);
+  const withRightYAxis = Boolean(!disableScales && rightAxisConfigs[0]?.keys?.length);
 
-    const {
-      xMax,
-      xBandwidth,
-      offset: xAxisOffset,
-      margin: xAxisMargin,
-      xScale,
-      isVertical
-    } = useXAxis({
-      xKey,
-      data: dataWithCompare,
-      count: barKeyGroupsWithCompare.length,
-      width,
-      withLeftYAxis,
-      withRightYAxis,
-      includeThumbnail,
-      withoutOuterPadding: Boolean(disableScales)
-    });
+  const {
+    xMax,
+    xBandwidth,
+    offset: xAxisOffset,
+    margin: xAxisMargin,
+    xScale,
+    isVertical
+  } = useXAxis({
+    xKeys,
+    data: dataWithCompare,
+    count: barKeyGroupsWithCompare.length,
+    width,
+    withLeftYAxis,
+    withRightYAxis,
+    includeThumbnail,
+    withoutOuterPadding: Boolean(disableScales)
+  });
 
-    const { barSize } = useBottomBarLayout({
-      xBandwidth,
-      isVertical,
-      hasImage: showPlaceholder || includeThumbnail,
-      hasTitle: true,
-      hasSubTitle:
-        showPlaceholder ||
-        (loadedBreakdown !== null &&
-          ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(loadedBreakdown))
-    });
+  const { barSize } = useBottomBarLayout({
+    xBandwidth,
+    isVertical,
+    hasImage: showPlaceholder || includeThumbnail,
+    hasTitle: true,
+    hasSubTitle:
+      showPlaceholder ||
+      breakdowns.every((breakdown) => ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown))
+  });
 
-    const margin = useMemo(
-      () => ({
-        ...xAxisMargin,
-        top: disableScales ? 16 : 46,
-        bottom: disableScales ? 0 : barSize
+  const margin = useMemo(
+    () => ({
+      ...xAxisMargin,
+      top: disableScales ? 16 : 46,
+      bottom: disableScales ? 0 : barSize
+    }),
+    [xAxisMargin, barSize]
+  );
+
+  const offset = useMemo(
+    () => ({
+      ...xAxisOffset,
+      top: 40,
+      bottom: 0
+    }),
+    [xAxisOffset]
+  );
+
+  const xSeriesScale = useMemo(
+    () =>
+      scaleBand<string>({
+        domain: barKeyGroupsWithCompare.map((group) => group[0]),
+        paddingInner: 0,
+        range: [xBandwidth / 10, xBandwidth - xBandwidth / 10]
       }),
-      [xAxisMargin, barSize]
-    );
+    [barKeyGroupsWithCompare, xBandwidth]
+  );
 
-    const offset = useMemo(
-      () => ({
-        ...xAxisOffset,
-        top: 40,
-        bottom: 0
-      }),
-      [xAxisOffset]
-    );
+  const xBottomNumTicks = useMemo<string[]>(
+    () =>
+      data
+        .map((v) => buildDataAxisKey(v, xKeys))
+        .slice(1)
+        .sort(),
+    [data, xKeys, withLeftYAxis]
+  );
 
-    const xSeriesScale = useMemo(
-      () =>
-        scaleBand<string>({
-          domain: barKeyGroupsWithCompare.map((group) => group[0]),
-          paddingInner: 0,
-          range: [xBandwidth / 10, xBandwidth - xBandwidth / 10]
-        }),
-      [barKeyGroupsWithCompare, xBandwidth]
-    );
+  const yMin = offset.top;
+  const yMax = height - margin.top - margin.bottom + offset.top + offset.bottom;
 
-    const xBottomNumTicks = useMemo<string[]>(
-      () =>
-        data
-          .map((v) => v[xKey])
-          .slice(1)
-          .sort(),
-      [data, xKey, withLeftYAxis]
-    );
+  const yScale = useMemo<Record<string, AnyYScale>>(
+    () =>
+      barKeyGroups
+        .map((g) => g[0])
+        .reduce<Record<string, AnyYScale>>((acc, k: string) => {
+          const group = Object.values(yAxesSettings || {}).find((axisConfig) =>
+            axisConfig?.keys?.includes(k)
+          );
+          const type = yAxesSettings[0]?.scale;
+          const keys = (group?.keys || [k]).map((key) => [key, `${key}-prev`]).flat();
 
-    const yMin = offset.top;
-    const yMax = height - margin.top - margin.bottom + offset.top + offset.bottom;
+          const scale = createYScale({
+            type,
+            keys,
+            data: dataWithCompare,
+            yMax,
+            yMin,
+            seriesKey: k,
+            calcTotal: stacked
+          });
 
-    const yScale = useMemo<Record<string, AnyYScale>>(
-      () =>
-        barKeyGroups
-          .map((g) => g[0])
-          .reduce<Record<string, AnyYScale>>((acc, k: string) => {
-            const group = Object.values(yAxesSettings || {}).find((axisConfig) =>
-              axisConfig?.keys?.includes(k)
-            );
-            const type = yAxesSettings[0]?.scale;
-            const keys = (group?.keys || [k]).map((key) => [key, `${key}-prev`]).flat();
+          return {
+            ...acc,
+            [k]: scale,
+            [`${k}-prev`]: scale
+          };
+        }, {}),
+    [barKeyGroupsWithCompare, dataWithCompare, yMin, yMax, stacked, yAxesSettings]
+  );
 
-            const scale = createYScale({
-              type,
-              keys,
-              data: dataWithCompare,
-              yMax,
-              yMin,
-              seriesKey: k,
-              calcTotal: stacked
-            });
-
-            return {
-              ...acc,
-              [k]: scale,
-              [`${k}-prev`]: scale
-            };
-          }, {}),
-      [barKeyGroupsWithCompare, dataWithCompare, yMin, yMax, stacked, yAxesSettings]
-    );
-
-    return (
-      <BarChartContent
-        settingsModel={settingsModel}
-        showPlaceholder={showPlaceholder}
-        width={width}
-        height={height}
-        stacked={stacked}
-        loadedBreakdown={loadedBreakdown}
-        includeThumbnail={includeThumbnail}
-        barKeyGroups={barKeyGroupsWithCompare}
-        xBandwidth={xBandwidth}
-        xAxisOrientation={isVertical ? 'vertical' : 'horizontal'}
-        xMax={xMax}
-        yMax={yMax}
-        xScale={xScale}
-        yScale={yScale}
-        offset={offset}
-        margin={margin}
-        xKey={xKey}
-        data={dataWithCompare}
-        keys={keys}
-        xSeriesScale={xSeriesScale}
-        xBottomNumTicks={xBottomNumTicks}
-        colorScale={colorScale}
-        xColorScale={xColorScale}
-        openData={openData}
-        openMedia={openMedia}
-        onExclude={onExclude}
-      />
-    );
-  }
-);
+  return (
+    <BarChartContent
+      settingsModel={settingsModel}
+      showPlaceholder={showPlaceholder}
+      width={width}
+      height={height}
+      stacked={stacked}
+      includeThumbnail={includeThumbnail}
+      barKeyGroups={barKeyGroupsWithCompare}
+      xBandwidth={xBandwidth}
+      xAxisOrientation={isVertical ? 'vertical' : 'horizontal'}
+      xMax={xMax}
+      yMax={yMax}
+      xScale={xScale}
+      yScale={yScale}
+      offset={offset}
+      margin={margin}
+      xKeys={xKeys}
+      data={dataWithCompare}
+      keys={keys}
+      xSeriesScale={xSeriesScale}
+      xBottomNumTicks={xBottomNumTicks}
+      colorScale={colorScale}
+      xColorScale={xColorScale}
+      openData={openData}
+      openMedia={openMedia}
+      onExclude={onExclude}
+      focusedXAxisKey={focusedXAxisKey}
+      focusedSeriesAxisKey={focusedSeriesAxisKey}
+      setFocusedAxisKey={setFocusedAxisKey}
+    />
+  );
+};

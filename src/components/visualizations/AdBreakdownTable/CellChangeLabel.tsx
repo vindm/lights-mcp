@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { ChangeLabel } from '#/src/components/metrics/MetricsList';
 
-export const CellChangeLabel = (props) => {
+export const CellChangeLabel = memo((props) => {
   const { field, datum, rest } = props;
 
   const shouldBePositive = !field.propertyName.startsWith('cost');
@@ -23,4 +23,4 @@ export const CellChangeLabel = (props) => {
       {...rest}
     />
   );
-};
+});

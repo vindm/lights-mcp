@@ -57,8 +57,8 @@ describe('useVisualizationData', () => {
         includeThumbnail: expect.any(Boolean),
         adsAccountIds: mockInitiatedAdBreakdownSpecs.config.adsAccountIds,
         selectedRows: expect.any(Array),
-        breakdown: expect.any(String),
-        loadedBreakdown: expect.any(String),
+        breakdowns: expect.any(Array),
+        loadedBreakdowns: expect.any(Array),
         visualization: expect.any(Object),
         xAxisColumns: expect.any(Array),
         yAxisColumns: expect.any(Array),
@@ -78,7 +78,7 @@ describe('useVisualizationData', () => {
     );
   });
 
-  it('should reuse table data when initialData is passed & needToLoadData is false', () => {
+  it('should use initial data when columns are similar', () => {
     const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
 
@@ -108,7 +108,7 @@ describe('useVisualizationData', () => {
     });
   });
 
-  it('should load chart data when there is change in breakdown', () => {
+  it('should use initial data when columns are similar and then load chart data when columns become different', async () => {
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
     const mockLoadedData2 = {
       result: [
@@ -202,11 +202,11 @@ describe('useVisualizationData', () => {
       }
     );
 
-    // Check if loadedData is used
+    // Check if initial data is used
     expect(result.current.data).toEqual(
       mockInitialData.result
         .slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
-        .filter((datum) => result.current.loadedBreakdown)
+        .filter((datum) => result.current.loadedBreakdowns)
     );
 
     expect(mockUseAdBreakdownResultQuery).toHaveBeenCalledWith(mockModel, ChartType.BAR, {
@@ -223,7 +223,7 @@ describe('useVisualizationData', () => {
         ...mockProps.model.modelData,
         config: {
           ...mockProps.model.modelData.config,
-          breakdown: Breakdown.CAMPAIGN_NAME,
+          breakdowns: [Breakdown.CAMPAIGN_NAME],
           selectedRows: [
             'BoFu',
             'BoFu_ASC_ValueBased_US|Rest',
@@ -236,6 +236,14 @@ describe('useVisualizationData', () => {
             'AIMusicAlbum',
             'ToFu_AIMusicAlbum_ASC'
           ]
+        },
+        visualization: {
+          ...mockProps.model.modelData.visualization,
+          columns: mockProps.model.modelData.columns.map((c) =>
+            c.propertyName === Breakdown.AD_NAME
+              ? { ...c, propertyName: Breakdown.CAMPAIGN_NAME }
+              : c
+          )
         }
       }
     };
@@ -261,137 +269,7 @@ describe('useVisualizationData', () => {
     });
   });
 
-  it('should load chart data when there is change in filters', () => {
-    const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
-    const mockLoadedData2 = {
-      result: [
-        {
-          spend: 1482.18,
-          clicks: 210,
-          reach: 27719,
-          countAdId: 1,
-          campaignName: 'BoFu'
-        },
-        {
-          spend: 50.09,
-          clicks: 4,
-          reach: 345,
-          countAdId: 1,
-          campaignName: 'BoFu_ASC_ValueBased_US|Rest'
-        },
-        {
-          spend: 36.73,
-          clicks: 4,
-          reach: 366,
-          countAdId: 1,
-          campaignName: 'BoFu_ASC_ValueBased_US|CA'
-        },
-        {
-          spend: 30.47,
-          clicks: 1,
-          reach: 511,
-          countAdId: 1,
-          campaignName: 'BoFu_ASC_ValueBased_MainCountries'
-        },
-        {
-          spend: 15.86,
-          clicks: 3,
-          reach: 328,
-          countAdId: 1,
-          campaignName: 'BoFu_ASC_ValueBased_NewMarkets'
-        }
-      ]
-    };
-    const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
-
-    // Mock the data returned by the hooks
-    mockUseAdBreakdownResultQuery.mockReturnValue({
-      data: mockLoadedData,
-      isLoading: false,
-      isError: false,
-      isWaiting: false
-    });
-
-    const { result, rerender } = renderHook<IUseVisualizationDataProps, IVisualizationData>(
-      (args) => useVisualizationData(args),
-      {
-        // @ts-expect-error - mock
-        initialProps: { ...mockProps, data: mockInitialData }
-      }
-    );
-
-    // Check if loadedData is used
-    expect(result.current.data).toEqual(
-      mockInitialData.result
-        .slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
-        .filter((datum) => result.current.loadedBreakdown)
-    );
-
-    expect(mockUseAdBreakdownResultQuery).toHaveBeenCalledWith(mockModel, ChartType.BAR, {
-      // This should be false since needToLoadData is false
-      enabled: false,
-      refetchInterval: 10000,
-      public: false
-    });
-
-    // Mock a scenario where breakdown changes
-    const difBreakdownModel = {
-      ...mockProps.model,
-      modelData: {
-        ...mockProps.model.modelData,
-        config: {
-          ...mockProps.model.modelData.config,
-          breakdown: Breakdown.CAMPAIGN_NAME,
-          filters: [
-            {
-              operator: 'AND',
-              conditions: [
-                {
-                  propertyName: 'adName',
-                  operator: 'EQUALS',
-                  value: 'BurnOut'
-                }
-              ]
-            }
-          ],
-          selectedRows: [
-            'BoFu',
-            'BoFu_ASC_ValueBased_US|Rest',
-            'BoFu_ASC_ValueBased_US|CA',
-            'BoFu_ASC_ValueBased_MainCountries',
-            'BookCall_CreativeTest_ABO',
-            'ToFu_Guide',
-            'Superads',
-            'BoFu_ASC_ValueBased_NewMarkets',
-            'AIMusicAlbum',
-            'ToFu_AIMusicAlbum_ASC'
-          ]
-        }
-      }
-    };
-
-    // Mock the data returned by the hooks
-    mockUseAdBreakdownResultQuery.mockReturnValue({
-      data: mockLoadedData2,
-      isLoading: false,
-      isError: false,
-      isWaiting: false
-    });
-
-    rerender({ ...mockProps, model: difBreakdownModel });
-
-    // Check if loadedData is used
-    expect(result.current.data).toEqual(mockLoadedData2.result);
-
-    expect(mockUseAdBreakdownResultQuery).toHaveBeenCalledWith(difBreakdownModel, ChartType.BAR, {
-      // This should be true since needToLoadData is true
-      enabled: true,
-      refetchInterval: 10000,
-      public: false
-    });
-  });
-
-  it.skip('should load chart data when initialData is passed & needToLoadData is true', () => {
+  it('should load chart data when initialData is passed & columns are different', () => {
     const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
 
@@ -412,6 +290,14 @@ describe('useVisualizationData', () => {
           ...mockProps.model.modelData.config,
           breakdown: 'id',
           selectedRows: ['2']
+        },
+        visualization: {
+          ...mockProps.model.modelData.visualization,
+          columns: mockProps.model.modelData.columns.map((c) =>
+            c.propertyName === Breakdown.AD_NAME
+              ? { ...c, propertyName: Breakdown.CAMPAIGN_NAME }
+              : c
+          )
         }
       }
     };
@@ -432,7 +318,7 @@ describe('useVisualizationData', () => {
     });
   });
 
-  it('should set data to loadedData when initialData is undefined & needToLoadData is true', () => {
+  it('should load chart data when initialData is undefined & columns are different', () => {
     const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
 
     // Make canUseTableData return false
@@ -450,8 +336,16 @@ describe('useVisualizationData', () => {
         ...mockProps.model.modelData,
         config: {
           ...mockProps.model.modelData.config,
-          breakdown: 'id',
+          breakdowns: ['id'],
           selectedRows: ['2']
+        },
+        visualization: {
+          ...mockProps.model.modelData.visualization,
+          columns: mockProps.model.modelData.columns.map((c) =>
+            c.propertyName === Breakdown.AD_NAME
+              ? { ...c, propertyName: Breakdown.CAMPAIGN_NAME }
+              : c
+          )
         }
       }
     };
@@ -470,5 +364,122 @@ describe('useVisualizationData', () => {
       refetchInterval: 10000,
       public: false
     });
+  });
+
+  it('should load chart data when columns are similar and initialData is undefined', () => {
+    const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
+
+    // Mock the data returned by the hooks
+    mockUseAdBreakdownResultQuery.mockReturnValue({
+      data: mockLoadedData,
+      isLoading: false,
+      isError: false,
+      isWaiting: false
+    });
+
+    const { result } = renderHook(() =>
+      useVisualizationData({ ...mockProps, isDataLoading: false })
+    );
+
+    // Check if loadedData is used
+    expect(result.current.data).toEqual(mockLoadedData.result);
+
+    expect(mockUseAdBreakdownResultQuery).toHaveBeenCalledWith(mockModel, ChartType.BAR, {
+      // This should be false since needToLoadData is false
+      enabled: true,
+      refetchInterval: 10000,
+      public: false
+    });
+  });
+
+  it('should not load chart data when columns are similar while isDataLoading is true', async () => {
+    const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
+    const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
+
+    // Mock the data returned by the hooks
+    mockUseAdBreakdownResultQuery.mockReturnValue({
+      data: mockLoadedData,
+      isLoading: false,
+      isError: false,
+      isWaiting: false
+    });
+
+    const { result, rerender } = renderHook<IUseVisualizationDataProps, IVisualizationData>(
+      (args) => useVisualizationData(args),
+      {
+        initialProps: { ...mockProps, isDataLoading: true }
+      }
+    );
+
+    expect(mockUseAdBreakdownResultQuery).toHaveBeenCalledWith(mockModel, ChartType.BAR, {
+      // This should be false since needToLoadData is false
+      enabled: false,
+      refetchInterval: undefined,
+      public: false
+    });
+
+    // Check if no data is used
+    expect(result.current.data).toEqual([]);
+    expect(result.current.isLoading).toEqual(true);
+
+    rerender({ ...mockProps, isDataLoading: false, data: mockInitialData });
+
+    // Check if initial data is used
+    expect(result.current.isLoading).toEqual(false);
+    expect(result.current.data).toEqual(
+      mockInitialData.result.slice(0, DEFAULT_SELECTED_ITEMS_COUNT)
+    );
+
+    expect(mockUseAdBreakdownResultQuery).toHaveBeenCalledWith(mockProps.model, ChartType.BAR, {
+      // This should be true since needToLoadData is true
+      enabled: false,
+      refetchInterval: undefined,
+      public: false
+    });
+  });
+
+  it('should load chart data when columns are different while isDataLoading is true', async () => {
+    const mockInitialData = { result: mockAdBreakdownResultQueryRes.result };
+    const mockLoadedData = { result: [{ id: '2', name: 'Loaded Test' }] };
+
+    // Mock the data returned by the hooks
+    mockUseAdBreakdownResultQuery.mockReturnValue({
+      data: mockLoadedData,
+      isLoading: false,
+      isError: false,
+      isWaiting: false
+    });
+
+    const mockModel = {
+      ...mockProps.model,
+      modelData: {
+        ...mockProps.model.modelData,
+        visualization: {
+          ...mockProps.model.modelData.visualization,
+          columns: mockProps.model.modelData.columns.map((c) =>
+            c.propertyName === Breakdown.AD_NAME
+              ? { ...c, propertyName: Breakdown.CAMPAIGN_NAME }
+              : c
+          )
+        }
+      }
+    };
+
+    const { result, rerender } = renderHook<IUseVisualizationDataProps, IVisualizationData>(
+      (args) => useVisualizationData(args),
+      {
+        initialProps: { ...mockProps, model: mockModel, isDataLoading: true }
+      }
+    );
+
+    // Check if loaded data is used
+    expect(result.current.data).toEqual(mockLoadedData.result);
+    expect(result.current.isLoading).toEqual(false);
+
+    rerender({ ...mockProps, model: mockModel, isDataLoading: false, data: mockInitialData });
+
+    // Check if loaded data is used
+    expect(result.current.isLoading).toEqual(false);
+    expect(result.current.data).toEqual(mockLoadedData.result);
   });
 });

@@ -23,6 +23,7 @@ describe('useTableData', () => {
         selectedVisualization: 'someVisualization',
         // @ts-expect-error - mock
         breakdown: 'someBreakdown',
+        breakdowns: ['someBreakdown'],
         // @ts-expect-error - mock
         sort: [{ column: 'someColumn', direction: 'asc' }]
       },
@@ -195,7 +196,7 @@ describe('useTableData - getSelectedRows', () => {
     const selectedRows = getSelectedRows(
       data,
       // @ts-expect-error - mock
-      breakdown,
+      [breakdown],
       sort,
       defaultSelectedCount,
       lastResponseItems
@@ -220,7 +221,7 @@ describe('useTableData - getSelectedRows', () => {
     const selectedRows = getSelectedRows(
       data,
       // @ts-expect-error - mock
-      breakdown,
+      [breakdown],
       sort,
       defaultSelectedCount,
       lastResponseItems
@@ -245,7 +246,7 @@ describe('useTableData - getSelectedRows', () => {
     const selectedRows = getSelectedRows(
       data,
       // @ts-expect-error - mock
-      breakdown,
+      [breakdown],
       sort,
       defaultSelectedCount,
       lastResponseItems
@@ -270,7 +271,7 @@ describe('useTableData - getSelectedRows', () => {
     const selectedRows = getSelectedRows(
       data,
       // @ts-expect-error - mock
-      breakdown,
+      [breakdown].filter(Boolean),
       sort,
       defaultSelectedCount,
       lastResponseItems
