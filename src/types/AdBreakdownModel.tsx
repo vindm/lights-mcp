@@ -20,7 +20,6 @@ interface AdBreakdownSpecsConfig {
   timeRangeType: TIME_RANGE_TYPE;
   comparePeriod: AdBreakdownSpecsPeriod | null;
   compareTimeRangeType: TIME_RANGE_TYPE;
-  breakdown: Breakdown | null;
   breakdowns: Breakdown[];
   sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
@@ -53,7 +52,7 @@ export enum AdBreakdownSpecsLayoutMode {
 export interface DynamicAdBreakdownSpecs {
   fields: AdBreakdownSpecsColumn[];
   config: {
-    breakdown?: Breakdown | null;
+    breakdowns?: Breakdown[] | null;
     adsAccountIds?: AdsAccount['id'] | AdsAccount['id'][];
     pageNumber?: number;
     pageSize?: number;
@@ -150,7 +149,7 @@ export interface AdBreakdownModelSetters {
   ): void;
 
   setBreakdown(
-    breakdown: string,
+    breakdown: string | Breakdown | Breakdown[],
     opts?: { allowedColumns: AdBreakdownSpecsColumn['propertyName'][] }
   ): void;
 

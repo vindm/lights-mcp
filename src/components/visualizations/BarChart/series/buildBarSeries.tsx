@@ -2,7 +2,7 @@ import { AnyScaleBand } from '@visx/shape/lib/types';
 import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { scaleSeries } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
-import { ColorScale } from '#/src/components/visualizations/utils';
+import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const buildBarSeries = (props: {
@@ -14,21 +14,11 @@ export const buildBarSeries = (props: {
   width: number;
   height: number;
   relative: boolean;
-  breakdownKey: string;
+  xKeys: string[];
   colorScale: ColorScale;
 }) => {
-  const {
-    datum,
-    x0Scale,
-    x1Scale,
-    yScale,
-    keyGroups,
-    relative,
-    breakdownKey,
-    width,
-    height,
-    colorScale
-  } = props;
+  const { datum, x0Scale, x1Scale, yScale, keyGroups, relative, xKeys, width, height, colorScale } =
+    props;
 
   const barStacks: BarStack[] = keyGroups
     .map<BarStack | undefined>((keyGroup, keysGroupIndex) => {
@@ -43,7 +33,8 @@ export const buildBarSeries = (props: {
 
       const series = scaleSeries(datum, [...keyGroup].reverse(), scale, multiplier);
 
-      const x: number = (x0Scale(datum[breakdownKey] || 0) || 0) + (x1Scale(keyGroup[0] || 0) || 0);
+      const x: number =
+        (x0Scale(buildDataAxisKey(datum, xKeys) || 0) || 0) + (x1Scale(keyGroup[0] || 0) || 0);
 
       let lastPos = 0;
       const bars: Bar[] = keyGroup
@@ -77,7 +68,7 @@ export const buildBarSeries = (props: {
         y: height - stackHeight,
         width,
         height: stackHeight,
-        xKey: datum[breakdownKey],
+        xKey: buildDataAxisKey(datum, xKeys),
         value: totalValue,
         dashed: keyGroup[0].includes('-prev'),
         bars

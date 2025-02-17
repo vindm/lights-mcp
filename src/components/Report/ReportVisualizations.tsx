@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import { classNames } from '#/packages/ui';
 import { ReportResizer } from '#/src/components/Report/ReportResizer';
 import { useReportResizer } from '#/src/components/Report/useReportResizer';
@@ -8,8 +8,13 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useTableData';
-import { normalizeKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
+import { buildDataAxisKey, normalizeKey } from '#/src/components/visualizations/utils';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsLayoutMode,
+  AxisAssignment
+} from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export interface ReportVisualizationsProps {
@@ -34,7 +39,7 @@ export interface AdBreakdownVisualizationProps extends Omit<ChartProps, 'disable
   isWidget?: boolean;
 }
 
-export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props) => {
+export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((props) => {
   const {
     id,
     model,
@@ -80,9 +85,9 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
     <AdBreakdownChart
       id={id}
       model={model}
-      data={data}
       width={width}
       height={chartHeight}
+      data={data}
       isDataEmpty={isEmpty}
       isDataError={isError}
       isDataLoading={isLoading}
@@ -158,7 +163,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
               animate={{ height: 'auto' }}
             >
               <AdBreakdownTable
-                id={`${id}-${normalizeKey(model.modelData.config.breakdown)}`}
+                id={`${id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
                 model={model}
                 data={data}
                 width={width}
@@ -179,4 +184,4 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = (props)
       </div>
     </div>
   );
-};
+});

@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import {
-  LOGICAL_OPERATOR,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { useExcludeData } from '#/src/components/visualizations/useExcludeData';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useSettingsModel } from '#/src/components/visualizations/useSettingsModel';
 import {
@@ -12,8 +9,10 @@ import {
   getState,
   useDataHandler
 } from '#/src/components/visualizations/useVisualizationData/useDataHandler';
-import { useNeedToLoadData } from '#/src/components/visualizations/useVisualizationData/useNeedToLoadData';
-import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
+import {
+  DEFAULT_SELECTED_ITEMS_COUNT,
+  buildDataAxisKey
+} from '#/src/components/visualizations/utils';
 import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import {
@@ -62,7 +61,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   const [data, setData] = useState<AdBreakdownResult['result']>(EMPTY_DATA);
   const [selectedColumns, setSelectedColumns] = useState(initialSelectedColumns);
 
-  const { modelFieldsMap, isLoading } = useModelFieldsByAdsAccountIds(state.adsAccountIds);
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(state.adsAccountIds);
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(
     initialData
@@ -70,15 +69,12 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
       : undefined
   );
 
-  const needToLoadData = useNeedToLoadData({
-    initialData,
-    state,
-    model
-  });
-
-  const requestEnabled = Boolean(
-    !isLoading && !model.isProcessing && enabled && needToLoadData && modelFieldsMap
+  const canUseInitialData = model.modelData.visualization?.columns.every((c) =>
+    model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
   );
+
+  const needToLoadData = !canUseInitialData || (!initialData && !isInitialLoading);
+  const requestEnabled = Boolean(enabled && needToLoadData && !model.isProcessing);
 
   const {
     data: loadedData,
@@ -96,11 +92,21 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   const isDataSyncCompleted = finalData?.completed ?? true;
   const dataSyncPercentage = finalData?.percentage ?? (isDataSyncCompleted ? 1 : 0);
 
+  const isEmpty = !prevDataRef?.current?.result?.length;
+  const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
+
   const isFinalLoading = requestEnabled ? isDataLoading : isInitialLoading;
 
   const selectedRows = useMemo(
-    () => Array.from(new Set(finalData?.result?.map((item) => item[state.loadedBreakdown]))),
-    [finalData, state.loadedBreakdown]
+    () =>
+      Array.from(
+        new Set(
+          finalData?.result
+            ?.map((item) => buildDataAxisKey(item, state.loadedBreakdowns))
+            .filter(Boolean)
+        )
+      ),
+    [finalData, state.loadedBreakdowns]
   );
 
   const settingsModel = useSettingsModel({
@@ -126,13 +132,9 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
       },
       [initialSelectedColumns]
     ),
-    onStateChange: useCallback((state: VisualizationState) => {
-      setState(state);
-    }, [])
+    onStateChange: setState
   });
 
-  const isEmpty = !prevDataRef?.current?.result?.length;
-  const isEmptyFiltered = isEmpty && model.modelData.config.filters?.length > 0;
   const showPlaceholder = (isProcessing || isFinalLoading) && isEmpty;
 
   useEffect(() => {
@@ -154,6 +156,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     }
   }, [
     initialData,
+    isInitialLoading,
     needToLoadData,
     type,
     model.modelData,
@@ -163,39 +166,16 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     settingsModel.modelValue
   ]);
 
-  const onExclude = (key, value) => {
-    const filter = model.modelData.config.filters.find(
-      (f) =>
-        f.operator === LOGICAL_OPERATOR.AND &&
-        f.conditions[0].propertyName === key &&
-        f.conditions[0].operator === STRING_COMPARISON.NOT_IN
-    );
-
-    model.setFilters([
-      ...model.modelData.config.filters.filter((f) => f !== filter),
-      filter
-        ? {
-            ...filter,
-            conditions: [{ ...filter.conditions[0], value: [...filter.conditions[0].value, value] }]
-          }
-        : {
-            operator: LOGICAL_OPERATOR.AND,
-            conditions: [
-              {
-                propertyName: key,
-                operator: STRING_COMPARISON.NOT_IN,
-                value: [value]
-              }
-            ]
-          }
-    ]);
-  };
+  const onExclude = useExcludeData({
+    filters: model.modelData.config.filters,
+    setFilters: model.setFilters
+  });
 
   return {
     ...state,
-    includeThumbnail: shouldIncludeThumbnail(state.loadedBreakdown, modelFieldsMap),
+    includeThumbnail: shouldIncludeThumbnail(state.loadedBreakdowns, modelFieldsMap),
     selectedRows,
-    breakdown: state.loadedBreakdown,
+    breakdowns: state.loadedBreakdowns,
     selectedColumns,
     data,
     isError,
@@ -203,7 +183,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     isEmptyFiltered,
     showPlaceholder,
     isProcessing,
-    isLoading: isFinalLoading || isWaiting,
+    isLoading: isFinalLoading || isWaiting || !prevDataRef?.current,
     settingsModel,
     isDataSyncCompleted,
     dataSyncPercentage,

@@ -1,17 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useContext, useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartYAxisLabel } from '#/src/components/visualizations/Chart/ChartYAxisLabel';
 import { ChartYAxisSettingsDropdown } from '#/src/components/visualizations/Chart/settings/ChartYAxisSettingsDropdown';
 
-export const ChartAxisHeader = (props) => {
+export const ChartAxisHeader = memo((props) => {
   const {
     type,
-    axisKeys,
+    axisKeys: initialAxisKeys,
     rowColorScale,
     columnColorScale,
     settingsModel,
@@ -19,15 +18,24 @@ export const ChartAxisHeader = (props) => {
     width,
     isStatic,
     showPlaceholder,
-    className
+    className,
+    setDisableToolTip,
+    adsAccountIds
   } = props;
 
-  const { setDisableToolTip, adsAccountIds } = useContext(ChartContext);
+  const axisKeys = useMemo(
+    () => (Array.isArray(initialAxisKeys) ? initialAxisKeys : [initialAxisKeys].filter(Boolean)),
+    [initialAxisKeys]
+  );
+
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const [open, setOpen] = useState(false);
 
-  const fields = axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[];
+  const fields = useMemo(
+    () => axisKeys?.map((key) => modelFieldsMap?.get(key)).filter(Boolean) as ModelField[],
+    [axisKeys, modelFieldsMap]
+  );
 
   return (
     <AnimatePresence>
@@ -49,35 +57,29 @@ export const ChartAxisHeader = (props) => {
           }}
           exit={{ opacity: 0 }}
         >
-          <ChartAxisHeaderLabel
-            top={0}
-            type={type}
-            align={'side'}
-            label={
-              <ChartYAxisSettingsDropdown
-                buttonProps={{ className: 'group/header' }}
+          <ChartAxisHeaderLabel type={type} align={'side'}>
+            <ChartYAxisSettingsDropdown
+              buttonProps={{ className: 'group/header' }}
+              type={type}
+              columnColorScale={columnColorScale}
+              rowColorScale={rowColorScale}
+              settingsModel={settingsModel}
+              setDisableToolTip={setDisableToolTip}
+              open={open}
+              onOpenChange={setOpen}
+              isStatic={isStatic}
+            >
+              <ChartYAxisLabel
                 type={type}
+                fields={fields}
+                parentWidth={width}
+                focusedXAxisKey={focusedXAxisKey}
                 columnColorScale={columnColorScale}
-                rowColorScale={rowColorScale}
-                settingsModel={settingsModel}
-                setDisableToolTip={setDisableToolTip}
-                open={open}
-                onOpenChange={setOpen}
-                isStatic={isStatic}
-                label={
-                  <ChartYAxisLabel
-                    type={type}
-                    fields={fields}
-                    parentWidth={width}
-                    focusedXAxisKey={focusedXAxisKey}
-                    columnColorScale={columnColorScale}
-                  />
-                }
               />
-            }
-          />
+            </ChartYAxisSettingsDropdown>
+          </ChartAxisHeaderLabel>
         </motion.div>
       ) : null}
     </AnimatePresence>
   );
-};
+});

@@ -11,10 +11,11 @@ import {
 } from '#/src/types/AdBreakdownModel';
 
 export type InitModelContext = {
-  withCompare?: boolean;
   workspace: Workspace;
   modelFieldsMap?: ModelFieldsMap;
   adsAccounts?: AdsAccount[];
+  withCompare?: boolean;
+  withMultipleBreakdowns?: boolean;
 };
 
 export function initModelSpecs(

@@ -9,18 +9,30 @@ import {
   MetricsListItemProps
 } from '#/src/components/metrics/MetricsList';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 export const GallerySnippetInfo = (props) => {
-  const { size, item, adsAccounts, openData, showPlaceholder, xKey, selectedColumns, colorScale } =
-    props;
+  const {
+    size,
+    item,
+    adsAccounts,
+    openData,
+    showPlaceholder,
+    xKeys,
+    selectedColumns,
+    colorScale,
+    focused
+  } = props;
+
   const { currency, adsAccountIds } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   return (
     <div
       className={classNames(
-        'flex flex-col p-4 pb-0 gap-y-2 text-sm shrink-0 bg-white',
+        'flex flex-col p-4 pb-0 gap-y-2 text-sm shrink-0 transition-all',
         openData ? 'cursor-pointer' : '',
+        focused ? 'bg-gray-100' : 'bg-white hover:bg-gray-100',
         size === 'md' ? 'pb-4' : ''
       )}
       onClick={openData ? () => openData?.(item) : undefined}
@@ -41,7 +53,7 @@ export const GallerySnippetInfo = (props) => {
             {normalizeBreakdownTitle({
               data: item,
               adsAccounts,
-              propertyName: xKey
+              keys: xKeys
             })}
           </h3>
         </Skeleton>

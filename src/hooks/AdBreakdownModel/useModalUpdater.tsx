@@ -1,7 +1,6 @@
 import isEqual from 'lodash.isequal';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 // import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
-import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const useModalUpdater = (
@@ -46,7 +45,10 @@ export const useModalUpdater = (
     // );
 
     updateFunction({
-      config: modelValue.config,
+      config: {
+        ...modelValue.config,
+        breakdown: null
+      },
       layout: modelValue.layout,
       columns: modelValue.columns,
       visualizations: { common: modelValue.visualization }

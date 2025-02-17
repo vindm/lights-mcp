@@ -13,10 +13,12 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const updateVisualizationColumnsByBreakdown = (
   visualizationType: ChartType,
-  breakdown: Breakdown,
+  breakdown: Breakdown | Breakdown[],
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap
 ) => {
+  const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
+
   columns = columns.filter((column) => {
     const field = modelFieldsMap?.get(column.propertyName);
 
@@ -32,27 +34,30 @@ export const updateVisualizationColumnsByBreakdown = (
   });
 
   visualizationsConfig[visualizationType] &&
-    appendColumn(
-      columns,
-      createColumn(breakdown, visualizationsConfig[visualizationType]?.breakdownAxis)
+    breakdowns.forEach((breakdown) =>
+      appendColumn(
+        columns,
+        createColumn(breakdown, visualizationsConfig[visualizationType]?.breakdownAxis)
+      )
     );
 
   if (
-    shouldIncludeThumbnail(breakdown, modelFieldsMap) &&
-    ![Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(breakdown)
+    shouldIncludeThumbnail(breakdowns, modelFieldsMap) &&
+    breakdowns.every(
+      (breakdown) =>
+        ![Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+          breakdown
+        )
+    )
   ) {
     appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
 
     if (visualizationType === ChartType.GALLERY) {
-      ['largeThumbnailUrl'].filter(Boolean).forEach((field) => {
-        appendColumn(columns, createSeriesAxisColumn(field));
-      });
-
-      ['assetType'].filter(Boolean).forEach((field) => {
+      ['largeThumbnailUrl', 'assetType'].filter(Boolean).forEach((field) => {
         appendColumn(columns, createSeriesAxisColumn(field));
       });
     }
-  } else if (visualizationType === ChartType.GALLERY && breakdown === 'assetType') {
+  } else if (visualizationType === ChartType.GALLERY && breakdowns.includes('assetType')) {
     appendColumn(columns, createSeriesAxisColumn('assetType'));
   }
 

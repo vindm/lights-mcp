@@ -13,8 +13,7 @@ import {
   IMenuItemsGroup,
   Skeleton,
   classNames,
-  hashToId,
-  useWhyDidYouUpdate
+  hashToId
 } from '#/packages/ui';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';

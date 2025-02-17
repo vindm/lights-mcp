@@ -1,5 +1,5 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import React from 'react';
+import React, { memo } from 'react';
 import { Dropdown, DropdownMenu, DropdownProps, classNames } from '#/packages/ui';
 
 export const ReportItemDropdown: React.FC<
@@ -7,7 +7,7 @@ export const ReportItemDropdown: React.FC<
     items: any[];
     hidden?: boolean;
   }
-> = ({ items, hidden, ...rest }) => {
+> = memo(({ items, hidden, ...rest }) => {
   if (!items?.length) {
     return null;
   }
@@ -19,10 +19,10 @@ export const ReportItemDropdown: React.FC<
       size={'xs'}
       {...rest}
       buttonClassName={classNames(
-        'flex items-center justify-center overflow-hidden  hover:!opacity-100',
+        'flex items-center justify-center overflow-hidden hover:!opacity-100',
         hidden
           ? 'w-0 h-6 py-1 my-1 opacity-0 group-hover:opacity-75 group-hover:w-6 group-hover:mx-1 group-hover:px-1'
-          : 'opacity-0 group-hover:opacity-75',
+          : 'opacity-0 group-hover:opacity-75 w-6 m-1 p-1',
         rest.open && 'opacity-100 w-6 m-1 p-1',
         rest.buttonClassName
       )}
@@ -30,4 +30,4 @@ export const ReportItemDropdown: React.FC<
       <DropdownMenu selectedKeys={[]} items={items} selectionMode='single' />
     </Dropdown>
   );
-};
+});

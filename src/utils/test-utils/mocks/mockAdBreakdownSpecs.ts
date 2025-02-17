@@ -18,7 +18,7 @@ export const mockAdBreakdownSpecs: AdBreakdownSpecs = {
     ],
     timeRangeType: TIME_RANGE_TYPE.LAST_30_DAYS,
     period: null,
-    breakdown: Breakdown.AD_NAME,
+    breakdowns: [Breakdown.AD_NAME],
     adsAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
     filters: [
       {

@@ -23,6 +23,8 @@ export const useDimensionsSectionData = (props) => {
       config: {
         ...(modelConfig || {}),
         sort: [{ propertyName: (config.items || [])[0], direction: 'ASC' }],
+        compareTimeRangeType: null,
+        comparePeriod: null,
         dynamicFilters: [
           {
             operator: LOGICAL_OPERATOR.AND,

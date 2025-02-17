@@ -2,15 +2,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useContext, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
+import { BarChartSeriesGroupLabels } from '#/src/components/visualizations/BarChart/BarChartSeriesGroupLabels';
 import { BarGroupOverlay } from '#/src/components/visualizations/BarChart/BarGroupOverlay';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { StackedBars } from '#/src/components/visualizations/BarChart/StackedBars';
 import { getFieldLabel } from '#/src/components/visualizations/BarChart/utils';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { ChartLabel } from '#/src/components/visualizations/Chart/ChartLabel';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 
-const minBarWidthForLabel = 28;
+const groupTransition = { duration: 0.5 };
 
 export const BarChartSeriesGroup: React.FC<
   React.ComponentProps<'g'> & {
@@ -25,7 +25,7 @@ export const BarChartSeriesGroup: React.FC<
     hasSelected?: boolean;
     focusedXAxisKey?: string;
   }
-> = React.memo((props) => {
+> = (props) => {
   const {
     barGroup,
     top = 0,
@@ -42,7 +42,9 @@ export const BarChartSeriesGroup: React.FC<
 
   const { id, adsAccountIds, currency, disableToolTip, disableScales, isStatic } =
     useContext(ChartContext);
+
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+
   const getStackLabel = useCallback(
     (stack: BarStack) =>
       getFieldLabel(stack.key.replace('-prev', ''), stack.value, modelFieldsMap, currency),
@@ -73,7 +75,7 @@ export const BarChartSeriesGroup: React.FC<
         initial={'hidden'}
         animate={'visible'}
         variants={variants}
-        transition={{ duration: 0.5 }}
+        transition={groupTransition}
         className={disableScales ? '' : 'group/bars'}
       >
         {disableToolTip ? null : (
@@ -95,6 +97,7 @@ export const BarChartSeriesGroup: React.FC<
               x={stack.x}
               y={stack.y}
               stackKey={stack.key}
+              disableScales={disableScales}
               dashed={stack.dashed}
               offset={Math.max(0.5, stack.width / 10)}
               loading={showPlaceholder}
@@ -105,41 +108,19 @@ export const BarChartSeriesGroup: React.FC<
           ))}
         </AnimatePresence>
       </motion.g>
-      {showPlaceholder || disableToolTip || disableScales
-        ? null
-        : barGroup.barStacks.map((stack) => {
-            const focusedStack = stack.bars.some((bar) => focusedXAxisKey === bar.key);
-
-            let opacity = 0;
-
-            if (stack.width > minBarWidthForLabel) {
-              opacity = focusedXAxisKey ? 0 : hasSelected ? 0.75 : 1;
-            }
-
-            if (selected) {
-              opacity = stack.width > minBarWidthForLabel ? (focusedXAxisKey ? 0.85 : 1) : 0;
-            }
-
-            if (focusedStack) {
-              opacity = selected ? 1 : 0.85;
-            }
-
-            return (
-              <ChartLabel
-                key={`${id}-${normalizeKey(barGroup.xKey)}-${normalizeKey(stack.key)}-label`}
-                className={classNames('delay-300', selected ? 'font-medium delay-10' : '')}
-                x={stack.x}
-                y={height - top - stack.height}
-                xMax={xMax}
-                yMin={-top}
-                yMax={height + top}
-                width={stack.width}
-                opacity={opacity}
-              >
-                {getStackLabel(stack)}
-              </ChartLabel>
-            );
-          })}
+      {showPlaceholder || disableScales ? null : (
+        <BarChartSeriesGroupLabels
+          id={id}
+          barGroup={barGroup}
+          focusedXAxisKey={focusedXAxisKey}
+          hasSelected={hasSelected}
+          selected={selected}
+          height={height}
+          top={top}
+          xMax={xMax}
+          getStackLabel={getStackLabel}
+        />
+      )}
     </g>
   );
-});
+};

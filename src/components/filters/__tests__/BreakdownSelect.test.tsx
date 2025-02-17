@@ -53,7 +53,7 @@ describe('BreakdownSelect', () => {
   it('should render correctly with default props', () => {
     render(<BreakdownSelect />);
 
-    expect(screen.getByText('Group by')).toBeInTheDocument();
+    expect(screen.getByText('Add dimension')).toBeInTheDocument();
   });
 
   it('should render with supplied value', () => {

@@ -18,7 +18,7 @@ export type TableSummary = Record<
 >;
 
 export const calcSummary = (
-  breakdown: Breakdown,
+  breakdowns: Breakdown[],
   queryResult: AdBreakdownResult['result'],
   summary: Summary
 ): TableSummary => {
@@ -30,10 +30,11 @@ export const calcSummary = (
       .filter((item) =>
         shouldBeMore ? item[propertyName] > summary.avg : item[propertyName] < summary.avg
       )
-      .map((item) => ({
-        [breakdown]: item[breakdown],
-        diff: Math.abs(item[propertyName] - summary.avg)
-      }))
+      .map((item) =>
+        breakdowns.reduce((acc, breakdown) => ({ ...acc, [breakdown]: item[breakdown] }), {
+          diff: Math.abs(item[propertyName] - summary.avg)
+        })
+      )
       .sort((a, b) => (a.diff > b.diff ? -1 : 1));
 
     const clusters = sorted.length

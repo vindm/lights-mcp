@@ -4,6 +4,8 @@ import { classNames } from '#/packages/ui';
 import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart/GallerySnippetInfo';
 import { GallerySnippetMediaPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetMediaPreview';
 import { GallerySnippetTextPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetTextPreview';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
+import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { GallerySnippetDropdown } from './GallerySnippetDropdown';
 import { useCopyGallerySnippetToClipboard } from './useCopyGallerySnippetToClipboard';
 
@@ -26,7 +28,8 @@ interface GallerySnippetProps {
 export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
   const {
     item,
-    xKey,
+    xKeys,
+    focused,
     size = 'lg',
     isStatic,
     includeThumbnail,
@@ -38,7 +41,8 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
     openMedia,
     openData,
     onExclude,
-    galleryCardsOrientation
+    galleryCardsOrientation,
+    setFocusedAxisKey
   } = props;
 
   const { gallerySnippetRef, copyGallerySnippetToClipboard } = useCopyGallerySnippetToClipboard({
@@ -49,7 +53,15 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
   const width = parentHeight - bottomHeight - 16 - 14;
 
   return (
-    <div className='relative group'>
+    <div
+      className='relative group'
+      onPointerEnter={() => {
+        setFocusedAxisKey(AxisAssignment.SERIES, buildDataAxisKey(item, xKeys));
+      }}
+      onPointerLeave={() => {
+        setFocusedAxisKey(AxisAssignment.SERIES, null);
+      }}
+    >
       {isStatic || size === 'xs' || size === 'sm' ? null : (
         <GallerySnippetDropdown
           size={size}
@@ -57,7 +69,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
           includeThumbnail={includeThumbnail}
           openMedia={openMedia}
           openData={openData}
-          onExclude={() => onExclude(xKey, item[xKey])}
+          onExclude={() => onExclude(xKeys, item)}
           copyGallerySnippetToClipboard={copyGallerySnippetToClipboard}
         />
       )}
@@ -78,7 +90,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
           <GallerySnippetMediaPreview
             size={size}
             item={item}
-            xKey={xKey}
+            xKeys={xKeys}
             width={width}
             showPlaceholder={showPlaceholder}
             openMedia={openMedia}
@@ -88,7 +100,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
           <GallerySnippetTextPreview
             size={size}
             item={item}
-            xKey={xKey}
+            xKeys={xKeys}
             width={width}
             adsAccounts={adsAccounts}
             showPlaceholder={showPlaceholder}
@@ -101,11 +113,13 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
             adsAccounts={adsAccounts}
             size={size}
             item={item}
+            focused={focused}
             openData={openData}
             showPlaceholder={showPlaceholder}
-            xKey={xKey}
+            xKeys={xKeys}
             selectedColumns={selectedColumns}
             colorScale={colorScale}
+            setFocusedAxisKey={setFocusedAxisKey}
           />
         )}
       </div>

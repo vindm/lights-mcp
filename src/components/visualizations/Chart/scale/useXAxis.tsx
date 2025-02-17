@@ -5,11 +5,12 @@ import {
   isBottomBarVertical
 } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
 import { calculateDynamicWidth } from '#/src/components/visualizations/BarChart/utils';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 const Y_AXIS_WIDTH = 55;
 export const useXAxis = (props) => {
   const {
-    xKey,
+    xKeys,
     data,
     count,
     width,
@@ -20,7 +21,7 @@ export const useXAxis = (props) => {
     includeThumbnail
   } = props;
 
-  const firstKey = data?.[0]?.[xKey];
+  const firstKey = buildDataAxisKey(data?.[0], xKeys);
 
   const marginLeft = withLeftYAxis ? Y_AXIS_WIDTH : 0;
   const marginRight = withRightYAxis ? Y_AXIS_WIDTH : 0;
@@ -43,9 +44,13 @@ export const useXAxis = (props) => {
     [width]
   );
 
-  const dataWithComparison = data?.[0]?.previousPeriod
-    ? [...data, ...data.map((d) => ({ ...d, ...d.previousPeriod }))]
-    : data;
+  const dataWithComparison = useMemo(
+    () =>
+      data?.[0]?.previousPeriod
+        ? [...data, ...data.map((d) => ({ ...d, ...d.previousPeriod }))]
+        : data,
+    [data]
+  );
 
   const finalData = dataWithComparison;
 
@@ -54,11 +59,13 @@ export const useXAxis = (props) => {
   const xScale = useMemo(
     () =>
       scaleBand<string>({
-        domain: Array.from(new Set((finalData || []).map((d) => (xKey && d[xKey]) || 'None'))),
+        domain: Array.from(
+          new Set((finalData || []).map((d) => buildDataAxisKey(d, xKeys) || 'None'))
+        ),
         paddingOuter: withoutOuterPadding ? 0 : paddingScale(finalData.length * count),
         range: [0, xMax]
       }),
-    [finalData, xKey, xMax, count, paddingScale, withoutOuterPadding]
+    [finalData, xKeys, xMax, count, paddingScale, withoutOuterPadding]
   );
 
   const xBandwidth = xScale.bandwidth();
@@ -96,7 +103,7 @@ export const useXAxis = (props) => {
     xBandwidth: finalXBandwidth,
     hasScroll,
     offset,
-    margin: { left: marginLeft, right: marginRight },
+    margin: useMemo(() => ({ left: marginLeft, right: marginRight }), [marginLeft, marginRight]),
     xScale: finalXScale,
     isVertical
   };

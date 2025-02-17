@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import {
@@ -57,7 +57,7 @@ export default function AdBreakdownReportSidebar(props: AdBreakdownSidbarProps) 
   );
 }
 
-export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps) => {
+export const AdBreakdownReportSidebarContainer = memo((props: AdBreakdownSidbarProps) => {
   const { id, data, model, closeModal, disabled, maxWidth } = props;
 
   const {
@@ -98,8 +98,9 @@ export const AdBreakdownReportSidebarContainer = (props: AdBreakdownSidbarProps)
       ) : null}
     </SidebarContainer>
   );
-};
-const AdBreakdownReportSidebarBody = React.forwardRef<
+});
+
+const BaseAdBreakdownReportSidebarBody = React.forwardRef<
   HTMLDivElement,
   {
     id: ContentItem['id'];
@@ -114,6 +115,8 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
 
   const { adsAccounts, modelData } = model;
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
+
+  const idAttr = (adsAccounts && AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type]) || Breakdown.AD_ID;
 
   const input = useMemo<AdBreakdownSpecs | null>(() => {
     return data && modelData
@@ -143,12 +146,43 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
     [subModel.modelData?.config.comparePeriod, subModel.modelData?.config.compareTimeRangeType]
   );
 
+  const dateRange = useMemo(
+    () => ({
+      period: createPeriod(
+        subModel.modelData.config.period as AdBreakdownSpecsPeriod,
+        subModel.modelData.config.timeRangeType
+      ),
+      timeRangeType: subModel.modelData.config.timeRangeType
+    }),
+    [subModel.modelData.config.timeRangeType, subModel.modelData.config.period]
+  );
+
+  const handleDateRangeChange = useCallback(
+    (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+      subModel.setDateRange(
+        period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
+        timeRangeType
+      ),
+    [subModel.setDateRange]
+  );
+
+  const breakdownValue = subModel.modelData.config.breakdowns;
+  const handleBreakdownChange = useCallback(
+    (breakdowns) => {
+      subModel.setBreakdown(breakdowns as Breakdown[], {
+        allowedColumns:
+          breakdowns?.length === 0 && breakdowns?.[0] === idAttr ? undefined : undefined
+      });
+    },
+    [idAttr, subModel.setBreakdown]
+  );
+
   return (
     <>
       <SidebarHeader>
         <SidebarHeading>
           <AdBreakdownTitle
-            breakDownField={modelFieldsMap?.get(modelData?.config.breakdown)}
+            breakdowns={modelData.config.breakdowns}
             adsAccounts={model.adsAccounts}
             data={data}
           />
@@ -160,42 +194,18 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
         <div className='mt-4 flex items-start gap-2'>
           <DateRangeFilter
             size={'xs'}
-            value={{
-              period: createPeriod(
-                subModel.modelData.config.period as AdBreakdownSpecsPeriod,
-                subModel.modelData.config.timeRangeType
-              ),
-              timeRangeType: subModel.modelData.config.timeRangeType
-            }}
+            value={dateRange}
             compareValue={compareDateRange}
-            onChange={(period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
-              subModel.setDateRange(
-                period?.start
-                  ? { start: period.start.toString(), end: period.end.toString() }
-                  : period,
-                timeRangeType
-              )
-            }
+            onChange={handleDateRangeChange}
           />
           <BreakdownSelect
             size={'sm'}
             withAdId
-            exclude={[modelData?.config.breakdown]}
-            value={subModel.modelData.config.breakdown}
+            exclude={modelData?.config.breakdowns}
+            value={subModel.modelData.config.breakdowns}
             adsAccounts={model.adsAccounts}
-            onChange={(breakdown) => {
-              subModel.setBreakdown(breakdown as Breakdown, {
-                allowedColumns:
-                  breakdown ===
-                  ((adsAccounts && AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type]) || Breakdown.AD_ID)
-                    ? undefined
-                    : [breakdown]
-              });
-            }}
-            buttonProps={{
-              'data-userflow-id': 'group-by',
-              'data-testid': 'select-breakdown-dropdown'
-            }}
+            onChange={handleBreakdownChange}
+            buttonProps={breakdownButtonProps}
           />
         </div>
         <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />
@@ -203,3 +213,10 @@ const AdBreakdownReportSidebarBody = React.forwardRef<
     </>
   );
 });
+
+const AdBreakdownReportSidebarBody = memo(BaseAdBreakdownReportSidebarBody);
+
+const breakdownButtonProps = {
+  'data-userflow-id': 'group-by',
+  'data-testid': 'select-breakdown-dropdown'
+};

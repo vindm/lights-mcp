@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { FormField, classNames } from '#/packages/ui';
 import { AxisGridlinesControl } from '#/src/components/visualizations/Chart/settings/controls/AxisGridlinesControl';
 import { AxisKeysControl } from '#/src/components/visualizations/Chart/settings/controls/AxisKeysControl';
@@ -50,7 +50,7 @@ export const AxesSettings: React.FC<{
   );
 };
 
-const AxisSettingsFormField = (props) => {
+const AxisSettingsFormField = memo((props) => {
   const { label, className, ...rest } = props;
 
   return (
@@ -60,7 +60,7 @@ const AxisSettingsFormField = (props) => {
       {...rest}
     />
   );
-};
+});
 
 export const AxisSettingsSection: React.FC<{
   axis: AxisAssignment;
@@ -69,7 +69,7 @@ export const AxisSettingsSection: React.FC<{
   rowColorScale?: ColorScale;
   settingsModel: AdBreakdownChartSettingsModel;
   className?: string;
-}> = (props) => {
+}> = memo((props) => {
   const { axis, type, settingsModel, className, columnColorScale, rowColorScale } = props;
 
   if (!settingsModel.config.axes[axis]?.settings) {
@@ -94,4 +94,4 @@ export const AxisSettingsSection: React.FC<{
       </div>
     </AxisSettingsFormField>
   );
-};
+});

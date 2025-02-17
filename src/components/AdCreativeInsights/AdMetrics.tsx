@@ -40,11 +40,6 @@ export const AdMetrics: React.FC<{
     exclude
   });
 
-  const sortMap = useMemo(
-    () => new Map(modelFields?.map((field, i) => [field.propertyName, i])),
-    [modelFields]
-  );
-
   const isLoading = !(modelFieldsMap && ad);
 
   const finalGroups = (Object.keys(measurementsByGroups) as ModelFieldGroupName[]).map(
@@ -54,7 +49,7 @@ export const AdMetrics: React.FC<{
       items: customSort(
         measurementsByGroups[groupName] as ModelField['groupName'][],
         null,
-        (a, b) => (sortMap.get(a) - sortMap.get(b) > 0 ? 1 : -1)
+        (a, b) => (modelFieldsMap.get(a)?.index - modelFieldsMap.get(b)?.index > 0 ? 1 : -1)
       )
     })
   );
@@ -65,7 +60,8 @@ export const AdMetrics: React.FC<{
     config.items?.length ? (
       <MetricsSection
         key={config.id}
-        adId={ad?.[model.modelData.config.breakdown || Breakdown.AD_ID]}
+        ad={ad}
+        breakdowns={model.modelData.config.breakdowns || [Breakdown.AD_ID]}
         model={model}
         disabled={disabled}
         isLoading={isLoading}
@@ -79,7 +75,7 @@ export const AdMetrics: React.FC<{
 };
 
 const MetricsSection = (props) => {
-  const { adId, model, disabled, config, expanded, setExpanded, enabled } = props;
+  const { ad, breakdowns, model, disabled, config, expanded, setExpanded, enabled } = props;
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(model.adsAccounts);
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
@@ -88,23 +84,23 @@ const MetricsSection = (props) => {
       columns: config.items.map((key) => createBaseColumn(key)),
       config: {
         ...model.modelData.config,
+        compareTimeRangeType: null,
+        comparePeriod: null,
         sort: [{ propertyName: config.items[0], direction: 'ASC' }],
         dynamicFilters: [
           {
             operator: LOGICAL_OPERATOR.AND,
-            conditions: [
-              {
-                propertyName: model.modelData.config.breakdown,
-                operator: STRING_COMPARISON.EQUALS,
-                value: adId
-              }
-            ]
+            conditions: breakdowns.map((breakdown) => ({
+              propertyName: breakdown,
+              operator: STRING_COMPARISON.EQUALS,
+              value: ad?.[breakdown]
+            }))
           }
         ]
       },
       pagination: { pageNumber: 0, pageSize: 1 }
     }),
-    [model.modelData, adId, config.items]
+    [model.modelData, ad, breakdowns, config.items]
   );
 
   const { data, isLoading, isError } = useSimpleAdBreakdownResultQuery(
@@ -112,23 +108,23 @@ const MetricsSection = (props) => {
     requestSpecs,
     ChartType.PREVIEW,
     {
-      enabled: Boolean(adId && enabled),
+      enabled: Boolean(ad && enabled),
       public: disabled,
       keepPreviousData: true,
       refetchOnWindowFocus: false
     }
   );
 
-  const ad = data?.result[0] || {};
+  const loadedAd = data?.result[0] || {};
 
   const items = useMemo(
     () =>
       isLoading
         ? generatePlaceholderItemsGroup(Math.min(5, config.items.length))
         : (config.items || [])
-            .map((key) => buildInsightItem(modelFieldsMap?.get(key), ad))
+            .map((key) => buildInsightItem(modelFieldsMap?.get(key), loadedAd))
             .filter(Boolean),
-    [isLoading, config, ad, modelFieldsMap]
+    [isLoading, config, loadedAd, modelFieldsMap]
   );
 
   return (

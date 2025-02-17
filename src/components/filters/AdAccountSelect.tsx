@@ -92,20 +92,24 @@ export const AdAccountSelect = React.forwardRef<
     onChange
   });
 
-  const switchMultipleSelection = (isSelected: boolean) => {
-    if (!withMultipleSelection) {
-      paywallTrigger(PAYWALL_TYPE.MULTI_ACCOUNT);
-      analytics.track('upgrade.paywall', {
-        currentSubscription: subscription?.type,
-        paywallType: PAYWALL_TYPE.MULTI_ACCOUNT
-      });
-      onOpenChange(false);
-      return;
-    }
+  const switchMultipleSelection = useMemo(
+    () =>
+      setMultiple &&
+      ((isSelected: boolean) => {
+        if (!withMultipleSelection) {
+          paywallTrigger(PAYWALL_TYPE.MULTI_ACCOUNT);
+          analytics.track('upgrade.paywall', {
+            currentSubscription: subscription?.type,
+            paywallType: PAYWALL_TYPE.MULTI_ACCOUNT
+          });
+          onOpenChange(false);
+          return;
+        }
 
-    setMultiple(isSelected);
-  };
-
+        setMultiple(isSelected);
+      }),
+    [setMultiple, withMultipleSelection, subscription?.type, onOpenChange]
+  );
   const [multipleGroup, setMultipleGroup] = useState<Platform | null>(() =>
     selectedProperties?.length > 1 && withGroupMultipleSelection
       ? (platformOptions.find((opt) => opt?.label === selectedProperties[0].group)
@@ -281,14 +285,12 @@ export const AdAccountSelect = React.forwardRef<
           sortFn={sort}
         />
       </div>
-      {adsAccounts?.length && adsAccounts?.length > 1 ? (
+      {switchMultipleSelection && adsAccounts?.length && adsAccounts?.length > 1 ? (
         <div className={'px-4 py-3 border-t sticky bottom-0 z-50'}>
           <Switch
             className={'cursor-pointer w-fit'}
             isSelected={multiple}
-            onChange={(isSelected) => {
-              switchMultipleSelection(isSelected);
-            }}
+            onChange={switchMultipleSelection}
           >
             <span className={'text-xs font-medium'}>Multiple selection</span>
             {value && value?.length > 1 && !multiple ? (

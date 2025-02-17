@@ -1,19 +1,18 @@
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useContext, useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { classNames, formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { ColorScale } from '#/src/components/visualizations/utils';
+import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartTooltip, SummaryItem, SummaryItemDiff } from '../Chart/ChartTooltip';
 
 export const BarChartTooltip: React.FC<{
   data: AdBreakdownResult['result'];
-  xKey: string;
+  xKeys: string[];
   isOpen: boolean;
   stacked?: boolean;
   includeThumbnail?: boolean;
@@ -25,7 +24,7 @@ export const BarChartTooltip: React.FC<{
   barGroup?: BarGroup;
   focusedKey?: any;
   focusedSeriesAxisKey?: any;
-}> = (props) => {
+}> = memo((props) => {
   const {
     isOpen,
     stacked,
@@ -36,17 +35,19 @@ export const BarChartTooltip: React.FC<{
     colorScale,
     xColorScale,
     shouldIncludeThumbnail,
-    xKey,
-    focusedKey
+    xKeys,
+    focusedKey,
+    adsAccountIds,
+    currency,
+    dateRange,
+    compareDateRange
   } = props;
 
-  const { adsAccountIds, currency, dateRange, compareDateRange } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const { countAdId, thumbnailUrl } = data?.[barGroup?.index] || {};
 
-  const breakDown = data[barGroup?.index]?.[xKey];
-  const breakdownField = modelFieldsMap?.get(xKey);
+  const breakDown = buildDataAxisKey(data[barGroup?.index], xKeys);
 
   const metrics = useMemo(
     () => barGroup?.barStacks?.map((stack) => stack.bars).flat() || [],
@@ -139,7 +140,6 @@ export const BarChartTooltip: React.FC<{
       isOpen={isOpen}
       position={{ x: tooltipLeft, y: tooltipTop }}
       breakDown={breakDown}
-      breakdownField={breakdownField}
       adsCount={countAdId}
       colorScale={xColorScale}
       thumbnailUrl={thumbnailUrl}
@@ -173,7 +173,7 @@ export const BarChartTooltip: React.FC<{
       />
     </ChartTooltip>
   );
-};
+});
 
 const Summary = React.memo((props) => {
   const {
@@ -188,7 +188,7 @@ const Summary = React.memo((props) => {
 
   return (
     <motion.div
-      className={classNames('pl-4 mt-4 mb-1 space-y-1 overflow-hidden', className)}
+      className={classNames('pl-4 space-y-1 overflow-hidden', className)}
       transition={{
         delay: 0.5,
         duration: 0.3
@@ -199,7 +199,7 @@ const Summary = React.memo((props) => {
         marginTop: collapsible ? 0 : '4px',
         marginBottom: collapsible ? 0 : '4px'
       }}
-      exit={collapsible ? { height: 0, opacity: 0, margin: 0 } : undefined}
+      exit={collapsible ? { height: 0, opacity: 0, marginTop: 0, marginBottom: 0 } : undefined}
       animate={{
         height: collapsible ? 'auto' : undefined,
         opacity: 1,

@@ -38,7 +38,7 @@ export function formatValueFull(
       return 'None';
     }
 
-    return numeral(numericValue < 1 ? '$.2~f' : '$,.2~f')(numericValue);
+    return numeral(Math.abs(numericValue) < 1 ? '$.2~f' : '$,.2~f')(numericValue);
   }
 
   if (format === FieldRenderFormat.NUMBER || format === FieldRenderFormat.FLOAT) {

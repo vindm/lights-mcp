@@ -27,10 +27,12 @@ describe('formatValueShort', () => {
     [0.009, '0%'],
     [0.0091, '0%'],
     [0.0099, '0%'],
-    [0.0001, '0%'],
-    [-0.0001, '0%']
+    [0.0001, '0%']
   ])('should format value as percentage for PERCENTAGE format', (value, expected) => {
     expect(formatValueShort(value / 100, FieldRenderFormat.PERCENTAGE)).toEqual(expected);
+    expect(formatValueShort(0 - value / 100, FieldRenderFormat.PERCENTAGE)).toEqual(
+      expected === '0%' ? expected : `−${expected}`
+    );
   });
 
   test.each([
@@ -51,6 +53,8 @@ describe('formatValueShort', () => {
   ])('should format value as USD for USD and MONEY formats', (value, expected) => {
     expect(formatValueShort(value, FieldRenderFormat.USD)).toEqual(`$${expected}`);
     expect(formatValueShort(value, FieldRenderFormat.MONEY)).toEqual(`$${expected}`);
+    expect(formatValueShort(0 - value, FieldRenderFormat.USD)).toEqual(`−$${expected}`);
+    expect(formatValueShort(0 - value, FieldRenderFormat.MONEY)).toEqual(`−$${expected}`);
   });
 
   test.each([
@@ -70,6 +74,7 @@ describe('formatValueShort', () => {
     [0.0001, '0.01']
   ])('should format value as number for NUMBER formats', (value, expected) => {
     expect(formatValueShort(value, FieldRenderFormat.NUMBER)).toEqual(`${expected}`);
+    expect(formatValueShort(0 - value, FieldRenderFormat.NUMBER)).toEqual(`−${expected}`);
   });
 
   test.each([
@@ -89,6 +94,7 @@ describe('formatValueShort', () => {
     [0.0001, '0.01']
   ])('should format value as number for FLOAT formats', (value, expected) => {
     expect(formatValueShort(value, FieldRenderFormat.FLOAT)).toEqual(`${expected}`);
+    expect(formatValueShort(0 - value, FieldRenderFormat.FLOAT)).toEqual(`−${expected}`);
   });
 
   it('should return value as is for unrecognized format', () => {

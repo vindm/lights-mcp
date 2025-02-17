@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { getMeasurementFields } from '#/packages/model-field/utils';
@@ -22,7 +22,10 @@ export const useOptimizationMetrics = (props: {
       field.renderFormat !== FieldRenderFormat.MONEY &&
       (asset?.type === AdCreativeAssetType.VIDEO || field.groupName !== 'Video')
   );
-  const measurementOptions = getMeasurementOptions(optimizableFields || []);
+  const measurementOptions = useMemo(
+    () => getMeasurementOptions(optimizableFields || []),
+    [getMeasurementOptions, optimizableFields]
+  );
 
   const parentModalSortField = modelData.config.sort?.[0]?.propertyName;
   const initialMetric =

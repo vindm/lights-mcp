@@ -13,7 +13,7 @@ import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/typ
 
 export const SecondaryTD: React.FC<
   TableCellProps &
-    Pick<TableProps, 'breakdown' | 'showPlaceholder'> & {
+    Pick<TableProps, 'breakdowns' | 'showPlaceholder'> & {
       data: any;
       value: any;
       summary?: TableSummary[ModelField['propertyName']];
@@ -28,15 +28,21 @@ export const SecondaryTD: React.FC<
     isFirstRow,
     isLastRow,
     summary,
-    breakdown,
+    breakdowns,
     data,
     value,
     className,
+    isExpanded,
+    labelClassName,
     ...rest
   } = props;
 
   const cluster =
-    (breakdown && summary?.top.find((item) => item[breakdown] === data[breakdown])?.cluster) ?? -1;
+    (breakdowns &&
+      summary?.top.find((item) =>
+        breakdowns.every((breakdown) => item[breakdown] === data[breakdown])
+      )?.cluster) ??
+    -1;
 
   return (
     <TableCell
@@ -46,24 +52,23 @@ export const SecondaryTD: React.FC<
       isLast={isLast}
       isFirstRow={isFirstRow}
       isLastRow={isLastRow}
-      className={classNames(clusterClassNames[cluster], className)}
       {...rest}
+      className={classNames(clusterClassNames[cluster], 'line-clamp-2', className)}
+      labelClassName={classNames('px-3 py-1 h-full', labelClassName)}
       tip={
         summary &&
-        breakdown &&
+        breakdowns &&
         !showPlaceholder && (
           <TableCellSummaryTip
             key={value}
             value={value}
-            breakdown={breakdown}
             avg={summary.avg}
-            compare={summary}
             shouldBeMore={summary.goalDirection === FieldGoalDirection.HIGHER}
           />
         )
       }
     >
-      {showPlaceholder ? (
+      {showPlaceholder || !props.children ? (
         <CellSkeleton isFirstCell={false} includeThumbnail={false} />
       ) : (
         <span className={'truncate text-gray-800'}>{props.children}</span>

@@ -1,11 +1,13 @@
 import { scaleSeries } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import {
+  Data,
   Datum,
   SeriesConfig,
   SeriesPointWithKey
 } from '#/src/components/visualizations/LineChart/types';
 import { buildSummary } from '#/src/components/visualizations/LineChart/utils';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 export const buildAreaStackedSeries = (props: {
   data: any[];
@@ -13,30 +15,41 @@ export const buildAreaStackedSeries = (props: {
   keys: string[];
   xKey: string;
   yKey: string;
-  seriesKey: string;
+  seriesKeys: string[];
   xScale(key: any): number;
   yScale: Record<string, AnyYScale>;
 }): SeriesConfig => {
-  const { keys, data, xKey, xScale, yKey, yScale, seriesKey, relative } = props;
+  const { keys, data, xKey, xScale, yKey, yScale, seriesKeys, relative } = props;
+
+  const getters = {
+    x: (d: Data) => d?.[xKey] as number,
+    y: (d: Data) => d?.[yKey] as number,
+    series: (d: Data) => buildDataAxisKey(d, seriesKeys)
+  };
 
   const series: any[] = Object.values(
     data
-      .sort((a, b) => Number(a[xKey]) - Number(b[xKey]))
+      .sort((a, b) => Number(getters.x(a)) - Number(getters.x(b)))
       .reduce((acc, datum) => {
         return {
           ...acc,
-          [datum[xKey]]: {
-            ...acc[datum[xKey]],
-            [xKey]: datum[xKey],
-            [datum[seriesKey]]: {
-              [seriesKey]: datum[seriesKey],
-              [xKey]: datum[xKey],
-              [yKey]: datum[yKey],
+          [getters.x(datum)]: {
+            ...acc[getters.x(datum)],
+            x: getters.x(datum),
+            [xKey]: getters.x(datum),
+            [getters.series(datum)]: {
+              [xKey]: getters.x(datum),
+              [yKey]: getters.y(datum),
+              ...seriesKeys.reduce((acc, key) => ({ ...acc, [key]: datum[key] }), {}),
+              x: getters.x(datum),
+              y: getters.y(datum),
+              series: getters.series(datum),
               previousPeriod: datum.previousPeriod,
               prev: datum.previousPeriod
                 ? {
-                    x: datum.previousPeriod[xKey],
-                    y: datum.previousPeriod[yKey]
+                    x: getters.x(datum.previousPeriod),
+                    y: getters.y(datum.previousPeriod),
+                    series: getters.series(datum.previousPeriod)
                   }
                 : null,
               countAdId: datum.countAdId,
@@ -47,36 +60,35 @@ export const buildAreaStackedSeries = (props: {
       }, {})
   );
 
-  console.log({ series });
-
   const frameTotals = data.reduce<Record<string, number>>(
-    (acc, s) => ({
+    (acc, datum) => ({
       ...acc,
-      [s[xKey]]: (acc[s[xKey]] || 0) + s[yKey]
+      [getters.x(datum)]: (acc[getters.x(datum)] || 0) + getters.y(datum)
     }),
     {}
   );
 
   const groupTotals = data.reduce(
-    (acc, s) => ({
+    (acc, datum) => ({
       ...acc,
-      [s[seriesKey]]: (acc[s[seriesKey]] || 0) + s[yKey]
+      [buildDataAxisKey(datum, seriesKeys)]:
+        (acc[buildDataAxisKey(datum, seriesKeys)] || 0) + getters.y(datum)
     }),
     {}
   );
 
   let prev: Datum[] | null = null;
   const stackedSeries = [...keys].reverse().map<SeriesPointWithKey>((key, keyIndex) => {
-    const res: SeriesPointWithKey = series.reduce((acc, stack, index) => {
-      const x = stack[xKey];
-      const start = prev?.[index]?.y1 || yScale[x].range()[0];
-      const prevStack = series[index - 1];
+    const res: SeriesPointWithKey = series.reduce((acc, stack, stackIndex) => {
+      const x = stack.x;
+      const start = prev?.[stackIndex]?.y1 || yScale[x].range()[0];
+      const prevStack = series[stackIndex - 1];
 
       if (!stack[key]) {
         return [...acc];
       }
 
-      const d = keys.reduce((acc, okey) => ({ ...acc, [okey]: stack[okey]?.[yKey] || 0 }), {});
+      const d = keys.reduce((acc, okey) => ({ ...acc, [okey]: stack[okey]?.y || 0 }), {});
       const multiplier = relative && frameTotals[x] ? yScale[x].domain()[1] / frameTotals[x] : 1;
       const scaledValues = scaleSeries(d, keys, yScale[x], multiplier);
 
@@ -85,15 +97,15 @@ export const buildAreaStackedSeries = (props: {
 
       const summary = buildSummary({
         datum: stack[key] as Datum,
-        frameTotal: frameTotals[stack[xKey]] as number,
-        groupTotal: groupTotals[stack[key][seriesKey]] as number,
-        prevY: prevStack && (prevStack[key][yKey] as number),
-        yKey: yKey as string
+        frameTotal: frameTotals[stack.x] as number,
+        groupTotal: groupTotals[stack[key].series] as number,
+        prevY: prevStack && (prevStack[key].y as number),
+        getters
       });
 
       const datum: Datum = {
         key,
-        index,
+        index: stackIndex,
         x,
         y0,
         y1,

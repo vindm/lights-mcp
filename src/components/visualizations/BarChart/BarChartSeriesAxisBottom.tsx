@@ -3,9 +3,8 @@ import { useLayoutEffect } from '@react-aria/utils';
 import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
-import React, { useContext, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ModelField } from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
@@ -18,12 +17,11 @@ import {
   VERTICAL_TEXT_SIZE,
   useBottomBarLayout
 } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import {
   ColorScale,
   axisLineClassName,
-  formatBreakdownLabel,
+  buildDataAxisKey,
   normalizeKey,
   tickLabelClassName,
   tickLineClassName
@@ -46,13 +44,12 @@ export const BarChartSeriesAxisBottom: React.FC<
     xColorScale: ColorScale;
     xBandwidth: number;
     numTicks?: number;
-    breakdownField?: ModelField;
     showPlaceholder?: boolean;
     includeThumbnail?: boolean;
     focusedKey?: string | null;
     setFocusedKey(key?: string | null): void;
   }
-> = React.memo((props) => {
+> = memo((props) => {
   const {
     left = 0,
     top = 0,
@@ -61,7 +58,6 @@ export const BarChartSeriesAxisBottom: React.FC<
     height,
     width,
     xScale,
-    breakdownField,
     xBandwidth,
     xColorScale,
     showPlaceholder,
@@ -70,7 +66,10 @@ export const BarChartSeriesAxisBottom: React.FC<
     openData,
     openMedia,
     onExclude,
-    xKey
+    xKeys,
+    id,
+    adsAccountIds,
+    breakdowns
   } = props;
 
   const [updating, setUpdating] = useState(false);
@@ -79,7 +78,6 @@ export const BarChartSeriesAxisBottom: React.FC<
 
   const ref = useRef<SVGElement>(null);
 
-  const { id, adsAccountIds } = useContext(ChartContext);
   const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
 
   useLayoutEffect(() => {
@@ -111,19 +109,19 @@ export const BarChartSeriesAxisBottom: React.FC<
         tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
         tickComponent={(props) => {
           const item = data?.find(
-            (it) => it[breakdownField?.propertyName] === props.formattedValue
+            (it) => buildDataAxisKey(it, breakdowns) === props.formattedValue
           );
 
           const title = normalizeBreakdownTitle({
             adsAccounts,
             data: item,
-            propertyName: breakdownField?.propertyName,
-            title: props.formattedValue
+            keys: breakdowns
           });
 
           return (
             <SeriesTick
               {...props}
+              breakdowns={breakdowns}
               formattedValue={title}
               index={data?.indexOf(item)}
               loading={Boolean(showPlaceholder || props.formattedValue?.startsWith('placeholder'))}
@@ -131,15 +129,14 @@ export const BarChartSeriesAxisBottom: React.FC<
               isVertical={isVertical}
               item={item}
               height={height}
-              breakdownField={breakdownField}
               xBandwidth={xBandwidth}
               xColorScale={xColorScale}
               includeThumbnail={includeThumbnail}
-              isBreakdownAxisFocused={focusedKey === item?.[breakdownField?.propertyName]}
+              isBreakdownAxisFocused={focusedKey === buildDataAxisKey(item, breakdowns)}
               openData={openData}
               openMedia={openMedia}
               onExclude={onExclude}
-              xKey={xKey}
+              xKeys={xKeys}
             />
           );
         }}
@@ -148,14 +145,13 @@ export const BarChartSeriesAxisBottom: React.FC<
   );
 });
 
-const SeriesTick = React.memo(
+const SeriesTick = memo(
   (
     props: TickRendererProps &
       Pick<ChartProps, 'openData' | 'openMedia'> & {
         item: any;
         index: number;
         setFocusedKey(key?: string | null): void;
-        breakdownField?: ModelField;
         xColorScale: ColorScale;
         xBandwidth: number;
         updating?: boolean;
@@ -163,6 +159,7 @@ const SeriesTick = React.memo(
         includeThumbnail?: boolean;
         isVertical?: boolean;
         isBreakdownAxisFocused?: boolean;
+        breakdowns: Breakdown[];
       }
   ) => {
     const {
@@ -170,7 +167,7 @@ const SeriesTick = React.memo(
       index,
       loading,
       updating,
-      breakdownField,
+      breakdowns,
       xBandwidth,
       isVertical,
       includeThumbnail,
@@ -181,12 +178,10 @@ const SeriesTick = React.memo(
       openData,
       openMedia,
       onExclude,
-      xKey
+      xKeys
     } = props;
 
-    const breakdown = breakdownField?.propertyName;
-
-    const formattedText = formatBreakdownLabel(breakdown, formattedValue || '');
+    const formattedText = formattedValue || '';
 
     const { withTitle, withSubTitle, withImage, imageSize, imageY, labelY, subLabelY } =
       useBottomBarLayout({
@@ -196,7 +191,10 @@ const SeriesTick = React.memo(
         hasImage: loading || (item && (includeThumbnail ?? true)),
         hasTitle: loading || Boolean(formattedText),
         hasSubTitle:
-          loading || Boolean(![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item)
+          loading ||
+          breakdowns.every(
+            (breakdown) => ![Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(breakdown) && item
+          )
       });
 
     const labelWidth = isVertical
@@ -209,9 +207,39 @@ const SeriesTick = React.memo(
       item,
       openMedia,
       openData,
-      onExclude: (item) => onExclude(xKey, item?.[xKey])
+      onExclude: useCallback((item) => {
+        // @fixme
+        // onExclude(xKey, item?.[xKey])
+      }, [])
       // onExclude: onExclude(xKey, item?.[xKey])
     });
+
+    const dropdownButtonProps = useMemo(
+      () => ({ noBorder: true, style: { width: xBandwidth / 7, maxWidth: 24 } }),
+      [xBandwidth]
+    );
+
+    const handleInfoClick = useMemo(
+      () =>
+        openData
+          ? (e) => {
+              e.stopPropagation();
+              openData?.(item);
+            }
+          : undefined,
+      [openData, item]
+    );
+
+    const handleMediaClick = useMemo(
+      () =>
+        openMedia
+          ? (e) => {
+              e.stopPropagation();
+              openMedia?.(item);
+            }
+          : undefined,
+      [openMedia, item]
+    );
 
     return (
       <Group
@@ -222,7 +250,7 @@ const SeriesTick = React.memo(
         )}
         pointerEvents={isVertical ? undefined : 'all'}
         data-group-index={isVertical ? undefined : index}
-        data-group-key={isVertical ? undefined : item?.[breakdown]}
+        data-group-key={isVertical ? undefined : buildDataAxisKey(item, breakdowns)}
         top={-18}
         left={props.x}
       >
@@ -241,7 +269,7 @@ const SeriesTick = React.memo(
             height={height}
             pointerEvents={'all'}
             data-group-index={index}
-            data-group-key={item?.[breakdown]}
+            data-group-key={buildDataAxisKey(item, breakdowns)}
           />
         )}
 
@@ -253,7 +281,7 @@ const SeriesTick = React.memo(
                 open={isOpen}
                 onOpenChange={setIsOpen}
                 color={'neutral'}
-                buttonProps={{ noBorder: true, style: { width: xBandwidth / 7, maxWidth: 24 } }}
+                buttonProps={dropdownButtonProps}
                 buttonClassName={classNames(
                   'mx-auto',
                   isOpen && 'bg-opacity-100',
@@ -269,20 +297,21 @@ const SeriesTick = React.memo(
           <SVGThumbnail
             y={imageY}
             size={imageSize}
-            imageSize={[Breakdown.AD_ACCOUNT_ID, Breakdown.PLATFORM].includes(breakdown) ? 24 : 36}
+            imageSize={
+              breakdowns.every((breakdown) =>
+                [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+                  breakdown
+                )
+              )
+                ? 24
+                : 36
+            }
             width={xBandwidth}
             loading={loading}
-            color={breakdown && xColorScale?.(item?.[breakdown])}
+            color={xColorScale?.(buildDataAxisKey(item, breakdowns))}
             href={item?.['thumbnailUrl']}
             clipPath='inset(0% round 2px)'
-            onClick={
-              openMedia
-                ? (e) => {
-                    e.stopPropagation();
-                    openMedia?.(item);
-                  }
-                : undefined
-            }
+            onClick={handleMediaClick}
           />
         ) : null}
 
@@ -296,7 +325,7 @@ const SeriesTick = React.memo(
             className={classNames('bars-group-trigger', openData ? 'cursor-pointer' : '')}
             pointerEvents={'all'}
             data-group-index={index}
-            data-group-key={item?.[breakdown]}
+            data-group-key={buildDataAxisKey(item, breakdowns)}
           />
         ) : null}
 
@@ -308,7 +337,7 @@ const SeriesTick = React.memo(
           )}
           pointerEvents={isVertical ? 'all' : undefined}
           data-group-index={isVertical ? index : undefined}
-          data-group-key={isVertical ? item?.[breakdown] : undefined}
+          data-group-key={isVertical ? buildDataAxisKey(item, breakdowns) : undefined}
         >
           {withTitle ? (
             <SVGLabel
@@ -323,21 +352,12 @@ const SeriesTick = React.memo(
               x={0}
               y={labelY}
               width={labelWidth}
-              style={{
-                transformBox: 'fill-box'
-              }}
+              style={transformBoxStyle}
               title={formattedText.slice(0, 100)}
               loading={loading}
               updating={updating}
               pointerEvents={'none'}
-              onClick={
-                openData
-                  ? (e) => {
-                      e.stopPropagation();
-                      openData?.(item);
-                    }
-                  : undefined
-              }
+              onClick={handleInfoClick}
             />
           ) : null}
           {withSubTitle ? (
@@ -347,7 +367,7 @@ const SeriesTick = React.memo(
               y={subLabelY}
               textAnchor={'middle'}
               width={30}
-              style={{ transformBox: 'fill-box' }}
+              style={transformBoxStyle}
               title={(item?.countAdId && getAdBreakdownItemsCountLabel(item)) || '5 ads'}
               loading={loading}
             />
@@ -360,3 +380,5 @@ const SeriesTick = React.memo(
     );
   }
 );
+
+const transformBoxStyle = { transformBox: 'fill-box' };

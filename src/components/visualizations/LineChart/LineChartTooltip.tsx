@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import React, { useContext, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
+import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -12,6 +13,7 @@ import {
   SummaryItemDiff
 } from '#/src/components/visualizations/Chart/ChartTooltip';
 import { DatumSummary, SummaryField } from '#/src/components/visualizations/LineChart/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { TimeBucket } from '#/src/types/AdBreakdownModel';
 
 export const LineChartTooltip = (props) => {
@@ -20,7 +22,7 @@ export const LineChartTooltip = (props) => {
     tooltipData,
     tooltipLeft,
     tooltipTop,
-    breakdown,
+    breakdowns,
     xKey,
     yKey,
     series,
@@ -30,51 +32,47 @@ export const LineChartTooltip = (props) => {
     includeThumbnail
   } = props;
 
-  const { adsAccountIds, currency, dateRange, compareDateRange } = useContext(ChartContext);
+  const { id, adsAccountIds, currency, dateRange, compareDateRange } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
 
   const nextData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index + 1];
 
   const dateLabel =
-    tooltipData?.[xKey] &&
-    (timeBucket !== TimeBucket.DAILY && nextData?.[xKey] !== tooltipData?.[xKey]
-      ? formatDateRange(
-          new Date(tooltipData?.[xKey]),
-          new Date(nextData?.[xKey] || dateRange.period.end),
-          {
-            month: 'short',
-            day: 'numeric'
-          }
-        )
-      : format(tooltipData?.[xKey], 'EEE MMM dd, yyyy'));
+    tooltipData?.x &&
+    (timeBucket !== TimeBucket.DAILY && nextData?.x !== tooltipData?.x
+      ? formatDateRange(new Date(tooltipData?.x), new Date(nextData?.x || dateRange.period.end), {
+          month: 'short',
+          day: 'numeric'
+        })
+      : format(tooltipData?.x, 'EEE MMM dd, yyyy'));
 
   const compareDateLabel =
     compareDateRange?.period &&
-    tooltipData?.[xKey] &&
-    tooltipData?.previousPeriod?.[xKey] &&
-    (timeBucket !== TimeBucket.DAILY &&
-    nextData?.previousPeriod?.[xKey] !== tooltipData?.previousPeriod?.[xKey]
+    tooltipData?.x &&
+    tooltipData?.prev?.x &&
+    (timeBucket !== TimeBucket.DAILY && nextData?.prev?.x !== tooltipData?.prev?.x
       ? formatDateRange(
-          new Date(tooltipData?.previousPeriod?.[xKey]),
-          new Date(nextData?.previousPeriod?.[xKey] || compareDateRange.period.end),
+          new Date(tooltipData?.prev?.x),
+          new Date(nextData?.prev?.x || compareDateRange.period.end),
           {
             month: 'short',
             day: 'numeric'
           }
         )
-      : format(tooltipData?.previousPeriod?.[xKey], 'EEE MMM dd, yyyy'));
+      : format(tooltipData?.prev?.x, 'EEE MMM dd, yyyy'));
 
   const items = useMemo(() => {
-    const prevValue = tooltipData?.previousPeriod?.[yKey];
+    const prevValue = tooltipData?.prev?.y;
     const positive = !yKey.startsWith('cost')
-      ? tooltipData?.[yKey] > prevValue
-      : tooltipData?.[yKey] < prevValue;
+      ? tooltipData?.y > prevValue
+      : tooltipData?.y < prevValue;
 
     return tooltipData
       ? [
           {
             key: yKey,
-            value: tooltipData[yKey],
+            value: tooltipData.y,
             compareValue: prevValue,
             positive: positive,
             children: compareDateRange ? null : (
@@ -100,10 +98,14 @@ export const LineChartTooltip = (props) => {
         y: (tooltipTop || 0) + 10
       }}
       breakDown={tooltipData?.key}
-      breakdownField={modelFieldsMap?.get(breakdown)}
       adsCount={tooltipData?.countAdId}
       thumbnailUrl={tooltipData?.thumbnailUrl}
       data={tooltipData}
+      label={normalizeBreakdownTitle({
+        keys: breakdowns,
+        data: tooltipData,
+        adsAccounts
+      })}
       includeThumbnail={includeThumbnail}
       colorScale={colorScale}
     >

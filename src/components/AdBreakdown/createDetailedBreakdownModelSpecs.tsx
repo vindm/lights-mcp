@@ -20,18 +20,33 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {
-    data: any;
+    data?: any;
     modelFields?: ModelField[];
     modelFieldsMap?: ModelFieldsMap;
+    allowedDimensions?: Breakdown[];
+    extraColumns?: string[];
   } & Pick<AdBreakdownModel, 'adsAccounts' | 'modelData'>
 ): AdBreakdownSpecs => {
-  const { data, adsAccounts, modelData: initialModelData, modelFields, modelFieldsMap } = props;
+  const {
+    data,
+    adsAccounts,
+    modelData: initialModelData,
+    modelFields,
+    modelFieldsMap,
+    extraColumns,
+    allowedDimensions = [
+      Breakdown.AD_NAME,
+      Breakdown.ADSET_NAME,
+      Breakdown.CAMPAIGN_NAME,
+      Breakdown.THUMBNAIL_URL
+    ]
+  } = props;
 
   const modelData = structuredClone(initialModelData);
   const dimensionFields = getDimensionFields(modelFields);
 
   const currentSelectedVisualization = modelData.config.selectedVisualization;
-  const currentBreakdown = modelData.config.breakdown;
+  const currentBreakdowns = modelData.config.breakdowns;
   const nextBreakdown = (adsAccounts && AD_ID_BY_PLATFORM[adsAccounts[0]?.type]) || Breakdown.AD_ID;
   const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
 
@@ -39,15 +54,10 @@ export const createDetailedBreakdownModelSpecs = (
     createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
     ...dimensionFields
       .filter((field) => field.propertyName !== nextBreakdown)
-      // .filter((field) => isChannelDimension(field))
-      .filter((field) =>
-        [
-          Breakdown.AD_NAME,
-          Breakdown.ADSET_NAME,
-          Breakdown.CAMPAIGN_NAME,
-          Breakdown.THUMBNAIL_URL
-        ].includes(field.propertyName)
+      .filter(
+        (field) => !allowedDimensions || allowedDimensions.includes(field.propertyName as Breakdown)
       )
+      .filter((field) => (extraColumns ? !extraColumns.includes(field.propertyName) : true))
       .map((field) => createBaseColumn(field.propertyName))
   ].filter(Boolean);
 
@@ -55,35 +65,39 @@ export const createDetailedBreakdownModelSpecs = (
     const field = modelFieldsMap?.get(col.propertyName);
 
     return (
-      col.propertyName !== currentBreakdown &&
+      !currentBreakdowns.includes(col.propertyName as Breakdown) &&
       field?.visible &&
       [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
     );
   });
+
+  const finalExtraColumns = extraColumns?.map(createBaseColumn) || [];
 
   modelData.config = {
     ...modelData.config,
     selectedVisualization: ChartType.BAR,
     sort: [{ propertyName: nextBreakdown, direction: 'ASC' }],
     selectedRows: undefined,
-    breakdown: nextBreakdown,
+    breakdowns: [nextBreakdown],
     dynamicFilters: [
-      currentBreakdown
+      currentBreakdowns && data
         ? {
             operator: LOGICAL_OPERATOR.AND,
-            conditions: [
-              {
-                propertyName: modelData.config.breakdown as string,
-                operator: STRING_COMPARISON.EQUALS,
-                value: data[currentBreakdown]
-              }
-            ]
+            conditions: currentBreakdowns.map((breakdown) => ({
+              propertyName: breakdown as string,
+              operator: STRING_COMPARISON.EQUALS,
+              value: data[breakdown] || ''
+            }))
           }
         : null
     ].filter(Boolean)
   };
 
-  modelData.columns = [...dimensionColumns, ...measurementColumns] as AdBreakdownSpecsColumn[];
+  modelData.columns = [
+    ...dimensionColumns,
+    ...measurementColumns,
+    ...finalExtraColumns
+  ] as AdBreakdownSpecsColumn[];
 
   modelData.visualization = updateVisualizationColumns({
     modelData,
@@ -95,7 +109,9 @@ export const createDetailedBreakdownModelSpecs = (
       ...(getVisualizationAxisColumns(
         modelData.visualization.columns,
         visualizationConfig.breakdownAxis
-      ).filter((column) => column.propertyName !== currentBreakdown) as AdBreakdownSpecsColumn[])
+      ).filter(
+        (column) => !currentBreakdowns.includes(column.propertyName as Breakdown)
+      ) as AdBreakdownSpecsColumn[])
     ]
   });
 

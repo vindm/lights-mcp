@@ -1,3 +1,6 @@
+'use client';
+'use no memo';
+
 import {
   DndContext,
   DragEndEvent,
@@ -19,27 +22,23 @@ import {
 } from '@tanstack/react-table';
 import React, { useContext, useMemo, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { LoaderOverlay, useScrollSync } from '#/packages/ui';
+import { LoaderOverlay, useScrollSync, useWhyDidYouUpdate } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
-import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { TablePagination } from './pagination/TablePagination';
 
 const EMPTY_DATA: AdBreakdownResult['result'] = [];
 
-export const Table: React.FC<TableProps> = React.memo((props) => {
+export const Table: React.FC<TableProps> = (props) => {
   const {
     scrollToRef,
     modelColumns,
     data = EMPTY_DATA,
     pagination,
-    breakdown,
-    selectedColumnsLimit,
-    selectedVisualization,
     columns,
     sortConfig,
     onSortChange,
@@ -52,20 +51,19 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     showPlaceholder,
     showHeaderPlaceholder,
     setModelColumns,
-    includeThumbnail,
     openData,
     openMedia,
     excludeData,
-    getAxisFocusedKey,
-    setAxisFocusedKey,
-    selectedColumns,
-    setSelectedColumns
+    setBreakdown,
+    expandedState,
+    setExpandedState,
+    focusedKey,
+    setFocusedKey
   } = props;
 
   const { adsAccountIds } = useContext(AdBreakdownTableContext);
 
-  const { modelFieldsMap, isLoading: isModelFieldsLoading } =
-    useModelFieldsByAdsAccountIds(adsAccountIds);
+  const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const columnOrder = useMemo(() => columns.map((c) => c.accessorKey as string), [columns]);
 
@@ -83,12 +81,12 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
     getExpandedRowModel: getExpandedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
 
-    // getSubRows: (row) => row.subRows,
-    // getRowCanExpand: (row) => true, // Add your logic to determine if a row can be expanded. True means all rows include expanded data
+    onExpandedChange: setExpandedState,
 
     pageCount: paginationMeta?.maxPage,
     rowCount: paginationMeta?.count,
     state: {
+      expanded: expandedState,
       sorting: sortConfig,
       pagination: {
         pageIndex: pagination?.pageNumber || 0,
@@ -106,16 +104,9 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
   const headerGroups = table.getHeaderGroups();
   const rowModel = table.getRowModel();
 
-  const { columnColorScale } = useVisualizationColorScales({
-    columns: selectedColumns,
-    showPlaceholder,
-    selectedVisualization,
-    modelFieldsMap
-  });
-
-  const firstRef = useRef(null);
-  const secondRef = useRef(null);
-  const thirdRef = useRef(null);
+  const firstRef = useRef<HTMLElement>(null);
+  const secondRef = useRef<HTMLElement>(null);
+  const thirdRef = useRef<HTMLElement>(null);
 
   const handleScroll = useScrollSync(
     useMemo(() => [firstRef, secondRef, thirdRef], [firstRef, secondRef, thirdRef])
@@ -163,6 +154,7 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
           setColumns={setModelColumns}
           table={table}
           loading={showHeaderPlaceholder}
+          setBreakdown={setBreakdown}
         />
         <div className='relative'>
           <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
@@ -181,10 +173,6 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
               isLoading={isModelFieldsLoading || (isLoading && !queryResult)}
               showHeaderPlaceholder={showHeaderPlaceholder}
               onScroll={handleScroll}
-              selectedColumnsLimit={selectedColumnsLimit}
-              selectedColumns={selectedColumns}
-              setSelectedColumns={setSelectedColumns}
-              columnColorScale={columnColorScale}
               className={
                 'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'
               }
@@ -195,11 +183,9 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
               rows={rowModel.rows}
               summary={summary}
               width={width}
-              breakdown={breakdown}
               showPlaceholder={showPlaceholder}
-              getAxisFocusedKey={getAxisFocusedKey}
-              setAxisFocusedKey={setAxisFocusedKey}
-              includeThumbnail={includeThumbnail}
+              focusedKey={focusedKey}
+              setFocusedKey={setFocusedKey}
               openMedia={openMedia}
               openData={openData}
               excludeData={excludeData}
@@ -214,4 +200,4 @@ export const Table: React.FC<TableProps> = React.memo((props) => {
       </div>
     </DndContext>
   );
-});
+};

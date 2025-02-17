@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
-import type { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
-import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { createPeriod } from '#/src/utils/date/createPeriod';
 import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 
 export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
@@ -32,9 +31,11 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disabled,
     isStatic,
     isWidget,
+    size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
     chartViewportRef,
     layoutMode,
-    size = disableScales ? 'xs' : isWidget ? 'sm' : 'md'
+    focusedSeriesAxisKey,
+    setFocusedAxisKey
   } = props;
 
   const {
@@ -47,7 +48,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     isDataSyncCompleted,
     dataSyncPercentage,
     showPlaceholder,
-    loadedBreakdown,
+    loadedBreakdowns,
     includeThumbnail,
     xAxisColumns,
     yAxisColumns,
@@ -69,57 +70,25 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     disableLoaderWithoutTable: disableScales || isWidget
   });
 
-  const { setChartType } = model;
+  const { setChartType, setTimeBucket } = model;
   const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
     model.modelData.config;
 
-  const xColumn = visualization?.columns.find(
+  const timeBucket = visualization?.columns.find(
     (column) => column.propertyName === xAxisColumns?.[0]
-  ) as AdBreakdownSpecsColumn;
+  )?.timeBucket;
 
-  const timeBucket = xColumn?.timeBucket;
-
-  const datePeriod = useMemo(() => {
-    const config = model.modelData.config;
-
-    const { period, timeRangeType } = config;
-    const finalPeriod = period || createPeriodFromRangeType(timeRangeType);
-
-    return finalPeriod;
-  }, [model.modelData.config]);
-
-  const handleTimeBucketChange = useCallback(
-    (timeBucket: TimeBucket | null) => {
-      const config = model.modelData.config;
-
-      const { period, timeRangeType } = config;
-      const dateRange = getRangeTypeByTimeBucket(period, timeRangeType, timeBucket);
-
-      if (dateRange) {
-        model.setDateRange(dateRange.period, dateRange.timeRangeType, timeBucket);
-
-        return;
-      }
-
-      return (
-        xColumn &&
-        model.setVisualizationColumns(
-          [
-            {
-              ...xColumn,
-              timeBucket
-            }
-          ],
-          AxisAssignment.X
-        )
-      );
-    },
-    [model.setVisualizationColumns]
-  );
+  const datePeriod = useMemo(() => createPeriod(period, timeRangeType), [period, timeRangeType]);
 
   const countByBreakdown = useMemo(
-    () => new Map(initialData?.result.map((item) => [item[loadedBreakdown], item.countAdId]) || []),
-    [initialData, loadedBreakdown]
+    () =>
+      new Map(
+        initialData?.result.map((item) => [
+          buildDataAxisKey(item, loadedBreakdowns),
+          item.countAdId
+        ]) || []
+      ),
+    [initialData, loadedBreakdowns]
   );
 
   return (
@@ -127,6 +96,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       id={id}
       adsAccountIds={adsAccountIds}
       selectedChartType={selectedVisualization}
+      disableUI={disableUI}
       disableScales={disableScales}
       isWidget={isWidget}
       isStatic={isStatic}
@@ -136,6 +106,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
       compareTimeRangeType={compareTimeRangeType}
+      breakdowns={loadedBreakdowns}
       chartContainerRef={chartViewportRef}
       chartViewportRef={chartViewportRef}
       layoutMode={layoutMode}
@@ -158,7 +129,6 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         isDataSyncCompleted={isDataSyncCompleted}
         dataSyncPercentage={dataSyncPercentage}
         showPlaceholder={showPlaceholder}
-        loadedBreakdown={loadedBreakdown}
         includeThumbnail={includeThumbnail}
         xAxisColumns={xAxisColumns}
         yAxisColumns={yAxisColumns}
@@ -171,16 +141,14 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         settingsModel={settingsModel}
         adsAccountIds={adsAccountIds}
         timeBucket={timeBucket}
+        datePeriod={datePeriod}
         setChartType={setChartType}
         openMedia={openMedia}
         openData={openData}
         onExclude={onExclude}
-        onTimeBucketChange={handleTimeBucketChange}
-        disableUI={disableUI}
-        disableScales={disableScales}
-        datePeriod={datePeriod}
-        isStatic={isStatic}
-        isWidget={isWidget}
+        onTimeBucketChange={setTimeBucket}
+        focusedSeriesAxisKey={focusedSeriesAxisKey}
+        setFocusedAxisKey={setFocusedAxisKey}
       />
     </ChartContextProvider>
   );

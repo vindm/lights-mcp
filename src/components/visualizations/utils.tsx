@@ -12,6 +12,7 @@ export type ColorScale = (key: string, index?: number) => string;
 
 export const formatBreakdownLabel = (breakdown: string, label: string) =>
   breakdown === Breakdown.LANDING_PAGE ? formatURLLabel(label) : label;
+
 export const normalizeKey = (key?: string | null): string => {
   return String(key || '')?.replace(/[^a-zA-Z0-9]+/g, '') || '';
 };
@@ -22,3 +23,19 @@ export const neutralColorsRange = Array(4)
   .fill('')
   .map((_, i) => `gray-${i + 1}00`)
   .reverse();
+
+export const buildDataAxisKey = (datum, props) => {
+  return datum
+    ? props
+        .map((prop) => datum?.[prop] || 'None')
+        .filter(Boolean)
+        .join(' | ')
+    : '';
+};
+
+export const buildDataAxisLabel = (datum, props) => {
+  return props
+    .map((prop) => formatBreakdownLabel(props, datum?.[prop]))
+    .filter(Boolean)
+    .join(', ');
+};

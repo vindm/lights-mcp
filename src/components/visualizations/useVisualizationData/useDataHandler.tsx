@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { filterVisualizationDataBySelectedRows } from '#/src/components/visualizations/useVisualizationData/filterVisualizationDataBySelectedRows';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import {
@@ -17,7 +18,7 @@ export type VisualizationState = {
   data: AdBreakdownResult['result'];
   keys: string[];
   measurements: string[];
-  loadedBreakdown: Breakdown | null;
+  loadedBreakdowns: Breakdown[] | null;
   includeThumbnail: boolean;
   selectedRows?: string[];
   visualization?: AdBreakdownSpecsVisualization;
@@ -55,9 +56,9 @@ export const useDataHandler = (props) => {
         const state = getState(model, type);
         const selectedData = filterVisualizationDataBySelectedRows(data, state);
 
-        if (!state.selectedRows && state.loadedBreakdown) {
+        if (!state.selectedRows && state.loadedBreakdowns) {
           state.selectedRows = Array.from(
-            new Set(selectedData.map((item) => item[state.loadedBreakdown]))
+            new Set(selectedData.map((item) => buildDataAxisKey(item, state.loadedBreakdowns)))
           );
         }
 
@@ -95,7 +96,7 @@ export const getState = (model: AdBreakdownModel, type: ChartType) => {
   state.includeThumbnail = includeThumbnail;
 
   state.adsAccountIds = modelData.config.adsAccountIds;
-  state.loadedBreakdown = modelData.config.breakdown;
+  state.loadedBreakdowns = modelData.config.breakdowns;
   state.visualization = modelData.visualization;
 
   const tableColumns = modelData.columns.map((column) => column.propertyName);

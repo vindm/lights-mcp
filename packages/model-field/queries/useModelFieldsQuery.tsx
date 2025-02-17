@@ -38,7 +38,7 @@ export const getModelFieldsQueryResult = ({
 
   return {
     list,
-    map: list && new Map(list.map((field) => [field.propertyName, field]))
+    map: list && new Map(list.map((field, i) => [field.propertyName, { ...field, index: i }]))
   };
 };
 

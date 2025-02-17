@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
@@ -9,6 +9,7 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { type AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { GalleryChartSettings } from './GalleryChartSettings';
@@ -42,7 +43,9 @@ export const GalleryChart = (
     isStatic,
     isWidget,
     chartViewportRef,
-    layoutMode
+    layoutMode,
+    focusedSeriesAxisKey,
+    setFocusedAxisKey
   } = props;
 
   const {
@@ -55,7 +58,7 @@ export const GalleryChart = (
     isDataSyncCompleted,
     dataSyncPercentage,
     showPlaceholder,
-    loadedBreakdown,
+    loadedBreakdowns,
     includeThumbnail,
     xAxisColumns,
     yAxisColumns,
@@ -76,11 +79,11 @@ export const GalleryChart = (
   });
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const measurementOptions = getMeasurementOptions(modelFields);
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
   const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
     model.modelData.config;
 
-  const xKey = xAxisColumns?.[0] || loadedBreakdown;
+  const xKeys = xAxisColumns || loadedBreakdowns;
   const yKeys = yAxisColumns || [];
 
   const modelItemsPerRow = settingsModel?.modelValue?.X?.[0]?.itemsPerRow;
@@ -93,7 +96,7 @@ export const GalleryChart = (
 
   const placeholder = usePlaceholder({
     count: disableScales ? itemsPerRow * 2 : countAdId || selectedRows?.length || itemsPerRow,
-    breakdown: (xKey || loadedBreakdown) as Breakdown,
+    breakdowns: xKeys as Breakdown,
     model
   });
 
@@ -101,7 +104,7 @@ export const GalleryChart = (
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
   const { columnColorScale } = useVisualizationColorScales({
-    rows: data.map((item) => item[xKey || loadedBreakdown]),
+    rows: data.map((item) => buildDataAxisKey(item, xKeys)),
     columns: selectedColumns,
     showPlaceholder,
     selectedVisualization,
@@ -119,6 +122,7 @@ export const GalleryChart = (
       adsAccountIds={adsAccountIds}
       selectedChartType={selectedVisualization}
       disableScales={disableScales}
+      disableUI={disableUI}
       isWidget={isWidget}
       isStatic={isStatic}
       size={size}
@@ -167,10 +171,6 @@ export const GalleryChart = (
             options={measurementOptions}
           />
         }
-        disableScales={disableScales}
-        disableUI={disableUI}
-        isStatic={isStatic}
-        isWidget={isWidget}
       >
         <GalleryLayout
           className={'chart-content'}
@@ -178,29 +178,30 @@ export const GalleryChart = (
           disableScales={disableScales}
           itemsPerRow={itemsPerRow}
         >
-          {xKey &&
-            data?.map((item, i) =>
-              item[xKey] ? (
-                <GallerySnippet
-                  key={`${item[xKey]}_${i}`}
-                  item={item}
-                  keys={keys}
-                  xKey={xKey}
-                  parentHeight={height}
-                  size={size}
-                  selectedColumns={selectedColumns}
-                  adsAccounts={model.adsAccounts}
-                  adsAccountIds={adsAccountIds}
-                  includeThumbnail={includeThumbnail}
-                  showPlaceholder={showPlaceholder}
-                  colorScale={columnColorScale}
-                  openMedia={openMedia}
-                  openData={openData}
-                  galleryCardsOrientation={galleryCardsOrientation}
-                  onExclude={onExclude}
-                />
-              ) : null
-            )}
+          {data?.map((item, i) =>
+            item[xKeys?.[0]] ? (
+              <GallerySnippet
+                key={`${buildDataAxisKey(item, xKeys)}_${i}`}
+                item={item}
+                keys={keys}
+                xKeys={xKeys}
+                parentHeight={height}
+                size={size}
+                focused={focusedSeriesAxisKey === buildDataAxisKey(item, xKeys)}
+                selectedColumns={selectedColumns}
+                adsAccounts={model.adsAccounts}
+                adsAccountIds={adsAccountIds}
+                includeThumbnail={includeThumbnail}
+                showPlaceholder={showPlaceholder}
+                colorScale={columnColorScale}
+                openMedia={openMedia}
+                openData={openData}
+                galleryCardsOrientation={galleryCardsOrientation}
+                onExclude={onExclude}
+                setFocusedAxisKey={setFocusedAxisKey}
+              />
+            ) : null
+          )}
         </GalleryLayout>
       </ChartLayout>
     </ChartContextProvider>

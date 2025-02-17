@@ -1,14 +1,12 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import { Thumbnail } from '#/src/components/Thumbnail';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
-import { formatBreakdownLabel, placeholderColorScale } from '#/src/components/visualizations/utils';
+import { buildDataAxisKey, placeholderColorScale } from '#/src/components/visualizations/utils';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
-export const LineChartSeriesHorizontalAxis = (props) => {
+export const LineChartSeriesHorizontalAxis = memo((props) => {
   const {
     data,
     keys,
@@ -20,11 +18,13 @@ export const LineChartSeriesHorizontalAxis = (props) => {
     openData,
     openMedia,
     includeThumbnail,
-    breakdown,
-    countByBreakdown
+    countByBreakdown,
+    breakdowns,
+    disableToolTip,
+    id,
+    adsAccountIds
   } = props;
 
-  const { disableToolTip, id, adsAccountIds } = useContext(ChartContext);
   const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
 
   const handlePointerMove = (e) => {
@@ -84,14 +84,14 @@ export const LineChartSeriesHorizontalAxis = (props) => {
         }
       />
       {keys.map((k) => {
-        const firstValue = data.find((d) => d[breakdown] === k);
+        const firstValue = data.find((d) => buildDataAxisKey(d, breakdowns) === k);
 
         return (
           <LineChartSeriesHorizontalAxisTick
             key={k}
             id={k}
+            breakdowns={breakdowns}
             item={firstValue}
-            breakdown={breakdown}
             openData={openData}
             openMedia={openMedia}
             showPlaceholder={showPlaceholder}
@@ -112,13 +112,13 @@ export const LineChartSeriesHorizontalAxis = (props) => {
       />
     </div>
   );
-};
+});
 
-const LineChartSeriesHorizontalAxisTick = (props) => {
+const LineChartSeriesHorizontalAxisTick = memo((props) => {
   const {
     id: k,
     item,
-    breakdown,
+    breakdowns,
     openData,
     openMedia,
     showPlaceholder,
@@ -171,7 +171,6 @@ const LineChartSeriesHorizontalAxisTick = (props) => {
             key={`${k}_thumb`}
             loading={showPlaceholder}
             className={classNames('m-px rounded w-9 h-9')}
-            breakdown={breakdown}
             src={item?.thumbnailUrl}
             onClick={
               showPlaceholder || disableToolTip
@@ -202,9 +201,8 @@ const LineChartSeriesHorizontalAxisTick = (props) => {
             <span className='text-gray-700 text-xs truncate text-center font-sans font-medium max-w-full leading-[13.5px]'>
               {normalizeBreakdownTitle({
                 adsAccounts,
-                propertyName: breakdown,
-                data: item,
-                title: breakdown ? formatBreakdownLabel(breakdown, item[breakdown]) : ''
+                keys: breakdowns,
+                data: item
               })}
             </span>
           </Skeleton>
@@ -213,7 +211,8 @@ const LineChartSeriesHorizontalAxisTick = (props) => {
               {showPlaceholder
                 ? '10 ads'
                 : getAdBreakdownItemsCountLabel({
-                    countAdId: countByBreakdown?.get(item[breakdown]) || item.countAdId
+                    countAdId:
+                      countByBreakdown?.get(buildDataAxisKey(item, breakdowns)) || item.countAdId
                   })}
             </span>
           </Skeleton>
@@ -221,4 +220,4 @@ const LineChartSeriesHorizontalAxisTick = (props) => {
       )}
     </div>
   );
-};
+});

@@ -1,10 +1,10 @@
-import React, { SyntheticEvent } from 'react';
+import React, { SyntheticEvent, memo } from 'react';
 import { classNames } from '#/packages/ui';
 
 export const ColResizer: React.FC<{
   isResizing?: boolean;
   onResize: (e: SyntheticEvent) => void;
-}> = (props) => (
+}> = memo((props) => (
   <div
     className={classNames(
       'absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none bg-primary-500',
@@ -12,4 +12,4 @@ export const ColResizer: React.FC<{
     )}
     onPointerDown={props.onResize}
   />
-);
+));

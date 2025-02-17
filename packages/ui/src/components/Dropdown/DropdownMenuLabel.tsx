@@ -15,18 +15,27 @@ export interface SelectLabelProps {
 }
 
 export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) => {
-  const { open, placeholder, prefix, selectedProperties, multiple } = props;
+  const { open, placeholder, prefix, selectedProperties, multiple, max = 1 } = props;
 
   const label =
     placeholder && !selectedProperties.length ? (
       <span className={open ? 'inherit' : 'text-gray-500'}>{placeholder}</span>
     ) : multiple ? (
       <div className={'flex items-center truncate gap-x-1.5'}>
-        <span className={'truncate'}>{selectedProperties?.[0]?.label}</span>
-        {selectedProperties.length > 1 ? (
+        <span>
+          {selectedProperties?.slice(0, max).map((it, i, all) => {
+            return (
+              <React.Fragment key={i}>
+                <span className={'truncate'}>{it.label}</span>
+                {i === all.length - 1 ? null : <span className={'text-gray-500'}>, </span>}
+              </React.Fragment>
+            );
+          })}
+        </span>
+        {selectedProperties.length > max ? (
           <div className={'flex items-center gap-x-px text-xs font-medium text-gray-500'}>
             <PlusIcon className={'w-2.5 h-2.5'} />
-            <span>{selectedProperties.length - 1} more</span>
+            <span>{selectedProperties.length - max} more</span>
           </div>
         ) : null}
       </div>

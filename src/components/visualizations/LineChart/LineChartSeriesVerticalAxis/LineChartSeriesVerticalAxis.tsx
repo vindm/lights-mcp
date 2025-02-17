@@ -1,15 +1,13 @@
-import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ModelField } from '#/packages/model-field/types/ModelField';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { ResizeHandler, classNames } from '#/packages/ui';
-import { useReportItemActions } from '#/src/components/Report/useReportItemActions';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { ColorScale } from '#/src/components/visualizations/utils';
+import { LineChartSeriesVerticalAxisTick } from '#/src/components/visualizations/LineChart/LineChartSeriesVerticalAxis/LineChartSeriesVerticalAxisTick';
+import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import verticalAxisStyles from './vertcal-axis.module.css';
 
@@ -21,7 +19,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
     top?: number;
     width: number;
     height: number;
-    breakdown: Breakdown | null;
+    breakdowns: Breakdown[] | null;
     showPlaceholder: boolean;
     includeThumbnail: boolean;
     countByBreakdown?: Map<string, number>;
@@ -40,7 +38,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
       top = 0,
       width,
       height,
-      breakdown,
+      breakdowns,
       includeThumbnail,
       showPlaceholder,
       countByBreakdown,
@@ -51,14 +49,20 @@ export const LineChartSeriesVerticalAxis: React.FC<
       openData,
       openMedia,
       onExclude,
-      onHandlerMouseDown
+      onHandlerMouseDown,
+      id,
+      adsAccountIds,
+      disableToolTip
     } = props;
 
-    const { adsAccountIds, disableToolTip } = useContext(ChartContext);
+    const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
     const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
-    const breakdownField = breakdown && modelFieldsMap?.get(breakdown);
-    const label = breakdownField && getGroupingLabel(breakdownField);
+    const breakdownFields =
+      breakdowns && modelFieldsMap && breakdowns.map((breakdown) => modelFieldsMap?.get(breakdown));
+    const label =
+      breakdownFields &&
+      breakdownFields.map((breakdownField) => getGroupingLabel(breakdownField)).join(' | ');
 
     const contentRef = useRef<HTMLDivElement>(null);
 
@@ -73,7 +77,8 @@ export const LineChartSeriesVerticalAxis: React.FC<
       const pictureGroupId = e.target.closest('[data-picture-group-id]')?.dataset.pictureGroupId;
 
       const datum = data.find(
-        (datum) => datum[breakdown] === (groupId || infoGroupId || pictureGroupId)
+        (datum) =>
+          buildDataAxisKey(datum, breakdowns) === (groupId || infoGroupId || pictureGroupId)
       );
 
       if (!datum) {
@@ -98,7 +103,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
           }
         });
       }
-    }, [focusedKey]);
+    }, [focusedKey, disableToolTip]);
 
     return (
       <div
@@ -108,14 +113,14 @@ export const LineChartSeriesVerticalAxis: React.FC<
       >
         <div className={'flex flex-col shrink-0 h-full overflow-y-auto scrollbar pl-px'}>
           <ChartAxisHeaderLabel
-            top={top}
-            label={label}
             align={'side'}
             type={0}
             className={
               'bg-gradient-to-t from-transparent via-white to-white from-0% via-10% to-100% sticky z-20 top-0 right-0 py-4 pl-4 flex-grow-0 ml-0.5'
             }
-          />
+          >
+            {label}
+          </ChartAxisHeaderLabel>
           <div
             ref={contentRef}
             className={'flex flex-col flex-1 shrink-0 px-2.5'}
@@ -128,13 +133,13 @@ export const LineChartSeriesVerticalAxis: React.FC<
                 key={k}
                 dataKey={k}
                 data={data}
-                breakdown={breakdown}
-                breakdownField={breakdownField}
+                breakdowns={breakdowns}
                 showPlaceholder={showPlaceholder}
                 includeThumbnail={includeThumbnail}
                 colorScale={colorScale}
                 countByBreakdown={countByBreakdown}
                 focused={focusedKey === k}
+                adsAccounts={adsAccounts}
                 colorOpacity={!focusedKey || focusedKey === k ? 1 : 0.75}
                 openData={openData}
                 openMedia={openMedia}
@@ -162,71 +167,3 @@ export const LineChartSeriesVerticalAxis: React.FC<
     );
   })
 );
-
-export const LineChartSeriesVerticalAxisTick: React.FC<{
-  data: AdBreakdownResult['result'];
-  dataKey: string;
-  colorScale: ColorScale;
-  showPlaceholder: boolean;
-  breakdown: Breakdown | null;
-  countByBreakdown?: Map<string, number>;
-  breakdownField?: ModelField | null;
-  includeThumbnail: boolean;
-  colorOpacity?: number;
-  focused?: boolean;
-  className?: string;
-}> = React.memo((props) => {
-  const {
-    data,
-    dataKey,
-    colorScale,
-    showPlaceholder,
-    breakdown,
-    countByBreakdown,
-    breakdownField,
-    includeThumbnail,
-    colorOpacity = 1,
-    focused,
-    openMedia,
-    openData,
-    onExclude,
-    className
-  } = props;
-
-  const firstValue = breakdown && data.find((d) => d[breakdown] === dataKey);
-  const color = colorScale(dataKey);
-
-  const {
-    items: actions,
-    isOpen: isActionsOpen,
-    setIsOpen: setIsActionsOpen
-  } = useReportItemActions({
-    item: firstValue,
-    openMedia,
-    openData,
-    onExclude: useCallback(() => onExclude(breakdown, dataKey), [onExclude, breakdown, dataKey])
-  });
-
-  return (
-    <ChartSeriesSnippet
-      data-group-id={dataKey}
-      className={classNames(
-        'p-1 transition-bg -mt-px border-b border-gray-50 [&:last-child]:border-0',
-        className
-      )}
-      truncate
-      color={color}
-      colorOpacity={colorOpacity}
-      focused={focused}
-      breakdownField={breakdownField}
-      label={dataKey}
-      countAdId={countByBreakdown?.get(firstValue?.[breakdown]) || firstValue?.countAdId}
-      thumbnailUrl={firstValue?.thumbnailUrl}
-      includeThumbnail={includeThumbnail}
-      showPlaceholder={showPlaceholder}
-      actions={actions}
-      isActionsOpen={isActionsOpen}
-      setIsActionsOpen={setIsActionsOpen}
-    />
-  );
-});

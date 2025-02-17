@@ -1,8 +1,6 @@
-import React, { useContext } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { classNames, pluralize } from '#/packages/ui';
-import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
 import {
   TableCell,
@@ -11,129 +9,174 @@ import {
 import { FirstTDDropdown } from '#/src/components/visualizations/AdBreakdownTable/td/FirstTDDropdown';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 export const FirstTD: React.FC<
   TableCellProps &
     Pick<
       TableProps,
-      | 'breakdown'
-      | 'showPlaceholder'
-      | 'includeThumbnail'
-      | 'setAxisFocusedKey'
-      | 'openMedia'
-      | 'openData'
-      | 'excludeData'
+      'breakdowns' | 'showPlaceholder' | 'includeThumbnail' | 'openMedia' | 'openData'
     > & {
       data: any;
+      isFirstFirst: boolean;
+      isLastFirst: boolean;
+      sticky: boolean;
+      left?: string;
+      focused?: boolean;
+      setFocusedKey?(datum: any): void;
+      excludeData;
     }
-> = React.memo((props) => {
+> = memo((props) => {
   const {
+    id,
     rowId,
     tableId,
+    parentId,
     isLast,
     isFirstRow,
     isLastRow,
     data,
-    breakdown,
+    breakdowns,
     showPlaceholder,
-    setAxisFocusedKey,
     includeThumbnail,
     openMedia,
     openData,
     excludeData,
     labelClassName,
+    isFirstFirst,
+    isLastFirst,
+    left = 0,
+    sticky,
+    focused,
+    setFocusedKey,
     ...rest
   } = props;
 
-  const { id, adsAccountIds } = useContext(AdBreakdownTableContext);
-  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
+  const finalIncludeThumbnail = includeThumbnail && isFirstFirst;
+  const isSubRow = Boolean(parentId);
+
+  const style = useMemo(
+    () =>
+      sticky
+        ? {
+            ...rest.style,
+            left: `${left}px`
+          }
+        : rest.style,
+    [sticky, left, rest.style]
+  );
+
+  const handlePointerOver = useCallback(() => {
+    setFocusedKey?.(data);
+  }, [setFocusedKey, data]);
+
+  const handlePointerOut = useCallback(() => {
+    setFocusedKey?.(null);
+  }, [setFocusedKey]);
+
+  const handleThumbnailClick = useCallback(
+    () =>
+      breakdowns.some((breakdown) =>
+        [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(breakdown)
+          ? openData?.(data)
+          : openMedia?.(data)
+      ),
+    [breakdowns, data, openData, openMedia]
+  );
+
+  const handleContentClick = useCallback(() => openData?.(data), [data, openData]);
+
+  const handleExclude = useCallback(
+    () => breakdowns.forEach((breakdown) => excludeData(breakdown, data[breakdown])),
+    [breakdowns, data, excludeData]
+  );
 
   return (
     <TableCell
       id={id}
       rowId={rowId}
       tableId={tableId}
-      isFirst
+      isFirst={isFirstFirst}
       isLast={isLast}
       isFirstRow={isFirstRow}
       isLastRow={isLastRow}
       {...rest}
       className={classNames(
-        rest.className,
-        'sm:sticky left-0 z-10 bg-white hover:bg-gray-100 hover:border-l-dark-100'
+        'bg-white ',
+        focused ? 'bg-gray-100 border-l-dark-100' : '',
+        sticky ? 'sm:sticky left-0 z-10' : '',
+        isLastFirst ? 'border-r border-r-dark-100' : '',
+        rest.className
       )}
-      onPointerOver={
-        breakdown
-          ? () => {
-              setAxisFocusedKey?.(AxisAssignment.SERIES, data[breakdown]);
-            }
-          : undefined
-      }
-      onPointerOut={
-        breakdown
-          ? () => {
-              setAxisFocusedKey?.(AxisAssignment.SERIES, null);
-            }
-          : undefined
-      }
+      style={style}
+      labelClassName={classNames('h-full', labelClassName)}
+      onPointerOver={breakdowns.length ? handlePointerOver : undefined}
+      onPointerOut={breakdowns.length ? handlePointerOut : undefined}
     >
-      {showPlaceholder || !breakdown ? (
-        <CellSkeleton isFirstCell includeThumbnail={includeThumbnail} />
+      {showPlaceholder || !breakdowns.length ? (
+        <CellSkeleton isFirstCell includeThumbnail={finalIncludeThumbnail} />
       ) : (
-        <div className={'group relative flex flex-1 truncate items-center'}>
-          {includeThumbnail ? (
+        <div
+          className={classNames(
+            'group relative flex flex-1 items-center h-full max-w-full',
+            isFirstFirst ? 'truncate' : ''
+          )}
+        >
+          {finalIncludeThumbnail ? (
             <ChartThumbnail
-              key={data[breakdown]}
-              breakdown={breakdown}
-              onClick={() =>
-                [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
-                  breakdown
-                )
-                  ? openData?.(data)
-                  : openMedia?.(data)
-              }
-              className={'w-12 h-12 ml-3 mr-2 my-2 rounded select-none'}
+              key={buildDataAxisKey(data, breakdowns)}
               src={data.thumbnailUrl}
-              alt={`${data[breakdown]} group's thumbnail`}
-              width={48}
-              height={48}
+              alt={`${buildDataAxisKey(data, breakdowns)} group's thumbnail`}
+              width={isSubRow ? 36 : 48}
+              height={isSubRow ? 36 : 48}
+              className={classNames(
+                isSubRow ? 'w-9 h-9' : 'w-12 h-12',
+                'ml-3 mr-3 my-2 rounded select-none shrink-0'
+              )}
+              breakdowns={breakdowns}
               loading={Boolean(showPlaceholder)}
+              onClick={handleThumbnailClick}
             />
           ) : null}
           <div
             className={classNames(
-              'truncate flex-1 flex items-center mr-3 py-3',
-              includeThumbnail ? '' : 'ml-3',
+              'py-3 h-full w-full max-w-full overflow-hidden',
+              finalIncludeThumbnail ? '' : 'ml-3',
+              isLastFirst ? 'mr-3' : '',
               openData ? 'cursor-pointer' : '',
               labelClassName
             )}
-            onClick={openData ? () => openData(data) : undefined}
+            title={props.children}
+            onClick={handleContentClick}
           >
-            <div className={classNames('truncate flex-1 flex flex-col justify-center')}>
-              <span className={'truncate font-medium'}>
-                {normalizeBreakdownTitle({
-                  data,
-                  adsAccounts,
-                  propertyName: breakdown,
-                  title: props.children
-                })}
-              </span>
-              {breakdown !== Breakdown.AD_ID && data.countAdId && (
-                <span className='text-gray-500'>
+            <div className={classNames('flex-1 flex flex-col justify-center')}>
+              <p
+                className={classNames(
+                  'font-medium',
+                  isFirstFirst
+                    ? 'truncate'
+                    : 'line-clamp-2 overflow-ellipsis overflow-hidden max-w-full break-auto'
+                )}
+              >
+                {props.children}
+              </p>
+              {isFirstFirst && !breakdowns.includes(Breakdown.AD_ID) && data.countAdId && (
+                <span className='text-gray-500 truncate'>
                   {data.countAdId} {pluralize(data.countAdId, 'ad')}
                 </span>
               )}
             </div>
+          </div>
+          {isLastFirst ? (
             <FirstTDDropdown
               item={data}
-              includeThumbnail={includeThumbnail}
+              focused={focused}
+              hidden={false}
               openMedia={openMedia}
               openData={openData}
-              onExclude={() => excludeData(breakdown, data[breakdown])}
+              onExclude={handleExclude}
             />
-          </div>
+          ) : null}
         </div>
       )}
     </TableCell>

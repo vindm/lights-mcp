@@ -1,6 +1,5 @@
 import { Header, SortDirection } from '@tanstack/react-table';
 import React from 'react';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
 import { classNames } from '#/packages/ui';
 import { ColExpander } from '#/src/components/visualizations/AdBreakdownTable/th/ColExpander';
 import { ColResizer } from '#/src/components/visualizations/AdBreakdownTable/th/ColResizer';
@@ -17,69 +16,72 @@ export type THProps = React.ComponentProps<'th'> &
     isLast: boolean;
     isLastRow: boolean;
     width: number;
+    expanded?: boolean;
+    setExpanded?: (expanded: boolean) => void;
   };
 
-export const TH: React.FC<THProps> = React.forwardRef((props, ref) => {
-  const {
-    header,
-    width,
-    isLast,
-    isLastRow,
-    isLoading,
-    showHeaderPlaceholder,
-    isResizing,
-    canSort,
-    isSorted,
-    style,
-    compared,
-    setCompared,
-    ...rest
-  } = props;
+export const TH: React.FC<THProps> = React.memo(
+  React.forwardRef((props, ref) => {
+    const {
+      header,
+      width,
+      isLast,
+      isLastRow,
+      isLoading,
+      showHeaderPlaceholder,
+      isResizing,
+      canSort,
+      isSorted,
+      style,
+      expanded,
+      setExpanded,
+      ...rest
+    } = props;
 
-  return (
-    <th
-      {...rest}
-      ref={ref}
-      style={{ width, ...style }}
-      className={classNames(
-        rest.className,
-        'bg-neutral-10 text-gray-700 text-left p-0 text-xs font-medium'
-      )}
-    >
-      <div
+    const cantSort =
+      showHeaderPlaceholder || !header || header.isPlaceholder || isResizing || !canSort;
+
+    const cantResize = isLast || !header;
+
+    return (
+      <th
+        {...rest}
+        ref={ref}
+        style={{ width, ...style }}
         className={classNames(
-          'group flex shrink h-10 items-center',
-          'border-b border-r border-dark-100',
-          header?.depth === 1 ? 'border-t' : '',
-          isLastRow && isLast ? 'rounded-br ' : ''
+          rest.className,
+          'relative bg-neutral-10 text-gray-700 text-left p-0 text-xs font-medium'
         )}
       >
         <div
           className={classNames(
-            'flex items-center w-full truncate gap-1 h-full px-3',
-            canSort && 'cursor-pointer select-none'
+            'group flex shrink h-10 items-center',
+            'border-b border-r border-dark-100',
+            header?.depth === 1 ? 'border-t' : '',
+            isLastRow && isLast ? 'rounded-br ' : ''
           )}
         >
-          {props.children}
-          {showHeaderPlaceholder ||
-          !header ||
-          header.isPlaceholder ||
-          isResizing ||
-          !canSort ? null : (
-            <ColSorter
-              isDisabled={isLoading}
-              sortDir={isSorted}
-              onClick={header.column.getToggleSortingHandler()}
-            />
+          <div
+            className={classNames(
+              'flex items-center w-full truncate gap-1 h-full px-3',
+              canSort && 'cursor-pointer select-none'
+            )}
+          >
+            {props.children}
+            {cantSort ? null : (
+              <ColSorter
+                isDisabled={isLoading}
+                sortDir={isSorted}
+                onClick={header.column.getToggleSortingHandler()}
+              />
+            )}
+            {setExpanded ? <ColExpander expanded={expanded} setExpanded={setExpanded} /> : null}
+          </div>
+          {cantResize ? null : (
+            <ColResizer isResizing={isResizing} onResize={header.getResizeHandler()} />
           )}
-          {setCompared && !NOT_MEASURABLE_MODEL_FIELDS.includes(header?.column.id) ? (
-            <ColExpander compared={compared} setCompared={setCompared} />
-          ) : null}
         </div>
-        {isLast || !header ? null : (
-          <ColResizer isResizing={isResizing} onResize={header.getResizeHandler()} />
-        )}
-      </div>
-    </th>
-  );
-});
+      </th>
+    );
+  })
+);

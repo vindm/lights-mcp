@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/solid';
-import React, { Dispatch, SetStateAction } from 'react';
+import React, { Dispatch, SetStateAction, memo } from 'react';
 import { Button, Skeleton, Spinner, classNames } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
@@ -11,7 +11,7 @@ export const ChartLayoutSettingButtons: React.FC<{
   setView: Dispatch<SetStateAction<SideScreen | null>>;
   selectedChartType?: ChartType;
   withSettings?: boolean;
-}> = React.memo((props) => {
+}> = memo((props) => {
   const { view, setView, selectedChartType, withSettings } = props;
 
   return (

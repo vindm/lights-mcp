@@ -67,7 +67,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
           thumbnails: true
         },
         min: 1,
-        max: 1,
+        max: Infinity,
         sides: [0]
       },
       [AxisAssignment.SERIES]: {
@@ -103,7 +103,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
           thumbnails: true
         },
         min: 1,
-        max: 1,
+        max: Infinity,
         sides: [0]
       },
       [AxisAssignment.SERIES]: {
@@ -204,7 +204,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
       },
       [AxisAssignment.X]: {
         min: 1,
-        max: 1,
+        max: Infinity,
         sides: [0]
       },
       [AxisAssignment.SERIES]: {

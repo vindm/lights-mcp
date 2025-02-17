@@ -2,27 +2,46 @@ import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platfo
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 
 export const normalizeBreakdownTitle = (props: {
-  propertyName: ModelField['propertyName'];
+  keys: ModelField['propertyName'][];
   data: any;
   title?: any;
   adsAccounts?: AdsAccount[];
 }) => {
-  const { propertyName, data, title, adsAccounts } = props;
+  const { keys, data, title, adsAccounts } = props;
 
-  if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
-    return (
-      data?.accountName ||
-      adsAccounts?.find((item) => item.adsAccountId === data[Breakdown.AD_ACCOUNT_ID])
-        ?.adsAccountName
-    );
-  }
+  const label =
+    title ||
+    keys
+      .map((propertyName) => {
+        if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
+          return (
+            data?.accountName ||
+            adsAccounts?.find((item) => item.adsAccountId === data?.[Breakdown.AD_ACCOUNT_ID])
+              ?.adsAccountName ||
+            'None'
+          );
+        }
+        if ([Breakdown.PLATFORM].includes(propertyName)) {
+          const platform = data?.[Breakdown.PLATFORM] as Platform;
+          return PLATFORM_DECL[platform]?.name || title || 'None';
+        }
 
-  if ([Breakdown.PLATFORM].includes(propertyName)) {
-    const platform = data[Breakdown.PLATFORM] as Platform;
-    return PLATFORM_DECL[platform]?.name || title || data[propertyName];
-  }
+        if ([Breakdown.ASSET_TYPE].includes(propertyName)) {
+          return {
+            VIDEO: 'Video',
+            IMAGE: 'Image',
+            CAROUSEL: 'Carousel'
+          }[data?.[propertyName]];
+        }
 
-  return title || data[propertyName];
+        return formatBreakdownLabel(propertyName, data?.[propertyName]) || 'None';
+      })
+      .filter(Boolean)
+      .join(' | ') ||
+    'None';
+
+  return label;
 };

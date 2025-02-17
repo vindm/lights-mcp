@@ -5,35 +5,43 @@ import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const normalizeResponse = (
   res: AdBreakdownResult,
-  opts: { breakdown?: Breakdown | null; adsAccounts?: AdsAccount[]; keepEmpty?: boolean }
+  opts: { breakdowns?: Breakdown[] | null; adsAccounts?: AdsAccount[]; keepEmpty: boolean }
 ) => {
-  const { adsAccounts, breakdown, keepEmpty = false } = opts;
+  const { adsAccounts, breakdowns, keepEmpty = false } = opts;
 
   let finalRes = res;
 
-  if (!keepEmpty) {
+  if (!keepEmpty && breakdowns) {
     finalRes = {
       ...finalRes,
-      result: finalRes.result.filter((datum) => datum[breakdown])
+      result: finalRes.result.filter((datum) => breakdowns?.some((breakdown) => datum[breakdown]))
     };
   }
 
-  if (adsAccounts && breakdown && [Breakdown.AD_ACCOUNT_ID].includes(breakdown)) {
+  if (
+    adsAccounts &&
+    breakdowns?.every((breakdown) =>
+      [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(breakdown)
+    )
+  ) {
     finalRes = {
       ...finalRes,
       result: finalRes.result.map((item) => {
-        const acc = adsAccounts.find((acc) => acc.adsAccountId === item[Breakdown.AD_ACCOUNT_ID]);
+        const acc = adsAccounts.find(
+          (acc) => acc.adsAccountId === item[Breakdown.AD_ACCOUNT_ID]
+        ) as AdsAccount;
+        const logo = PLATFORM_DECL[acc?.type]?.logo;
 
-        return acc
+        return logo
           ? {
               ...item,
-              [Breakdown.THUMBNAIL_URL]: PLATFORM_DECL[acc?.type].logo
+              [Breakdown.THUMBNAIL_URL]: logo
             }
           : item;
       })
     };
-  } else if (breakdown && [Breakdown.PLATFORM].includes(breakdown)) {
-    finalRes = {
+  } else if (breakdowns?.every((breakdown) => [Breakdown.PLATFORM].includes(breakdown))) {
+    return {
       ...finalRes,
       result: finalRes.result.map((item) => {
         const platform = item[Breakdown.PLATFORM] as Platform;

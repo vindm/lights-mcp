@@ -19,6 +19,7 @@ export const useModelValue = (props: {
   const { modelData: initialModelData, initSpecs, allAdsAccounts } = props;
 
   const withCompare = useFlagWithAnalytics('superads.report.compare.dates');
+  const withMultipleBreakdowns = useFlagWithAnalytics('superads.report.breakdown.multiple');
   const modelData = useModelDataWithAdsAccount({ modelData: initialModelData, allAdsAccounts });
 
   const workspace = useWorkspace()[0] as Workspace;
@@ -30,23 +31,28 @@ export const useModelValue = (props: {
 
   const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(() =>
     initSpecs(modelData, {
-      withCompare,
       adsAccounts: allAdsAccounts,
       workspace,
-      modelFieldsMap
+      modelFieldsMap,
+      withCompare,
+      withMultipleBreakdowns
     })
   );
 
   useEffect(() => {
-    if (workspaceRef.current !== workspace || modelFieldsMapRef.current !== modelFieldsMap)
+    if (workspaceRef.current !== workspace || modelFieldsMapRef.current !== modelFieldsMap) {
+      workspaceRef.current = workspace;
+      modelFieldsMapRef.current = modelFieldsMap;
       setModelValue((prev) =>
         initSpecs(prev, {
-          withCompare,
           adsAccounts: allAdsAccounts,
           workspace,
-          modelFieldsMap
+          modelFieldsMap,
+          withCompare,
+          withMultipleBreakdowns
         })
       );
+    }
   }, [workspace, allAdsAccounts, modelFieldsMap]);
 
   // call once if initial modelData is null
@@ -55,14 +61,15 @@ export const useModelValue = (props: {
       modelDataRef.current = modelData;
       setModelValue(
         initSpecs(modelData, {
-          withCompare,
           adsAccounts: allAdsAccounts,
           workspace,
-          modelFieldsMap
+          modelFieldsMap,
+          withCompare,
+          withMultipleBreakdowns
         })
       );
     }
-  }, [modelData, workspace, allAdsAccounts, modelFieldsMap]);
+  }, [modelData, workspace, allAdsAccounts, modelFieldsMap, withCompare, withMultipleBreakdowns]);
 
   return [modelValue, setModelValue];
 };

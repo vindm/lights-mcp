@@ -2,30 +2,36 @@ import React from 'react';
 import { Skeleton, TooltipProps, classNames } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
-import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<
   Omit<ColoredCheckboxProps, 'onChange'> & {
-    selectedColumns: UseSelectedColumnsState[0];
+    isOverLimit: boolean;
+    selected: boolean;
     isLoading?: boolean;
     itemId: string;
-    limit: number;
     tipId?: string;
     tip?: Partial<MetricCardProps>;
     onChange: (id: AdBreakdownSpecsColumn['propertyName'], isSelected: boolean) => void;
   }
 > = React.memo((props) => {
-  const { selectedColumns, limit, itemId, isLoading, onChange, tip, ...rest } = props;
+  const {
+    itemId,
+    selected: initialSelected,
+    isOverLimit,
+    isLoading,
+    onChange,
+    tip,
+    ...rest
+  } = props;
 
   const [selected, setSelected] = useImmediateItemState<boolean>(
-    selectedColumns.includes(itemId),
+    initialSelected,
     (isSelected: boolean) => onChange(itemId, isSelected)
   );
 
-  const selectionLimit = limit === 1 ? Infinity : limit;
-  const isNotAllowed = !selected && selectedColumns.length >= selectionLimit;
+  const isNotAllowed = !selected && isOverLimit;
   const isDisabled = props.isDisabled || isNotAllowed;
 
   const measurementColor = selected ? rest.color : 'primary-500';

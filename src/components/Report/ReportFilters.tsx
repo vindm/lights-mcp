@@ -1,14 +1,8 @@
 'use client';
 
-import React, { useCallback, useMemo } from 'react';
-import { useAnalytics } from '#/packages/analytics';
-import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
-import { isAIDimension, isChannelDimension, isCustomDimension } from '#/packages/model-field';
+import React, { memo, useCallback } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { MenuKey, Skeleton } from '#/packages/ui';
+import { Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import {
   AdBreakdownFilter,
@@ -17,11 +11,9 @@ import {
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
+import { useReportFilters } from '#/src/components/Report/useReportFilters';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdAccountsCurrencySelect } from '../filters/AdAccountsCurrencySelect';
 
 export const ReportFilters: React.FC<{
@@ -29,7 +21,7 @@ export const ReportFilters: React.FC<{
   measurementOptions?: MetricsDropdownOption[];
   loading?: boolean;
   disabled?: boolean;
-}> = (props) => {
+}> = memo((props) => {
   const { model, disabled, loading = false } = props;
 
   const modelValue = model.modelData;
@@ -87,14 +79,12 @@ export const ReportFilters: React.FC<{
       <Skeleton active={loading || isModelFieldsLoading} width={'162px'}>
         <BreakdownSelect
           size={'sm'}
+          selectionMode={'multiple'}
           isStatic={Boolean(disabled)}
-          value={state.breakdown}
+          value={state.breakdowns}
           adsAccounts={model.adsAccounts}
           onChange={handleBreakdownChange}
-          buttonProps={{
-            'data-userflow-id': 'group-by',
-            'data-testid': 'select-breakdown-dropdown'
-          }}
+          buttonProps={breakdownButtonProps}
         />
       </Skeleton>
 
@@ -134,157 +124,14 @@ export const ReportFilters: React.FC<{
       )}
     </div>
   );
-};
-
-const useReportFilters = (props: { model: AdBreakdownModel }) => {
-  const { model } = props;
-  const config = model.modelData.config;
-  const analytics = useAnalytics();
-  const { subscription } = useSubscription();
-  const { paywallTrigger } = useContentItemsActionsContext();
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
-
-  const state = {
-    adsAccountIds: config.adsAccountIds || model.adsAccounts?.map((acc) => acc.id),
-    breakdown: config.breakdown,
-    filters: config.filters,
-    period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
-    timeRangeType: config.timeRangeType,
-    convertToCurrency: config.convertToCurrency || model.adsAccounts?.[0]?.currency
-  };
-
-  const dateRange = useMemo(
-    () => ({
-      period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
-      timeRangeType: config.timeRangeType
-    }),
-    [config.period, config.timeRangeType]
-  );
-
-  const compareDateRange = useMemo(
-    () => ({
-      period:
-        config.comparePeriod || config.compareTimeRangeType
-          ? createPeriod(
-              config.comparePeriod as AdBreakdownSpecsPeriod,
-              config.compareTimeRangeType
-            )
-          : null,
-      timeRangeType: config.compareTimeRangeType
-    }),
-    [config.comparePeriod, config.compareTimeRangeType]
-  );
-
-  const handleAdAccountChange = useCallback(
-    (adsAccountIds: Selection) => {
-      model.setAdsAccountId(Array.from(adsAccountIds) as string[]);
-    },
-    [model.setAdsAccountId]
-  );
-
-  const handleDateRangeChange = useCallback(
-    (
-      period: any,
-      timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM,
-      compare?: {
-        period?: AdBreakdownSpecsPeriod | null;
-        timeRangeType?: TIME_RANGE_TYPE | null;
-      }
-    ) => {
-      model.setDateRange(
-        period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
-        timeRangeType,
-        null,
-        compare
-      );
-    },
-    [model.setDateRange]
-  );
-
-  const handleBreakdownChange = useCallback(
-    (breakdown: MenuKey) => {
-      if (breakdown.toString().startsWith('ai') && !subscription?.flags?.aiDimension) {
-        paywallTrigger(PAYWALL_TYPE.AI_DIMENSION);
-        analytics.track('upgrade.paywall', {
-          currentSubscription: subscription?.type,
-          paywallType: PAYWALL_TYPE.AI_DIMENSION
-        });
-
-        return;
-      }
-
-      const modelField = modelFieldsMap?.get(breakdown as string);
-
-      if (modelField) {
-        analytics.track('dimension.use', {
-          source: 'breakdown',
-          type: isCustomDimension(modelField)
-            ? 'custom'
-            : isAIDimension(modelField)
-              ? 'ai'
-              : isChannelDimension(modelField)
-                ? 'channel'
-                : ''
-        });
-      }
-
-      model.setBreakdown(breakdown as Breakdown);
-    },
-    [analytics, model, modelFieldsMap, paywallTrigger, subscription]
-  );
-
-  const handleValuedFiltersChange = useCallback(
-    (index: number, filter?: AdBreakdownSpecsFilter) => {
-      const nextFilters = config.filters?.map((f, i) => (i === index ? filter : f)).filter(Boolean);
-
-      model.setFilters(nextFilters as AdBreakdownSpecsFilter[]);
-    },
-    [model.setFilters, config.filters]
-  );
-
-  const handleFiltersChange = useCallback(
-    (filter?: AdBreakdownSpecsFilter) => {
-      const filtersUsage = filter?.conditions
-        ?.map(({ propertyName }) => propertyName?.startsWith('custom'))
-        ?.some(Boolean);
-
-      if (filtersUsage) {
-        analytics.track('dimension.use', { source: 'filters', type: 'custom' });
-      }
-
-      model.setFilters(
-        [...(config.filters || []), filter].filter(Boolean) as AdBreakdownSpecsFilter[]
-      );
-    },
-    [model.setFilters, config.filters, analytics]
-  );
-
-  const handleConvertToCurrency = useCallback(
-    (convertToCurrency: string) => {
-      model.setConvertToCurrency(convertToCurrency);
-    },
-    [model.setConvertToCurrency]
-  );
-
-  return {
-    state,
-    dateRange,
-    compareDateRange,
-    handleAdAccountChange,
-    handleDateRangeChange,
-    handleBreakdownChange,
-    handleFiltersChange,
-    handleConvertToCurrency,
-    handleValuedFiltersChange
-  };
-};
+});
 
 const ValuedAdBreakdownFilter: React.FC<
   Omit<AdBreakdownFilterProps, 'onChange'> & {
     index: number;
     onChange: (index: number, filter?: AdBreakdownSpecsFilter) => void;
   }
-> = (props) => {
+> = memo((props) => {
   const { index, onChange, ...rest } = props;
 
   const handleChange = useCallback(
@@ -295,4 +142,9 @@ const ValuedAdBreakdownFilter: React.FC<
   );
 
   return <AdBreakdownFilter {...rest} onChange={handleChange} />;
+});
+
+const breakdownButtonProps = {
+  'data-userflow-id': 'group-by',
+  'data-testid': 'select-breakdown-dropdown'
 };

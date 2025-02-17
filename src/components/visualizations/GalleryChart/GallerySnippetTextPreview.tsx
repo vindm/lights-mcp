@@ -4,7 +4,7 @@ import { Skeleton, classNames, truncateText } from '#/packages/ui';
 import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 
 export const GallerySnippetTextPreview = (props) => {
-  const { size, adsAccounts, item, xKey, showPlaceholder, openData } = props;
+  const { size, adsAccounts, item, xKeys, showPlaceholder, openData } = props;
 
   return (
     <div
@@ -33,6 +33,12 @@ export const GallerySnippetTextPreview = (props) => {
       />
       {showPlaceholder ? (
         <div className={'flex flex-col flex-1 gap-1 w-full items-center justify-center'}>
+          <Skeleton
+            active={showPlaceholder}
+            width={'50%'}
+            height={'12px'}
+            className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
+          />
           {/* <Skeleton
             active={showPlaceholder}
             width={'50%'}
@@ -64,7 +70,7 @@ export const GallerySnippetTextPreview = (props) => {
                 normalizeBreakdownTitle({
                   data: item,
                   adsAccounts,
-                  propertyName: xKey
+                  keys: xKeys
                 }) || 'None',
                 144
               )}

@@ -1,3 +1,4 @@
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { EMPTY_DATA, VisualizationState } from '../types';
 
@@ -8,8 +9,10 @@ export const filterVisualizationDataBySelectedRows = (
   return (
     (state.selectedRows
       ? data?.result.filter((datum) =>
-          // Filter data by loadedBreakdown present in selectedRows
-          state.loadedBreakdown ? state.selectedRows?.includes(datum[state.loadedBreakdown]) : false
+          // Filter data by loadedBreakdowns present in selectedRows
+          state.loadedBreakdowns
+            ? state.selectedRows?.includes(buildDataAxisKey(datum, state.loadedBreakdowns))
+            : false
         )
       : // If there is no selectedRows
         data?.result) || EMPTY_DATA

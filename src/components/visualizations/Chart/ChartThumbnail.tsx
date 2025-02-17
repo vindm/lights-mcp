@@ -1,8 +1,9 @@
-import React, { DetailedHTMLProps } from 'react';
+import React, { DetailedHTMLProps, useContext } from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Icon, classNames } from '#/packages/ui';
 import { UiSize } from '#/packages/ui/src/types';
 import { Thumbnail, ThumbnailProps } from '#/src/components/Thumbnail';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 
 interface AdAccountThumbnail
   extends DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement> {
@@ -11,10 +12,23 @@ interface AdAccountThumbnail
 }
 
 export const ChartThumbnail: React.FC<
-  AdAccountThumbnail & ThumbnailProps & { breakdown: Breakdown }
-> = ({ breakdown, loading, size, galleryCardsOrientation, fill, Loader, lowSrc, ...rest }) => {
-  return [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
-    breakdown
+  AdAccountThumbnail & ThumbnailProps & { breakdown?: Breakdown; breakdowns: Breakdown[] }
+> = ({
+  loading,
+  size,
+  galleryCardsOrientation,
+  fill,
+  Loader,
+  lowSrc,
+  breakdowns: initialBreakdowns,
+  ...rest
+}) => {
+  const { breakdowns: contextBreakdowns } = useContext(ChartContext);
+
+  const breakdowns = initialBreakdowns || contextBreakdowns;
+
+  return breakdowns?.every((breakdown) =>
+    [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(breakdown)
   ) ? (
     <AdAccountThumbnail {...rest} size={size} />
   ) : (

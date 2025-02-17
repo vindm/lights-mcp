@@ -4,11 +4,12 @@ import { Skeleton, classNames } from '#/packages/ui';
 import waves2Svg from '#/src/assets/illustrations/waves2.svg';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 interface GallerySnippetMediaPreviewProps {
   item: any;
   size: 'xs' | 'sm' | 'md' | 'lg';
-  xKey: string;
+  xKeys: string[];
   width: number;
   showPlaceholder: boolean;
   openMedia?: (item: any) => void;
@@ -17,24 +18,24 @@ interface GallerySnippetMediaPreviewProps {
 export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProps> = ({
   item,
   size,
-  xKey,
+  xKeys,
   width,
   showPlaceholder,
   openMedia,
   galleryCardsOrientation
 }) => {
-  const isAccBreakdown = [
-    Breakdown.AD_ACCOUNT_ID,
-    Breakdown.AD_ACCOUNT_NAME,
-    Breakdown.PLATFORM
-  ].includes(xKey);
+  const isAccBreakdown = xKeys.some((xKey) =>
+    [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(xKey)
+  );
 
-  const isAssetBreakdown = [
-    Breakdown.VIDEO_ASSET,
-    Breakdown.DYNAMIC_VIDEO_ASSET,
-    Breakdown.IMAGE_ASSET,
-    Breakdown.DYNAMIC_IMAGE_ASSET
-  ].includes(xKey);
+  const isAssetBreakdown = xKeys.some((xKey) =>
+    [
+      Breakdown.VIDEO_ASSET,
+      Breakdown.DYNAMIC_VIDEO_ASSET,
+      Breakdown.IMAGE_ASSET,
+      Breakdown.DYNAMIC_IMAGE_ASSET
+    ].includes(xKey)
+  );
 
   return (
     <div
@@ -64,8 +65,8 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
         }}
       />
       <ChartThumbnail
-        alt={`${xKey} thumbnail`}
-        breakdown={xKey}
+        alt={`${buildDataAxisKey(item, xKeys)} thumbnail`}
+        breakdowns={xKeys}
         lowSrc={item.thumbnailUrl}
         src={isAccBreakdown || size === 'xs' ? item.thumbnailUrl : item.largeThumbnailUrl}
         size={'xl'}

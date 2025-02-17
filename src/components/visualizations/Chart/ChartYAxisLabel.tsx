@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
@@ -11,7 +11,7 @@ export const ChartYAxisLabel: React.FC<{
   parentWidth?: number;
   focusedXAxisKey?: string;
   columnColorScale?: ColorScale;
-}> = (props) => {
+}> = memo((props) => {
   const { type, fields, parentWidth = 0, focusedXAxisKey, columnColorScale } = props;
 
   if (!fields?.length) {
@@ -74,16 +74,9 @@ export const ChartYAxisLabel: React.FC<{
             `w-full truncate group-hover/header:w-fit group-hover/header:${type === 0 ? 'ml-2' : 'mr-2'} group-hover/header:opacity-100`
           )}
         >
-          <span className={'truncate w-full'}>
-            {[
-              ...shownItems.reduce<string[]>((acc, field) => [...acc, field.name], []),
-              hiddenItems.length ? `and ${hiddenItems.length} more` : ''
-            ]
-              .filter(Boolean)
-              .join(', ')}
-          </span>
+          <span className={'truncate w-full'}>{labelItems.join(', ')}</span>
         </div>
       ) : null}
     </div>
   );
-};
+});

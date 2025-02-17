@@ -225,7 +225,7 @@ export default function PageLayout(props: PageLayoutProps) {
           ) : null}
           <div
             data-test-id={'page-main'}
-            className='max-lg:!pl-0 min-h-full flex flex-col flex-1 overflow-y-auto transition-all relative'
+            className='max-lg:!pl-0 min-h-full flex flex-col flex-1 transition-all relative'
             style={{
               paddingLeft: `${sidebarWidth}px`,
               paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px',
@@ -268,7 +268,7 @@ export default function PageLayout(props: PageLayoutProps) {
               setSidebarOpen={setSidebarOpen}
             />
 
-            <PageMain>{children}</PageMain>
+            <PageMain className={isReportBlocked ? 'overflow-hidden' : ''}>{children}</PageMain>
           </div>
           {chatOpen ? (
             <aside

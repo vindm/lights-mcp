@@ -22,31 +22,37 @@ export function formatValueShort(
   }
 
   const numericValue = value as number;
+  const absNumericValue = Math.abs(numericValue);
 
   if (format === FieldRenderFormat.NUMBER) {
     return numeral(
-      numericValue > 999 ? '.3~s' : numericValue > 99 ? '.1~f' : numericValue >= 1 ? '.2~f' : '.3~f'
-    )(numericValue === 0 ? 0 : Math.max(0.01, numericValue));
+      absNumericValue > 999
+        ? '.3~s'
+        : absNumericValue > 99
+          ? '.1~f'
+          : absNumericValue >= 1
+            ? '.2~f'
+            : '.3~f'
+    )(absNumericValue === 0 ? 0 : Math.max(0.01, absNumericValue) * (numericValue < 0 ? -1 : 1));
   }
 
   if (format === FieldRenderFormat.FLOAT) {
-    const val = numeral(numericValue > 999 ? '.3~s' : numericValue >= 1 ? '.2~f' : '.3~f')(
-      numericValue === 0 ? 0 : Math.max(0.01, numericValue)
+    const val = numeral(absNumericValue > 999 ? '.3~s' : absNumericValue >= 1 ? '.2~f' : '.3~f')(
+      absNumericValue === 0 ? 0 : Math.max(0.01, absNumericValue) * (numericValue < 0 ? -1 : 1)
     );
 
-    return numericValue > 999 || val.includes('.') ? val : val + '.0';
+    return absNumericValue > 999 || val.includes('.') ? val : val + '.0';
   }
 
   if (format === FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
     return numeral(
-      `$${numericValue > 999 ? '.2~s' : numericValue > 99 ? '.0~f' : numericValue >= 1 ? '.1~f' : '.2~f'}`
-    )(numericValue === 0 ? 0 : Math.max(0.01, numericValue));
+      `$${absNumericValue > 999 ? '.2~s' : absNumericValue > 99 ? '.0~f' : absNumericValue >= 1 ? '.1~f' : '.2~f'}`
+    )(absNumericValue === 0 ? 0 : Math.max(0.01, absNumericValue) * (numericValue < 0 ? -1 : 1));
   }
 
   if (format === FieldRenderFormat.PERCENTAGE) {
-    return numeral(numericValue >= 0.01 ? '.0~%' : '.1~%')(
-      Math.max(Math.abs(numericValue === 0 ? 0 : numericValue), 0.0001) *
-        (numericValue < 0 ? -1 : 1)
+    return numeral(absNumericValue >= 0.01 ? '.0~%' : '.1~%')(
+      Math.max(absNumericValue, 0.0001) * (numericValue < 0 ? -1 : 1)
     );
   }
 

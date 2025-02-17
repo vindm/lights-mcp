@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
@@ -7,7 +7,6 @@ import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartS
 import { ColorScale } from '#/src/components/visualizations/utils';
 
 export type ChartTooltipProps = TooltipProps & {
-  breakdownField?: ModelField;
   breakDown?: string;
   adsCount?: number;
   thumbnailUrl?: string;
@@ -18,11 +17,10 @@ export type ChartTooltipProps = TooltipProps & {
   contentClassName?: string;
 };
 
-export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
+export const ChartTooltip: React.FC<ChartTooltipProps> = memo((props) => {
   const {
     isOpen,
     breakDown,
-    breakdownField,
     thumbnailUrl,
     includeThumbnail,
     adsCount,
@@ -30,6 +28,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
     colorScale,
     colorOpacity,
     data,
+    label = breakDown,
     contentClassName,
     ...rest
   } = props;
@@ -51,8 +50,8 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
             )}
             color={colorScale?.(breakDown)}
             colorOpacity={colorOpacity}
-            label={breakDown}
-            breakdownField={breakdownField}
+            label={label}
+            breakdown={breakDown}
             countAdId={adsCount}
             thumbnailUrl={thumbnailUrl}
             includeThumbnail={includeThumbnail}
@@ -62,9 +61,9 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
       ) : null}
     </Tooltip>
   );
-};
+});
 
-export const SummaryItemDiff = (props) => {
+export const SummaryItemDiff = memo((props) => {
   const { label, value, format, shouldBePositive } = props;
 
   return (
@@ -83,9 +82,9 @@ export const SummaryItemDiff = (props) => {
       />
     </div>
   );
-};
+});
 
-export const SummaryItem = (props) => {
+export const SummaryItem = memo((props) => {
   const { label, value, format } = props;
 
   return (
@@ -100,4 +99,4 @@ export const SummaryItem = (props) => {
       </span>
     </div>
   );
-};
+});

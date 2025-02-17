@@ -1,5 +1,5 @@
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { memo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Alert, AlertProps } from '#/packages/ui';
 import { ReauthenticateButton } from '#/src/components/DataSources/DataSourceExpired';
@@ -9,7 +9,7 @@ export const ReportAccountSessionExpiredAlert: React.FC<
   Omit<AlertProps, 'children'> & {
     adAccount: AdsAccount;
   }
-> = (props) => {
+> = memo((props) => {
   const { adAccount, ...rest } = props;
 
   return (
@@ -30,7 +30,8 @@ export const ReportAccountSessionExpiredAlert: React.FC<
       </div>
     </Alert>
   );
-};
+});
+
 export const ReportAccountInfo: React.FC<{
   adsAccountIds?: AdsAccount['id'][];
 }> = (props) => {

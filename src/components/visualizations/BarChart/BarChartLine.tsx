@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import React from 'react';
+import React, { memo } from 'react';
 import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 
-export const BarChartLine = React.memo(
+export const BarChartLine = memo(
   (props: { top?: number; width: number; focusedBar: Bar; focusedBarStack: BarStack }) => {
     const { top = 0, width, focusedBar, focusedBarStack } = props;
 

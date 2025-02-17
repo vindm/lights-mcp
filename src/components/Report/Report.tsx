@@ -9,6 +9,7 @@ import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ReportFilters } from './ReportFilters';
@@ -76,7 +77,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   }, [model, modelFields, setModel]);
 
   const { modelData } = model;
-  const { breakdown, adsAccountIds } = modelData.config || {};
+  const { breakdowns, adsAccountIds } = modelData.config || {};
 
   const [breakdownModalData, setBreakdownModalData] = useState<any | null>(null);
 
@@ -141,7 +142,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       ) : null}
       {width && !blocked ? (
         <AdCreativesModal
-          key={mediaModalData?.[breakdown]}
+          key={buildDataAxisKey(mediaModalData, breakdowns)}
           model={model}
           show={Boolean(isMediaModalShown && adsAccountIds?.length)}
           disabled={disabled || blocked}

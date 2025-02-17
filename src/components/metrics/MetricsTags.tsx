@@ -119,6 +119,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
         dragAndDropHooks={dragAndDropHooks}
         className={'max-w-full contents'}
         layout='grid'
+        dependencies={[colorScale, styles, onRemove]}
         {...rest}
       >
         {(item) => (

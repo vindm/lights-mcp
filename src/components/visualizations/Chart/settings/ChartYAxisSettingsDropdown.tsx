@@ -1,15 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Dropdown, DropdownProps, classNames, firstLetterUp } from '#/packages/ui';
 import { AxisSettingsSection } from '#/src/components/visualizations/Chart/settings/AxisSettings';
-import {
-  ColorScale,
-  tickLabelClassName,
-  tickLineClassName
-} from '#/src/components/visualizations/utils';
+import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
-export const ChartYAxisSettingsDropdown = React.memo(
+export const ChartYAxisSettingsDropdown = memo(
   (
     props: {
       type: AxisAssignmentGroup;
@@ -17,16 +13,19 @@ export const ChartYAxisSettingsDropdown = React.memo(
       rowColorScale?: ColorScale;
       settingsModel: AdBreakdownChartSettingsModel;
       setDisableToolTip: (isDisabled: boolean) => void;
+      children?: React.ReactNode;
     } & Omit<DropdownProps, 'type' | 'children'>
   ) => {
     const { type, settingsModel, setDisableToolTip, columnColorScale, rowColorScale, ...rest } =
       props;
-    const disabledToolTip = useRef(false);
+
+    const disabledToolTipRef = useRef(false);
+    const [disabledToolTipInternal, setDisabledToolTipInternal] = useState(false);
 
     useEffect(
       () => () => {
-        if (disabledToolTip.current) {
-          disabledToolTip.current = false;
+        if (disabledToolTipRef.current) {
+          setDisabledToolTipInternal(false);
           setDisableToolTip(false);
         }
       },
@@ -57,7 +56,7 @@ export const ChartYAxisSettingsDropdown = React.memo(
         {...rest}
         onOpenChange={(isOpen) => {
           setDisableToolTip(isOpen);
-          disabledToolTip.current = isOpen;
+          setDisabledToolTipInternal(isOpen);
           rest.onOpenChange?.(isOpen);
         }}
         buttonProps={{ noBorder: true }}
@@ -65,12 +64,12 @@ export const ChartYAxisSettingsDropdown = React.memo(
           <span
             className={classNames(
               'text-[10px] font-medium whitespace-nowrap truncate',
-              disabledToolTip.current ? '' : 'text-gray-500'
+              disabledToolTipInternal ? '' : 'text-gray-500'
             )}
           >
-            {typeof rest.label === 'string'
-              ? rest.label?.split(' ').map(firstLetterUp).join(' ')
-              : rest.label}
+            {typeof rest.children === 'string'
+              ? rest.children?.split(' ').map(firstLetterUp).join(' ')
+              : rest.children}
           </span>
         }
       >

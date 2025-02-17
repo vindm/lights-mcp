@@ -7,10 +7,10 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {
   count: number;
-  breakdown: Breakdown;
+  breakdowns: Breakdown[];
   model: AdBreakdownModel;
 }) => {
-  const { count, breakdown, model } = props;
+  const { count, breakdowns, model } = props;
 
   const placeholderKeys = useMemo(
     () =>
@@ -21,13 +21,13 @@ export const usePlaceholder = (props: {
             ChartType.GALLERY
           ).map((it) => it.propertyName)
         : ['key-1', 'key-2'],
-    [model.modelData, breakdown]
+    [model.modelData, breakdowns]
   );
 
   const placeholderData = useMemo(
     () =>
-      getPlaceholderData(count, breakdown, placeholderKeys, model.modelData.config.selectedRows),
-    [count, breakdown, placeholderKeys, model.modelData.config.selectedRows]
+      getPlaceholderData(count, breakdowns, placeholderKeys, model.modelData.config.selectedRows),
+    [count, breakdowns, placeholderKeys, model.modelData.config.selectedRows]
   );
 
   return {
@@ -38,7 +38,7 @@ export const usePlaceholder = (props: {
 
 const getPlaceholderData = (
   count: number,
-  breakdown: Breakdown,
+  breakdowns: Breakdown[],
   keys: string[],
   visualizedItems?: string[]
 ) => {
@@ -46,7 +46,13 @@ const getPlaceholderData = (
     count = 10;
   }
   return new Array(count).fill('').map((_, i) => ({
-    [breakdown]: visualizedItems?.[i] || `placeholder-${i}`,
+    ...breakdowns.reduce(
+      (acc, breakdown) => ({
+        ...acc,
+        [breakdown]: visualizedItems?.[i] || `placeholder-${breakdown}-${i}`
+      }),
+      {}
+    ),
     ...keys.reduce(
       (acc, key, j) => ({
         ...acc,

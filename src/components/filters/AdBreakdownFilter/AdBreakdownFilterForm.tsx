@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { FieldErrors } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button } from '#/packages/ui';
@@ -15,7 +15,7 @@ export const AdBreakdownFilterForm: React.FC<{
   setIsOpen: (isOpen: boolean) => void;
   setIsSubOpen: (isOpen: boolean) => void;
   onChange: (value: AdBreakdownSpecsFilter) => void;
-}> = (props) => {
+}> = memo((props) => {
   const { value, adsAccountsIds, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
 
   const {
@@ -86,7 +86,7 @@ export const AdBreakdownFilterForm: React.FC<{
       </div>
     </form>
   );
-};
+});
 
 // This can be extended for other errors.
 const ErrorMessages: React.FC<{ errors: FieldErrors<AdBreakdownSpecsFilter> }> = ({ errors }) => {

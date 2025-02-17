@@ -6,7 +6,7 @@ export const mockVisualizationData = {
   isEmpty: false,
   isEmptyFiltered: false,
   showPlaceholder: false,
-  loadedBreakdown: 'adName',
+  loadedBreakdowns: ['adName'],
   includeThumbnail: true,
   xAxisColumns: ['dateStart'],
   yAxisColumns: ['spend'],

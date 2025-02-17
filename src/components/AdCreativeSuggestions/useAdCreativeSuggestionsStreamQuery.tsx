@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { NOT_MEASURABLE_MODEL_FIELDS } from '#/packages/model-field/constants/modelFields';
+import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
@@ -17,7 +17,7 @@ const normalizeAdData = (
   cta: ad.cta || 'Learn more',
   imageUrl: ad.imageUrl,
   metrics: Object.keys(ad)
-    .filter((key) => !NOT_MEASURABLE_MODEL_FIELDS.includes(key))
+    .filter((key) => isMeasurableField(key))
     .reduce((acc, key) => {
       const field = modelFields?.find((field) => field.propertyName === key);
       const value = ad[key as keyof typeof ad];

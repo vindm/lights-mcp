@@ -1,14 +1,15 @@
 import { ParentSize } from '@visx/responsive';
-import React, { useCallback, useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownReport: React.FC<{
   model: AdBreakdownModel;
   disabled?: boolean;
   countAdId?: number;
-}> = (props) => {
+}> = memo((props) => {
   const { model, disabled, countAdId } = props;
   const modelData = model.modelData;
 
@@ -19,15 +20,17 @@ export const AdBreakdownReport: React.FC<{
     setIsMediaModalShown(true);
   }, []);
 
+  const closeModal = useCallback(() => setIsMediaModalShown(false), []);
+
   return (
     <div className={'flex-1'}>
       <AdCreativesModal
-        key={mediaModalData?.[modelData.config.breakdown]}
+        key={buildDataAxisKey(mediaModalData, modelData.config.breakdowns)}
         model={model}
         show={Boolean(isMediaModalShown && modelData.config.adsAccountIds?.length)}
         disabled={disabled}
         adBreakdownData={mediaModalData}
-        onClose={() => setIsMediaModalShown(false)}
+        onClose={closeModal}
       />
 
       <ParentSize className={'flex flex-col w-full'}>
@@ -46,4 +49,4 @@ export const AdBreakdownReport: React.FC<{
       </ParentSize>
     </div>
   );
-};
+});

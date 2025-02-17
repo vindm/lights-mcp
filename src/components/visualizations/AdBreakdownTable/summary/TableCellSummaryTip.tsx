@@ -1,12 +1,11 @@
 import { format as numeral } from 'd3-format';
-import React from 'react';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import React, { memo } from 'react';
 
 export const TableCellSummaryTip: React.FC<{
   value: number;
   avg?: number;
   shouldBeMore?: boolean;
-}> = (props) => {
+}> = memo((props) => {
   const { value, avg = 0, shouldBeMore } = props;
 
   const diff = Math.abs((value - avg) / avg);
@@ -21,4 +20,4 @@ export const TableCellSummaryTip: React.FC<{
       </span>
     </span>
   );
-};
+});

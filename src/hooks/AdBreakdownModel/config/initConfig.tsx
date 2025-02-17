@@ -11,18 +11,28 @@ export const initConfig = (
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext | undefined
 ) => {
-  const { modelFieldsMap } = context || {};
+  const { modelFieldsMap, withMultipleBreakdowns } = context || {};
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
-  if (modelFieldsMap && !modelFieldsMap.has(config.breakdown)) {
+  if (!config.breakdowns) {
+    config.breakdowns = [config.breakdown].filter(Boolean);
+  }
+
+  config.breakdowns = withMultipleBreakdowns ? config.breakdowns : config.breakdowns.slice(0, 1);
+
+  if (
+    modelFieldsMap &&
+    (!config.breakdowns.length ||
+      config.breakdowns.some((breakdown) => !modelFieldsMap.has(breakdown)))
+  ) {
     const firstVisibleDimension = (Array.from(modelFieldsMap) as [Breakdown, ModelField][]).find(
-      ([propertyName, field]) => field.fieldType === ModelFieldType.DIMENSION && field.visible
+      (dimension) => dimension[1].fieldType === ModelFieldType.DIMENSION && dimension[1].visible
     );
 
     if (firstVisibleDimension) {
-      config.breakdown = firstVisibleDimension[0];
+      config.breakdowns = [firstVisibleDimension[0]];
     } else {
-      config.breakdown = Breakdown.AD_NAME;
+      config.breakdowns = [Breakdown.AD_NAME];
     }
   }
 
