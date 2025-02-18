@@ -8,13 +8,16 @@ export const useExcludeData = (props) => {
   const { filters, setFilters } = props;
 
   const excludeData = useCallback(
-    (key, value) => {
-      const filter = filters.find(
-        (f) =>
-          f.operator === LOGICAL_OPERATOR.AND &&
-          f.conditions[0].propertyName === key &&
-          f.conditions[0].operator === STRING_COMPARISON.NOT_IN
-      );
+    (keys, datum) => {
+      const filter =
+        keys.length === 1 &&
+        filters.find(
+          (f) =>
+            f.operator === LOGICAL_OPERATOR.AND &&
+            f.conditions.every((c) => {
+              return keys.includes(c.propertyName) && c.operator === STRING_COMPARISON.NOT_IN;
+            })
+        );
 
       setFilters([
         ...filters.filter((f) => f !== filter),
@@ -22,18 +25,16 @@ export const useExcludeData = (props) => {
           ? {
               ...filter,
               conditions: [
-                { ...filter.conditions[0], value: [...filter.conditions[0].value, value] }
+                { ...filter.conditions[0], value: [...filter.conditions[0].value, datum[keys[0]]] }
               ]
             }
           : {
               operator: LOGICAL_OPERATOR.AND,
-              conditions: [
-                {
-                  propertyName: key,
-                  operator: STRING_COMPARISON.NOT_IN,
-                  value: [value]
-                }
-              ]
+              conditions: keys.map((key) => ({
+                propertyName: key,
+                operator: STRING_COMPARISON.NOT_IN,
+                value: [datum[key]]
+              }))
             }
       ]);
     },

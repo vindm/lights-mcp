@@ -104,10 +104,17 @@ export const Select: React.FC<
     () => initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.value),
     [initialDisabledKeys, options]
   );
-  const selectedProperties = useMemo(
-    () => items?.filter((it) => it.id && selectedKeys.includes(it.id)),
-    [items, selectedKeys]
-  );
+
+  const selectedProperties = useMemo(() => {
+    return selectedKeys.map((key) => {
+      return (
+        items?.find((it) => it.id && it.id === key) || {
+          label: key === null ? 'None' : key,
+          value: key
+        }
+      );
+    });
+  }, [items, selectedKeys]);
 
   useLayoutEffect(() => {
     if (loadMore && endRef.current && popoverRef.current && endOfList && open) {

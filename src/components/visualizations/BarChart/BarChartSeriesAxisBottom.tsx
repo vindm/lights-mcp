@@ -207,11 +207,12 @@ const SeriesTick = memo(
       item,
       openMedia,
       openData,
-      onExclude: useCallback((item) => {
-        // @fixme
-        // onExclude(xKey, item?.[xKey])
-      }, [])
-      // onExclude: onExclude(xKey, item?.[xKey])
+      onExclude: useCallback(
+        (item) => {
+          onExclude(xKeys, item);
+        },
+        [onExclude, xKeys]
+      )
     });
 
     const dropdownButtonProps = useMemo(

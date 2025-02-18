@@ -87,7 +87,7 @@ export const FirstTD: React.FC<
   const handleContentClick = useCallback(() => openData?.(data), [data, openData]);
 
   const handleExclude = useCallback(
-    () => breakdowns.forEach((breakdown) => excludeData(breakdown, data[breakdown])),
+    () => excludeData(breakdowns, data),
     [breakdowns, data, excludeData]
   );
 
