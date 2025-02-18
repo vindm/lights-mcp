@@ -104,15 +104,19 @@ export const ChatMessage: React.FC<MessageProps> = ({
             </>
           ) : (
             <>
-              <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
-                {!hasActions
-                  ? message.content
-                  : isShowingActions
-                    ? 'Suggested changes:'
-                    : hasAppliedActions
-                      ? message.content
-                      : 'Changes not applied'}
-              </ReactMarkdown>
+              {message.role === IChatMessageRole.USER ? (
+                <div className='whitespace-pre-wrap'>{message.content}</div>
+              ) : (
+                <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
+                  {!hasActions
+                    ? message.content
+                    : isShowingActions
+                      ? 'Suggested changes:'
+                      : hasAppliedActions
+                        ? message.content
+                        : 'Changes not applied'}
+                </ReactMarkdown>
+              )}
 
               {isShowingActions ? (
                 <div className='mt-4 -ml-2'>
