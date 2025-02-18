@@ -1,7 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
-import { getUpdateContentItemSpecsMutationQueryKey } from '#/packages/content-item/queries/useContentItemMutation';
-import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -17,14 +14,13 @@ export const useTablePagination = (props: {
   isPublic?: boolean;
   enabled?: boolean;
 }) => {
-  const { model, enabled } = props;
+  const { model, enabled, isPublic } = props;
   const modelPagination = model.modelData.pagination;
 
   const tableQueryKey = useAdBreakdownQueryKey({
     id: model.id,
     specs: model.modelData,
-    isPublic: false,
-    enabled: true,
+    isPublic,
     selectedChart: ChartType.TABLE
   });
 

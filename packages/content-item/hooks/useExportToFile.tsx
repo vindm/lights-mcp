@@ -121,7 +121,6 @@ export const useExportToFile = ({
   const queryKey = useAdBreakdownQueryKey({
     id,
     specs: { ...model.modelData, pagination: { ...model.modelData.pagination, pageSize: 10000 } },
-    enabled: true,
     selectedChart: ChartType.TABLE
   });
 

@@ -26,7 +26,6 @@ import { ChartType } from '#/src/types/ChartType';
 export const useAdBreakdownQueryKey = (props: {
   id: string;
   specs?: AdBreakdownSpecs;
-  enabled?: boolean;
   isPublic?: boolean;
   selectedChart?: ChartType;
 }) => {
@@ -94,7 +93,6 @@ export function useAdBreakdownResultQuery(
   const queryKey = useAdBreakdownQueryKey({
     id,
     specs: model.modelData,
-    enabled,
     selectedChart: finalSelectedChart,
     isPublic: opts?.public
   });

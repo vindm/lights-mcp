@@ -11,11 +11,12 @@ export const useTableSummary = (props: {
   enabled?: boolean;
   isPublic?: boolean;
 }): TableSummary | null => {
-  const { model, enabled, dataFields, queryResult } = props;
+  const { model, enabled, dataFields, queryResult, isPublic } = props;
   const breakdowns = model.modelData.config.breakdowns;
 
   const { data: summary } = useSummaryQuery({
     model,
+    isPublic,
     enabled: Boolean(enabled !== false && queryResult?.length > 0)
   });
 
