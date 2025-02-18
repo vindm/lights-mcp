@@ -6,6 +6,7 @@ import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useFlagWithAnalytics } from '#/packages/analytics';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import {
   AvatarStack,
@@ -30,6 +31,8 @@ import { CreateDimensionForm } from '../CustomDimension/CreateDimensionForm';
 import { EditDimensionForm } from '../CustomDimension/EditDimensionForm';
 import { useCustomBreakdownQuery } from '../CustomDimension/useCustomDimensionsQuery';
 
+const DEFAULT_EXCLUDE = ['currency'];
+
 export const BreakdownSelect = (
   props: Omit<DropdownProps, 'options'> & {
     value?: string;
@@ -44,7 +47,7 @@ export const BreakdownSelect = (
   const {
     adsAccounts,
     withAdId,
-    exclude,
+    exclude = DEFAULT_EXCLUDE,
     onChange,
     maxSelectedPropertiesToShow = 3,
     ...rest
