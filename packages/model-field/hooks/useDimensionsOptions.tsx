@@ -36,7 +36,7 @@ export const useDimensionsOptions = (props: {
 
   const dimensionsByGroups = useGroupedDimensionModelFields(adsAccountIds, {
     includeDynamic: true,
-    exclude: [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME],
+    exclude: [Breakdown.AD_ACCOUNT_NAME],
     include: [
       modelFieldsMap?.has(Breakdown.AD_ACCOUNT_ID) && adsAccounts?.length && adsAccounts?.length > 1
         ? Breakdown.AD_ACCOUNT_ID
