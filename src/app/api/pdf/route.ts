@@ -11,12 +11,14 @@ const IS_DEV = process.env.NODE_ENV === 'development';
 async function getBrowser() {
   const playwright = await import('playwright');
 
+  console.log('Checking Chromium path...');
+  const path = await chromium.executablePath(
+    `https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar`
+  );
+  console.log(`Chromium path: ${path}`);
+
   return await playwright.chromium.launch({
-    executablePath: IS_DEV
-      ? undefined
-      : await chromium.executablePath(
-          `https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar`
-        ),
+    executablePath: IS_DEV ? undefined : path,
     args: [
       ...chromium.args,
       '--hide-scrollbars',
@@ -42,19 +44,28 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const publicKey = searchParams.get('publicKey');
 
-  await page.goto(`https://${process.env.NEXT_PUBLIC_DOMAIN}/${publicKey}?export=1`, {
-    waitUntil: 'networkidle',
-    timeout: 100000
-  });
+  await page.goto(
+    IS_DEV
+      ? `http://localhost:3001/${publicKey}?export=1`
+      : `https://${process.env.NEXT_PUBLIC_DOMAIN}/${publicKey}?export=1`,
+    {
+      waitUntil: 'networkidle',
+      timeout: 200000
+    }
+  );
 
   await page.waitForLoadState('networkidle');
 
-  await page.waitForFunction(
+  const foundAdBreakdownTable = await page.waitForFunction(
     () => {
       return document.querySelector('[data-testid="ad-breakdown-table"]')?.innerText.length > 0;
     },
-    { timeout: 60000 }
+    { timeout: 15000 }
   );
+
+  if (!foundAdBreakdownTable) {
+    console.warn("Element [data-testid='ad-breakdown-table'] not found, skipping PDF export.");
+  }
 
   await page.evaluate(async () => {
     await new Promise((resolve) => {
