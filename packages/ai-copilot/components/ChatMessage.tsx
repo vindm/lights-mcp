@@ -93,9 +93,11 @@ export const ChatMessage: React.FC<MessageProps> = ({
         >
           {loading ? (
             <>
-              <div className='flex flex-row items-center gap-2'>
-                <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
-              </div>
+              {!chatState?.streamedMessage && (
+                <div className='flex flex-row items-center gap-2'>
+                  <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
+                </div>
+              )}
               {message.role === IChatMessageRole.ASSISTANT && chatState?.streamedMessage && (
                 <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
                   {chatState.streamedMessage}
