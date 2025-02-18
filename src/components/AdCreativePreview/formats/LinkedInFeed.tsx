@@ -47,14 +47,14 @@ export const LinkedInFeed: React.FC<{
             : {
                 backgroundSize: '100%',
                 backgroundRepeat: 'no-repeat',
-                backgroundImage: `url(${ad?.largeThumbnailUrl || ad?.thumbnailUrl})`
+                backgroundImage: `url(${ad?.largeThumbnailUrl ?? ad?.thumbnailUrl})`
               }
         }
       >
         <AnimatePresence>
           {asset && width ? (
             <motion.div
-              className={'flex-1 w-full rounded-lg'}
+              className={'flex-1 w-full rounded-lg h-full'}
               initial={{ opacity: 0 }}
               animate={{ opacity: isLoading ? 0.5 : 1 }}
               exit={{ opacity: 0 }}
