@@ -14,19 +14,21 @@ export interface FieldSummary {
 }
 
 export type Summary = Record<string, FieldSummary>;
-export const useSummaryQuery = (props: { model: AdBreakdownModel; enabled?: boolean }) => {
-  const { model, enabled = true } = props;
+export const useSummaryQuery = (props: {
+  model: AdBreakdownModel;
+  enabled?: boolean;
+  isPublic?: boolean;
+}) => {
+  const { model, enabled = true, isPublic } = props;
 
   const tableQueryKey = useAdBreakdownQueryKey({
     id: model.id,
     specs: model.modelData,
-    isPublic: false,
-    enabled: true,
+    isPublic,
     selectedChart: ChartType.TABLE
   });
 
   const requestData = tableQueryKey[2];
-  const isPublic = tableQueryKey[3];
 
   const q = useQueryClient();
   const report = q.getQueryData(

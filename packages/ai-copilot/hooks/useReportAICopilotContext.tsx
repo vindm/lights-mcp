@@ -65,7 +65,6 @@ export const useReportAICopilotContext = (props: {
     id,
     specs,
     isPublic: false,
-    enabled: true,
     selectedChart: ChartType.TABLE
   });
 
