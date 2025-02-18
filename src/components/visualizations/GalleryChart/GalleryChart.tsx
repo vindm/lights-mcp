@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import type { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
 
@@ -194,7 +194,17 @@ export const GalleryChart = (
                 includeThumbnail={includeThumbnail}
                 showPlaceholder={showPlaceholder}
                 colorScale={columnColorScale}
-                openMedia={openMedia}
+                openMedia={
+                  xKeys?.every((key) =>
+                    [
+                      Breakdown.AD_ACCOUNT_ID,
+                      Breakdown.AD_ACCOUNT_NAME,
+                      Breakdown.PLATFORM
+                    ].includes(key)
+                  )
+                    ? openData
+                    : openMedia
+                }
                 openData={openData}
                 galleryCardsOrientation={galleryCardsOrientation}
                 onExclude={onExclude}
