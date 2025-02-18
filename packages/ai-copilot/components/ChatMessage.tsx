@@ -105,7 +105,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
           ) : (
             <>
               {message.role === IChatMessageRole.USER ? (
-                <div className='whitespace-pre-wrap'>{message.content}</div>
+                <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
               ) : (
                 <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
                   {!hasActions
