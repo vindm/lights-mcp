@@ -60,8 +60,9 @@ export const Image: React.FC<ImageProps> = (props) => {
                   'max-w-none w-full object-cover transition-opacity duration-750',
                   lowLoading ? 'opacity-0' : 'opacity-1'
                 )}
-                onLoad={() => {
+                onLoad={(e) => {
                   setLowLoading(false);
+                  onLoad?.(e);
                 }}
                 onError={() => {
                   setLowFailed(true);

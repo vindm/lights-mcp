@@ -12,12 +12,15 @@ import { TikTokFeed } from './formats/TikTokFeed';
 
 interface AdCreativeProps {
   ad?: AdCreative;
-  asset?: AdCreativeAsset;
-  adsAccount: AdsAccount;
+  assets?: AdCreativeAsset[];
   isError?: boolean;
   isLoading: boolean;
   isMediaLoading: boolean;
   setIsMediaLoading: (isLoading: boolean) => void;
+  platform: Platform;
+  format: AdCreativeFormat;
+  setFormat: (format: AdCreativeFormat) => void;
+  adsAccountName: AdsAccount['adsAccountName'];
 }
 
 export enum AdCreativeFormat {
@@ -45,15 +48,22 @@ export const AdCreativePreview: React.FC<AdCreativeProps> = (props) => {
     platform,
     format,
     setFormat,
-    adsAccountName,
-    hideFormatSelector = false
+    adsAccountName
   } = props;
 
   useEffect(() => {
-    setFormat(AdCreativePreviewComponents[platform] ? platform : AdCreativeFormat.CREATIVE);
+    setFormat(
+      AdCreativePreviewComponents[platform as keyof typeof AdCreativePreviewComponents]
+        ? platform
+        : AdCreativeFormat.CREATIVE
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform]);
 
-  const AdCreativePreviewComponent = AdCreativePreviewComponents[format] || Creative;
+  const AdCreativePreviewComponent =
+    assets?.[0]?.permalinkUrl && !assets?.[0]?.source
+      ? Creative
+      : AdCreativePreviewComponents[format] || Creative;
 
   const handleAssetLoad = useCallback(() => {
     setIsMediaLoading(false);

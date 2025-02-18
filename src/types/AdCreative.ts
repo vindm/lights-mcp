@@ -44,6 +44,7 @@ export enum AdCreativeAssetType {
 export type AdCreativeAsset = { id: string; title: string } & (
   | AdCreativeImageAsset
   | AdCreativeVideoAsset
+  | AdCreativeUnknownAsset
 );
 
 export type AdCreativeImageAsset = {
@@ -51,10 +52,20 @@ export type AdCreativeImageAsset = {
   source: string;
   imageHeight?: string;
   imageWidth?: string;
+  permalinkUrl?: string;
 };
 
 export type AdCreativeVideoAsset = {
   type: AdCreativeAssetType.VIDEO;
   source?: string;
   embedHtml?: string;
+};
+
+export type AdCreativeUnknownAsset = {
+  type: AdCreativeAssetType.UNKNOWN;
+  source?: string;
+  permalinkUrl?: string;
+
+  imageHeight?: string;
+  imageWidth?: string;
 };
