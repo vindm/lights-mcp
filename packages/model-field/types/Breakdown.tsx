@@ -4,6 +4,7 @@ export enum Breakdown {
   AD_ACCOUNT_NAME = 'accountName',
   CREATIVE = 'creative',
   CREATIVE_ID = 'creativeId',
+  CREATIVE_NAME = 'creativeName',
   CALL_TO_ACTION_TYPE = 'callToActionType',
   THUMBNAIL_URL = 'thumbnailUrl',
 

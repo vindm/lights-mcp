@@ -77,7 +77,7 @@ export const useModel = (props: {
       });
 
       if (
-        !value.config.breakdowns ||
+        !value.config.breakdowns.length ||
         value.config.breakdowns.some(
           (breakdown) =>
             !dimensionFields.some(
@@ -92,6 +92,9 @@ export const useModel = (props: {
         )
       ) {
         const breakdown =
+          dimensionFields.find((it) =>
+            [Breakdown.AD_NAME, Breakdown.CREATIVE_NAME].includes(it.propertyName)
+          )?.propertyName ||
           dimensionFields.filter((field) => field.visible)[0]?.propertyName ||
           dimensionFields[0]?.propertyName;
 
