@@ -23,10 +23,18 @@ export const initConfig = (
   if (
     modelFieldsMap &&
     (!config.breakdowns.length ||
-      config.breakdowns.some((breakdown) => !modelFieldsMap.has(breakdown)))
+      config.breakdowns.some((breakdown) => !modelFieldsMap.has(breakdown)) ||
+      (config.breakdowns.length === 1 &&
+        [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+          config.breakdowns[0]
+        ) &&
+        config?.adsAccountIds?.length < 2))
   ) {
     const firstVisibleDimension = (Array.from(modelFieldsMap) as [Breakdown, ModelField][]).find(
-      (dimension) => dimension[1].fieldType === ModelFieldType.DIMENSION && dimension[1].visible
+      (dimension) =>
+        ([Breakdown.AD_NAME, Breakdown.CREATIVE_NAME].includes(dimension[0]) ||
+          dimension[1].fieldType === ModelFieldType.DIMENSION) &&
+        dimension[1].visible
     );
 
     if (firstVisibleDimension) {
