@@ -30,11 +30,15 @@ export const normalizeBreakdownTitle = (props: {
         }
 
         if ([Breakdown.ASSET_TYPE].includes(propertyName)) {
-          return {
-            VIDEO: 'Video',
-            IMAGE: 'Image',
-            CAROUSEL: 'Carousel'
-          }[data?.[propertyName]];
+          return (
+            {
+              VIDEO: 'Video',
+              IMAGE: 'Image',
+              CAROUSEL: 'Carousel',
+              ARTICLE: 'Article',
+              REFERENCE: 'Reference'
+            }[data?.[propertyName]] || data?.[propertyName]
+          );
         }
 
         return formatBreakdownLabel(propertyName, data?.[propertyName]) || 'None';
