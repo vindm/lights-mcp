@@ -51,7 +51,9 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
       <FormField
         label={'Name'}
         id={'name'}
-        errors={[errors.name && 'Please type in a workspace name']}
+        errors={[
+          errors.name && (errors.name?.message?.toString() || 'Please type in a workspace name')
+        ]}
       >
         <TextInput
           id='name'
@@ -60,7 +62,24 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
           invalid={Boolean(errors.name)}
           aria-invalid='true'
           aria-describedby='email-error'
-          {...register('name', { required: true })}
+          {...register('name', {
+            required: true,
+            validate: {
+              noSpam: (value) => {
+                const spamPatterns = [
+                  /^(?:https?:\/\/|www\.)/i,
+                  /(\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g
+                ];
+                const isSpam = spamPatterns.some((pattern) => pattern.test(value));
+
+                if (isSpam) {
+                  return 'Invalid workspace name';
+                }
+
+                return true;
+              }
+            }
+          })}
         />
         {errors.name && (
           <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
