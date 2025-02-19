@@ -1,9 +1,11 @@
 'use client';
+import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import AuthenticationFlow from '#/packages/authentication/components/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
+import { Alert } from '#/packages/ui';
 import { useInviteMemberQuery } from '#/packages/workspace-member/queries/useInviteMemberQuery';
 import { getInviteUrl } from '#/src/app/invite/[uuid]/getInviteUrl';
 
@@ -12,7 +14,7 @@ interface PageProps {
 }
 export default function Page(props: PageProps) {
   const uuid = props.params.uuid;
-  const { data, isLoading } = useInviteMemberQuery(uuid);
+  const { data, isLoading, isError } = useInviteMemberQuery(uuid);
 
   const nextUrl = getInviteUrl(uuid);
 
@@ -22,11 +24,21 @@ export default function Page(props: PageProps) {
     return <AuthLoading />;
   }
 
+  if (isError) {
+    return (
+      <AuthenticationLayout>
+        <Alert symbol={ExclamationCircleIcon}>
+          Something went wrong. Please try to refresh the page.
+        </Alert>
+      </AuthenticationLayout>
+    );
+  }
+
   return (
     <AuthenticationLayout header={header}>
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
-        initialValues={{ email: data!.email }}
+        initialValues={{ email: data?.email }}
         source={'invite'}
         nextUrl={nextUrl}
       />
