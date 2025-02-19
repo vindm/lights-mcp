@@ -61,11 +61,22 @@ export default function Page(props: PageProps) {
     successFunction();
   }, [isSuccess]);
 
-  if (fetchingError?.response?.status == 404) {
+  if ([400, 404].includes(fetchingError?.response?.status)) {
     // GET INVITE ERROR
     return (
       <AuthenticationLayout>
         <Alert symbol={ExclamationCircleIcon}>Invite not found</Alert>
+      </AuthenticationLayout>
+    );
+  }
+
+  if ([500].includes(fetchingError?.response?.status)) {
+    // GET INVITE ERROR
+    return (
+      <AuthenticationLayout>
+        <Alert symbol={ExclamationCircleIcon}>
+          Something went wrong. Please try to refresh the page.
+        </Alert>
       </AuthenticationLayout>
     );
   }
