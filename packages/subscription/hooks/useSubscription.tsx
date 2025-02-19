@@ -20,11 +20,13 @@ const calculateContentItemReportsLeft = (
 
 export const useSubscription = () => {
   const [workspace] = useWorkspace();
-  const { data: userInfo } = useUserQuery();
+
+  const { data: userInfo } = useUserQuery({ enabled: Boolean(workspace?.id) });
   const { data: subscriptionData, isLoading } = useSubscriberQuery(workspace?.id);
+
   const { sidebarContentItems } = useContentItems();
 
-  const createdReports = sidebarContentItems.filter(isReportContentItem).length;
+  const createdReports = sidebarContentItems?.filter(isReportContentItem)?.length || 0;
   const contentItemReportsLeft = calculateContentItemReportsLeft(
     createdReports,
     subscriptionData?.flags.contentItemReportsLeft
