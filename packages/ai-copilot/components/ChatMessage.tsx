@@ -7,7 +7,7 @@ import {
   Square2StackIcon
 } from '@heroicons/react/24/outline';
 import { SparklesIcon } from '@heroicons/react/24/solid';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
@@ -28,6 +28,29 @@ interface MessageProps {
   chatStatus?: string | null;
   chatState?: any;
 }
+
+const useTypingAnimation = (text: string, duration = 500) => {
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    if (!text) return;
+
+    const textLength = text.length;
+    const intervalTime = duration / textLength;
+
+    const interval = setInterval(() => {
+      if (displayedText.length <= textLength) {
+        setDisplayedText((prev) => text.slice(0, prev.length + 1));
+      } else {
+        clearInterval(interval);
+      }
+    }, intervalTime);
+
+    return () => clearInterval(interval);
+  }, [text, duration]);
+
+  return displayedText;
+};
 
 export const ChatMessage: React.FC<MessageProps> = ({
   loading,
@@ -56,6 +79,8 @@ export const ChatMessage: React.FC<MessageProps> = ({
     hoverTooltipText: 'Copy',
     copiedTooltipText: 'Copied'
   });
+
+  const animatedStreamedMessage = useTypingAnimation(chatState?.streamedMessage);
 
   return (
     <div
@@ -100,7 +125,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
               )}
               {message.role === IChatMessageRole.ASSISTANT && chatState?.streamedMessage && (
                 <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
-                  {chatState.streamedMessage}
+                  {animatedStreamedMessage}
                 </ReactMarkdown>
               )}
             </>
