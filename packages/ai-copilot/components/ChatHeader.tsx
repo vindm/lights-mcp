@@ -1,12 +1,11 @@
 'use client';
-import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { PencilSquareIcon } from '@heroicons/react/24/outline';
+import { ChatBubbleLeftRightIcon, PencilSquareIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import React, { useContext, useMemo } from 'react';
 import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatsGroupedByDate } from '#/packages/ai-copilot/hooks/useChatsGroupedByDate';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
-import { Button, Select, classNames } from '#/packages/ui';
+import { Button, Select, SidebarCloseButton, classNames } from '#/packages/ui';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 interface ChatListProps {
@@ -15,6 +14,7 @@ interface ChatListProps {
   selectedChatId: string | null;
   onChatSelect: (chatId: string) => void;
   onNewChat?: () => void;
+  onClose?: () => void;
   className?: string;
 }
 
@@ -24,6 +24,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
   selectedChatId,
   onChatSelect,
   onNewChat,
+  onClose,
   className
 }) => {
   const { isAdCopilot, isReportCopilot } = useCopilotType();
@@ -46,7 +47,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
   const { rightSidebarWidth } = useContext(LayoutContext);
 
   return (
-    <div className={classNames('flex flex-row gap-4 justify-between', className)}>
+    <div className={classNames('flex flex-row gap-2 justify-between', className)}>
       <Select
         size={'sm'}
         weight={'ghost'}
@@ -56,7 +57,7 @@ export const ChatHeader: React.FC<ChatListProps> = ({
           maxWidth: rightSidebarWidth ? `${parseInt(rightSidebarWidth - 40)}px` : 'auto'
         }}
         placeholder={isLoading ? 'Loading history...' : 'Untitled chat'}
-        buttonProps={{ noBorder: true, className: 'pl-2 pr-1 truncate' }}
+        buttonProps={{ noBorder: true, className: 'truncate' }}
         withSearch={chats.length > 5}
         searchPlaceholder={'Search chat...'}
         emptyList={'Empty chats history'}
@@ -66,42 +67,35 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         value={selectedChatId || undefined}
         onChange={(value) => onChatSelect(value as string)}
         label={(selectedProperties, { open }) => {
-          return (
-            <div
-              className={classNames(
-                'flex w-full items-center gap-2 truncate',
-                (isLoading || !selectedProperties[0]) && !open ? 'text-placeholder' : ''
-              )}
-            >
-              <span className={'truncate tracking-wide'}>
-                {isLoading
-                  ? 'Loading chat history...'
-                  : selectedProperties[0]?.label || 'Untitled chat'}
-              </span>
-              {isLoading ? null : (
-                <ChevronDownIcon
-                  className={classNames(
-                    'w-4 h-4 text-gray-500 transition-all shrink-0',
-                    open && 'text-white rotate-180'
-                  )}
-                />
-              )}
-            </div>
-          );
+          return <ChatBubbleLeftRightIcon className='w-4 h-4' />;
         }}
       />
+
       {onNewChat ? (
         <Button
+          className='px-2.5 py-1.5'
           size='sm'
           color={'neutral'}
           weight={'ghost'}
           noBorder
           onClick={onNewChat}
           icon={PencilSquareIcon}
+          iconProps={{ className: 'w-4 h-4' }}
           tip={'Create new chat'}
-        >
-          New chat
-        </Button>
+        />
+      ) : null}
+
+      {onClose ? (
+        <Button
+          className='px-2.5 py-1.5'
+          size='sm'
+          color={'neutral'}
+          weight={'ghost'}
+          onClick={onClose}
+          icon={XMarkIcon}
+          iconProps={{ className: 'w-4 h-4' }}
+          tip={'Close chat'}
+        />
       ) : null}
     </div>
   );
