@@ -12,12 +12,12 @@ interface AdCreativeMediaProps {
 }
 
 export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, onLoad }) => {
-  console.log({ asset });
+  if (asset.permalinkUrl) {
+    return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
+  }
 
   if (asset.type === AdCreativeAssetType.VIDEO) {
     return <AdCreativeMediaVideo asset={asset} onLoad={onLoad} width={width} />;
-  } else if (asset.permalinkUrl) {
-    return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
   } else {
     const ratio =
       asset.imageHeight && asset.imageWidth
