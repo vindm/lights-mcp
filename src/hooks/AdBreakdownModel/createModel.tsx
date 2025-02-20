@@ -95,7 +95,7 @@ export function createModel(
       breakdown: Breakdown | Breakdown[],
       opts: { allowedColumns: AdBreakdownSpecsColumn['propertyName'][] }
     ) {
-      exec(resetModelPagination, resetModelFilters, resetModelSort, (modelData) =>
+      exec(resetModelPagination, resetModelSelectedRows, resetModelSort, (modelData) =>
         setBreakdown(modelData, breakdown, {
           modelFieldsMap,
           allowedColumns: opts?.allowedColumns
