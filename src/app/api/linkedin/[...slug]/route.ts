@@ -10,7 +10,7 @@ async function handler(req: NextRequest) {
     const { data } = await axios.get(`https://api.linkedin.com${apiUrl}`, {
       headers: {
         Authorization: accessToken,
-        'Linkedin-Version': '202401'
+        'Linkedin-Version': '202501'
       }
     });
 

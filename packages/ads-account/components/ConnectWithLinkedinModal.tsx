@@ -26,7 +26,7 @@ async function fetchAdAccounts(accessToken: string): Promise<ConnectLinkedinAdAc
       method: 'GET',
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        'Linkedin-Version': '202401'
+        'Linkedin-Version': '202501'
       }
     });
 
