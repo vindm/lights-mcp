@@ -25,7 +25,7 @@ export const TableSummaryCell: React.FC<
       className={classNames(isFirst ? 'sticky left-0 bg-white' : '')}
       labelClassName={classNames('h-full', rest.labelClassName)}
     >
-      <div className={classNames('flex h-12 items-center truncate', isFirst ? 'my-2 px-3' : '')}>
+      <div className={classNames('flex h-12 items-center truncate', 'my-2 px-3')}>
         {isFirst ? (
           <span className={'font-medium truncate'}>Net results</span>
         ) : summary && renderFormat ? (
