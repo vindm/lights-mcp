@@ -63,6 +63,8 @@ export const ChatHeader: React.FC<ChatListProps> = ({
         emptyList={'Empty chats history'}
         useButtonWidth
         withChevron={false}
+        placement='bottom end'
+        tip={'Chat history'}
         options={options}
         value={selectedChatId || undefined}
         onChange={(value) => onChatSelect(value as string)}
