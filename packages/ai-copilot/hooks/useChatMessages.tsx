@@ -40,10 +40,14 @@ export const useChatMessages = () => {
     setMessages(initialMessages);
   }, [initialMessages]);
 
-  // Reset the chat when the component unmounts, to avoid showing the previous chat state when the component is mounted again
+  // Reset the chat when the component unmounts
   useEffect(() => {
     return () => {
       resetChat();
+      if (pendingMessageTimerRef.current) {
+        clearTimeout(pendingMessageTimerRef.current);
+        pendingMessageTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -119,6 +123,17 @@ export const useChatMessages = () => {
     ) {
       setIsMessageComplete(false);
       pendingMessageRef.current = newMessages;
+
+      // Set timeout when storing pending message
+      pendingMessageTimerRef.current = setTimeout(() => {
+        toast.error(
+          `${copilotType === CopilotType.AD ? 'Ad' : 'Report'} data has been loading for too long, please try again later`
+        );
+        setIsMessageComplete(true);
+        pendingMessageRef.current = null;
+        pendingMessageTimerRef.current = null;
+      }, 90000); // 90 seconds
+
       return;
     }
 
@@ -338,6 +353,7 @@ export const useChatMessages = () => {
   });
 
   const pendingMessageRef = useRef<typeof messages | null>(null);
+  const pendingMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const sendMessageMutation = useMutation({
     onMutate: (newMessages: typeof messages) => {
@@ -404,6 +420,12 @@ export const useChatMessages = () => {
         (copilotType === CopilotType.REPORT && reportIsLoading)
       )
     ) {
+      // Clear timeout since we're now sending the message
+      if (pendingMessageTimerRef.current) {
+        clearTimeout(pendingMessageTimerRef.current);
+        pendingMessageTimerRef.current = null;
+      }
+
       console.log('Sending pending message');
       const messages = pendingMessageRef.current;
       pendingMessageRef.current = null;
