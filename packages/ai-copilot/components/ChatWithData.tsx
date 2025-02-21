@@ -107,7 +107,6 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                 >
                   Beta
                 </Badge>
-                {isAdmin ? <ChatPromptsButton /> : null}
               </div>
               <div className='flex items-center'>
                 <ChatHeader
