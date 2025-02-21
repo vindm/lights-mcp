@@ -38,6 +38,10 @@ const useTypingAnimation = (text: string, duration = 500) => {
     const textLength = text.length;
     const intervalTime = duration / textLength;
 
+    if (displayedText.length === 0) {
+      setDisplayedText(text[0]);
+    }
+
     const interval = setInterval(() => {
       if (displayedText.length <= textLength) {
         setDisplayedText((prev) => text.slice(0, prev.length + 1));
