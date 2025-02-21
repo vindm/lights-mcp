@@ -2,9 +2,9 @@ import React, { memo, useMemo } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { isChannelDimension } from '#/packages/model-field/utils';
-import { useWhyDidYouUpdate } from '#/packages/ui';
 import { buildInsightItem } from '#/src/components/AdCreativeInsights/buildInsightItem';
 import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsights/generatePlaceholderItemsGroup';
 import { useDimensionsSectionData } from '#/src/components/AdCreativeInsights/useDimensionsSectionData';
@@ -24,6 +24,7 @@ export const AdDetails: React.FC<{
   adsAccount?: AdsAccount;
   asset?: AdCreativeAsset;
   id: AdBreakdownModel['id'];
+  idAttr: string;
   modelConfig: AdBreakdownSpecs['config'];
   disabled: boolean;
   expanded?: string;
@@ -33,6 +34,7 @@ export const AdDetails: React.FC<{
 }> = memo((props) => {
   const {
     id,
+    idAttr,
     modelConfig,
     ad,
     adsAccount,
@@ -49,6 +51,7 @@ export const AdDetails: React.FC<{
 
   const finalGroups = useDimensionsSections({
     ad,
+    idAttr,
     adsAccount,
     exclude,
     getSort
@@ -62,6 +65,7 @@ export const AdDetails: React.FC<{
         adsAccount={adsAccount}
         asset={asset}
         id={id}
+        idAttr={idAttr}
         modelConfig={modelConfig}
         disabled={disabled}
         isLoading={isLoading}
@@ -77,10 +81,11 @@ export const AdDetails: React.FC<{
     return config.items?.length || isLoading ? (
       <DimensionsSection
         key={config.id}
-        adId={ad?.[AD_ID_BY_PLATFORM[adsAccount?.type]]}
+        adId={ad?.[idAttr] || ad?.[Breakdown.AD_ID]}
         adsAccount={adsAccount}
         asset={asset}
         id={id}
+        idAttr={idAttr}
         modelConfig={modelConfig}
         disabled={disabled}
         isLoading={isLoading}
@@ -104,6 +109,7 @@ export const DimensionsSection = memo((props) => {
     config = {},
     enabled = !initialAd,
     expanded,
+    idAttr,
     setExpanded
   } = props;
 
@@ -112,6 +118,7 @@ export const DimensionsSection = memo((props) => {
     id,
     modelConfig,
     adId,
+    idAttr,
     adsAccount,
     disabled,
     config,

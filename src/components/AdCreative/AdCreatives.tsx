@@ -24,9 +24,17 @@ export const AdCreatives: React.FC<{
   countAdId: number;
 }> = (props) => {
   const { id, disabled, adsAccounts, adBreakdownData, modelData, countAdId } = props;
-  const idAttr = AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID;
 
   const [view, setView] = useState(AdCreativeInsightType.INSIGHTS);
+
+  const idAttr =
+    Array.from(
+      new Set(
+        modelData.config.adsAccountIds.map((id) => adsAccounts.find((acc) => acc.id === id)?.type)
+      )
+    ).length > 1
+      ? Breakdown.AD_ID
+      : AD_ID_BY_PLATFORM[adsAccounts[0]?.type];
 
   const { model, firstAd, isFirstAdsLoading } = useFirstAds({
     id,
@@ -133,6 +141,7 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.INSIGHTS ? (
                   <AdCreativeInsights
                     ad={ad}
+                    idAttr={idAttr}
                     adsAccount={adsAccount}
                     asset={assets?.[0]}
                     model={model}
@@ -143,6 +152,7 @@ export const AdCreatives: React.FC<{
                 {view === AdCreativeInsightType.SUGGESTIONS ? (
                   <AdCreativeSuggestions
                     ad={ad}
+                    idAttr={idAttr}
                     adsAccount={adsAccount}
                     asset={assets?.[0]}
                     model={model}

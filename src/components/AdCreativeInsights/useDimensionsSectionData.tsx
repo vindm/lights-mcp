@@ -10,18 +10,17 @@ import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export const useDimensionsSectionData = (props) => {
-  const { id, modelConfig, adId, adsAccount, disabled, config, enabled } = props;
+  const { id, idAttr, modelConfig, adId, adsAccount, disabled, config, enabled } = props;
 
   const requestSpecs = useMemo<AdBreakdownSpecs>(
     () => ({
       columns: [
-        createBaseColumn(AD_ID_BY_PLATFORM[adsAccount?.type]),
-        ...(config.items || []).map((key) =>
-          key === AD_ID_BY_PLATFORM[adsAccount?.type] ? null : createBaseColumn(key)
-        )
+        createBaseColumn(idAttr),
+        ...(config.items || []).map((key) => (key === idAttr ? null : createBaseColumn(key)))
       ].filter(Boolean),
       config: {
         ...(modelConfig || {}),
+        adsAccountId: adsAccount?.id,
         sort: [{ propertyName: (config.items || [])[0], direction: 'ASC' }],
         compareTimeRangeType: null,
         comparePeriod: null,
@@ -30,7 +29,7 @@ export const useDimensionsSectionData = (props) => {
             operator: LOGICAL_OPERATOR.AND,
             conditions: [
               {
-                propertyName: AD_ID_BY_PLATFORM[adsAccount?.type],
+                propertyName: idAttr,
                 operator: STRING_COMPARISON.EQUALS,
                 value: adId
               }

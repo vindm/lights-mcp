@@ -15,13 +15,13 @@ import { AdCreativeAssetType } from '#/src/types/AdCreative';
 import { customSort } from '#/src/utils/custom-sort';
 
 export const useDimensionsSections = (props) => {
-  const { ad, adsAccount, exclude, getSort = getSortByGroupName } = props;
+  const { ad, idAttr, adsAccount, exclude, getSort = getSortByGroupName } = props;
   const { modelFieldsMap } = useModelFieldsByAdsAccounts([adsAccount].filter(Boolean));
   const dimensionsByGroups = useGroupedDimensionModelFields([adsAccount?.id].filter(Boolean), {
     include: [
       Breakdown.CAMPAIGN_ID,
       Breakdown.ADSET_ID,
-      adsAccount?.type === Platform.LINKEDIN ? Breakdown.CREATIVE_ID : Breakdown.AD_ID,
+      idAttr,
       Breakdown.FACEBOOK_PAGE_ID,
       Breakdown.AD_ACCOUNT_ID
     ],
