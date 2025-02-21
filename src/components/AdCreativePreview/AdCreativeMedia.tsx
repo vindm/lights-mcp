@@ -12,7 +12,7 @@ interface AdCreativeMediaProps {
 }
 
 export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, onLoad }) => {
-  if (asset.permalinkUrl) {
+  if (!asset?.source && asset?.permalinkUrl) {
     return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
   }
 
