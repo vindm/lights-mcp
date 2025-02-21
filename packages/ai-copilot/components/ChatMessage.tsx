@@ -33,24 +33,31 @@ const useTypingAnimation = (text: string, duration = 500) => {
   const [displayedText, setDisplayedText] = useState('');
 
   useEffect(() => {
-    if (!text) return;
-
-    const textLength = text.length;
-    const intervalTime = duration / textLength;
-
-    if (displayedText.length === 0) {
-      setDisplayedText(text[0]);
+    if (!text) {
+      setDisplayedText('');
+      return;
     }
 
-    const interval = setInterval(() => {
-      if (displayedText.length <= textLength) {
-        setDisplayedText((prev) => text.slice(0, prev.length + 1));
-      } else {
-        clearInterval(interval);
-      }
-    }, intervalTime);
+    const textLength = text.length;
+    const chunkLength = textLength - displayedText.length;
+    const intervalTime = duration / chunkLength;
 
-    return () => clearInterval(interval);
+    const animateText = (currentLength: number, isInitial = false) => {
+      if (currentLength > textLength) return;
+
+      const timeout = setTimeout(
+        () => {
+          setDisplayedText(text.slice(0, currentLength + 1));
+          animateText(currentLength + 1, false);
+        },
+        isInitial ? 0 : intervalTime
+      );
+
+      return () => clearTimeout(timeout);
+    };
+
+    const cleanup = animateText(displayedText.length, displayedText.length === 0);
+    return cleanup;
   }, [text, duration]);
 
   return displayedText;
