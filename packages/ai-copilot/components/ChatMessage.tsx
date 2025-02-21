@@ -7,7 +7,7 @@ import {
   Square2StackIcon
 } from '@heroicons/react/24/outline';
 import { SparklesIcon } from '@heroicons/react/24/solid';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
@@ -28,6 +28,40 @@ interface MessageProps {
   chatStatus?: string | null;
   chatState?: any;
 }
+
+const useTypingAnimation = (text: string, duration = 500) => {
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    if (!text) {
+      setDisplayedText('');
+      return;
+    }
+
+    const textLength = text.length;
+    const chunkLength = textLength - displayedText.length;
+    const intervalTime = duration / chunkLength;
+
+    const animateText = (currentLength: number, isInitial = false) => {
+      if (currentLength > textLength) return;
+
+      const timeout = setTimeout(
+        () => {
+          setDisplayedText(text.slice(0, currentLength + 1));
+          animateText(currentLength + 1, false);
+        },
+        isInitial ? 0 : intervalTime
+      );
+
+      return () => clearTimeout(timeout);
+    };
+
+    const cleanup = animateText(displayedText.length, displayedText.length === 0);
+    return cleanup;
+  }, [text, duration]);
+
+  return displayedText;
+};
 
 export const ChatMessage: React.FC<MessageProps> = ({
   loading,
@@ -56,6 +90,8 @@ export const ChatMessage: React.FC<MessageProps> = ({
     hoverTooltipText: 'Copy',
     copiedTooltipText: 'Copied'
   });
+
+  const animatedStreamedMessage = useTypingAnimation(chatState?.streamedMessage);
 
   return (
     <div
@@ -93,26 +129,32 @@ export const ChatMessage: React.FC<MessageProps> = ({
         >
           {loading ? (
             <>
-              <div className='flex flex-row items-center gap-2'>
-                <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
-              </div>
+              {!chatState?.streamedMessage && (
+                <div className='flex flex-row items-center gap-2'>
+                  <span className='text-sm text-dark-700'>{chatStatus || 'Thinking'}...</span>
+                </div>
+              )}
               {message.role === IChatMessageRole.ASSISTANT && chatState?.streamedMessage && (
                 <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
-                  {chatState.streamedMessage}
+                  {animatedStreamedMessage}
                 </ReactMarkdown>
               )}
             </>
           ) : (
             <>
-              <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
-                {!hasActions
-                  ? message.content
-                  : isShowingActions
-                    ? 'Suggested changes:'
-                    : hasAppliedActions
-                      ? message.content
-                      : 'Changes not applied'}
-              </ReactMarkdown>
+              {message.role === IChatMessageRole.USER ? (
+                <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
+              ) : (
+                <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
+                  {!hasActions
+                    ? message.content
+                    : isShowingActions
+                      ? 'Suggested changes:'
+                      : hasAppliedActions
+                        ? message.content
+                        : 'Changes not applied'}
+                </ReactMarkdown>
+              )}
 
               {isShowingActions ? (
                 <div className='mt-4 -ml-2'>

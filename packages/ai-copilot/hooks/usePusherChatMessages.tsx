@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect } from 'react';
+import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { IChatAction, IChatMessage, IChatState } from '#/packages/ai-copilot/types';
 import pusher from '#/src/context/pusher';
@@ -21,6 +21,9 @@ export const usePusherChatMessages = (props: {
     onChatTitleUpdate,
     onActionsApply
   } = props;
+
+  // Add ref for message deltas
+  const messageDeltasRef = useRef<string[]>([]);
 
   const handleMessageReceived = (data: any) => {
     // Process messages and collect any that need immediate action application
@@ -53,10 +56,37 @@ export const usePusherChatMessages = (props: {
   };
 
   const handleMessageStream = (data: any) => {
-    setChatState((prevState) => ({ ...prevState, streamedMessage: data.message }));
+    // Add new delta with sequence number
+    messageDeltasRef.current[data.seq] = data.delta;
+
+    // Find the longest contiguous sequence from the start
+    let combinedMessage = '';
+    for (let i = 0; i < messageDeltasRef.current.length; i++) {
+      // If the delta is undefined, we've reached the end of available deltas.
+      // There might be a gap in the sequence, so we break.
+      if (messageDeltasRef.current[i] === undefined) {
+        break;
+      }
+
+      // If the delta is an empty string, it means we've already processed this delta.
+      if (messageDeltasRef.current[i] === '') {
+        continue;
+      }
+
+      combinedMessage += messageDeltasRef.current[i];
+
+      // Clear processed deltas as we go
+      messageDeltasRef.current[i] = '';
+    }
+
+    setChatState((prevState) => ({
+      ...prevState,
+      streamedMessage: (prevState.streamedMessage ?? '') + combinedMessage
+    }));
   };
 
   const handleComplete = () => {
+    messageDeltasRef.current = []; // Clear the deltas
     setIsMessageComplete(true);
     setChatState((prevState) => ({ ...prevState, status: null }));
   };

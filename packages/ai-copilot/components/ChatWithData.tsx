@@ -96,7 +96,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
       <div className={'bg-neutral-50'}>
         <SidebarHeader>
           <div className='flex flex-col flex-grow gap-4'>
-            <div className='flex flex-row flex-grow justify-between'>
+            <div className='flex flex-row flex-grow justify-between mb-2'>
               <div className={'flex items-center gap-2'}>
                 <SidebarHeading>Ask AI</SidebarHeading>
                 <Badge
@@ -107,28 +107,20 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                 >
                   Beta
                 </Badge>
-                {isAdmin ? <ChatPromptsButton /> : null}
               </div>
-              <div className={'flex items-center gap-2'}>
-                {onClose ? (
-                  <SidebarCloseButton
-                    onPress={onClose}
-                    className={classNames('bg-secondary-200', 'text-gray-400 size-5')}
-                  />
-                ) : null}
+              <div className='flex items-center'>
+                <ChatHeader
+                  reportId={reportId}
+                  adId={adId}
+                  selectedChatId={chatId}
+                  onChatSelect={selectChat}
+                  onNewChat={messages.length ? startNewChat : undefined}
+                  onClose={onClose}
+                />
               </div>
             </div>
           </div>
         </SidebarHeader>
-
-        <ChatHeader
-          className={'px-4 pr-4 mt-4 mb-2'}
-          reportId={reportId}
-          adId={adId}
-          selectedChatId={chatId}
-          onChatSelect={selectChat}
-          onNewChat={messages.length ? startNewChat : undefined}
-        />
       </div>
       <div
         ref={containerRef}
