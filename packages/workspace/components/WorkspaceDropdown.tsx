@@ -93,7 +93,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       <Skeleton active={isLoading}>
         <div className='relative'>
           <Button
-            onClick={() => toggleSidebar()}
+            onClick={() => toggleSidebar?.()}
             className='opacity-0 w-8 h-8 group:opacity-100 transition-opacity absolute right-0 top-0 bottom-0 m-auto bg-transparent border-transparent'
             icon={ChevronDoubleLeftIcon}
             color={'secondary'}
