@@ -1,8 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
+import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 
@@ -14,7 +17,7 @@ export const AdCreativeInsights: React.FC<{
   disabled?: boolean;
   isLoading?: boolean;
 }> = (props) => {
-  const { ad, adsAccount, asset, model, disabled } = props;
+  const { ad, idAttr, adsAccount, asset, model, disabled } = props;
 
   const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(ModelFieldGroupName.CHANNEL_DIMENSION);
@@ -31,6 +34,7 @@ export const AdCreativeInsights: React.FC<{
           adsAccount={adsAccount}
           asset={asset}
           id={model.id}
+          idAttr={idAttr}
           modelConfig={model.modelData.config}
           disabled={Boolean(disabled)}
           expanded={expanded}

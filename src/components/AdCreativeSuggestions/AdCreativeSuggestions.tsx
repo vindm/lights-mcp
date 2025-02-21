@@ -25,9 +25,9 @@ export const AdCreativeSuggestions: React.FC<{
   disabled?: boolean;
   isLoading?: boolean;
 }> = (props) => {
-  const { ad, asset, model, adsAccount, disabled, isLoading } = props;
+  const { ad, idAttr, asset, model, disabled, isLoading } = props;
 
-  const adId = ad?.[AD_ID_BY_PLATFORM[adsAccount?.type] || Breakdown.AD_ID];
+  const adId = ad?.[idAttr];
   const { setAd } = useChatWithDataContext();
 
   const { metrics: adMetrics, isLoading: isAdMetricsLoading } = useAdMetrics({
