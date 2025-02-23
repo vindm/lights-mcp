@@ -159,7 +159,7 @@ export const BarChartContent = (
     tickFormat: leftAxisTickFormat
   } = useAxisScale({
     key: !showPlaceholder && leftAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
-    scale: yScale[leftAxisKeyGroup?.keys?.[0].replace('-prev', '')],
+    scale: yScale[leftAxisKeyGroup?.keys?.[0]?.replace('-prev', '')],
     scaleType: leftAxisKeyGroup?.scale,
     relative: stacked && leftAxisKeyGroup?.relative,
     height
