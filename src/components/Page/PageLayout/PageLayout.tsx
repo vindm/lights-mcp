@@ -9,8 +9,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
-import { useShyCheckout } from '#/packages/subscription/hooks/useShyCheckout';
-import { Button, ResizeHandler, useLocalStorage, useResizableElement } from '#/packages/ui';
+import { ResizeHandler, useLocalStorage, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
@@ -165,7 +164,6 @@ export default function PageLayout(props: PageLayoutProps) {
   useUserflow();
 
   const [isReportBlocked, setIsReportBlocked] = useState(false);
-  const { shyLoading, handleClick } = useShyCheckout();
 
   useEffect(() => {
     const match = pathname.match(/\/(report|board)\/([^/]+)/);
@@ -247,16 +245,15 @@ export default function PageLayout(props: PageLayoutProps) {
                     new features like AI-powered breakdowns and multi-account reporting.
                   </p>
 
-                  <Button
+                  <NavButton
                     color={'primary'}
                     weight={'solid'}
                     size={'xl'}
                     className={'px-14 w-fit mt-1'}
-                    isLoading={shyLoading}
-                    onClick={handleClick}
+                    to={'/settings/upgrade'}
                   >
                     Upgrade now
-                  </Button>
+                  </NavButton>
                 </div>
               </div>
             ) : null}
