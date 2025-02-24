@@ -23,7 +23,7 @@ export const MobileSidebar: React.FC<{
         position={'top'}
         className={'max-h-[calc(100vh-10rem)] left-0 -translate-x-0'}
       >
-        <SidebarDialog className={cn('bg-neutral-50 flex flex-col', dialogClassName)}>
+        <SidebarDialog className={cn('bg-secondary-100 flex flex-col', dialogClassName)}>
           <div className='flex flex-col gap-y-6 overflow-y-auto pb-2 pt-2 h-full'>
             {from ? (
               <div className={'px-5'}>

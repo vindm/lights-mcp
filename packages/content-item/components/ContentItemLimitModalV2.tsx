@@ -1,8 +1,7 @@
 import { useAnalytics } from '#/packages/analytics';
-import { useShyCheckout } from '#/packages/subscription/hooks/useShyCheckout';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
-import { Button, Image, Modal, ModalCloseButton } from '#/packages/ui';
+import { Image, Modal, ModalCloseButton } from '#/packages/ui';
 import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
 import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
 import { SignalIcon } from '#/packages/ui/src/icons/SignalIcon';
@@ -34,7 +33,6 @@ export const ContentItemLimitModalV2: React.FC<{
   onClose: () => void;
 }> = ({ onClose }) => {
   const analytics = useAnalytics();
-  const { shyLoading, handleClick } = useShyCheckout();
   const { subscription } = useSubscription();
 
   return (
@@ -91,14 +89,13 @@ export const ContentItemLimitModalV2: React.FC<{
             </div>
           </div>
 
-          <Button
+          <NavButton
             size={'xl'}
             color={'primary'}
             wFull
-            isLoading={shyLoading}
+            to={'/settings/upgrade'}
             className={'justify-center mb-2'}
             onClick={() => {
-              handleClick();
               analytics.track(
                 `upgrade.paywall.${subscription?.status === SubscriberStatus.CANCELLED ? 'upgrade-now' : 'start-trial'}`
               );
@@ -107,7 +104,7 @@ export const ContentItemLimitModalV2: React.FC<{
             {subscription?.status === SubscriberStatus.CANCELLED
               ? 'Upgrade now'
               : 'Start 30-day free trial'}
-          </Button>
+          </NavButton>
 
           <NavButton
             href={'https://calendly.com/andres-levinton/30min'}

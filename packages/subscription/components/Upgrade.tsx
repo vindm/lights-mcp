@@ -70,6 +70,8 @@ export const Upgrade = () => {
             'Create unlimited reports',
             'Analyze data across multiple ad accounts',
             'AI-analyzed breakdown',
+            'Export reports',
+            'Date comparison',
             'Attribution model integration (coming soon)',
             'Priority support and onboarding'
           ]}
