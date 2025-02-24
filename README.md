@@ -62,7 +62,20 @@ To view production coverage report, [go here](https://superside.gitlab.io/supera
 
 #### E2E tests
 
-Run the following command to run E2E tests:
+1. To run E2E tests locally, you need to create a `packages/playwright/.env` file with the following variables:
+
+```
+PREVIEW_URL="http://localhost:3001/"
+MAILGUN_API_KEY="" # request it from SRE team
+```
+
+2. Run the development server:
+
+```shell
+$ yarn dev
+```
+
+3. In the new terminal window, run the following command to run E2E tests:
 
 ```shell
 $ yarn test:e2e

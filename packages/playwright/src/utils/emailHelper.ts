@@ -62,7 +62,12 @@ export class EmailHelper {
                 }
               });
 
-              const bodyPlain = emailContent.data['body-plain'];
+              let bodyPlain = emailContent.data['body-plain'];
+
+              if (bodyPlain === 'superads-team-invite-2') {
+                bodyPlain = JSON.parse(emailContent.data['X-Mailgun-Template-Variables'])?.link;
+              }
+
               Logger.log('Email has an event type: ' + event);
 
               // Mark email as processed

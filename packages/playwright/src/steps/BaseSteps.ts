@@ -451,6 +451,13 @@ export class BaseSteps {
     Logger.log(`Getting accept invite link from email '${email}'`);
     const plainBody = await this.emailHelper.fetchEmail(email);
     const code = this.emailHelper.extractAcceptInviteButton(plainBody);
+    Logger.log(`Accept invite link: ${code}.`);
+
+    if (!code) {
+      Logger.log(`JSON plainBody: ${JSON.stringify(plainBody)}`);
+      Logger.log(`Email: ${email}`);
+    }
+
     return typeof code == 'string' ? code : '';
   }
 
@@ -657,7 +664,7 @@ export class BaseSteps {
     let useremail = `${userFirstName}@${config.mailgunDomain}`;
     let userPassword = `TestPass+${randomValue}`;
     let userWorkspace = `Workspace+${userFirstName}`;
-    let userWebsite = `www.website+${userFirstName}.com`;
+    let userWebsite = `wwwwebsite${userFirstName}com`;
     const boardName = `board+${randomValue}`;
     const boardDescription = `board description ${randomValue}`;
     const reportName = `report+${randomValue}`;
