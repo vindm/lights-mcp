@@ -30,6 +30,7 @@ export default function MenuItem(props: {
   innerRef?: React.Ref<any>;
   badge?: React.ReactNode;
   target?: string;
+  onClick?: () => void;
 }) {
   const pathname = usePathname();
   const { sidebarOpen, setSidebarOpen } = useContext(LayoutContext) || {};
@@ -73,6 +74,7 @@ export default function MenuItem(props: {
     badge,
     replace,
     target,
+    onClick,
     ...rest
   } = props;
 
@@ -92,6 +94,7 @@ export default function MenuItem(props: {
           if (sidebarOpen) {
             setSidebarOpen?.(false);
           }
+          onClick?.();
         }}
         className={classNames(
           'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5 font-normal',
