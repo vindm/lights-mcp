@@ -31,7 +31,7 @@ export class BasePage {
 
   public closeGuideButton = '[aria-label="Close guide"]';
   public homeButton = '//span[text()="Home"]';
-  public settingsAndMembersButton = '//span[text()="Settings & members"]';
+  public settingsAndMembersButton = '//span[text()="Settings"]';
   public newReportButton = '//div[text()="New report"]';
   public userMenuButton = this.pageSidebarLocator + ' ' + '[data-test-id="user-menu-btn"]';
   public userMenuSignOutButton = '#check-sign-out';

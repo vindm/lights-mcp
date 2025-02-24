@@ -296,6 +296,7 @@ export const BreakdownSelect = (
           sortFn={sort}
           onAction={onAction}
           data-userflow-id={'group-by-dropdown'}
+          truncate={10}
         />
         {isMultipleBreakdownsEnabled ? (
           <div className={'px-4 py-3 border-t z-50'}>
