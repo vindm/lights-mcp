@@ -11,9 +11,9 @@ export interface AdsAccountData {
   name: string;
   currency: string;
 
-  amountSpent: number;
-  age: number;
-  accountStatus: keyof typeof META_ACCOUNT_STATUSES;
+  amountSpent?: number;
+  age?: number;
+  accountStatus?: keyof typeof META_ACCOUNT_STATUSES;
 }
 
 export interface AdsAccountsTableProps {
@@ -23,6 +23,10 @@ export interface AdsAccountsTableProps {
   platform?: Platform;
 }
 
+const formatGoogleAdsAccountId = (accountId: string) => {
+  return accountId.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+};
+
 export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
   adAccounts = [],
   submit,
@@ -30,9 +34,12 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
   platform
 }) => {
   const isMeta = platform === Platform.META;
+  const isGoogleAds = platform === Platform.GOOGLE_ADS;
   const columns = isMeta ? ['Name', 'Id', 'Status', 'Spent', 'Created'] : ['Name', 'Id'];
   const adAccountsList = isMeta
-    ? adAccounts.sort((a, b) => (a?.amountSpent > b?.amountSpent ? -1 : 1))
+    ? adAccounts.sort((a, b) =>
+        a?.amountSpent && b?.amountSpent ? (a?.amountSpent > b?.amountSpent ? -1 : 1) : 0
+      )
     : adAccounts;
 
   const [allSelected, setAllSelected] = useState(!isMeta);
@@ -43,7 +50,14 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
       }
 
       const { amountSpent, age, accountStatus } = adAccount;
-      return amountSpent > 0 && age > 0 && !META_ACCOUNT_STATUSES[accountStatus].includes('Close');
+      return (
+        amountSpent &&
+        age &&
+        accountStatus &&
+        amountSpent > 0 &&
+        age > 0 &&
+        !META_ACCOUNT_STATUSES[accountStatus].includes('Close')
+      );
     })
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,7 +119,7 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
         </div>
         <div>
           {adAccountsList.map((adAccount: AdsAccountData, index) => {
-            const ageNum = adAccount.age * 86400 * 1000;
+            const ageNum = (adAccount?.age ?? 0) * 86400 * 1000;
             const finalAge = parseInt(ageNum.toFixed(0));
             const now = Date.now();
             const dateAge = new Date(now - finalAge);
@@ -121,18 +135,22 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
               >
                 <div className=''>
                   <Checkbox
-                    isSelected={selected[index]}
+                    isSelected={Boolean(selected[index])}
                     onChange={(isSelected) => handleCheckboxChange(index, isSelected)}
                   />
                 </div>
                 <div className='flex flex-1 text-sm min-w-32 sm:min-w-48'>{adAccount.name}</div>
                 <div className='flex flex-1 text-sm min-w-32 text-gray-500'>
-                  {adAccount.accountId}
+                  {isGoogleAds
+                    ? formatGoogleAdsAccountId(adAccount.accountId)
+                    : adAccount.accountId}
                 </div>
                 {isMeta && (
                   <>
                     <div className='flex flex-1 text-sm min-w-32 text-gray-500'>
-                      {META_ACCOUNT_STATUSES[adAccount.accountStatus]}
+                      {adAccount.accountStatus
+                        ? META_ACCOUNT_STATUSES[adAccount.accountStatus]
+                        : ''}
                     </div>
                     <div className='flex flex-1 text-sm min-w-32 text-gray-500'>
                       {formatValueFull(

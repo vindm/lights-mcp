@@ -25,7 +25,7 @@ describe('AdAccountSelect', () => {
 
   const defaultAdAccounts = [
     { id: '1', adsAccountName: 'Account A', type: Platform.META },
-    { id: '2', adsAccountName: 'Account B', type: Platform.YOUTUBE }
+    { id: '2', adsAccountName: 'Account B', type: Platform.GOOGLE_ADS }
   ] as AdsAccount[];
 
   const defaultPlatformOptions: PlatformOption[] = [
@@ -40,7 +40,7 @@ describe('AdAccountSelect', () => {
       disabled: false
     },
     {
-      value: Platform.YOUTUBE,
+      value: Platform.GOOGLE_ADS,
       label: 'Youtube - ',
       // @ts-expect-error - test
       imgSrc: () => YouTubeLogo({ 'data-testid': 'icon-youtube' }),

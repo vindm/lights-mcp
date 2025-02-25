@@ -13,7 +13,7 @@ export enum Platform {
   META = 'META',
   TIKTOK = 'TIKTOK_ADS',
   LINKEDIN = 'LINKEDIN_ADS',
-  YOUTUBE = 'YOUTUBE_ADS'
+  GOOGLE_ADS = 'GOOGLE_ADS'
 }
 
 export const AD_ID_BY_PLATFORM = {
@@ -21,7 +21,7 @@ export const AD_ID_BY_PLATFORM = {
   [Platform.LINKEDIN]: Breakdown.CREATIVE_ID,
   [Platform.TIKTOK]: Breakdown.AD_ID,
   [Platform.ALL]: undefined,
-  [Platform.YOUTUBE]: undefined
+  [Platform.GOOGLE_ADS]: undefined
 };
 
 export type PlatformDeclaration = {
@@ -64,8 +64,8 @@ export const PLATFORM_DECL: Record<Platform, PlatformDeclaration | undefined> = 
     logo: linkedinIcon.src,
     element: LinkedInLogo
   },
-  [Platform.YOUTUBE]: {
-    id: Platform.YOUTUBE,
+  [Platform.GOOGLE_ADS]: {
+    id: Platform.GOOGLE_ADS,
     name: 'YouTube',
     logo: youtubeIcon.src,
     element: YouTubeLogo

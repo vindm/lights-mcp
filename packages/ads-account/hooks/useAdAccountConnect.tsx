@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 import fbLoginConfig from '#/packages/ads-account/config/fbLoginConfig';
 import linkedinLoginConfig from '#/packages/ads-account/config/linkedinLoginConfig';
 import tiktokLoginConfig from '#/packages/ads-account/config/tiktokLoginConfig';
 import { Platform } from '#/packages/ads-account/constants/Platform';
+import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
 
 declare const FB: any;
 
@@ -43,6 +45,7 @@ export const useAdAccountConnect = (props: { source?: string } = {}) => {
   const [adCredsMap, setAdCredsMap] = useState<AdAccountsCredentialsMap>(
     {} as AdAccountsCredentialsMap
   );
+  const [fetchedAdAccounts, setFetchedAdAccounts] = useState<WorkspaceAdAccountRequest[]>([]);
 
   const setAdModal = useCallback(
     (key: Platform, value: boolean) => {
@@ -103,6 +106,20 @@ export const useAdAccountConnect = (props: { source?: string } = {}) => {
     );
   }, [stateStr]);
 
+  const handleYouTubeLogin = useCallback(() => {
+    const width = 500;
+    const height = 600;
+    // Center popup window relative to the current window
+    const left = window.innerWidth / 2 - width / 2 + window.screenX;
+    const top = window.innerHeight / 2 - height / 2 + window.screenY;
+
+    window.open(
+      `/connect-callback/google-ads`,
+      'authWindow',
+      `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
+    );
+  }, []);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type !== 'oauth') {
@@ -130,6 +147,19 @@ export const useAdAccountConnect = (props: { source?: string } = {}) => {
         } else {
           console.log('Failed to connect with TikTok');
         }
+      } else if (event.data.platform === Platform.GOOGLE_ADS) {
+        if (event.data.success) {
+          console.log('Connected with YouTube', event);
+          setAdModal(Platform.GOOGLE_ADS, true);
+          setAdCreds(Platform.GOOGLE_ADS, {
+            accessToken: event.data.accessToken,
+            refreshToken: event.data.refreshToken
+          });
+          setFetchedAdAccounts(event.data.fetchedAdAccounts);
+        } else {
+          console.log('Failed to connect with YouTube', event);
+          toast.error('Failed to connect with YouTube', { autoClose: 5000 });
+        }
       }
     };
 
@@ -149,17 +179,20 @@ export const useAdAccountConnect = (props: { source?: string } = {}) => {
           return handleLinkedinLogin();
         case Platform.TIKTOK:
           return handleTiktokLogin();
+        case Platform.GOOGLE_ADS:
+          return handleYouTubeLogin();
         default:
           return undefined;
       }
     },
-    [handleFacebookLogin, handleLinkedinLogin, handleTiktokLogin]
+    [handleFacebookLogin, handleLinkedinLogin, handleTiktokLogin, handleYouTubeLogin]
   );
 
   return {
     adModals,
     setAdModal,
     adCredsMap,
-    connect
+    connect,
+    fetchedAdAccounts
   };
 };

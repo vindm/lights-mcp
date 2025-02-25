@@ -15,7 +15,7 @@ type GroupedAccounts = {
   [key in Platform]?: AdsAccount[];
 };
 
-const DATA_SOURCES_LIST = [Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE];
+const DATA_SOURCES_LIST = [Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.GOOGLE_ADS];
 
 export const DataSourcesList = () => {
   const connectedAccounts = useWorkspace()[0]?.adsAccount;
@@ -33,7 +33,7 @@ export const DataSourcesList = () => {
     [connectedAccounts]
   );
   const [deleteModal, setDeleteModal] = useState<AdsAccount | null>(null);
-  const { adModals, setAdModal, adCredsMap, connect } = useAdAccountConnect({
+  const { adModals, setAdModal, adCredsMap, connect, fetchedAdAccounts } = useAdAccountConnect({
     source: 'data-sources'
   });
   const { handleSubmit } = useDataSourcesSync();
@@ -51,6 +51,7 @@ export const DataSourcesList = () => {
         submit={handleSubmit}
         connect={connect}
         connectedAccounts={connectedAccounts}
+        fetchedAdAccounts={fetchedAdAccounts}
       />
 
       <AnimatePresence initial={false}>

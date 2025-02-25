@@ -7,6 +7,8 @@ export const usePlatforms = () => {
   const isTiktokEnabled = useFlag('superads.connect.tiktok');
   const isTiktokAlpha = useFlag('superads.connect.tiktok.alpha');
   const isLinkedInAlpha = useFlag('superads.connect.linkedin.alpha');
+  const isYoutubeEnabled = useFlag('superads.connect.youtube');
+  const isYoutubeAlpha = useFlag('superads.connect.youtube.alpha');
 
   return useMemo(
     () =>
@@ -28,12 +30,19 @@ export const usePlatforms = () => {
             alpha: isLinkedInAlpha
           },
           {
-            ...PLATFORM_DECL[Platform.YOUTUBE],
-            enabled: false,
-            alpha: false
+            ...PLATFORM_DECL[Platform.GOOGLE_ADS],
+            enabled: isYoutubeEnabled,
+            alpha: isYoutubeAlpha
           }
         ].map((p) => [p.id, p])
       ),
-    [isLinkedInEnabled, isLinkedInAlpha, isTiktokEnabled, isTiktokAlpha]
+    [
+      isTiktokEnabled,
+      isTiktokAlpha,
+      isLinkedInEnabled,
+      isLinkedInAlpha,
+      isYoutubeEnabled,
+      isYoutubeAlpha
+    ]
   );
 };
