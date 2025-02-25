@@ -1,6 +1,7 @@
 'use client';
 
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
+import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -11,6 +12,8 @@ import {
   InviteMemberRequest,
   useInviteMemberMutation
 } from '#/packages/workspace-member/queries/useInviteMemberMutation';
+import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { getMembersQueryKey } from '../queries/useMembersQuery';
 
 interface AddMemberFormProps {
   onAdded?: () => void;
@@ -24,6 +27,8 @@ export const AddMemberForm: React.FC<AddMemberFormProps> = ({
   existingUsers
 }) => {
   const analytics = useAnalytics();
+  const queryClient = useQueryClient();
+  const workspaceId = useSessionWorkspaceId();
 
   const {
     reset,
@@ -32,15 +37,28 @@ export const AddMemberForm: React.FC<AddMemberFormProps> = ({
     formState: { errors, isSubmitting }
   } = useForm<InviteMemberRequest>({});
 
-  const inviteMember = useInviteMemberMutation();
+  const inviteMember = useInviteMemberMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getMembersQueryKey(workspaceId) });
+      toast.success('Invite sent!');
+      analytics.track('members.invite.send');
+    },
+    onError: (e) => {
+      if (e?.message) {
+        toast.error(e.message);
+      } else {
+        toast.error('Failed to invite member, please try again later');
+      }
+    },
+    onSettled: () => {
+      onAdded?.();
+      onClose?.();
+      reset();
+    }
+  });
 
   const formHandler = async (form: InviteMemberRequest) => {
     await inviteMember.mutateAsync(form);
-    onAdded?.();
-    onClose?.();
-    reset();
-    analytics.track('members.invite.send');
-    toast.success('Invite sent!');
   };
 
   return (
@@ -48,11 +66,7 @@ export const AddMemberForm: React.FC<AddMemberFormProps> = ({
       <FormField
         id={'email'}
         label={'Email'}
-        errors={[
-          errors.email?.message
-            ? (errors.email?.message as string)
-            : errors.email && 'Invalid email'
-        ]}
+        errors={[errors.email?.message ? errors.email?.message : errors.email && 'Invalid email']}
       >
         <TextInput
           type='email'

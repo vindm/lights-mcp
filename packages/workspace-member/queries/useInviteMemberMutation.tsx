@@ -8,7 +8,15 @@ export interface InviteMemberRequest {
   email: string;
 }
 
-export function useInviteMemberMutation(onSuccess?: (m: WorkspaceInvite) => void) {
+export function useInviteMemberMutation({
+  onSuccess,
+  onError,
+  onSettled
+}: {
+  onSuccess?: (m: WorkspaceInvite) => void;
+  onError?: (error: any) => void;
+  onSettled?: () => void;
+}) {
   const workspaceId = useSessionWorkspaceId();
   const queryClient = useQueryClient();
   return useMutation({
@@ -17,6 +25,12 @@ export function useInviteMemberMutation(onSuccess?: (m: WorkspaceInvite) => void
     onSuccess: (m) => {
       if (onSuccess) onSuccess(m);
       queryClient.invalidateQueries({ queryKey: getMembersQueryKey(workspaceId) });
+    },
+    onError: (error) => {
+      if (onError) onError(error);
+    },
+    onSettled: () => {
+      if (onSettled) onSettled();
     }
   });
 }
