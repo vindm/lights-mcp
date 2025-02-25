@@ -32,7 +32,7 @@ export const AdCreativePreviewComponents = {
   [Platform.TIKTOK]: TikTokFeed,
   TIKTOK: TikTokFeed,
   [Platform.LINKEDIN]: LinkedInFeed,
-  [Platform.YOUTUBE]: undefined,
+  [Platform.GOOGLE_ADS]: undefined,
   [Platform.ALL]: undefined,
   [AdCreativeFormat.CREATIVE]: Creative
 };

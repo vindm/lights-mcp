@@ -2,7 +2,7 @@ import { META_ACCOUNT_STATUSES } from '#/packages/ads-account/constants/metaAcco
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 
 export interface WorkspaceAdAccountRequest {
-  id: string;
+  id?: string;
   type: AdsAccount['type'];
   accountId: string;
   name: string;
@@ -10,7 +10,7 @@ export interface WorkspaceAdAccountRequest {
   accessToken: string;
   refreshToken?: string;
 
-  amountSpent: number;
-  age: number;
-  accountStatus: keyof typeof META_ACCOUNT_STATUSES;
+  amountSpent?: number;
+  age?: number;
+  accountStatus?: keyof typeof META_ACCOUNT_STATUSES;
 }

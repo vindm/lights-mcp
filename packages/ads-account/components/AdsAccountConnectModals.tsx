@@ -9,11 +9,13 @@ import {
 } from '#/packages/ads-account/hooks/useAdAccountConnect';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
+import { ConnectWithYouTubeModal } from './ConnectWithYouTubeModal';
 
 export interface AdModalProps {
   adModals: AdModalsType;
   adCredsMap: AdAccountsCredentialsMap;
   connectedAccounts?: AdsAccount[];
+  fetchedAdAccounts?: WorkspaceAdAccountRequest[];
   setAdModal: (platform: Platform, state: boolean) => void;
   connect: (platform: Platform) => void;
   submit: (adAccounts: WorkspaceAdAccountRequest[]) => Promise<void>;
@@ -25,7 +27,8 @@ export const AdsAccountConnectModals: React.FC<AdModalProps> = ({
   setAdModal,
   submit,
   connectedAccounts,
-  connect
+  connect,
+  fetchedAdAccounts
 }) => {
   const handleSubmit = (adAccounts: WorkspaceAdAccountRequest[]) => {
     const finalValue: WorkspaceAdAccountRequest[] = adAccounts
@@ -78,6 +81,17 @@ export const AdsAccountConnectModals: React.FC<AdModalProps> = ({
           reconnect={() => connect(Platform.TIKTOK)}
           submit={handleSubmit}
           connectedAccounts={connectedAccounts}
+        />
+      )}
+
+      {adModals[Platform.GOOGLE_ADS] && (
+        <ConnectWithYouTubeModal
+          show={true}
+          setOpen={(state: boolean) => setAdModal(Platform.GOOGLE_ADS, state)}
+          reconnect={() => connect(Platform.GOOGLE_ADS)}
+          submit={handleSubmit}
+          connectedAccounts={connectedAccounts}
+          fetchedAdAccounts={fetchedAdAccounts}
         />
       )}
     </>

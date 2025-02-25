@@ -16,7 +16,7 @@ export const usePlatformOptions = (): PlatformOption[] => {
 
   return useMemo(
     () =>
-      [Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.YOUTUBE]
+      [Platform.META, Platform.TIKTOK, Platform.LINKEDIN, Platform.GOOGLE_ADS]
         .map((platform) => {
           const item = platforms.get(platform);
           if (!item) return null;
