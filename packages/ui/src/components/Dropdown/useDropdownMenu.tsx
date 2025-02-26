@@ -9,7 +9,7 @@ export const useDropdownMenu = (props: {
   open?: boolean;
   options: IMenuItem[];
   groups?: IMenuItemsGroup[];
-  onChange: (value: Key[]) => void;
+  onChange?: (value: Key[]) => void;
   sort?: UseMenuSearch<IMenuItem>['sort'];
   withMultiple?: boolean;
 }) => {
@@ -37,7 +37,7 @@ export const useDropdownMenu = (props: {
       options.reduce(
         (groups, { group, ...item }) => ({
           ...groups,
-          [group || '']: { items: [...((group && groups[group]?.items) || []), item] }
+          [group || '']: { items: [...(groups[group || '']?.items || []), item] }
         }),
         {} as Record<string, { items: IMenuItem[] }>
       );
@@ -50,6 +50,11 @@ export const useDropdownMenu = (props: {
     }));
   }, [options, initialGroups]);
 
+  const disabledKeys = useMemo<MenuKey[]>(
+    () => options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
+    [options]
+  );
+
   const selectedKeys = useMemo<MenuKey[]>(
     () =>
       (
@@ -57,10 +62,7 @@ export const useDropdownMenu = (props: {
       ).slice(0, withMultiple ? undefined : 1),
     [initialValue, withMultiple]
   );
-  const disabledKeys = useMemo<MenuKey[]>(
-    () => options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
-    [options]
-  );
+
   const selectedProperties = useMemo(
     () => options?.filter((it) => it.id && selectedKeys.includes(it.id)),
     [options, selectedKeys]
@@ -78,7 +80,7 @@ export const useDropdownMenu = (props: {
         setMultiple?.(withMultiple && selectedProperties?.length > 1);
       }
     },
-    [onFilterChange, selectedProperties?.length]
+    [onFilterChange, selectedProperties?.length, withMultiple]
   );
 
   return {
