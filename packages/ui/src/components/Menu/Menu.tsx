@@ -73,7 +73,9 @@ export const Menu: React.FC<MenuProps> = (props) => {
     });
   }, [items, hiddenKeys, initialGroups]);
 
-  const allHidden = groups.every((group) => group === MenuSeparatorPlaceholder || group.hidden);
+  const allHidden = groups.every(
+    (group) => group === MenuSeparatorPlaceholder || group.hidden || group.static
+  );
   const firstNonHiddenGroupIndex = groups.findIndex(
     (group) => group !== MenuSeparatorPlaceholder && !group.hidden
   );
@@ -185,7 +187,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                       i === firstNonHiddenGroupIndex ? 'pt-2' : '',
                       i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-3' : 'pb-2') : ''
                     )}
-                    sortFn={sortFn}
+                    sortFn={group.static ? undefined : sortFn}
                   />
                 </React.Fragment>
               );

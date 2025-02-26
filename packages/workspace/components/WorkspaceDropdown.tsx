@@ -2,20 +2,25 @@
 import { ArrowRightOnRectangleIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { ChevronDoubleLeftIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 import {
   AvatarInitials,
   Button,
   Dropdown,
   DropdownMenu,
   DropdownMenuProps,
+  DropdownMenuSearchField,
   DropdownProps,
+  IMenuItem,
   IMenuItemsGroup,
+  MenuSearchEmptyResult,
   Skeleton,
   classNames,
-  hashToId
+  hashToId,
+  useDropdownMenu
 } from '#/packages/ui';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { NavButton } from '#/src/components/NavButton';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
@@ -26,7 +31,6 @@ type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { disableOptions, toggleSidebar, ...rest } = props;
   const navigate = useRouter();
-  const [open, setOpen] = useState(false);
   const { sidebarWidth, setSidebarOpen } = useContext(LayoutContext);
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
@@ -34,58 +38,88 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
   const [workspace, setWorkspace, isLoading] = useWorkspace();
 
-  const menuItems = useMemo<DropdownMenuProps['groups']>(
+  const menuItems = useMemo<IMenuItem[]>(
     () =>
-      [
-        {
-          items: [
-            ...(data?.map((it) => ({
-              id: it.id,
-              label: it.name,
-              icon: it.logo ? (
-                <img src={it.logo} className='h-4 w-4 rounded-full' />
-              ) : (
-                <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
-              ),
-              onClick: () => {
-                setSidebarOpen(false);
-                navigate.replace('/');
-                setWorkspace(it);
-              }
-            })) || [])
-          ]
-        },
-        {
-          className: 'sticky bottom-0 bg-white border-t pt-1',
-          separator: null,
-          items: [
-            {
-              id: 'create-workspace',
-              icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
-              label: 'Create workspace',
-              onClick: () => setCreateWorkspaceModalOpen(true),
-              buttonProps: {
-                className: 'font-normal'
-              }
-            },
-            {
-              id: 'sign-out',
-              icon: (
-                <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
-              ),
-              label: 'Sign out',
-              onClick: () => {
-                navigate.push('/logout');
-              },
-              buttonProps: {
-                className: 'font-normal'
-              }
-            }
-          ]
+      data?.map((it) => ({
+        id: it.id,
+        label: it.name,
+        icon: it.logo ? (
+          <img src={it.logo} className='h-4 w-4 rounded-full' />
+        ) : (
+          <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
+        )
+      })) || [],
+    [data]
+  );
+
+  const {
+    open,
+    groups,
+    value,
+    setValue,
+    filter,
+    hiddenKeys,
+    selectedKeys,
+    disabledKeys,
+    onOpenChange,
+    onFilterChange,
+    sort
+  } = useDropdownMenu({
+    options: menuItems,
+    value: workspace?.id,
+    onChange: useCallback(
+      (key) => {
+        Array.isArray(key) && (key = key[0]);
+
+        setSidebarOpen(false);
+
+        const workspace = data?.find((workspace) => workspace.id === key);
+
+        navigate.replace('/', { scroll: true });
+
+        if (workspace) {
+          setWorkspace(workspace);
         }
-      ].filter(Boolean),
-    [disableOptions, data]
-  ) as IMenuItemsGroup[];
+      },
+      [setSidebarOpen, setWorkspace, data]
+    )
+  });
+
+  const finalGroups = useMemo(
+    () => [
+      ...groups,
+      {
+        className: 'sticky bottom-0 bg-white border-t pt-1',
+        separator: null,
+        static: true,
+        items: [
+          {
+            id: 'create-workspace',
+            icon: <PlusIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
+            label: 'Create workspace',
+            onClick: () => setCreateWorkspaceModalOpen(true),
+            buttonProps: {
+              className: 'font-normal'
+            }
+          },
+          {
+            id: 'sign-out',
+            icon: (
+              <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
+            ),
+            label: 'Sign out',
+            onClick: () => {
+              navigate.push('/logout');
+            },
+            buttonProps: {
+              className: 'font-normal'
+            }
+          }
+        ]
+      }
+    ],
+    [groups]
+  );
 
   return (
     <>
@@ -127,10 +161,29 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             }
             label={<span className={'truncate'}>{workspace?.name || 'Select Workspace'}</span>}
             open={open}
-            onOpenChange={setOpen}
+            onOpenChange={onOpenChange}
             iconProps={{ className: 'rounded-sm' }}
           >
-            <DropdownMenu groups={menuItems} />
+            {(data?.length || 0) > 5 ? (
+              <DropdownMenuSearchField
+                autoFocus={open}
+                value={filter}
+                placeholder={'Search ad account...'}
+                aria-label={'Search ad account'}
+                onChange={(e) => onFilterChange(e.target.value)}
+              />
+            ) : null}
+            <DropdownMenu
+              groups={finalGroups}
+              autoFocus={false}
+              selectedKeys={selectedKeys}
+              disabledKeys={disabledKeys}
+              hiddenKeys={hiddenKeys}
+              emptyList={filter ? <MenuSearchEmptyResult /> : 'No workspaces found'}
+              sortFn={sort}
+              onAction={setValue}
+              dependencies={[finalGroups, selectedKeys, disabledKeys, hiddenKeys, filter, setValue]}
+            />
           </Dropdown>
         </div>
       </Skeleton>

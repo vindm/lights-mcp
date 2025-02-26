@@ -35,6 +35,7 @@ export type IMenuItemsGroup =
       multiple?: boolean;
       expanded?: boolean;
       collapsible?: boolean;
+      static?: boolean;
       className?: string;
     };
 
