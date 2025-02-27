@@ -168,8 +168,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               <DropdownMenuSearchField
                 autoFocus={open}
                 value={filter}
-                placeholder={'Search ad account...'}
-                aria-label={'Search ad account'}
+                placeholder={'Search workspace...'}
+                aria-label={'Search workspace'}
                 onChange={(e) => onFilterChange(e.target.value)}
               />
             ) : null}
