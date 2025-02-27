@@ -1,12 +1,11 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { usePathname } from 'next/navigation';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Key } from 'react-aria-components';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useFlagWithAnalytics } from '#/packages/analytics';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import {
   AvatarStack,
@@ -60,7 +59,6 @@ export const BreakdownSelect = (
   const platform = adsAccountPlatform && platforms.get(adsAccountPlatform);
 
   const { data } = useCustomBreakdownQuery();
-  // const referenceValueRef = useRef<string | undefined>(undefined);
   const [editModal, setEditModal] = useState<CustomDimension | null>(null);
 
   const openEditModal = (fieldPropertyName: string) => {
@@ -117,6 +115,7 @@ export const BreakdownSelect = (
   const onAction = useCallback(
     (breakdown: Key | Key[]) => {
       Array.isArray(breakdown) && (breakdown = breakdown[0]);
+
       if (multiple) {
         let selection;
 
@@ -127,9 +126,7 @@ export const BreakdownSelect = (
         }
 
         if (selection) {
-          const value = selection;
-
-          setValue?.(value);
+          setValue?.(selection);
         }
       } else {
         setValue([breakdown]);

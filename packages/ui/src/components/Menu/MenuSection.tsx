@@ -224,9 +224,9 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           </SubmenuTrigger>
         ) : item.onClick || item.to || item.href ? (
           <MenuButtonItem
-            size={size}
             key={item.id}
             item={item}
+            size={size}
             className={'mb-px'}
             hidden={
               (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
