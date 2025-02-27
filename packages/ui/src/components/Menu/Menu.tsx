@@ -1,11 +1,11 @@
 'use client';
 import React, { LegacyRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Selection } from 'react-aria-components';
-import { Menu as BaseMenu, MenuProps as BaseMenuProps, Separator } from 'react-aria-components';
+import { Menu as BaseMenu, MenuProps as BaseMenuProps } from 'react-aria-components';
 import { UseMenuSearch } from './MenuSearch/useMenuSearch';
 import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { IMenuItem, IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { buildMenuItemGroups } from './utils';
 import { classNames } from '../../utils/classNames';
 
@@ -126,7 +126,9 @@ export const Menu: React.FC<MenuProps> = (props) => {
         aria-label='menu'
         {...rest}
         dependencies={dependencies}
-        selectionMode={rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode}
+        selectionMode={
+          rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode || 'single'
+        }
       >
         {children || (
           <>
