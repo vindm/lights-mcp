@@ -96,7 +96,8 @@ export class EmailHelper {
   extractAcceptInviteButton(bodyPlain: string): string | null {
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     const urls = bodyPlain.match(urlRegex);
-    return urls ? urls[0] : null;
+    const result = urls ? urls[0] : null;
+    return result ? result.replace(config.prodUrl, config.previewURL) : null;
   }
 
   async deleteEmail(emailDataUrl: string, apiKey: string): Promise<void> {

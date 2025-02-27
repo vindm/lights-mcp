@@ -20,7 +20,7 @@ export const buttons = {
   ContinueWithFacebook: 'Continue with Facebook',
   CopyLink: 'Copy link',
   Create: 'Create',
-  CreateAccount: 'Create account',
+  CreateAccount: 'Sign up with email',
   CreateDimension: 'Create dimension',
   CreateOne: 'Create one',
   CreateReport: 'Create report',
@@ -69,7 +69,7 @@ export const buttons = {
   ResendInvite: 'Resend invite',
   // S
   SetNewPassword: 'Set new password',
-  SignIn: 'Sign in',
+  SignIn: 'Log in to your account',
   StartAFreeAccountHere: 'Start a free account here',
   Submit: 'Submit',
   SignOut: 'Sign out',

@@ -96,7 +96,7 @@ export function SignupForm(props: SignupFormProps) {
               })
             });
           }}
-          className='rounded-full'
+          label={'Sign up with Google'}
         />
         <FacebookButton
           onClick={() => {
@@ -112,9 +112,9 @@ export function SignupForm(props: SignupFormProps) {
               })
             });
           }}
-          className='rounded-full'
+          label={'Sign up with Facebook'}
         />
-        <Separator noLine />
+        <Separator />
         <form
           data-source={props.source}
           className='flex flex-col gap-y-4 mt-2'
@@ -133,7 +133,7 @@ export function SignupForm(props: SignupFormProps) {
               id='email'
               type='email'
               color={'default'}
-              placeholder={'Enter your email address'}
+              placeholder={'Enter your email'}
               {...register('email', {
                 required: true,
                 pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
@@ -172,7 +172,7 @@ export function SignupForm(props: SignupFormProps) {
               color={'default'}
               id='password'
               type='password'
-              placeholder={'Enter your password'}
+              placeholder={'Create a password'}
               {...register('password', {
                 required: true,
                 minLength: 8
@@ -184,8 +184,8 @@ export function SignupForm(props: SignupFormProps) {
             <Alert>{errors?.root?.apiError?.message?.toString()}</Alert>
           ) : null}
 
-          <SubmitButton isLoading={isSubmitting} id={'signup-btn'} rounded>
-            {isSubmitting ? 'Creating...' : 'Create account'}
+          <SubmitButton isLoading={isSubmitting} id={'signup-btn'}>
+            {isSubmitting ? 'Signing up...' : 'Sign up with email'}
           </SubmitButton>
         </form>
       </div>

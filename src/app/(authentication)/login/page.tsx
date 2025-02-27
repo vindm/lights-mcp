@@ -3,7 +3,7 @@ import AuthenticationFlow, {
   CurrentStep
 } from '#/packages/authentication/components/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
-import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
+import AuthenticationLayoutV2 from '#/packages/authentication/components/AuthenticationLayoutV2';
 import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface PageProps {
@@ -17,9 +17,9 @@ function Page(props: PageProps) {
   const nextUrl = props.searchParams.next;
 
   return (
-    <AuthenticationLayout
-      header='Sign in'
-      from={props.searchParams.utm_from}
+    <AuthenticationLayoutV2
+      header='Log in to your account'
+      leftBlockTitle={'Log in and keep winning in paid social with Superads!'}
       withTerms
       withIllustrations
     >
@@ -27,7 +27,7 @@ function Page(props: PageProps) {
         type={authenticationFlowType}
         currentStep={props.currentStep}
         initialValues={{}}
-        nextUrl={nextUrl || '/'}
+        nextUrl={nextUrl ?? '/'}
         loginBottom={
           <div className='text-center text-xs mt-8'>
             <span className={'font-medium dark:text-gray-100'}>No account?</span>{' '}
@@ -35,7 +35,7 @@ function Page(props: PageProps) {
           </div>
         }
       />
-    </AuthenticationLayout>
+    </AuthenticationLayoutV2>
   );
 }
 

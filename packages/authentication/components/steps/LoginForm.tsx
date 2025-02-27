@@ -67,7 +67,6 @@ export function LoginForm(props: LoginFormProps) {
               })
             });
           }}
-          className='rounded-full'
         />
         <FacebookButton
           onClick={() => {
@@ -83,11 +82,10 @@ export function LoginForm(props: LoginFormProps) {
               })
             });
           }}
-          className='rounded-full'
         />
       </div>
 
-      <Separator noLine />
+      <Separator />
 
       <form
         data-source={props.source}
@@ -118,7 +116,7 @@ export function LoginForm(props: LoginFormProps) {
               minLength: 8
             })}
           />
-          <div className='flex justify-center'>
+          <div className='flex'>
             <NavAnchor size={'xs'} href='/forgot-password'>
               Forgot password?
             </NavAnchor>
@@ -130,7 +128,7 @@ export function LoginForm(props: LoginFormProps) {
         ) : null}
 
         <div className={'mt-1'}>
-          <SubmitButton isLoading={isSubmitting} id={'signin-btn'} rounded>
+          <SubmitButton isLoading={isSubmitting} id={'signin-btn'}>
             {isSubmitting ? 'Logging in...' : 'Log in'}
           </SubmitButton>
         </div>

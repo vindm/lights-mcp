@@ -4,6 +4,7 @@ import { classNames } from '../../../utils/classNames';
 
 export interface MenuSearchEmptyResultProps {
   className?: string;
+  label?: string;
 }
 
 export const MenuSearchEmptyResult: React.FC<MenuSearchEmptyResultProps> = React.memo((props) => (
@@ -14,6 +15,6 @@ export const MenuSearchEmptyResult: React.FC<MenuSearchEmptyResultProps> = React
     )}
   >
     <ExclamationCircleIcon className={'w-4 h-4 text-gray-500'} />
-    <span>No results found</span>
+    <span>{props.label ?? 'No results found'}</span>
   </div>
 ));

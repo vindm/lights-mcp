@@ -2,7 +2,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
-import { AvatarInitials, LoaderOverlay, Menu, classNames, hashToId } from '#/packages/ui';
+import {
+  AvatarInitials,
+  DropdownMenuSearchField,
+  IMenuItem,
+  LoaderOverlay,
+  Menu,
+  MenuSearchEmptyResult,
+  classNames,
+  hashToId
+} from '#/packages/ui';
+import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { WorkspaceMembersStack } from '#/packages/workspace/components/WorkspaceMembersStack';
 import {
   usePendingWorkspacesQuery,
@@ -16,7 +26,7 @@ import AuthenticationLayout from '../AuthenticationLayout';
 export default function SelectWorkspaceScreen(props: { from?: string }) {
   const analytics = useAnalytics();
   const { data, isLoading } = useWorkspacesQuery({});
-  const { data: pendingData, isLoading: isPendingLoading } = usePendingWorkspacesQuery({});
+  const { data: pendingData, isLoading: isPendingLoading } = usePendingWorkspacesQuery();
   const [workspace, setWorkspace] = useWorkspace();
   const acceptInvite = useAcceptInviteMutation();
 
@@ -31,7 +41,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
         ...(pendingData?.map((invite) => ({
           id: invite.workspace.id,
           buttonProps: { className: 'px-2 py-2.5' },
-
+          searchKey: invite.workspace.name,
           label: (
             <div
               className={
@@ -58,7 +68,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           ),
           icon: (
             <AvatarInitials
-              size={'xl'}
+              size={'lg'}
               className={'outline outline-white'}
               id={hashToId(invite.workspace?.id)}
               name={invite.workspace?.name}
@@ -82,6 +92,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           ?.filter((workspace) => !pendingIds?.includes(workspace.id))
           .map((it) => ({
             id: it.id,
+            searchKey: it.name,
             label: (
               <div
                 className={
@@ -97,7 +108,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
             buttonProps: { className: 'px-2 py-2.5' },
             icon: (
               <AvatarInitials
-                size={'xl'}
+                size={'lg'}
                 id={hashToId(it?.id)}
                 name={it?.name}
                 picture={it.logo}
@@ -112,6 +123,13 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
       ].filter(Boolean),
     [data, pendingData]
   );
+
+  const {
+    filter,
+    filteredKeys: hiddenKeys,
+    onFilterChange,
+    sort
+  } = useMenuSearch<IMenuItem>(menuItems);
 
   useEffect(() => {
     if (!workspace && pendingData?.length === 0 && data?.length === 1) {
@@ -142,16 +160,30 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
       from={props.from}
       isModal
     >
-      <div className={'relative flex flex-col flex-1 max-h-full overflow-hidden'}>
+      <div className={'relative flex flex-col flex-1 max-h-full gap-y-2 overflow-hidden'}>
         <LoaderOverlay isLoading={redirecting} />
+        <DropdownMenuSearchField
+          autoFocus={true}
+          value={filter}
+          placeholder={'Search workspace...'}
+          aria-label={'Search workspace'}
+          onChange={(e) => onFilterChange(e.target.value)}
+        />
         <Menu
+          emptyList={
+            filter ? <MenuSearchEmptyResult label={'No workspaces found'} /> : 'No workspaces found'
+          }
           size={'lg'}
           className={classNames(
             'w-full flex flex-col sm:max-h-[300px] overflow-y-auto',
             'rounded-lg'
           )}
-          sectionClassName={'divide-y divide-black/5 border-y border-y-black/5 !p-0 !m-0'}
+          sectionClassName={
+            'divide-y divide-black/5 first:border-none border-y border-y-black/5 !p-0 !m-0'
+          }
           items={menuItems}
+          hiddenKeys={hiddenKeys}
+          sortFn={sort}
         />
       </div>
     </AuthenticationLayout>
