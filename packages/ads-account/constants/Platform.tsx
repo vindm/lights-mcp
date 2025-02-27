@@ -21,7 +21,7 @@ export const AD_ID_BY_PLATFORM = {
   [Platform.LINKEDIN]: Breakdown.CREATIVE_ID,
   [Platform.TIKTOK]: Breakdown.AD_ID,
   [Platform.ALL]: undefined,
-  [Platform.GOOGLE_ADS]: undefined
+  [Platform.GOOGLE_ADS]: Breakdown.AD_ID
 };
 
 export type PlatformDeclaration = {

@@ -64,7 +64,7 @@ export const AdCreatives: React.FC<{
   const imageHash = ad?.[Breakdown.DYNAMIC_IMAGE_HASH] || firstAd?.[Breakdown.DYNAMIC_IMAGE_HASH];
   const videoId = ad?.[Breakdown.DYNAMIC_VIDEO_ID] || firstAd?.[Breakdown.DYNAMIC_VIDEO_ID];
   const platform = ad?.[Breakdown.PLATFORM] || firstAd?.[Breakdown.PLATFORM];
-  const adsAccount = adsAccounts.find((acc) => acc.adsAccountId === adsAccountId);
+  const adsAccount = adsAccounts.find((acc) => String(acc.adsAccountId) === String(adsAccountId));
   const adsAccountName = adsAccount?.adsAccountName;
 
   const {
