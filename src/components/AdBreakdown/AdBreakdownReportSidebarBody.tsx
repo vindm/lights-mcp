@@ -1,0 +1,137 @@
+'use client';
+
+import React, { Key, forwardRef, useCallback, useMemo } from 'react';
+import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { SidebarBody, SidebarCloseButton, SidebarHeader, SidebarHeading } from '#/packages/ui';
+import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
+import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsPeriod
+} from '#/src/types/AdBreakdownModel';
+import { QueryResultItem } from '#/src/types/AdBreakdownResult';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
+import { createPeriod } from '#/src/utils/date/createPeriod';
+import { AdBreakdownReport } from './AdBreakdownReport';
+import { AdBreakdownTitle } from './AdBreakdownTitle';
+
+type BaseAdBreakdownReportSidebarBodyProps = {
+  id: ContentItem['id'];
+  data: QueryResultItem;
+  model: AdBreakdownModel;
+  disabled?: boolean;
+  onClose?(): void;
+};
+
+export const BaseAdBreakdownReportSidebarBody = forwardRef<
+  HTMLDivElement,
+  BaseAdBreakdownReportSidebarBodyProps
+>(function AdBreakdownReportSidebarBody(props, ref) {
+  const { id, disabled, data, model, onClose } = props;
+
+  const { adsAccounts, modelData } = model;
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
+
+  const input = useMemo<AdBreakdownSpecs | null>(() => {
+    return data && modelData
+      ? createDetailedBreakdownModelSpecs({
+          data,
+          adsAccounts,
+          modelData,
+          modelFields,
+          modelFieldsMap
+        })
+      : null;
+  }, [data, modelData, adsAccounts, modelFields, modelFieldsMap]);
+
+  const subModel = useAdDetailedBreakdownModel(id, input);
+
+  const compareDateRange = useMemo(
+    () => ({
+      period:
+        subModel.modelData?.config.comparePeriod || subModel.modelData?.config.compareTo
+          ? createComparePeriod(
+              subModel.modelData?.config.comparePeriod as AdBreakdownSpecsPeriod,
+              subModel.modelData?.config.compareTo
+            )
+          : null,
+      timeRangeType: subModel.modelData?.config.compareTo
+    }),
+    [subModel.modelData?.config.comparePeriod, subModel.modelData?.config.compareTo]
+  );
+
+  const dateRange = useMemo(
+    () => ({
+      period: createPeriod(
+        subModel.modelData.config.period as AdBreakdownSpecsPeriod,
+        subModel.modelData.config.timeRangeType
+      ),
+      timeRangeType: subModel.modelData.config.timeRangeType
+    }),
+    [subModel.modelData.config.timeRangeType, subModel.modelData.config.period]
+  );
+
+  const handleDateRangeChange = useCallback(
+    (period: any, timeRangeType: TIME_RANGE_TYPE = TIME_RANGE_TYPE.CUSTOM) =>
+      subModel.setDateRange(
+        period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
+        timeRangeType
+      ),
+    [subModel.setDateRange]
+  );
+
+  const handleBreakdownChange = useCallback(
+    (key: Key | Key[]) => {
+      const breakdowns = Array.isArray(key) ? key : [key];
+      subModel.setBreakdown(breakdowns as Breakdown[]);
+    },
+    [subModel.setBreakdown]
+  );
+
+  return (
+    <>
+      <SidebarHeader>
+        <SidebarHeading>
+          <AdBreakdownTitle
+            breakdowns={modelData.config.breakdowns}
+            adsAccounts={model.adsAccounts}
+            data={data}
+          />
+        </SidebarHeading>
+        <SidebarCloseButton onPress={onClose} />
+      </SidebarHeader>
+
+      <SidebarBody ref={ref}>
+        <div className='mt-4 flex items-start gap-2'>
+          <DateRangeFilter
+            size={'xs'}
+            value={dateRange}
+            compareValue={compareDateRange}
+            onChange={handleDateRangeChange}
+          />
+          <BreakdownSelect
+            size={'sm'}
+            withAdId
+            exclude={modelData?.config.breakdowns}
+            value={subModel.modelData.config.breakdowns}
+            adsAccounts={model.adsAccounts}
+            onChange={handleBreakdownChange}
+            buttonProps={breakdownButtonProps}
+          />
+        </div>
+        <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />
+      </SidebarBody>
+    </>
+  );
+});
+
+const breakdownButtonProps = {
+  'data-userflow-id': 'group-by',
+  'data-testid': 'select-breakdown-dropdown'
+};

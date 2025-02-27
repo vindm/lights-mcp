@@ -9,8 +9,8 @@ addons.setConfig({
     brandImage: logo,
     brandUrl: 'https://superads.ai/',
     fontBase: '"Inter", sans-serif',
-    appBg: '#FCF9EF',
-    appBorderColor: '#FCF9EF',
-    barBg: '#FCF9EF'
+    appBg: '#f7f9f2',
+    appBorderColor: '#f7f9f2',
+    barBg: '#f7f9f2'
   })
 });

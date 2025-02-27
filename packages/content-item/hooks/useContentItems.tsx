@@ -10,7 +10,7 @@ import {
 } from '#/packages/content-item/utils/type';
 import { REPORTS_LIMIT } from '#/packages/subscription/constants/subscription-info';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
-import { SubscriptionType } from '#/packages/subscription/types/Checkout';
+import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { sortItemsByRoot } from '../utils/sortItemsByRoot';
 
@@ -111,11 +111,14 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
           ...item,
           blocked:
             !isSubscriptionLoading &&
-            subscriptionData?.type === SubscriptionType.COMMUNITY &&
+            subscriptionData?.status &&
+            ![SubscriberStatus.ACTIVE, SubscriberStatus.TRIALING].includes(
+              subscriptionData?.status
+            ) &&
             isReportContentItem(item) &&
             index >= REPORTS_LIMIT
         })),
-    [loadedItems, itemsParentMap, isSubscriptionLoading, subscriptionData?.type]
+    [loadedItems, itemsParentMap, isSubscriptionLoading, subscriptionData?.status]
   );
 
   const contentItemsMap = useMemo(

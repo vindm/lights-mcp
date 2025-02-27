@@ -49,9 +49,9 @@ export const BarChartSeries: React.FC<{
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <Group left={left} top={top} className={'group/chart'}>
         <AnimatePresence>
-          {barGroups.map((barGroup) => (
+          {barGroups.map((barGroup, idx) => (
             <BarChartSeriesGroup
-              key={normalizeKey([id, barGroup.xKey].join('-'))}
+              key={normalizeKey([id, barGroup.xKey, idx].join('-'))}
               barGroup={barGroup}
               top={top}
               height={height}

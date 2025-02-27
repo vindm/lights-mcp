@@ -71,7 +71,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
   });
 
   const { setChartType, setTimeBucket } = model;
-  const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
+  const { selectedVisualization, period, timeRangeType, comparePeriod, compareTo } =
     model.modelData.config;
 
   const timeBucket = visualization?.columns.find(
@@ -105,7 +105,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       period={period}
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
-      compareTimeRangeType={compareTimeRangeType}
+      compareTo={compareTo}
       breakdowns={loadedBreakdowns}
       chartContainerRef={chartViewportRef}
       chartViewportRef={chartViewportRef}

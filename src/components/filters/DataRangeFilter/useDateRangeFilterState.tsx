@@ -1,0 +1,202 @@
+'use client';
+
+import { createCalendar, getLocalTimeZone, parseDate, today } from '@internationalized/date';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useDateRangePicker, useLocale, useRangeCalendar } from 'react-aria';
+import { useDateRangePickerState, useRangeCalendarState } from 'react-stately';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
+import { createPeriod } from '#/src/utils/date/createPeriod';
+import {
+  DateRangeFilterCompareValue,
+  DateRangeFilterValue,
+  DateRangeFilterValueOnChange
+} from './types';
+
+type UseDateRangeFilterStateProps = {
+  value: DateRangeFilterValue;
+  onChange: DateRangeFilterValueOnChange;
+  compareValue?: DateRangeFilterCompareValue;
+};
+
+export const useDateRangeFilterState = ({
+  value,
+  onChange,
+  compareValue
+}: UseDateRangeFilterStateProps) => {
+  const [intermediateState, setIntermediateState] = useState<
+    DateRangeFilterValue & { compareValue?: DateRangeFilterCompareValue | null }
+  >({
+    ...value,
+    compareValue
+  });
+  const ref = useRef(null);
+  const labelId = useId();
+
+  const recreateCompareValue = (prev: typeof intermediateState) => {
+    const newComparePeriod = prev?.period
+      ? createComparePeriod(prev?.period, COMPARE_RANGE_TYPE.PREVIOUS_PERIOD)
+      : null;
+    const withCompare = prev?.compareValue?.timeRangeType === COMPARE_RANGE_TYPE.PREVIOUS_PERIOD;
+
+    if (!withCompare) {
+      return {};
+    }
+
+    return {
+      compareValue: {
+        timeRangeType: withCompare ? COMPARE_RANGE_TYPE.PREVIOUS_PERIOD : null,
+        period:
+          withCompare && newComparePeriod
+            ? {
+                start: parseDate(newComparePeriod?.start),
+                end: parseDate(newComparePeriod?.end)
+              }
+            : null
+      }
+    };
+  };
+
+  const state = useDateRangePickerState({
+    onChange: (v) => {
+      if (intermediateState?.timeRangeType === TIME_RANGE_TYPE.CUSTOM_SINCE) {
+        setIntermediateState((prev) => {
+          if (v?.start) {
+            return {
+              ...prev,
+              period: { start: v?.start, end: today(getLocalTimeZone()) },
+              customSince: { start: v?.start },
+              ...recreateCompareValue({
+                ...prev,
+                period: { start: v?.start, end: today(getLocalTimeZone()) }
+              })
+            };
+          }
+
+          return { ...prev };
+        });
+      } else {
+        setIntermediateState((prev) => {
+          let newTimeRangeType = prev?.timeRangeType;
+          const expectedPeriod = createPeriod(null, prev?.timeRangeType);
+          if (
+            expectedPeriod?.start.toString() !== v?.start.toString() ||
+            expectedPeriod?.end.toString() !== v?.end.toString()
+          ) {
+            newTimeRangeType = TIME_RANGE_TYPE.CUSTOM;
+          }
+
+          return {
+            ...prev,
+            timeRangeType: newTimeRangeType,
+            period: v,
+            ...recreateCompareValue({ ...prev, period: v })
+          };
+        });
+      }
+    },
+    value: intermediateState?.period,
+    shouldCloseOnSelect: false
+  });
+
+  const compareState = useDateRangePickerState({
+    value: intermediateState.compareValue?.period
+  });
+
+  const { startFieldProps, endFieldProps, calendarProps } = useDateRangePicker(
+    {
+      value: intermediateState?.period,
+      'aria-labelledby': labelId
+    },
+    state,
+    ref
+  );
+
+  const compareDateRangePicker = useDateRangePicker(
+    {
+      value: intermediateState.compareValue?.period,
+      'aria-labelledby': labelId
+    },
+    compareState,
+    ref
+  );
+
+  const resetChanges = () => {
+    setIntermediateState({ ...value, compareValue });
+    state.close();
+  };
+
+  const applyChanges = () => {
+    if (!intermediateState?.period || !intermediateState?.timeRangeType) {
+      return;
+    }
+
+    onChange(
+      {
+        start: intermediateState?.period?.start.toString(),
+        end: intermediateState?.period?.end.toString()
+      },
+      intermediateState?.timeRangeType,
+      { timeRangeType: intermediateState?.compareValue?.timeRangeType },
+      intermediateState?.customLast,
+      intermediateState?.customSince
+    );
+
+    state.close();
+  };
+
+  const { locale } = useLocale();
+  const rangeCalendarRef = useRef(null);
+
+  const rangeCalendarState = useRangeCalendarState({
+    ...calendarProps,
+    locale,
+    createCalendar
+  });
+
+  const {
+    calendarProps: rangeCalendarProps,
+    prevButtonProps,
+    nextButtonProps,
+    title
+  } = useRangeCalendar(calendarProps, rangeCalendarState, rangeCalendarRef);
+
+  useEffect(() => {
+    if (intermediateState.timeRangeType === TIME_RANGE_TYPE.CUSTOM_SINCE) {
+      rangeCalendarState.setAnchorDate(today(getLocalTimeZone()));
+    } else {
+      rangeCalendarState.setAnchorDate(null);
+    }
+
+    if (intermediateState.timeRangeType !== TIME_RANGE_TYPE.CUSTOM) {
+      const focusedDate = createPeriod(
+        intermediateState.period,
+        intermediateState.timeRangeType
+      )?.start;
+      if (focusedDate) {
+        rangeCalendarState.setFocusedDate(focusedDate);
+      }
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intermediateState.timeRangeType]);
+
+  return {
+    intermediateState,
+    recreateCompareValue,
+    setIntermediateState,
+    state,
+    startFieldProps,
+    endFieldProps,
+    compareDateRangePicker,
+    resetChanges,
+    applyChanges,
+
+    rangeCalendarRef,
+    rangeCalendarState,
+    rangeCalendarProps,
+    prevButtonProps,
+    nextButtonProps,
+    title
+  };
+};

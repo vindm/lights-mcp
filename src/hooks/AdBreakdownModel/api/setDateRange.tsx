@@ -1,3 +1,4 @@
+import { CalendarDate } from '@internationalized/date';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getVisualizationColumns, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
 import { setVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/setVisualizationColumns';
@@ -7,6 +8,7 @@ import {
   AxisAssignment,
   TimeBucket
 } from '#/src/types/AdBreakdownModel';
+import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriod } from '#/src/utils/date/createPeriod';
@@ -23,12 +25,21 @@ export const setDateRange = (
       period?: AdBreakdownSpecsPeriod | null;
       timeRangeType?: COMPARE_RANGE_TYPE | null;
     };
+    customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
+    customSince?: { start: CalendarDate };
   },
   meta: {
     modelFieldsMap?: ModelFieldsMap;
   }
 ) => {
-  const { period, timeRangeType = TIME_RANGE_TYPE.CUSTOM, timeBucket, compare } = value;
+  const {
+    period,
+    timeRangeType = TIME_RANGE_TYPE.CUSTOM,
+    timeBucket,
+    compare,
+    customLast,
+    customSince
+  } = value;
 
   const actualPeriod = period || createPeriod(period, timeRangeType);
 
@@ -42,7 +53,9 @@ export const setDateRange = (
       period,
       timeRangeType: timeRangeType || TIME_RANGE_TYPE.CUSTOM,
       comparePeriod,
-      compareTimeRangeType: compare?.timeRangeType || null
+      compareTo: compare?.timeRangeType || null,
+      customLast,
+      customSince: customSince?.start ? { start: customSince.start.toString() } : undefined
     }
   };
 

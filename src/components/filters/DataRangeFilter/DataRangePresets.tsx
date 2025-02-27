@@ -1,50 +1,65 @@
-import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { Button, Tooltip } from '#/packages/ui';
+import { Button, classNames } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
-export const DataRangePresets: React.FC<{
-  value: TIME_RANGE_TYPE;
+const DataRangePreset: React.FC<{
+  timeRangeType: TIME_RANGE_TYPE;
   onChange: (v: TIME_RANGE_TYPE) => void;
-}> = (props) => {
-  const { value, onChange } = props;
+  isActive: boolean;
+}> = ({ timeRangeType, onChange, isActive }) => (
+  <Button
+    key={timeRangeType}
+    size={'xs'}
+    color={'neutral'}
+    weight={'ghost'}
+    className={classNames('text-left font-normal hover:bg-neutral-50', isActive && 'font-bold')}
+    noBorder
+    isStatic={isActive}
+    onClick={() => onChange(timeRangeType)}
+  >
+    {TIME_RANGE_LABELS[timeRangeType]}
+  </Button>
+);
 
+export const DataRangePresets: React.FC<{
+  value?: TIME_RANGE_TYPE;
+  onChange: (v: TIME_RANGE_TYPE) => void;
+}> = ({ value, onChange }) => {
   return (
-    <div className={'flex flex-col gap-4 pl-4 ml-4 py-1.5 border-l border-l-gray-200'}>
-      <div data-tooltip-id={'presets-tooltip'} className={'flex items-center gap-x-2'}>
-        <h3 className={'text-[10px] leading-6 text-gray-700 uppercase tracking-widest'}>
-          Dynamic date range
-        </h3>
-        <QuestionMarkCircleIcon className={'w-4 h-4 text-gray-500'} />
-      </div>
-      <Tooltip
-        id={'presets-tooltip'}
-        positionStrategy={'fixed'}
-        content={
-          'These dynamic presets automatically adjust to display relevant data for the selected time period, eliminating manual date range adjustments'
-        }
-      />
-      <div className='group flex flex-col gap-2 justify-center'>
+    <div
+      className={
+        'flex flex-col gap-4 pr-4 top-0 max-h-full h-full left-4 w-32 mr-4 py-3 pb-3 border-r border-r-gray-200 absolute overflow-y-scroll'
+      }
+    >
+      <div className='group flex flex-col gap-1 justify-center'>
+        {[TIME_RANGE_TYPE.CUSTOM, TIME_RANGE_TYPE.CUSTOM_LAST, TIME_RANGE_TYPE.CUSTOM_SINCE].map(
+          (timeRangeType) => (
+            <DataRangePreset
+              key={timeRangeType}
+              timeRangeType={timeRangeType}
+              onChange={onChange}
+              isActive={timeRangeType === value}
+            />
+          )
+        )}
+        <div className='w-full h-px my-1 bg-gray-200' />{' '}
         {[
+          TIME_RANGE_TYPE.THIS_WEEK,
+          TIME_RANGE_TYPE.THIS_MONTH,
+          TIME_RANGE_TYPE.PREVIOUS_WEEK,
+          TIME_RANGE_TYPE.PREVIOUS_MONTH,
           TIME_RANGE_TYPE.LAST_7_DAYS,
           TIME_RANGE_TYPE.LAST_14_DAYS,
           TIME_RANGE_TYPE.LAST_30_DAYS,
-          TIME_RANGE_TYPE.LAST_90_DAYS,
-          TIME_RANGE_TYPE.PREVIOUS_WEEK,
-          TIME_RANGE_TYPE.PREVIOUS_MONTH
+          TIME_RANGE_TYPE.LAST_90_DAYS
         ].map((timeRangeType) => (
-          <Button
+          <DataRangePreset
             key={timeRangeType}
-            size={'xs'}
-            color='white'
-            noBorder={timeRangeType === value}
+            timeRangeType={timeRangeType}
+            onChange={onChange}
             isActive={timeRangeType === value}
-            isStatic={timeRangeType === value}
-            onClick={() => onChange(timeRangeType)}
-          >
-            {TIME_RANGE_LABELS[timeRangeType]}
-          </Button>
+          />
         ))}
       </div>
     </div>

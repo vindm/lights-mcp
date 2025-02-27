@@ -1,13 +1,26 @@
-import { parseDate } from '@internationalized/date';
+import { CalendarDate, parseDate } from '@internationalized/date';
+import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 
 export function createPeriod(
-  period?: { start: string; end: string } | null,
-  timeRangeType?: TIME_RANGE_TYPE
-) {
+  period?: AdBreakdownSpecsPeriod | null,
+  timeRangeType?: TIME_RANGE_TYPE | null,
+  opts?: {
+    customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
+    customSince?: { start: string };
+  }
+): { start: CalendarDate; end: CalendarDate } | null {
   const finalPeriod =
-    period || createPeriodFromRangeType(timeRangeType || TIME_RANGE_TYPE.LAST_14_DAYS);
+    period || createPeriodFromRangeType(timeRangeType ?? TIME_RANGE_TYPE.LAST_14_DAYS, opts);
 
-  return finalPeriod && { start: parseDate(finalPeriod.start), end: parseDate(finalPeriod.end) };
+  if (!finalPeriod) {
+    return null;
+  }
+
+  return {
+    start: parseDate(finalPeriod.start.toString()),
+    end: parseDate(finalPeriod.end.toString())
+  };
 }

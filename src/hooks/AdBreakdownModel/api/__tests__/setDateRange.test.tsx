@@ -43,7 +43,7 @@ describe('setDateRange', () => {
         period,
         timeRangeType: TIME_RANGE_TYPE.CUSTOM,
         comparePeriod: undefined,
-        compareTimeRangeType: null
+        compareTo: null
       })
     );
     expect(result.pagination).toEqual({ pageNumber: undefined, pageSize: 10 });
@@ -73,7 +73,7 @@ describe('setDateRange', () => {
         period,
         timeRangeType: TIME_RANGE_TYPE.CUSTOM,
         comparePeriod,
-        compareTimeRangeType: COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
+        compareTo: COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
       })
     );
   });

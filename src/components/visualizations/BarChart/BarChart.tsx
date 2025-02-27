@@ -72,7 +72,7 @@ export const BarChart = memo(
     });
 
     const { modelData, setChartType } = model;
-    const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
+    const { selectedVisualization, period, timeRangeType, comparePeriod, compareTo } =
       modelData.config;
 
     return (
@@ -89,7 +89,7 @@ export const BarChart = memo(
         period={period}
         timeRangeType={timeRangeType}
         comparePeriod={comparePeriod}
-        compareTimeRangeType={compareTimeRangeType}
+        compareTo={compareTo}
         chartContainerRef={chartViewportRef}
         layoutMode={layoutMode}
         breakdowns={loadedBreakdowns}

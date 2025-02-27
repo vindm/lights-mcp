@@ -59,8 +59,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <meta name='apple-mobile-web-app-title' content='Superads' />
         <meta name='application-name' content='Superads' />
-        <meta name='msapplication-TileColor' content='#fcf9ef' />
-        <meta name='theme-color' content='#fcf9ef' />
+        <meta name='msapplication-TileColor' content='#f7f9f2' />
+        <meta name='theme-color' content='#f7f9f2' />
         <meta name='mobile-web-app-capable' content='yes' />
         <meta name='apple-mobile-web-app-status-bar-style' content='black' />
 

@@ -523,6 +523,10 @@ export class BaseSteps {
       url = url.replace('https://localhost:3000/', `${config.previewURL}`);
       Logger.log(`\tUpdate url to ${url}`);
     }
+    if (url.includes('https://localhost:3001/')) {
+      url = url.replace('https://localhost:3001/', `${config.previewURL}`);
+      Logger.log(`\tUpdate url to ${url}`);
+    }
     Logger.log(`Navigating to URL '${url}'`);
     await this.page.goto(url);
   }

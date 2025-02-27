@@ -4,8 +4,8 @@ import { useDateFieldState } from 'react-stately';
 import { DateFormat, formatDateRange } from '../../utils/date';
 
 export interface UseDateRangeProps {
-  start: AriaDatePickerProps<DateValue>;
-  end: AriaDatePickerProps<DateValue>;
+  start?: AriaDatePickerProps<DateValue>;
+  end?: AriaDatePickerProps<DateValue>;
   dateFormat?: DateFormat;
 }
 

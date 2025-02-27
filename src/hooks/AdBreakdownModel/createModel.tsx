@@ -1,3 +1,4 @@
+import { CalendarDate } from '@internationalized/date';
 import type { Dispatch, SetStateAction } from 'react';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -26,6 +27,7 @@ import {
   TimeBucket
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { getVisualizationAxisColumns } from './visualization/columns/getVisualizationAxisColumns';
 
@@ -73,14 +75,18 @@ export function createModel(
       compare?: {
         period?: AdBreakdownSpecsPeriod | null;
         timeRangeType?: COMPARE_RANGE_TYPE | null;
-      }
+      },
+      customLast?: { n: number; unit: CUSTOM_LAST_UNIT },
+      customSince?: { start: CalendarDate }
     ) {
       exec(resetModelSelectedRows, (modelData) => {
         const value = {
           period,
           timeRangeType,
           timeBucket,
-          compare
+          compare,
+          customLast,
+          customSince
         };
 
         return setDateRange(modelData, value, { modelFieldsMap });

@@ -80,7 +80,7 @@ export const GalleryChart = (
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
-  const { selectedVisualization, period, timeRangeType, comparePeriod, compareTimeRangeType } =
+  const { selectedVisualization, period, timeRangeType, comparePeriod, compareTo } =
     model.modelData.config;
 
   const xKeys = xAxisColumns || loadedBreakdowns;
@@ -130,7 +130,7 @@ export const GalleryChart = (
       period={period}
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
-      compareTimeRangeType={compareTimeRangeType}
+      compareTo={compareTo}
       chartViewportRef={chartViewportRef}
       chartContainerRef={chartViewportRef}
       layoutMode={layoutMode}

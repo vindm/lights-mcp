@@ -30,7 +30,7 @@ export interface ChartProps {
   isDataSyncCompleted?: boolean;
   dataSyncPercentage?: number;
 
-  selectedColumns: UseSelectedColumnsState[0];
+  selectedColumns?: UseSelectedColumnsState[0];
   setSelectedColumns: UseSelectedColumnsState[1];
 
   width: number;
@@ -38,6 +38,7 @@ export interface ChartProps {
   disableUI?: boolean;
   isWidget?: boolean;
   disableScales?: boolean;
+  size?: 'xs' | 'sm' | 'md';
 }
 
 export enum SideScreen {

@@ -14,9 +14,9 @@ import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeT
 
 export const buildVisualization = (
   specs: Partial<AdBreakdownSpecs>,
-  context: Pick<InitModelContext, 'modelFieldsMap'>
+  context?: Pick<InitModelContext, 'modelFieldsMap'>
 ) => {
-  const { modelFieldsMap } = context;
+  const { modelFieldsMap } = context || {};
   const breakdowns = specs.config?.breakdowns;
   const visualizationType = specs.config?.selectedVisualization || ChartType.BAR;
 

@@ -77,7 +77,7 @@ export const useTableColumns = (props) => {
       getCompareDateRangeLabel(
         createPeriod(modelData.config.period, modelData.config.timeRangeType),
         modelData.config.comparePeriod,
-        modelData.config.compareTimeRangeType,
+        modelData.config.compareTo,
         {}
       )) ||
     '';

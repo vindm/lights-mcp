@@ -1,7 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import React, { useContext } from 'react';
-import { classNames } from '#/packages/ui';
+import React, { RefAttributes, useContext } from 'react';
+import { ButtonProps, classNames } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 
@@ -23,11 +23,11 @@ export const MenuItemCounterBadge: React.FC<
 export default function MenuItem(props: {
   name: string;
   href: string;
-  icon?: any;
+  icon?: ButtonProps['icon'];
   current?: boolean;
   withFrom?: boolean;
   replace?: boolean;
-  innerRef?: React.Ref<any>;
+  innerRef?: RefAttributes<HTMLLIElement>['ref'];
   badge?: React.ReactNode;
   target?: string;
   onClick?: () => void;

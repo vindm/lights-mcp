@@ -5,7 +5,7 @@ import type { ButtonProps } from '../Button';
 
 export type MenuKey = Key;
 export interface IMenuItem {
-  id?: MenuKey;
+  id?: MenuKey | null;
   group?: string;
   label?: React.ReactNode;
   extra?: React.ReactNode;

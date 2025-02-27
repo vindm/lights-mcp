@@ -20,25 +20,25 @@ export type InitModelContext = {
 
 export function initModelSpecs(
   value: Partial<AdBreakdownSpecs>,
-  context: InitModelContext
+  context?: InitModelContext
 ): AdBreakdownSpecs {
   value = structuredClone(value || {});
 
-  initPagination(value, context);
+  initPagination(value);
   initConfig(value, context);
   initVisualization(value, context);
   initColumns(value, context);
   initLayout(value, context);
 
   if (
-    value.config.sort === null ||
-    value.columns?.every((col) => col.propertyName !== value.config?.sort[0]?.propertyName)
+    value?.config?.sort === null ||
+    value.columns?.every((col) => col.propertyName !== value?.config?.sort?.[0]?.propertyName)
   ) {
     const firstColName = value.visualization?.columns.find(
       (col) => col.axisAssignment === AxisAssignment.Y
     )?.propertyName;
 
-    if (firstColName) {
+    if (firstColName && value?.config) {
       value.config.sort = [
         {
           propertyName: firstColName,
@@ -51,7 +51,7 @@ export function initModelSpecs(
   return value as AdBreakdownSpecs;
 }
 
-const initPagination = (value: Partial<AdBreakdownSpecs>, context: InitModelContext) => {
+const initPagination = (value: Partial<AdBreakdownSpecs>) => {
   value.pagination = {
     pageSize: 20,
     pageNumber: 0

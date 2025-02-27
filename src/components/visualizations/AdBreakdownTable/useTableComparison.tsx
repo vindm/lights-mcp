@@ -7,13 +7,13 @@ export const useTableComparison = (props) => {
   const { modelData } = model;
 
   const [compareMetrics, setCompareMetrics] = useState({});
-  const withCompare = modelData.config.comparePeriod || modelData.config.compareTimeRangeType;
+  const withCompare = modelData.config.comparePeriod || modelData.config.compareTo;
 
   const compareDateRangeLabel =
     getCompareDateRangeLabel(
       createPeriod(modelData.config.period, modelData.config.timeRangeType),
       modelData.config.comparePeriod,
-      modelData.config.compareTimeRangeType,
+      modelData.config.compareTo,
       {}
     ) || '';
 

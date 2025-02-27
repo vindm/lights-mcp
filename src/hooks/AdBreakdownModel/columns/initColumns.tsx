@@ -17,8 +17,8 @@ import { ChartType } from '#/src/types/ChartType';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
-export const initColumns = (specs: Partial<AdBreakdownSpecs>, context: InitModelContext) => {
-  const { modelFieldsMap } = context;
+export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitModelContext) => {
+  const { modelFieldsMap } = context || {};
   const breakdowns = specs.config?.breakdowns;
   const selectedVisualization = specs.config?.selectedVisualization;
   const decl =

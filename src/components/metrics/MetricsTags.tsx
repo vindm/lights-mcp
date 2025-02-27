@@ -135,10 +135,10 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
               weight='outline'
               color='white'
               className={'cursor-grab m-1 bg-white'}
+              data-tooltip-id={`metric-tag-tooltip-${item.value}`}
             >
               <MetricLabel
                 className={'text-black'}
-                data-tooltip-id={`metric-tag-tooltip-${item.value}`}
                 propertyName={item.value as string}
                 name={item.label}
                 colorScale={colorScale}

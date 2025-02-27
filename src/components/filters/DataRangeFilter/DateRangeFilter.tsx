@@ -1,82 +1,166 @@
 'use client';
 
 import { CalendarIcon } from '@heroicons/react/24/outline';
-import React, { useId, useRef } from 'react';
-import { DateRange, useDateRangePicker } from 'react-aria';
-import { useDateRangePickerState } from 'react-stately';
-import { Dropdown, DropdownProps, RangeCalendar, classNames } from '#/packages/ui';
+import React from 'react';
+import { Dropdown, RangeCalendar, classNames } from '#/packages/ui';
 import { DataRangePresets } from '#/src/components/filters/DataRangeFilter/DataRangePresets';
 import { DateRangeLabel } from '#/src/components/filters/DataRangeFilter/DateRangeLabel';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { createPeriod } from '#/src/utils/date/createPeriod';
+import { DateRangeFilterFooter } from './DateRangeFilterFooter';
+import { DateRangeInputs } from './DateRangeInputs';
+import { DateRangeTextField } from './DateRangeTextField';
+import { DateRangeFilterProps } from './types';
+import { useDateRangeFilterState } from './useDateRangeFilterState';
 
-type DateRangeFilterProps = Pick<
-  DropdownProps,
-  'size' | 'isStatic' | 'disabled' | 'buttonProps'
-> & {
-  value: { period: DateRange | null; timeRangeType?: TIME_RANGE_TYPE };
-  className?: string;
-  onChange: (period: DateRange | null, timeRangeType?: TIME_RANGE_TYPE) => void;
-};
-
-export const DateRangeFilter = React.memo((props: DateRangeFilterProps) => {
-  const ref = useRef(null);
-
-  const labelId = useId();
-  const state = useDateRangePickerState({ ...props, value: props.value?.period });
-  const compareState = useDateRangePickerState({ ...props, value: props.compareValue?.period });
-
-  const { startFieldProps, endFieldProps, calendarProps } = useDateRangePicker(
-    { ...props, value: props.value?.period, 'aria-labelledby': labelId },
+const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
+  value,
+  size,
+  onChange,
+  disabled,
+  isStatic,
+  buttonProps,
+  compareValue
+}) => {
+  const {
+    recreateCompareValue,
+    setIntermediateState,
+    intermediateState,
     state,
-    ref
-  );
-  const compareDateRangePicker = useDateRangePicker(
-    { ...props, value: props.compareValue?.period, 'aria-labelledby': labelId },
-    compareState,
-    ref
-  );
+    startFieldProps,
+    endFieldProps,
+    compareDateRangePicker,
+    resetChanges,
+    applyChanges,
+    rangeCalendarRef,
+    rangeCalendarState,
+    rangeCalendarProps,
+    prevButtonProps,
+    nextButtonProps,
+    title
+  } = useDateRangeFilterState({ value, onChange, compareValue });
+
+  const compareModeEnabled = Boolean(intermediateState?.compareValue?.timeRangeType);
 
   return (
     <Dropdown
       withChevron
-      size={props.size}
+      size={size}
       color={'white'}
       weight='outline'
       open={state.isOpen}
-      disabled={props.disabled}
-      isStatic={props.isStatic}
-      buttonProps={{ 'data-testid': 'date-picker-dropdown', ...props.buttonProps }}
+      disabled={disabled}
+      isStatic={isStatic}
+      buttonProps={{ 'data-testid': 'date-picker-dropdown', ...buttonProps }}
       icon={CalendarIcon}
       iconProps={{
         className: classNames('w-4 h-4 group-focus-within:text-primary-700', 'text-gray-400')
       }}
       label={
         <DateRangeLabel
-          id={labelId}
           start={startFieldProps}
           end={endFieldProps}
           compareStart={compareDateRangePicker.startFieldProps}
           compareEnd={compareDateRangePicker.endFieldProps}
           isActive={state.isOpen}
-          timeRangeType={props.value?.timeRangeType}
+          timeRangeType={intermediateState?.timeRangeType}
+          customSince={intermediateState?.customSince}
+          customLast={intermediateState?.customLast}
         />
       }
       onOpenChange={(isOpen) => (isOpen ? state.open() : state.close())}
     >
       {state.isOpen ? (
-        <div className='flex p-4'>
-          <RangeCalendar {...calendarProps} value={props.value?.period} />
-          <DataRangePresets
-            value={props.value?.timeRangeType}
-            onChange={(v: TIME_RANGE_TYPE) => {
-              state.close();
-              props.onChange(null, v);
-            }}
+        <div>
+          <div className='flex p-4 pb-0 items-stretch relative'>
+            <DataRangePresets
+              value={intermediateState?.timeRangeType}
+              onChange={(v: TIME_RANGE_TYPE) => {
+                const newPeriod = createPeriod(null, v, {
+                  customLast: intermediateState?.customLast,
+                  customSince: intermediateState?.customSince
+                });
+
+                setIntermediateState((state) => {
+                  const newValue = {
+                    ...state,
+                    period: v === TIME_RANGE_TYPE.CUSTOM ? state?.period || newPeriod : newPeriod,
+                    timeRangeType: v,
+                    ...recreateCompareValue({
+                      ...state,
+                      period: v === TIME_RANGE_TYPE.CUSTOM ? state?.period || newPeriod : newPeriod
+                    })
+                  };
+
+                  return newValue;
+                });
+              }}
+            />
+
+            <div className='flex flex-col max-w-[252px] gap-3 ml-36'>
+              <DateRangeInputs
+                intermediateState={intermediateState}
+                setIntermediateState={setIntermediateState}
+                recreateCompareValue={recreateCompareValue}
+              />
+
+              {compareModeEnabled ? (
+                <div className='flex flex-col gap-3 border-gray-200 border-t pt-4 mt-1'>
+                  <span className='text-gray-750 text-xs font-medium'>Compare</span>
+                  <div className='flex items-center gap-4'>
+                    <DateRangeTextField
+                      label={'Start'}
+                      initValue={intermediateState?.compareValue?.period?.start.toString()}
+                      disabled
+                    />
+                    <DateRangeTextField
+                      label={'End'}
+                      initValue={intermediateState?.compareValue?.period?.end.toString()}
+                      disabled
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              <RangeCalendar
+                rangeCalendarRef={rangeCalendarRef}
+                rangeCalendarState={rangeCalendarState}
+                rangeCalendarProps={rangeCalendarProps}
+                prevButtonProps={prevButtonProps}
+                nextButtonProps={nextButtonProps}
+                title={title}
+                timeRangeType={intermediateState?.timeRangeType}
+                disableRange={intermediateState?.timeRangeType === TIME_RANGE_TYPE.CUSTOM_SINCE}
+                compareStart={
+                  intermediateState?.compareValue?.timeRangeType ===
+                  COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
+                    ? compareDateRangePicker.startFieldProps
+                    : undefined
+                }
+                compareEnd={
+                  intermediateState?.compareValue?.timeRangeType ===
+                  COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
+                    ? compareDateRangePicker.endFieldProps
+                    : undefined
+                }
+              />
+            </div>
+          </div>
+
+          <DateRangeFilterFooter
+            compareModeEnabled={compareModeEnabled}
+            setIntermediateState={setIntermediateState}
+            resetChanges={resetChanges}
+            applyChanges={applyChanges}
+            isDisabled={Boolean(
+              intermediateState?.period &&
+                intermediateState?.period?.end < intermediateState?.period?.start
+            )}
           />
         </div>
       ) : null}
     </Dropdown>
   );
-});
+};
 
 export default DateRangeFilter;

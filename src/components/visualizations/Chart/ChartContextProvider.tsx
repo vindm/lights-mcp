@@ -17,7 +17,7 @@ export const ChartContextProvider = memo<{
   period;
   timeRangeType;
   comparePeriod;
-  compareTimeRangeType;
+  compareTo;
   chartContainerRef;
   layoutMode?: string;
   breakdowns: Breakdown[];
@@ -35,7 +35,7 @@ export const ChartContextProvider = memo<{
     period,
     timeRangeType,
     comparePeriod,
-    compareTimeRangeType,
+    compareTo,
     ...rest
   } = props;
 
@@ -52,13 +52,13 @@ export const ChartContextProvider = memo<{
   );
   const compareDateRange = useMemo(
     () =>
-      comparePeriod || compareTimeRangeType
+      comparePeriod || compareTo
         ? {
-            period: createPeriod(comparePeriod, compareTimeRangeType),
-            timeRangeType: compareTimeRangeType
+            period: createPeriod(comparePeriod, compareTo),
+            timeRangeType: compareTo
           }
         : null,
-    [comparePeriod, compareTimeRangeType]
+    [comparePeriod, compareTo]
   );
 
   useEffect(() => {
