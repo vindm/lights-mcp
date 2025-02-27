@@ -4,6 +4,7 @@ import React from 'react';
 import AuthenticationFlow from '#/packages/authentication/components/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
+import AuthenticationLayoutV2 from '#/packages/authentication/components/AuthenticationLayoutV2';
 import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
 import { Alert } from '#/packages/ui';
 import { useInviteMemberQuery } from '#/packages/workspace-member/queries/useInviteMemberQuery';
@@ -18,7 +19,7 @@ export default function Page(props: PageProps) {
 
   const nextUrl = getInviteUrl(uuid);
 
-  const header = <>Join workspace {data?.workspace.name}</>;
+  const header = `Join workspace ${data?.workspace.name}`;
 
   if (isLoading) {
     return <AuthLoading />;
@@ -35,13 +36,13 @@ export default function Page(props: PageProps) {
   }
 
   return (
-    <AuthenticationLayout header={header}>
+    <AuthenticationLayoutV2 header={header} withTerms withIllustrations>
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
         initialValues={{ email: data?.email }}
         source={'invite'}
         nextUrl={nextUrl}
       />
-    </AuthenticationLayout>
+    </AuthenticationLayoutV2>
   );
 }

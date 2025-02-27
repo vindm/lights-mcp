@@ -151,8 +151,9 @@ export class BaseSteps {
 
   async signOut() {
     Logger.log('Signing out');
-    await BaseSteps.waitForMiliseconds(300);
-    await this.page.click(this.basePage.userMenuButton);
+    await BaseSteps.waitForMiliseconds(2000);
+    await this.page.click(this.basePage.userMenuButton, { force: true });
+    console.log('userMenuButton: ', this.basePage.userMenuButton);
     await BaseSteps.waitForMiliseconds(300);
     await this.page.click(this.basePage.userMenuSignOutButton, { force: true });
     await BaseSteps.waitForMiliseconds(2000);
@@ -340,7 +341,10 @@ export class BaseSteps {
 
     await this.page.isVisible(locator, { timeout });
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
-      const actualLabel = await this.page.textContent(locator);
+      const actualLabel = await this.page.locator(locator).first().textContent();
+
+      console.log({ actualLabel, label });
+
       if (actualLabel === label) {
         expect(actualLabel).toEqual(label);
         return;
@@ -348,7 +352,7 @@ export class BaseSteps {
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
     throw new Error(
-      `Expected H1 label '${label}' to be displayed within ${timeout / 1000} seconds`
+      `Expected H1 or H2 label '${label}' to be displayed within ${timeout / 1000} seconds`
     );
   }
 

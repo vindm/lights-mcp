@@ -1,17 +1,46 @@
 'use client';
+import { CheckIcon } from '@heroicons/react/20/solid';
 import AuthenticationFlow from '#/packages/authentication/components/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
-import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
+import AuthenticationLayoutV2 from '#/packages/authentication/components/AuthenticationLayoutV2';
 import { NavAnchor } from '#/src/components/NavAnchor';
+import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 
 interface PageProps {
   searchParams: { next?: string; utm_from?: string };
 }
 
+const Advantage = ({ title }: { title: string }) => {
+  return (
+    <div className='flex items-center gap-1 text-gray-800/80 text-nowrap'>
+      <CheckIcon className='w-4 h-4' />
+      <span className='text-sm font-normal leading-6'>{title}</span>
+    </div>
+  );
+};
+
 export default function Page(props: PageProps) {
   return (
-    <AuthenticationLayout
-      header='Sign up'
+    <AuthenticationLayoutV2
+      header={
+        <div className='flex flex-col gap-3'>
+          <div className='md:hidden mb-3'>
+            <LogoImg width={30} />
+          </div>
+
+          <h2 className='hidden md:block text-gray-800 text-4xl font-semibold leading-10'>
+            Create account
+          </h2>
+          <h2 className='md:hidden text-gray-800 text-xl font-semibold'>
+            Join 4,000+ teams using Superads to win in paid social!
+          </h2>
+          <div className='flex md:items-center items-start gap-x-6 flex-col md:flex-row max-w-[660px] flex-wrap'>
+            <Advantage title='No credit card needed' />
+            <Advantage title='Unlimited ad spend' />
+            <Advantage title='Unlimited users' />
+          </div>
+        </div>
+      }
       from={props.searchParams.utm_from}
       withTerms
       withIllustrations
@@ -22,13 +51,13 @@ export default function Page(props: PageProps) {
         nextUrl={props.searchParams.next}
         signupBottom={
           <div className='text-center mt-8 space-x-2'>
-            <span className={'font-medium text-xs dark:text-gray-100'}>Already a member?</span>
+            <span className={'text-xs text-gray-400'}>Already a member?</span>
             <NavAnchor size='xs' href='/login'>
               Sign in here
             </NavAnchor>
           </div>
         }
       />
-    </AuthenticationLayout>
+    </AuthenticationLayoutV2>
   );
 }
