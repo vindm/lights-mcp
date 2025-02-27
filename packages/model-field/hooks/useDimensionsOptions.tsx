@@ -52,49 +52,40 @@ export const useDimensionsOptions = (props: {
         .map((key) => modelFieldsMap?.get(key as string) as ModelField)
         .filter(Boolean)
         .map((field) => {
-          return [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
-            field.propertyName as Breakdown
-          )
-            ? {
-                id: field.propertyName,
-                value: field.propertyName,
-                label: 'Account name',
-                group: field.groupName,
-                tooltip: field.description,
-                component: 'div',
-                onClick: () => {
-                  onChange?.(field.propertyName);
+          return {
+            id: field.propertyName,
+            value: field.propertyName,
+            label: [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
+              field.propertyName as Breakdown
+            )
+              ? 'Account name'
+              : field.name,
+            group: field.groupName,
+            tooltip:
+              field.description ||
+              ([Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
+                field.propertyName as Breakdown
+              ) &&
+                'Group together ads with the same ad account'),
+            actions: isCustomDimension(field) ? (
+              <Button
+                icon={PencilSquareIcon}
+                color={'neutral'}
+                onPressStart={() => {
+                  openEditModal?.(field.propertyName);
+                  return;
+                }}
+                weight={'inline'}
+                className={
+                  'cursor-pointer -mt-0.5 ml-2 group-hover/menu-item:opacity-100 opacity-0 text-dark-600 hover:text-dark-950'
                 }
-              }
-            : {
-                id: field.propertyName,
-                value: field.propertyName,
-                label: field.name,
-                group: field.groupName,
-                tooltip: field.description,
-                component: 'div',
-                onClick: () => {
-                  onChange?.(field.propertyName);
-                },
-                extra: isCustomDimension(field) ? (
-                  <Button
-                    icon={PencilSquareIcon}
-                    color={'neutral'}
-                    onPress={() => {
-                      openEditModal?.(field.propertyName);
-                      return;
-                    }}
-                    weight={'inline'}
-                    className={
-                      'cursor-pointer -mt-0.5 ml-2 group-hover:opacity-100 opacity-0 transition-opacity text-dark-600 hover:text-dark-950'
-                    }
-                    iconProps={{
-                      className: 'w-4 h-4'
-                    }}
-                    tip={'Edit custom dimension'}
-                  />
-                ) : null
-              };
+                iconProps={{
+                  className: 'w-4 h-4'
+                }}
+                tip={{ content: 'Edit custom dimension', positionStrategy: 'fixed' }}
+              />
+            ) : null
+          };
         }),
     [modelFieldsMap, dimensionsByGroups, adsAccountType, onChange]
   );

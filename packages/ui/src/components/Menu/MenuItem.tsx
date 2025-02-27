@@ -1,14 +1,13 @@
-import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import {
   MenuItem as BaseMenuItem,
   MenuItemProps as BaseMenuItemProps
 } from 'react-aria-components';
+import { MenuItemActions } from '#/packages/ui/src/components/Menu/MenuItemActions';
 import { IMenuItem, MenuSelectionMode } from './types';
 import { classNames } from '../../utils/classNames';
 import { Button, ButtonProps } from '../Button';
 import { Checkbox } from '../Checkbox';
-import { Tooltip } from '../Tooltip';
 
 export interface MenuItemProps {
   size?: 'sm' | 'md' | 'lg';
@@ -31,36 +30,39 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
       className={className}
     >
       {({ isSelected, isDisabled }) => (
-        <MenuItemButton
-          {...rest}
-          {...buttonProps}
-          noBorder
-          size={size}
-          id={`check-${id}`}
-          selected={isSelected}
-          disabled={isDisabled || disabled}
-          selectionMode={selectionMode}
-          className={
-            selectionMode === 'multiple' || selectionMode === 'group-multiple'
-              ? classNames(buttonProps?.className, 'group/checkbox')
-              : buttonProps?.className
-          }
-          icon={
-            withCheckMark || selectionMode === 'multiple' ? (
-              <Checkbox
-                className={'fade-in'}
-                color={'primary'}
-                id={`check-${id}`}
-                isSelected={isSelected}
-                size={'sm'}
-              />
-            ) : (
-              icon
-            )
-          }
-        >
-          <MenuItemLabel item={item} />
-        </MenuItemButton>
+        <div className={'flex relative group/menu-item'} key={`check-${id}`}>
+          <MenuItemButton
+            {...rest}
+            {...buttonProps}
+            noBorder
+            size={size}
+            id={`check-${id}`}
+            selected={isSelected}
+            disabled={isDisabled || disabled}
+            selectionMode={selectionMode}
+            className={
+              selectionMode === 'multiple' || selectionMode === 'group-multiple'
+                ? classNames(buttonProps?.className, 'group/checkbox')
+                : buttonProps?.className
+            }
+            icon={
+              withCheckMark || selectionMode === 'multiple' ? (
+                <Checkbox
+                  className={'fade-in'}
+                  color={'primary'}
+                  id={`check-${id}`}
+                  isSelected={isSelected}
+                  size={'sm'}
+                />
+              ) : (
+                icon
+              )
+            }
+          >
+            <MenuItemLabel item={item} />
+          </MenuItemButton>
+          <MenuItemActions item={item} />
+        </div>
       )}
     </MenuItemContainer>
   );
@@ -78,21 +80,24 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
       className={className}
     >
       {({ isSelected, isDisabled }) => (
-        <MenuItemButton
-          {...rest}
-          {...buttonProps}
-          size={size}
-          id={`check-${id}`}
-          selected={isSelected || current}
-          disabled={isDisabled || disabled}
-          iconProps={{
-            className: 'text-gray-500',
-            ...rest.iconProps
-          }}
-          className={classNames('font-medium', buttonProps?.className)}
-        >
-          <MenuItemLabel item={item} />
-        </MenuItemButton>
+        <div className={'flex relative group/menu-item'} key={`check-${id}`}>
+          <MenuItemButton
+            {...rest}
+            {...buttonProps}
+            size={size}
+            id={`check-${id}`}
+            selected={isSelected || current}
+            disabled={isDisabled || disabled}
+            iconProps={{
+              className: 'text-gray-500',
+              ...rest.iconProps
+            }}
+            className={classNames('font-medium', buttonProps?.className)}
+          >
+            <MenuItemLabel item={item} />
+          </MenuItemButton>
+          <MenuItemActions item={item} />
+        </div>
       )}
     </MenuItemContainer>
   );
@@ -123,9 +128,9 @@ export const MenuItemButton: React.FC<
         { 'py-1.5': true },
         selected
           ? 'font-normal text-gray-900 bg-neutral-100 hover:bg-neutral-100'
-          : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-50',
+          : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-50 group-hover/menu-item:text-black group-hover/menu-item:bg-neutral-50',
         !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
-          ? 'hover:bg-neutral-100'
+          ? 'hover:bg-neutral-100 group-hover/menu-item:bg-neutral-100'
           : '',
         disabled && 'text-gray-400',
         className
@@ -160,29 +165,14 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
   const { item } = props;
 
   return (
-    <div className={'flex flex-1 justify-between items-center overflow-x-hidden '}>
-      <div className='w-full flex justify-start'>
-        {typeof item.label === 'string' ? (
-          <span className={'truncate'}>{item.label}</span>
-        ) : (
-          item.label
-        )}
+    <div className={'flex flex-1 justify-start items-center overflow-x-hidden '}>
+      {typeof item.label === 'string' ? (
+        <span className={'truncate'}>{item.label}</span>
+      ) : (
+        item.label
+      )}
 
-        {item.extra}
-      </div>
-      {item.tooltip ? (
-        <div className={'flex items-center gap-x-2'}>
-          <InformationCircleIcon
-            data-tooltip-id={`menu-item-tooltip-${item.id}`}
-            className={
-              'w-4 h-4 ml-6 group-hover:opacity-100 opacity-30 transition-opacity text-dark-600 hover:text-dark-950'
-            }
-          />
-          <Tooltip id={`menu-item-tooltip-${item.id}`} place={'right'} positionStrategy={'fixed'}>
-            {item.tooltip}
-          </Tooltip>
-        </div>
-      ) : null}
+      {item.extra}
     </div>
   );
 };
