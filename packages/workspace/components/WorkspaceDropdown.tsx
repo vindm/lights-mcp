@@ -179,6 +179,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               selectedKeys={selectedKeys}
               disabledKeys={disabledKeys}
               hiddenKeys={hiddenKeys}
+              selectionMode={'single'}
               emptyList={filter ? <MenuSearchEmptyResult /> : 'No workspaces found'}
               truncate={10}
               sortFn={sort}

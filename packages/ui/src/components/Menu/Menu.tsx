@@ -126,9 +126,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
         aria-label='menu'
         {...rest}
         dependencies={dependencies}
-        selectionMode={
-          rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode || 'single'
-        }
+        selectionMode={rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode}
       >
         {children || (
           <>
