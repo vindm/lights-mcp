@@ -34,7 +34,7 @@ const DEFAULT_EXCLUDE = ['currency'];
 
 export const BreakdownSelect = (
   props: Omit<DropdownProps, 'options'> & {
-    value?: string;
+    value?: string | null;
     onChange: DropdownMenuProps['onAction'];
     adsAccounts?: AdsAccount[];
     selectionMode?: MenuSelectionMode;

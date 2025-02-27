@@ -22,6 +22,7 @@ export class ReportsPage extends BasePage {
   public switchReportToPrivateButtonLocator = '[data-test-id="share-option-private"]';
   public switchReportToPublicButtonLocator = '[data-test-id="share-option-public"]';
   public datepickerPreviousButtonLocator = '[aria-label="Previous"]';
+  public datepickerApplyButtonLocator = '[data-testid="apply-date-range-button"]';
   public datepickerNextButtonLocator = '[aria-label="Next"]';
   public addFilterSearchInputLocator = 'input[placeholder="Search value"]';
   public createBoardButtonLocator = '[data-testid="create-board-button"]';

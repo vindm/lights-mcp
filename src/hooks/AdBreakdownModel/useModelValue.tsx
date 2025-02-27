@@ -10,7 +10,7 @@ import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const useModelValue = (props: {
   allAdsAccounts: AdsAccount[] | undefined;
-  modelData: Partial<AdBreakdownSpecs> | undefined;
+  modelData: Partial<AdBreakdownSpecs> | undefined | null;
   initSpecs: (
     specs: Partial<AdBreakdownSpecs> | undefined,
     context: InitModelContext
@@ -53,7 +53,7 @@ export const useModelValue = (props: {
         })
       );
     }
-  }, [workspace, allAdsAccounts, modelFieldsMap]);
+  }, [workspace, allAdsAccounts, modelFieldsMap, withCompare, withMultipleBreakdowns]);
 
   // call once if initial modelData is null
   useEffect(() => {

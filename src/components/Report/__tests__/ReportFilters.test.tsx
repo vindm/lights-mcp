@@ -1,3 +1,4 @@
+import { getLocalTimeZone, today } from '@internationalized/date';
 import { screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
@@ -143,11 +144,20 @@ describe('ReportFilters', () => {
       await user.click(screen.getByRole('button', { name: 'Last 30 days' }));
     });
 
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: 'Apply' }));
+    });
+
     await waitFor(() => {
       expect(mockModel.setDateRange).toHaveBeenCalledWith(
-        null,
+        {
+          end: today(getLocalTimeZone()).subtract({ days: 1 }).toString(),
+          start: today(getLocalTimeZone()).subtract({ days: 30 }).toString()
+        },
         TIME_RANGE_TYPE.LAST_30_DAYS,
         null,
+        { timeRangeType: undefined },
+        undefined,
         undefined
       );
     });

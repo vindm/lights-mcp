@@ -41,7 +41,7 @@ export const Plan: React.FC<PlanProps> = ({
           ) : null}
         </div>
 
-        <ul className='list-disc pl-0 ml-6 mt-4 h-fit lg:min-h-[180px] text-dark-950'>
+        <ul className='list-disc pl-0 ml-6 mt-4 h-fit lg:min-h-[240px] text-dark-950'>
           {advantages.map((advantage) => (
             <li className='mt-3 text-sm' key={`${advantage.toLowerCase().replace(' ', '-')}`}>
               {advantage}

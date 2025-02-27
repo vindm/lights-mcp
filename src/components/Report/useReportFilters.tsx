@@ -36,23 +36,22 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const dateRange = useMemo(
     () => ({
       period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
-      timeRangeType: config.timeRangeType
+      timeRangeType: config.timeRangeType,
+      customLast: config.customLast,
+      customSince: config.customSince
     }),
-    [config.period, config.timeRangeType]
+    [config.period, config.timeRangeType, config.customLast, config.customSince]
   );
 
   const compareDateRange = useMemo(
     () => ({
       period:
-        config.comparePeriod || config.compareTimeRangeType
-          ? createPeriod(
-              config.comparePeriod as AdBreakdownSpecsPeriod,
-              config.compareTimeRangeType
-            )
+        config.comparePeriod || config.compareTo
+          ? createPeriod(config.comparePeriod as AdBreakdownSpecsPeriod, config.compareTo)
           : null,
-      timeRangeType: config.compareTimeRangeType
+      timeRangeType: config.compareTo
     }),
-    [config.comparePeriod, config.compareTimeRangeType]
+    [config.comparePeriod, config.compareTo]
   );
 
   const handleAdAccountChange = useCallback(
@@ -69,13 +68,17 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
       compare?: {
         period?: AdBreakdownSpecsPeriod | null;
         timeRangeType?: TIME_RANGE_TYPE | null;
-      }
+      },
+      customLast,
+      customSince
     ) => {
       model.setDateRange(
         period?.start ? { start: period.start.toString(), end: period.end.toString() } : period,
         timeRangeType,
         null,
-        compare
+        compare,
+        customLast,
+        customSince
       );
     },
     [model.setDateRange]

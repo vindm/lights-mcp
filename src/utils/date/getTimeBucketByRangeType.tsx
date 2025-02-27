@@ -35,7 +35,11 @@ export const getTimeBucketByRangeType = (
 export const getRangeTypeByTimeBucket = (
   period: AdBreakdownSpecsPeriod | null | undefined,
   timeRangeType: TIME_RANGE_TYPE | null | undefined,
-  timeBucket: TimeBucket | null | undefined
+  timeBucket: TimeBucket | null | undefined,
+  opts?: {
+    customLast?: { n: number; unit: string };
+    customSince?: { start: string };
+  }
 ):
   | {
       period: AdBreakdownSpecsPeriod | null | undefined;
@@ -46,7 +50,7 @@ export const getRangeTypeByTimeBucket = (
     return;
   }
 
-  const finalPeriod = period || createPeriodFromRangeType(timeRangeType);
+  const finalPeriod = period || createPeriodFromRangeType(timeRangeType, opts);
 
   if (
     timeBucket === TimeBucket.MONTHLY &&

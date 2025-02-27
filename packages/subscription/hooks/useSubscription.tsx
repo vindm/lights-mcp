@@ -5,7 +5,7 @@ import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscribe
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import { REPORTS_LIMIT } from '../constants/subscription-info';
-import { Subscriber, SubscriptionType } from '../types/Checkout';
+import { Subscriber, SubscriberStatus, SubscriptionType } from '../types/Checkout';
 import { getScaledValue } from '../utils/getScaledValue';
 
 // TODO: It's a fallback to check if we don't lie to user about amount of actual content-items.
@@ -25,6 +25,11 @@ export const useSubscription = () => {
   const { data: subscriptionData, isLoading } = useSubscriberQuery(workspace?.id);
 
   const { sidebarContentItems } = useContentItems();
+
+  const paid =
+    subscriptionData?.type &&
+    [SubscriptionType.PROFESSIONAL, SubscriptionType.AGENCY].includes(subscriptionData?.type) &&
+    [SubscriberStatus.ACTIVE, SubscriberStatus.TRIALING].includes(subscriptionData.status);
 
   const createdReports = sidebarContentItems?.filter(isReportContentItem)?.length || 0;
   const contentItemReportsLeft = calculateContentItemReportsLeft(
@@ -50,9 +55,7 @@ export const useSubscription = () => {
 
     return {
       ...subscriptionData,
-      paid: [SubscriptionType.PROFESSIONAL, SubscriptionType.AGENCY].includes(
-        subscriptionData.type
-      ),
+      paid: Boolean(paid),
       subscriptionCost,
       subscriptionCostLimit,
       flags: {
@@ -64,6 +67,7 @@ export const useSubscription = () => {
     };
   }, [
     subscriptionData,
+    paid,
     subscriptionCost,
     subscriptionCostLimit,
     contentItemReportsLeft,

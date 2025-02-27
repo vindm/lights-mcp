@@ -1,25 +1,32 @@
-import { differenceInDays, formatISO, subDays } from 'date-fns';
+import { parseDate, startOfMonth } from '@internationalized/date';
+import { differenceInDays } from 'date-fns';
+import { DateRange } from 'react-aria';
 import { COMPARE_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const createComparePeriod = (
-  actualPeriod: { start: string; end: string },
-  period?: { start: string; end: string },
-  timeRangeType?: COMPARE_RANGE_TYPE
+  actualPeriod: DateRange | { start: string; end: string },
+  timeRangeType?: COMPARE_RANGE_TYPE | null
 ) => {
+  if (!actualPeriod?.start || !actualPeriod?.end) {
+    return null;
+  }
+
+  const finalStart = parseDate(actualPeriod?.start?.toString());
+  const finalEnd = parseDate(actualPeriod?.end?.toString());
+
+  if (differenceInDays(new Date(finalEnd.toString()), new Date(finalStart.toString())) > 28) {
+    return timeRangeType === COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
+      ? {
+          start: startOfMonth(finalStart.subtract({ months: 1 })).toString(),
+          end: finalEnd.subtract({ months: 1 }).toString()
+        }
+      : null;
+  }
+
   return timeRangeType === COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
     ? {
-        start: formatISO(
-          subDays(
-            new Date(actualPeriod?.start),
-            1 + differenceInDays(new Date(actualPeriod?.end), new Date(actualPeriod?.start))
-          ),
-          {
-            representation: 'date'
-          }
-        ),
-        end: formatISO(subDays(new Date(actualPeriod?.start), 1), {
-          representation: 'date'
-        })
+        start: finalStart.subtract({ weeks: 1 }).toString(),
+        end: finalEnd.subtract({ weeks: 1 }).toString()
       }
     : null;
 };

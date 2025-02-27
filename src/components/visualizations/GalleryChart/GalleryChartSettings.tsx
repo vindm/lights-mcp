@@ -113,7 +113,7 @@ export const GalleryChartSettings: React.FC<{
           step={'1'}
           max={MAX_NUMBER_ADS_LOADED.toString()}
           min={MIN_NUMBER_ADS_LOADED.toString()}
-          placeholder={'20, e.g.'}
+          placeholder={'10, e.g.'}
           className={'max-w-32'}
           value={xAxisSettings.numberAdsLoaded}
           onChange={(event) => {

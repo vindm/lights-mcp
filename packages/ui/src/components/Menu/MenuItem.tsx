@@ -175,7 +175,7 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
           <InformationCircleIcon
             data-tooltip-id={`menu-item-tooltip-${item.id}`}
             className={
-              'w-4 h-4 ml-6 group-hover:opacity-100 opacity-0 transition-opacity text-dark-600 hover:text-dark-950'
+              'w-4 h-4 ml-6 group-hover:opacity-100 opacity-30 transition-opacity text-dark-600 hover:text-dark-950'
             }
           />
           <Tooltip id={`menu-item-tooltip-${item.id}`} place={'right'} positionStrategy={'fixed'}>

@@ -4,7 +4,7 @@ export const useTableFieldsWitCompare = (props) => {
   const { modelData, dataFields } = props;
 
   const [compareMetrics, setCompareMetrics] = useState({});
-  const withCompare = modelData.config.comparePeriod || modelData.config.compareTimeRangeType;
+  const withCompare = modelData.config.comparePeriod || modelData.config.compareTo;
 
   return {
     fields: dataFields,

@@ -135,7 +135,6 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           model={model}
           disabled={disabled || blocked}
           data={breakdownModalData}
-          adAccounts={adAccounts}
           maxWidth={width + 80}
           closeModal={hideBreakdownModal}
         />

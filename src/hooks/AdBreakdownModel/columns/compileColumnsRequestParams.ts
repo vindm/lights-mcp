@@ -21,7 +21,9 @@ export const compileColumnsRequestParams = (
       pageSize: modelData.pagination?.pageSize || 20,
       currentDate,
       convertToCurrency: modelData.config?.convertToCurrency,
-      compareTo: modelData.config?.compareTimeRangeType
+      customSince: modelData.config?.customSince,
+      customLast: modelData.config?.customLast,
+      compareTo: modelData.config?.compareTo
     }
   };
 };

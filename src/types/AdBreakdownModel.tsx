@@ -1,3 +1,4 @@
+import { CalendarDate } from '@internationalized/date';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import {
@@ -6,8 +7,9 @@ import {
   STRING_COMPARISON
 } from '#/src/components/filters/AdBreakdownFilter/enums';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { ChartType } from './ChartType';
+import { CUSTOM_LAST_UNIT } from './CustomLastUnitType';
 import type { Breakdown } from '../../packages/model-field/types/Breakdown';
 
 export interface InitialAdBreakdownSpecsConfig {
@@ -19,7 +21,8 @@ interface AdBreakdownSpecsConfig {
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
   comparePeriod: AdBreakdownSpecsPeriod | null;
-  compareTimeRangeType: TIME_RANGE_TYPE;
+  compareTo?: COMPARE_RANGE_TYPE | null;
+  breakdown: Breakdown | null;
   breakdowns: Breakdown[];
   sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
@@ -29,6 +32,8 @@ interface AdBreakdownSpecsConfig {
   selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
   pageSize?: number;
   convertToCurrency?: string;
+  customSince?: { start: string };
+  customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
 }
 
 export interface AdBreakdownSpecs {
@@ -62,6 +67,8 @@ export interface DynamicAdBreakdownSpecs {
     sort: AdBreakdownSpecsSort[];
     currentDate: string;
     convertToCurrency?: string;
+    customSince?: { start: string };
+    customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
   };
 }
 
@@ -141,16 +148,18 @@ export interface AdBreakdownModelSetters {
   setDateRange(
     period: AdBreakdownSpecsPeriod | null,
     timeRangeType: TIME_RANGE_TYPE | null,
-    timeBucket: TimeBucket | null,
+    timeBucket?: TimeBucket | null,
     compare?: {
       period?: AdBreakdownSpecsPeriod | null;
-      timeRangeType?: TIME_RANGE_TYPE | null;
-    }
+      timeRangeType?: COMPARE_RANGE_TYPE | null;
+    },
+    customLast?: { n: number; unit: CUSTOM_LAST_UNIT },
+    customSince?: { start: CalendarDate }
   ): void;
 
   setBreakdown(
     breakdown: string | Breakdown | Breakdown[],
-    opts?: { allowedColumns: AdBreakdownSpecsColumn['propertyName'][] }
+    opts?: { allowedColumns?: AdBreakdownSpecsColumn['propertyName'][] }
   ): void;
 
   setSorting(sort: AdBreakdownSpecsSort[]): void;

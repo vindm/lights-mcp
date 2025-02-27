@@ -49,5 +49,6 @@ export enum PAYWALL_TYPE {
   AI_DIMENSION = 'ai-dimension',
   PDF = 'pdf',
   CSV = 'csv',
-  XLSX = 'xlsx'
+  XLSX = 'xlsx',
+  COMPARE = 'compare'
 }

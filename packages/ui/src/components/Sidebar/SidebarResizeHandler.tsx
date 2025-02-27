@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import styles from './sidebar.module.css';
 import { ResizeHandler } from '../ResizeHandler';
 
 export interface SidebarResizeHandlerProps {
   isResizing: boolean;
+  onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
 }
-export const SidebarResizeHandler = React.forwardRef<HTMLDivElement, SidebarResizeHandlerProps>(
+
+export const SidebarResizeHandler = forwardRef<HTMLDivElement, SidebarResizeHandlerProps>(
   (props, ref) => {
     const { isResizing, ...rest } = props;
 

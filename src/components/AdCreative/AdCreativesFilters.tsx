@@ -2,7 +2,7 @@ import React from 'react';
 import { DateRange } from 'react-aria';
 import { Skeleton } from '#/packages/ui';
 import { AdsSelector } from '#/src/components/AdCreative/AdsSelector';
-import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
@@ -20,7 +20,10 @@ export const AdCreativesFilters = (props) => {
               model.modelData.config.period as AdBreakdownSpecsPeriod,
               model.modelData.config.timeRangeType
             ),
-            timeRangeType: model.modelData.config.timeRangeType
+            timeRangeType: model.modelData.config.timeRangeType,
+            compareTo: model.modelData.config.compareTo,
+            customLast: model.modelData.config.customLast,
+            customSince: model.modelData.config.customSince
           }}
           onChange={(
             period: DateRange | null,

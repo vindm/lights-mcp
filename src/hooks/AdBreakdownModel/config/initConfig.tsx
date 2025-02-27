@@ -1,8 +1,11 @@
+import { getLocalTimeZone, today } from '@internationalized/date';
+import { format, parse } from 'date-fns';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
@@ -44,8 +47,9 @@ export const initConfig = (
     }
   }
 
-  config.selectedRows = config.selectedRows && config.selectedRows?.filter(Boolean);
-  config.selectedVisualization = config.selectedVisualization || (value ? ChartType.GALLERY : null);
+  config.selectedRows = config.selectedRows?.filter(Boolean);
+  config.selectedVisualization =
+    config.selectedVisualization ?? (value ? ChartType.GALLERY : undefined);
 
   config.filters = (config.filters || []).filter((filter) =>
     filter.conditions.every(
@@ -67,25 +71,46 @@ export const initConfig = (
       ? config.convertToCurrency || preselectedCurrency
       : undefined;
 
+  if (!config.customSince) {
+    config.customSince = { start: today(getLocalTimeZone()).subtract({ days: 4 }).toString() };
+  }
+
   if (!config.period && !config.timeRangeType) {
     config.timeRangeType = TIME_RANGE_TYPE.LAST_14_DAYS;
     config.period = null;
   } else {
-    config.timeRangeType = config.timeRangeType || TIME_RANGE_TYPE.CUSTOM;
-    config.period = config.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? config.period : null;
+    config.timeRangeType = config.timeRangeType ?? TIME_RANGE_TYPE.CUSTOM;
+
+    if (!config.period && config.timeRangeType === TIME_RANGE_TYPE.CUSTOM_SINCE) {
+      config.period = {
+        start: config.customSince?.start,
+        end: today(getLocalTimeZone()).toString()
+      };
+    } else if (config.timeRangeType === TIME_RANGE_TYPE.CUSTOM_LAST) {
+      config.period = createPeriodFromRangeType(config.timeRangeType, {
+        customLast: config.customLast
+      });
+    } else {
+      config.period = config.timeRangeType === TIME_RANGE_TYPE.CUSTOM ? config.period : null;
+    }
   }
 
-  const period = config.period || createPeriodFromRangeType(config.timeRangeType);
+  if (!config.customLast) {
+    config.customLast = { n: 3, unit: CUSTOM_LAST_UNIT.DAY };
+  }
 
-  if (context?.withCompare && period) {
-    config.compareTimeRangeType = COMPARE_RANGE_TYPE.PREVIOUS_PERIOD;
-    config.comparePeriod = createComparePeriod(
-      period,
-      config.comparePeriod,
-      config.compareTimeRangeType
-    );
+  const period =
+    config.period ||
+    createPeriodFromRangeType(config.timeRangeType, {
+      customLast: config.customLast,
+      customSince: config.customSince
+    });
+
+  if (config.compareTo && period) {
+    config.compareTo = COMPARE_RANGE_TYPE.PREVIOUS_PERIOD;
+    config.comparePeriod = createComparePeriod(period, config.compareTo);
   } else {
     config.comparePeriod = null;
-    config.compareTimeRangeType = null;
+    config.compareTo = config.compareTo ?? undefined;
   }
 };

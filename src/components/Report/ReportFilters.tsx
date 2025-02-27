@@ -9,7 +9,7 @@ import {
   AdBreakdownFilterProps
 } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilter';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
-import { DateRangeFilter } from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useReportFilters } from '#/src/components/Report/useReportFilters';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';

@@ -84,7 +84,7 @@ const MetricsSection = (props) => {
       columns: config.items.map((key) => createBaseColumn(key)),
       config: {
         ...model.modelData.config,
-        compareTimeRangeType: null,
+        compareTo: null,
         comparePeriod: null,
         sort: [{ propertyName: config.items[0], direction: 'ASC' }],
         dynamicFilters: [

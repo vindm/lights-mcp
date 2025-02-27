@@ -4,11 +4,12 @@ import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useMod
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
+import { QueryResultItem } from '#/src/types/AdBreakdownResult';
 import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{
-  data: any;
-  adsAccounts: AdsAccount[];
+  data: QueryResultItem;
+  adsAccounts?: AdsAccount[];
   breakdowns: Breakdown[];
 }> = (props) => {
   const { data, breakdowns, adsAccounts } = props;

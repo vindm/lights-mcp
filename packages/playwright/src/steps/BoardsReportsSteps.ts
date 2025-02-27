@@ -528,6 +528,8 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
     await this.page.click(await this.reportsPage.getDayOnDatepickerByDate(endDate));
     await BaseSteps.waitForMiliseconds(300);
+    await this.page.click(this.reportsPage.datepickerApplyButtonLocator);
+    await BaseSteps.waitForMiliseconds(300);
   }
 
   async reportNameInputFieldShouldBeDisplayed(displayed = true) {

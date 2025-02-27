@@ -22,7 +22,7 @@ export const useDimensionsSectionData = (props) => {
         ...(modelConfig || {}),
         adsAccountId: adsAccount?.id,
         sort: [{ propertyName: (config.items || [])[0], direction: 'ASC' }],
-        compareTimeRangeType: null,
+        compareTo: null,
         comparePeriod: null,
         dynamicFilters: [
           {
