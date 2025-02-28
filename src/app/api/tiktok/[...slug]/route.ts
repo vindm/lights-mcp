@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import tiktokLoginConfig from '#/packages/ads-account/config/tiktokLoginConfig';
 
 async function getHandler(req: NextRequest) {
-  const accessToken = req.headers.get('Authorization') || '';
+  const accessToken = req.headers.get('Authorization') ?? '';
 
   try {
     const url = new URL(req.url);
@@ -22,8 +22,8 @@ async function getHandler(req: NextRequest) {
 
     return Response.json(data);
   } catch (error: any) {
-    console.error('Error fetching Tiktok data:', error?.response?.data);
-    return Response.json({ error }, { status: 500 });
+    console.error('Error fetching TikTok data:', error?.response?.data);
+    return Response.json({ error: 'Error fetching TikTok data' }, { status: 500 });
   }
 }
 
@@ -51,7 +51,7 @@ async function postHandler(req: NextRequest) {
     return Response.json(res.data);
   } catch (error: any) {
     console.error('Error fetching Tiktok data:', error?.response?.data);
-    return Response.json({ error }, { status: 500 });
+    return Response.json({ error: 'Error fetching TikTok data' }, { status: 500 });
   }
 }
 
