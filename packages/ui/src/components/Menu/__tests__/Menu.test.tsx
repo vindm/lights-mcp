@@ -60,7 +60,8 @@ describe('Menu Component', () => {
       {
         header: 'Group 1',
         items: items,
-        collapsible: true
+        collapsible: true,
+        expanded: true
       }
     ];
     render(<Menu groups={groups} />);
@@ -96,7 +97,8 @@ describe('Menu Component', () => {
       {
         header: 'Group 1',
         items: [{ id: 'item1', label: 'Item 1' }],
-        collapsible: true
+        collapsible: true,
+        expanded: true
       },
       {
         header: 'Group 2',

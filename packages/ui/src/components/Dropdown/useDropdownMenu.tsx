@@ -51,10 +51,6 @@ export const useDropdownMenu = (props: {
     }));
   }, [options, initialGroups]);
 
-  console.log({
-    groups
-  });
-
   const disabledKeys = useMemo<MenuKey[]>(
     () => options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
     [options]
