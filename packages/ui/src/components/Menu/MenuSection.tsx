@@ -42,6 +42,7 @@ export type MenuSectionHeaderProps = {
   group: React.ReactNode | string;
   headers?: Record<string, React.ReactNode>;
   actions?: React.ReactNode;
+  actionsPre?: React.ReactNode;
   expanded?: boolean;
   onExpanded?: (expanded: boolean) => void;
   itemsCount?: number;
@@ -49,8 +50,17 @@ export type MenuSectionHeaderProps = {
 };
 
 export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
-  const { group, headers, itemsCount, actions, expanded, onExpanded, className, selectedItems } =
-    props;
+  const {
+    group,
+    headers,
+    itemsCount,
+    actions,
+    actionsPre,
+    expanded,
+    onExpanded,
+    className,
+    selectedItems
+  } = props;
 
   const finalHeader =
     headers && typeof group === 'string' ? (
@@ -84,11 +94,11 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
   return finalHeader ? (
     <Header
       className={classNames(
-        'group font-medium py-1 px-2 text-xs text-gray-500 tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%]',
+        'group font-medium py-1 px-2 pr-0 text-xs text-gray-600 tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%] transition-all',
         onExpanded || actions ? 'flex gap-2 justify-between' : '',
-        onExpanded ? 'hover:text-gray-700 cursor-pointer' : '',
+        onExpanded ? 'hover:text-gray-900 cursor-pointer' : '',
         expanded
-          ? 'pb-1 text-gray-700 border-b border-px border-gray-100'
+          ? 'pb-1 text-gray-800 border-b border-px border-gray-100'
           : onExpanded
             ? 'pb-1 border-b border-px border-gray-100'
             : '',
@@ -104,11 +114,12 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
       }
     >
       {finalHeader}
-      <div className={'flex items-center gap-x-3'}>
+      <div className={'flex items-center gap-x-2'}>
+        {actionsPre}
         {onExpanded ? (
           <ChevronDownIcon
             className={classNames(
-              'transition-all ease-in text-gray-400 group-hover:text-gray-500 bg-gray-100 bg-opacity-0 group-hover:bg-opacity-75 rounded w-4 h-4',
+              'transition-all ease-in text-gray-400 group-hover:text-gray-800 rounded w-6 h-6 p-1',
               expanded ? 'text-gray-700 -rotate-180' : ''
             )}
           />

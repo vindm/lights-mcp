@@ -1,5 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { usePathname } from 'next/navigation';
+import { PencilSquareIcon } from '@heroicons/react/24/outline';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Key } from 'react-aria-components';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
@@ -53,6 +54,7 @@ export const BreakdownSelect = (
   } = props;
 
   const pathName = usePathname();
+  const navigate = useRouter();
   const platforms = usePlatforms();
 
   const adsAccountPlatform = adsAccounts?.[0]?.type;
@@ -177,6 +179,32 @@ export const BreakdownSelect = (
             )
           }
         />
+      ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
+        <MenuSectionHeader
+          {...menuSectionHeaderComponentProps}
+          group={`${menuSectionHeaderComponentProps.group} dimensions`}
+          actionsPre={
+            <Button
+              size={'xs'}
+              color={'white'}
+              weight={'ghost'}
+              className={'p-1 text-gray-400 hover:text-gray-800 relative z-10'}
+              iconProps={{ className: '' }}
+              tip={{
+                content: 'Edit custom dimensions',
+                positionStrategy: 'fixed',
+                place: 'bottom'
+              }}
+              justify={'between'}
+              onClick={() => {
+                navigate.push('/settings/custom-dimensions?from=popup');
+                onOpenChange(false);
+              }}
+              icon={PencilSquareIcon}
+              disableExtraIconPadding
+            />
+          }
+        />
       ) : (
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
@@ -263,9 +291,10 @@ export const BreakdownSelect = (
               <Button
                 size={'xs'}
                 color={'neutral'}
-                weight={'ghost'}
+                weight={'solid'}
+                className={'p-1'}
                 tip={{
-                  content: 'Create custom dimensions',
+                  content: 'Create custom dimension',
                   positionStrategy: 'fixed',
                   place: 'bottom'
                 }}

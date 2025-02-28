@@ -1,4 +1,3 @@
-import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useMemo } from 'react';
 import {
   AD_ID_BY_PLATFORM,
@@ -10,8 +9,7 @@ import { useGroupedDimensionModelFields } from '#/packages/model-field/hooks/use
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
-import { Button, type IMenuItem } from '#/packages/ui';
-import { isCustomDimension } from '../utils';
+import { type IMenuItem } from '#/packages/ui';
 
 export const getDimensionGroupName = (groupName: string, adsAccountType: Platform) => {
   return (
@@ -66,56 +64,7 @@ export const useDimensionsOptions = (props: {
               ([Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
                 field.propertyName as Breakdown
               ) &&
-                'Group together ads with the same ad account'),
-            actions: isCustomDimension(field) ? (
-              <Button
-                icon={PencilSquareIcon}
-                color={'neutral'}
-                onClick={(e) => {
-                  console.log('onClick', e);
-                  e.pointerType = 'virtual';
-                  e.stopPropagation();
-                  return;
-                }}
-                onPress={(e) => {
-                  console.log('onPress', e);
-                  e.pointerType = 'virtual';
-                  e.button = 1;
-                  return;
-                }}
-                onPressStart={(e) => {
-                  console.log('onPressStart', e);
-                  e.pointerType = 'virtual';
-                  e.button = 1;
-
-                  openEditModal?.(field.propertyName);
-                  return;
-                }}
-                onPressUp={(e) => {
-                  console.log('onPressUp', e);
-                  e.pointerType = 'virtual';
-                  e.button = 1;
-                }}
-                onPressEnd={(e) => {
-                  console.log('onPressEnd', e);
-                  e.pointerType = 'virtual';
-                  e.button = 1;
-                }}
-                onPressChange={(e) => {
-                  console.log('onPressChange', e);
-                  e.pointerType = 'virtual';
-                  e.button = 1;
-                }}
-                weight={'inline'}
-                className={
-                  'cursor-pointer -mt-0.5 group-hover/menu-item:opacity-100 opacity-0 text-dark-600 hover:text-dark-950'
-                }
-                iconProps={{
-                  className: 'w-4 h-4'
-                }}
-                tip={{ content: 'Edit custom dimension', positionStrategy: 'fixed' }}
-              />
-            ) : null
+                'Group together ads with the same ad account')
           };
         }),
     [modelFieldsMap, dimensionsByGroups, adsAccountType, onChange]
