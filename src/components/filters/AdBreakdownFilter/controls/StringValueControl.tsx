@@ -125,6 +125,7 @@ export const AutoCompleteStringValueControl: React.FC<
         .map((group) =>
           group.queryResult.result.map((item) => {
             let icon;
+            let title;
 
             if (propertyName === Breakdown.AD_ACCOUNT_ID) {
               icon =
@@ -133,6 +134,7 @@ export const AutoCompleteStringValueControl: React.FC<
                 ]?.element;
             } else if (propertyName === Breakdown.PLATFORM) {
               icon = PLATFORM_DECL[item[propertyName]]?.element;
+              title = item[propertyName];
             }
 
             return {
@@ -140,7 +142,7 @@ export const AutoCompleteStringValueControl: React.FC<
                 keys: [propertyName],
                 data: item,
                 adsAccounts,
-                title: item[propertyName]
+                title
               }),
               icon,
               value: item[propertyName],

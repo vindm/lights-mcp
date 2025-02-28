@@ -71,7 +71,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
           )
       };
     });
-  }, [items, hiddenKeys, initialGroups]);
+  }, [items, initialGroups, hiddenKeys]);
 
   const allHidden = groups.every(
     (group) => group === MenuSeparatorPlaceholder || group.hidden || group.static
@@ -85,8 +85,21 @@ export const Menu: React.FC<MenuProps> = (props) => {
 
   const [expanded, setExpanded] = useState<number[]>(() =>
     collapseMode === 'single'
-      ? [groups.findIndex((group) => group !== MenuSeparatorPlaceholder)]
-      : groups.map((group, i) => (group !== MenuSeparatorPlaceholder && group.expanded ? i : -1))
+      ? [
+          groups.findIndex(
+            (group) =>
+              group !== MenuSeparatorPlaceholder &&
+              (group.expanded ??
+                group.items.some((it) => Array.from(rest.selectedKeys || []).includes(it.id)))
+          )
+        ]
+      : groups.map((group, i) =>
+          group !== MenuSeparatorPlaceholder &&
+          (group.expanded ??
+            group.items.some((it) => Array.from(rest.selectedKeys || []).includes(it.id)))
+            ? i
+            : -1
+        )
   );
 
   const ref = useRef<HTMLDivElement>();

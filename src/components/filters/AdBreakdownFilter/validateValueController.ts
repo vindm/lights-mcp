@@ -10,6 +10,6 @@ export const validateValueController = (
     return !Array.isArray(value) || 'Invalid value format. Use IN operator for multiple values';
     // If condition is IN, and value is an array with more than one value, return normally
   } else if (condition.operator === STRING_COMPARISON.IN && Array.isArray(value)) {
-    return value.length > 1 || 'Multiple values are required. Use EQUALS operator for single value';
+    return value.length > 0 || 'Value selection is required';
   }
 };

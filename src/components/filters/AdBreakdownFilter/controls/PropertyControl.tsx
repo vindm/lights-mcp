@@ -1,5 +1,4 @@
-import { usePathname } from 'next/navigation';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
@@ -12,12 +11,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSearchField,
   DropdownProps,
-  MenuKey,
   SelectOption,
   SelectProps,
+  useDropdownMenu,
   useSelectItems
 } from '#/packages/ui';
-import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { MenuSectionHeader } from '#/packages/ui/src/components/Menu/MenuSection';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 
@@ -27,9 +25,8 @@ export const PropertyControl: React.FC<
       adsAccountIds?: AdsAccount['id'][];
     }
 > = (props) => {
-  const { label, value, adsAccountIds, onChange, onOpenChange, ...rest } = props;
+  const { label, adsAccountIds, onChange, ...rest } = props;
 
-  const pathName = usePathname();
   const platforms = usePlatforms();
   const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const metricItems = useMemo<SelectOption[]>(
@@ -51,43 +48,25 @@ export const PropertyControl: React.FC<
 
   const options = useSelectItems({ options: allItems });
 
-  const [open, setOpen] = useState(false);
-
-  const selectedKeys: MenuKey[] = useMemo(
-    () => (Array.isArray(value) ? value : [value]).filter(Boolean),
-    [value]
-  );
-
-  const selected = useMemo(
-    () => options?.filter((it) => selectedKeys.includes(it.id)),
-    [options, selectedKeys]
-  );
-
-  const { filter, filteredKeys: hiddenFieldKeys, onFilterChange, sort } = useMenuSearch(options);
-
-  const handleFilterChange = useCallback((e) => onFilterChange(e.target.value), [onFilterChange]);
-
-  const handleOpenChange = useCallback(
-    (isOpen: boolean) => {
-      setOpen(isOpen);
-      onOpenChange?.(isOpen);
-      onFilterChange('');
-    },
-    [onOpenChange, onFilterChange]
-  );
-
-  const handleChange = useCallback(
-    (id: MenuKey) => {
-      onChange(id);
-      handleOpenChange(false);
-    },
-    [onChange, handleOpenChange]
-  );
-
-  const dropLabel = useMemo(
-    () => <DropdownMenuLabel prefix={label} selectedProperties={selected} />,
-    [label, selected]
-  );
+  const {
+    open,
+    groups,
+    filter,
+    setValue,
+    hiddenKeys,
+    selectedKeys,
+    disabledKeys,
+    selectedProperties,
+    onOpenChange,
+    onFilterChange,
+    sort
+  } = useDropdownMenu({
+    options,
+    value: rest.value,
+    onChange,
+    onOpenChange: rest.onOpenChange,
+    withMultiple: false
+  });
 
   return (
     <Dropdown
@@ -96,21 +75,25 @@ export const PropertyControl: React.FC<
       color={'tertiary'}
       width={'350px'}
       wFull
-      label={dropLabel}
+      label={<DropdownMenuLabel prefix={label} selectedProperties={selectedProperties} />}
       open={open}
-      onOpenChange={handleOpenChange}
+      onOpenChange={onOpenChange}
       {...rest}
     >
-      <DropdownMenuSearchField value={filter} onChange={handleFilterChange} autoFocus />
+      <DropdownMenuSearchField
+        value={filter}
+        onChange={(e) => onFilterChange(e.target.value)}
+        autoFocus={false}
+      />
       <DropdownMenu
+        groups={groups}
         selectionMode={'single'}
         selectedKeys={selectedKeys}
-        hiddenKeys={hiddenFieldKeys}
-        items={options}
-        withCheckMark={false}
-        onAction={handleChange}
+        disabledKeys={disabledKeys}
+        hiddenKeys={hiddenKeys}
         emptyList={'No matched items'}
         sortFn={sort}
+        truncate={10}
         MenuSectionHeaderComponent={(menuSectionHeaderComponentProps) => {
           const platform = platforms.get(adsAccountType);
 
@@ -141,6 +124,8 @@ export const PropertyControl: React.FC<
             />
           );
         }}
+        dependencies={[groups]}
+        onAction={setValue}
       />
     </Dropdown>
   );

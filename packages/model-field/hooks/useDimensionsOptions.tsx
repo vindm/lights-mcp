@@ -72,12 +72,23 @@ export const useDimensionsOptions = (props: {
                 icon={PencilSquareIcon}
                 color={'neutral'}
                 onPressStart={() => {
+                  console.log('onPressStart');
+
                   openEditModal?.(field.propertyName);
                   return;
                 }}
+                onPressUp={() => {
+                  console.log('onPressUp');
+                }}
+                onPressEnd={() => {
+                  console.log('onPressEnd');
+                }}
+                onPressChange={() => {
+                  console.log('onPressChange');
+                }}
                 weight={'inline'}
                 className={
-                  'cursor-pointer -mt-0.5 ml-2 group-hover/menu-item:opacity-100 opacity-0 text-dark-600 hover:text-dark-950'
+                  'cursor-pointer -mt-0.5 group-hover/menu-item:opacity-100 opacity-0 text-dark-600 hover:text-dark-950'
                 }
                 iconProps={{
                   className: 'w-4 h-4'

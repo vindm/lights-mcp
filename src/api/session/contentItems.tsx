@@ -20,6 +20,10 @@ export async function getContentItems(
   const { mandatory = false, prefetch } = opts || {};
   const workspaceId = await getSessionWorkspaceId();
 
+  if (!workspaceId) {
+    return null;
+  }
+
   try {
     if (prefetch) {
       return queryClient.prefetchQuery<

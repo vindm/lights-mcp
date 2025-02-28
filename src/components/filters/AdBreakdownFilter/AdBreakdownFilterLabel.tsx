@@ -49,7 +49,11 @@ export const useFilterConditionsLabels = (props: {
 
       const modelField = modelFields?.find((field) => field.propertyName === propertyName);
 
-      const fieldLabel = modelField?.name || propertyName;
+      const fieldLabel = [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
+        (modelField?.propertyName || propertyName) as Breakdown
+      )
+        ? 'Account name'
+        : modelField?.name || propertyName;
 
       const format = modelField?.renderFormat || FieldRenderFormat.STRING;
 
@@ -62,6 +66,11 @@ export const useFilterConditionsLabels = (props: {
         ?.map((value: string) =>
           modelField
             ? (modelField.propertyName === Breakdown.PLATFORM && PLATFORM_DECL[value]?.name) ||
+              ([Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
+                (modelField?.propertyName || propertyName) as Breakdown
+              ) &&
+                adsAccounts?.find((acc) => String(acc.adsAccountId) === String(value))
+                  ?.adsAccountName) ||
               formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
             : value
         )

@@ -114,6 +114,8 @@ export const BreakdownSelect = (
 
   const onAction = useCallback(
     (breakdown: Key | Key[]) => {
+      console.log('onAction');
+
       Array.isArray(breakdown) && (breakdown = breakdown[0]);
 
       if (multiple) {
@@ -260,7 +262,7 @@ export const BreakdownSelect = (
             !isMultiplePlatformsUsed && (
               <Button
                 size={'xs'}
-                color={'primary'}
+                color={'neutral'}
                 weight={'ghost'}
                 tip={{
                   content: 'Create custom dimensions',
@@ -274,9 +276,6 @@ export const BreakdownSelect = (
                 }}
                 icon={PlusIcon}
                 disableExtraIconPadding
-                className={
-                  'bg-primary-50 hover:bg-primary-800 border-primary-50 hover:border-primary-800 text-dark-950 hover:text-white'
-                }
               />
             )
           }
@@ -294,6 +293,7 @@ export const BreakdownSelect = (
           onAction={onAction}
           data-userflow-id={'group-by-dropdown'}
           truncate={10}
+          dependencies={[groups]}
         />
         {isMultipleBreakdownsEnabled ? (
           <div className={'px-4 py-3 border-t z-50'}>

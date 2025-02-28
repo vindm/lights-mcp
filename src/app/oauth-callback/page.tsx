@@ -39,9 +39,7 @@ export default function Page() {
     if (customState && foundUser) {
       identifyUser()
         .then(() => trackUserAuth({ provider: customState?.provider, source: customState?.source }))
-        .then(() => {
-          navigate.replace(customState?.nextUrl || '/');
-        });
+        .then(() => navigate.replace(customState?.nextUrl || '/'));
     }
   }, [customState]);
 
