@@ -89,6 +89,7 @@ export const SVGThumbnail = memo(
             y={imageY}
             width={imageSize}
             height={imageSize}
+            preserveAspectRatio='xMidYMid slice'
             onLoad={() => {
               setLoading(false);
             }}
