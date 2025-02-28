@@ -21,6 +21,18 @@ import { ReportFilters } from '../ReportFilters';
 
 jest.setTimeout(30000);
 
+// Mock useRouter:
+jest.mock('next/navigation', () => ({
+  useRouter() {
+    return {
+      prefetch: () => null,
+      push: () => null
+    };
+  },
+  usePathname: () => '/',
+  useSearchParams: () => ({})
+}));
+
 // Mock hooks
 jest.mock('../../../context/session/hooks/useWorkspace');
 jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
