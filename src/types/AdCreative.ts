@@ -63,7 +63,7 @@ export type AdCreativeVideoAsset = {
 export type AdCreativeUnknownAsset = {
   type: AdCreativeAssetType.UNKNOWN;
   source?: string;
-
+  permalinkUrl?: string;
   imageHeight?: string;
   imageWidth?: string;
 };
