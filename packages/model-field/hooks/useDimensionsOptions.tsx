@@ -73,27 +73,33 @@ export const useDimensionsOptions = (props: {
                 color={'neutral'}
                 onClick={(e) => {
                   console.log('onClick', e);
+                  e.pointerType = 'virtual';
                   e.stopPropagation();
                   return;
                 }}
                 onPress={(e) => {
                   console.log('onPress', e);
+                  e.pointerType = 'virtual';
                   return;
                 }}
                 onPressStart={(e) => {
                   console.log('onPressStart', e);
+                  e.pointerType = 'virtual';
 
                   openEditModal?.(field.propertyName);
                   return;
                 }}
                 onPressUp={(e) => {
                   console.log('onPressUp', e);
+                  e.pointerType = 'virtual';
                 }}
                 onPressEnd={(e) => {
                   console.log('onPressEnd', e);
+                  e.pointerType = 'virtual';
                 }}
                 onPressChange={(e) => {
                   console.log('onPressChange', e);
+                  e.pointerType = 'virtual';
                 }}
                 weight={'inline'}
                 className={
