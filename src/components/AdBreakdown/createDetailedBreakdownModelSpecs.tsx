@@ -86,7 +86,7 @@ export const createDetailedBreakdownModelSpecs = (
             conditions: currentBreakdowns.map((breakdown) => ({
               propertyName: breakdown as string,
               operator: STRING_COMPARISON.EQUALS,
-              value: data[breakdown] || ''
+              value: data[breakdown]
             }))
           }
         : null

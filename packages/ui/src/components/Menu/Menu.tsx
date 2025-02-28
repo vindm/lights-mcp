@@ -83,15 +83,21 @@ export const Menu: React.FC<MenuProps> = (props) => {
     (group) => group !== MenuSeparatorPlaceholder && !group.hidden
   );
 
+  const hasExpanded = groups.some((group) => group?.expanded);
+  const hasSelection = groups.some((group) =>
+    group?.items?.some((it) => Array.from(rest.selectedKeys || []).includes(it.id))
+  );
   const [expanded, setExpanded] = useState<number[]>(() =>
     collapseMode === 'single'
       ? [
-          groups.findIndex(
-            (group) =>
-              group !== MenuSeparatorPlaceholder &&
-              (group.expanded ??
-                group.items.some((it) => Array.from(rest.selectedKeys || []).includes(it.id)))
-          )
+          hasExpanded || hasSelection
+            ? groups.findIndex(
+                (group, i) =>
+                  group !== MenuSeparatorPlaceholder &&
+                  (group.expanded ??
+                    group.items.some((it) => Array.from(rest.selectedKeys || []).includes(it.id)))
+              )
+            : groups.findIndex((group, i) => group !== MenuSeparatorPlaceholder)
         ]
       : groups.map((group, i) =>
           group !== MenuSeparatorPlaceholder &&
