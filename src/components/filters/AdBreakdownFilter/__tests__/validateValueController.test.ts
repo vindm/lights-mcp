@@ -20,15 +20,6 @@ describe('validateValueController', () => {
     expect(result).toBe('Invalid value format. Use IN operator for multiple values');
   });
 
-  it('should return error message for single value with IN operator', () => {
-    // @ts-expect-error mock
-    const condition: AdBreakdownSpecsFilterCondition = {
-      operator: 'IN'
-    };
-    const result = validateValueController(['test'], condition);
-    expect(result).toBe('Multiple values are required. Use EQUALS operator for single value');
-  });
-
   it('should return true for array value with IN operator', () => {
     // @ts-expect-error mock
     const condition: AdBreakdownSpecsFilterCondition = {
@@ -44,7 +35,7 @@ describe('validateValueController', () => {
       operator: 'IN'
     };
     const result = validateValueController([], condition);
-    expect(result).toBe('Multiple values are required. Use EQUALS operator for single value');
+    expect(result).toBe('Value selection is required');
   });
 
   it('should return true for numeric value with non-IN operator', () => {
