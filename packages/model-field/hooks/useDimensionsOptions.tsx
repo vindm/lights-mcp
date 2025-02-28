@@ -73,6 +73,7 @@ export const useDimensionsOptions = (props: {
                 color={'neutral'}
                 onClick={(e) => {
                   console.log('onClick', e);
+                  e.stopPropagation();
                   return;
                 }}
                 onPress={(e) => {
