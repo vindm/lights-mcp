@@ -71,6 +71,14 @@ export const useDimensionsOptions = (props: {
               <Button
                 icon={PencilSquareIcon}
                 color={'neutral'}
+                onClick={(e) => {
+                  console.log('onClick', e);
+                  return;
+                }}
+                onPress={(e) => {
+                  console.log('onPress', e);
+                  return;
+                }}
                 onPressStart={(e) => {
                   console.log('onPressStart', e);
 
