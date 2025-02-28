@@ -71,20 +71,20 @@ export const useDimensionsOptions = (props: {
               <Button
                 icon={PencilSquareIcon}
                 color={'neutral'}
-                onPressStart={() => {
-                  console.log('onPressStart');
+                onPressStart={(e) => {
+                  console.log('onPressStart', e);
 
                   openEditModal?.(field.propertyName);
                   return;
                 }}
-                onPressUp={() => {
-                  console.log('onPressUp');
+                onPressUp={(e) => {
+                  console.log('onPressUp', e);
                 }}
-                onPressEnd={() => {
-                  console.log('onPressEnd');
+                onPressEnd={(e) => {
+                  console.log('onPressEnd', e);
                 }}
-                onPressChange={() => {
-                  console.log('onPressChange');
+                onPressChange={(e) => {
+                  console.log('onPressChange', e);
                 }}
                 weight={'inline'}
                 className={
