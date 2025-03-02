@@ -5,6 +5,7 @@ import { mockAdAccountsData } from './mockAdAccountsData';
 
 export const mockAdBreakdownModelData = {
   id: 'e057108b-52c2-44c5-82c9-0159942878e8',
+  adsAccounts: [],
   modelData: {
     config: {
       sort: [
