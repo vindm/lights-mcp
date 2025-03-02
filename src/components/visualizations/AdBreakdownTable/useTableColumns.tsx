@@ -61,6 +61,11 @@ export const useTableColumns = (props) => {
     modelFieldsMap
   });
 
+  console.log({
+    selectedColumns,
+    columnColorScale
+  });
+
   const columnSizes = useMemo(
     () =>
       isExport

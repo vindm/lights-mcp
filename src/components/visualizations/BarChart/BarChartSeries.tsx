@@ -1,6 +1,6 @@
 import { Group } from '@visx/group';
 import { AnimatePresence } from 'framer-motion';
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartLine';
 import { BarChartSeriesGroup } from '#/src/components/visualizations/BarChart/BarChartSeriesGroup';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
@@ -19,7 +19,7 @@ export const BarChartSeries: React.FC<{
   focusedXAxisKey?: string;
   focusedSeriesAxisKey?: string;
   showPlaceholder?: boolean;
-}> = memo((props) => {
+}> = (props) => {
   const {
     id,
     adsAccountIds,
@@ -39,32 +39,40 @@ export const BarChartSeries: React.FC<{
     showPlaceholder
   } = props;
 
-  const { focusedBar, focusedBarStack, focusedBarGroup } = useFocusedItems({
+  const { focusedBar, focusedBarStack } = useFocusedItems({
     barGroups,
     focusedXAxisKey,
     focusedSeriesAxisKey
   });
 
+  const keys = [...new Set(barGroups.map((group) => group.xKey))];
+  const barGroupsMap = useMemo(
+    () => new Map(barGroups.map((group) => [group.xKey, group])),
+    [barGroups]
+  );
+
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <Group left={left} top={top} className={'group/chart'}>
         <AnimatePresence>
-          {barGroups.map((barGroup, idx) => (
-            <BarChartSeriesGroup
-              key={normalizeKey([id, barGroup.xKey, idx].join('-'))}
-              barGroup={barGroup}
-              top={top}
-              height={height}
-              xBandwidth={xBandwidth}
-              yMax={yMax}
-              xMax={width}
-              width={width}
-              focusedXAxisKey={focusedXAxisKey}
-              hasSelected={Boolean(focusedSeriesAxisKey)}
-              showPlaceholder={showPlaceholder}
-              selected={barGroup === focusedBarGroup}
-            />
-          ))}
+          {keys.map((barGroupKey) => {
+            return (
+              <BarChartSeriesGroup
+                key={normalizeKey([id, barGroupKey].join('-'))}
+                barGroup={barGroupsMap.get(barGroupKey)}
+                top={top}
+                height={height}
+                xBandwidth={xBandwidth}
+                yMax={yMax}
+                xMax={width}
+                width={width}
+                focusedXAxisKey={focusedXAxisKey}
+                hasSelected={Boolean(focusedSeriesAxisKey)}
+                showPlaceholder={showPlaceholder}
+                selected={barGroupKey === focusedSeriesAxisKey}
+              />
+            );
+          })}
         </AnimatePresence>
       </Group>
       <AnimatePresence>
@@ -79,4 +87,4 @@ export const BarChartSeries: React.FC<{
       </AnimatePresence>
     </svg>
   );
-});
+};

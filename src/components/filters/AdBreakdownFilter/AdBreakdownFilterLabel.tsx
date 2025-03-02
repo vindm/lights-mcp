@@ -105,7 +105,7 @@ export const AdBreakdownFilterLabel: React.FC<{
             <span>
               {fieldLabel} <span className={'text-gray-500'}>{operatorLabel}</span> {valuesLabel}
             </span>
-            {i !== rules.length - 1 ? `, ${operator} ` : ''}
+            {i !== rules.length - 1 ? <span className={'text-gray-500'}>, {operator} </span> : ''}
           </React.Fragment>
         );
       })}

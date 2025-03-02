@@ -49,8 +49,16 @@ export const BarChartBody: React.FC<
     onExclude
   } = props;
 
-  const { id, adsAccountIds, currency, disableToolTip, disableScales, isStatic, breakdowns } =
-    useContext(ChartContext);
+  const {
+    id,
+    adsAccountIds,
+    currency,
+    disableToolTip,
+    disableScales,
+    isStatic,
+    breakdowns,
+    focusedExternally
+  } = useContext(ChartContext);
 
   return (
     <div className={'relative z-10 h-full select-none'}>
@@ -88,6 +96,7 @@ export const BarChartBody: React.FC<
           xColorScale={xColorScale}
           includeThumbnail={includeThumbnail}
           showPlaceholder={showPlaceholder}
+          focusedExternally={focusedExternally}
           focusedKey={focusedSeriesAxisKey}
           setFocusedKey={setFocusedSeriesAxisKey}
           openData={openData}

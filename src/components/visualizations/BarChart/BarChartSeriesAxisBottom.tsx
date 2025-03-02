@@ -46,6 +46,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     numTicks?: number;
     showPlaceholder?: boolean;
     includeThumbnail?: boolean;
+    focusedExternally?: boolean;
     focusedKey?: string | null;
     setFocusedKey(key?: string | null): void;
   }
@@ -63,6 +64,7 @@ export const BarChartSeriesAxisBottom: React.FC<
     showPlaceholder,
     includeThumbnail,
     focusedKey,
+    focusedExternally,
     openData,
     openMedia,
     onExclude,
@@ -133,6 +135,7 @@ export const BarChartSeriesAxisBottom: React.FC<
               xColorScale={xColorScale}
               includeThumbnail={includeThumbnail}
               isBreakdownAxisFocused={focusedKey === buildDataAxisKey(item, breakdowns)}
+              focusedExternally={focusedExternally}
               openData={openData}
               openMedia={openMedia}
               onExclude={onExclude}
@@ -172,6 +175,7 @@ const SeriesTick = memo(
       isVertical,
       includeThumbnail,
       isBreakdownAxisFocused,
+      focusedExternally,
       formattedValue,
       xColorScale,
       height,
@@ -286,7 +290,7 @@ const SeriesTick = memo(
                 buttonClassName={classNames(
                   'mx-auto',
                   isOpen && 'bg-opacity-100',
-                  isBreakdownAxisFocused && 'opacity-100'
+                  isBreakdownAxisFocused && !focusedExternally && 'opacity-100'
                 )}
                 icon={EllipsisVerticalIcon}
               />

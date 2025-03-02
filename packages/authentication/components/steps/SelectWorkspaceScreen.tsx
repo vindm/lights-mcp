@@ -25,10 +25,16 @@ import AuthenticationLayout from '../AuthenticationLayout';
 
 export default function SelectWorkspaceScreen(props: { from?: string }) {
   const analytics = useAnalytics();
-  const { data, isLoading } = useWorkspacesQuery({});
-  const { data: pendingData, isLoading: isPendingLoading } = usePendingWorkspacesQuery();
-  const [workspace, setWorkspace] = useWorkspace();
   const acceptInvite = useAcceptInviteMutation();
+  const [workspace, setWorkspace] = useWorkspace();
+
+  const { data, isLoading, isError } = useWorkspacesQuery({});
+
+  const {
+    data: pendingData,
+    isLoading: isPendingLoading,
+    isError: isPendingError
+  } = usePendingWorkspacesQuery();
 
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [processing, setProcessing] = useState(!workspace && data?.length === 1);
@@ -89,7 +95,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           }
         })) || []),
         ...(data
-          ?.filter((workspace) => !pendingIds?.includes(workspace.id))
+          ?.filter((workspace) => !pendingIds || !pendingIds?.includes(workspace.id))
           .map((it) => ({
             id: it.id,
             searchKey: it.name,
@@ -149,7 +155,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
     return <AuthRedirecting from={props.from} />;
   }
 
-  if (!data?.length && !pendingData?.length) {
+  if (!isError && !data?.length && !isPendingError && !pendingData?.length) {
     return <CreateWorkspaceScreen from={props.from} />;
   }
 
@@ -162,16 +168,24 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
     >
       <div className={'relative flex flex-col flex-1 max-h-full gap-y-2 overflow-hidden'}>
         <LoaderOverlay isLoading={redirecting} />
-        <DropdownMenuSearchField
-          autoFocus={true}
-          value={filter}
-          placeholder={'Search workspace...'}
-          aria-label={'Search workspace'}
-          onChange={(e) => onFilterChange(e.target.value)}
-        />
+        {isError ? null : (
+          <DropdownMenuSearchField
+            autoFocus={true}
+            value={filter}
+            placeholder={'Search workspace...'}
+            aria-label={'Search workspace'}
+            onChange={(e) => onFilterChange(e.target.value)}
+          />
+        )}
         <Menu
           emptyList={
-            filter ? <MenuSearchEmptyResult label={'No workspaces found'} /> : 'No workspaces found'
+            filter ? (
+              <MenuSearchEmptyResult label={'No workspaces found'} />
+            ) : isError ? (
+              'Something went wrong. Please try to refresh the page.'
+            ) : (
+              'No workspaces found'
+            )
           }
           size={'lg'}
           className={classNames(

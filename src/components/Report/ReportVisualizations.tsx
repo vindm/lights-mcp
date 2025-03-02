@@ -61,6 +61,8 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
 
+  const focusedAxes = useVisualizationFocusedAxesState();
+
   const isEmpty = !data?.result?.length && !disabled;
 
   const {
@@ -101,6 +103,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
       isStatic={isStatic || isResizing}
       isWidget={chartHeight < 300}
       chartViewportRef={ref}
+      focusedAxes={focusedAxes}
       {...props}
     />
   );
@@ -168,6 +171,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
                 data={data}
                 width={width}
                 disabled={disabled}
+                focusedAxes={focusedAxes}
                 isError={isError}
                 isLoading={isLoading}
                 selectedRowsLimit={selectedRowsLimit}

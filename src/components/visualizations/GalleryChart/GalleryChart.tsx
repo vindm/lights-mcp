@@ -44,6 +44,7 @@ export const GalleryChart = (
     isWidget,
     chartViewportRef,
     layoutMode,
+    focusedExternally,
     focusedSeriesAxisKey,
     setFocusedAxisKey
   } = props;
@@ -134,6 +135,7 @@ export const GalleryChart = (
       chartViewportRef={chartViewportRef}
       chartContainerRef={chartViewportRef}
       layoutMode={layoutMode}
+      focusedExternally={focusedExternally}
     >
       <ChartLayout
         id={id}

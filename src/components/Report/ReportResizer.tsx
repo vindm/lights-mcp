@@ -34,7 +34,7 @@ export const ReportResizer = (props) => {
         />
       ) : null}
       {
-        <div className={'flex gap-1 p-2 justify-center items-center relative mr-4 lg:mr-10'}>
+        <div className={'flex gap-1 p-2 justify-center items-center relative'}>
           <LayoutModeButton
             isActive={layoutMode === AdBreakdownSpecsLayoutMode.FULL}
             icon={LayoutMediumIcon}

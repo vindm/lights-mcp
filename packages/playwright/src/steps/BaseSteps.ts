@@ -343,8 +343,6 @@ export class BaseSteps {
     for (let timeWaited = 0; timeWaited < timeout; timeWaited += delay) {
       const actualLabel = await this.page.locator(locator).first().textContent();
 
-      console.log({ actualLabel, label });
-
       if (actualLabel === label) {
         expect(actualLabel).toEqual(label);
         return;

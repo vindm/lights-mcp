@@ -5,13 +5,14 @@ import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart
 import { GallerySnippetMediaPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetMediaPreview';
 import { GallerySnippetTextPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetTextPreview';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
+import { GALLERY_CARDS_ORIENTATION } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { GallerySnippetDropdown } from './GallerySnippetDropdown';
 import { useCopyGallerySnippetToClipboard } from './useCopyGallerySnippetToClipboard';
 
 interface GallerySnippetProps {
   item: any;
-  xKey: string;
+  xKeys: string[];
   size: 'xs' | 'sm' | 'md' | 'lg';
   adsAccounts?: AdsAccount[];
   includeThumbnail: boolean;
@@ -23,6 +24,9 @@ interface GallerySnippetProps {
   openData?: (item: any) => void;
   onExclude: (key: string, value: any) => void;
   isStatic?: boolean;
+  focused?: boolean;
+  setFocusedAxisKey: (axis: AxisAssignment, value: any) => void;
+  galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
 }
 
 export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {

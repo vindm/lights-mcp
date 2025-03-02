@@ -7,7 +7,7 @@ import { useTableDataFields } from '#/src/components/visualizations/AdBreakdownT
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useExcludeData } from '#/src/components/visualizations/useExcludeData';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { VisualizationFocusedSource } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Table } from './Table';
@@ -47,6 +47,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     selectedColumnsLimit,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
     width,
+    focusedAxes,
     disabled,
     openData,
     openMedia,
@@ -68,13 +69,16 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const showPlaceholder = isLoading || isImporting;
   const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
-  const focusedAxes = useVisualizationFocusedAxesState();
+  const focusedExternally = focusedAxes.focusedAxisSource !== VisualizationFocusedSource.TABLE;
   const focusedKey = focusedAxes.focusedSeriesAxisKey;
   const setFocusedKey = useCallback(
     (datum) => {
       focusedAxes.setAxisFocusedKey?.(
         AxisAssignment.SERIES,
-        buildDataAxisKey(datum, model.modelData.config.breakdowns)
+        buildDataAxisKey(datum, model.modelData.config.breakdowns),
+        {
+          source: VisualizationFocusedSource.TABLE
+        }
       );
     },
     [model.modelData.config.breakdowns, focusedAxes.setAxisFocusedKey]
@@ -152,7 +156,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         breakdowns,
         withCompare,
         compareMetrics,
-        setCompareMetrics
+        setCompareMetrics,
+        focusedExternally
       }}
     >
       <Table

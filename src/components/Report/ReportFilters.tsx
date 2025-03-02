@@ -126,22 +126,22 @@ export const ReportFilters: React.FC<{
   );
 });
 
-const ValuedAdBreakdownFilter: React.FC<
+export const ValuedAdBreakdownFilter: React.FC<
   Omit<AdBreakdownFilterProps, 'onChange'> & {
     index: number;
-    onChange: (index: number, filter?: AdBreakdownSpecsFilter) => void;
+    onChange?: (index: number, filter?: AdBreakdownSpecsFilter) => void;
   }
 > = memo((props) => {
   const { index, onChange, ...rest } = props;
 
   const handleChange = useCallback(
     (filter?: AdBreakdownSpecsFilter) => {
-      return onChange(index, filter);
+      return onChange?.(index, filter);
     },
     [index, onChange]
   );
 
-  return <AdBreakdownFilter {...rest} onChange={handleChange} />;
+  return <AdBreakdownFilter {...rest} onChange={onChange && handleChange} />;
 });
 
 const breakdownButtonProps = {

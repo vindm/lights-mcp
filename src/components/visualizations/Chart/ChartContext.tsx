@@ -11,6 +11,7 @@ export const ChartContext = createContext<{
   isWidget?: boolean;
   isStatic?: boolean;
   disableToolTip: boolean;
+  focusedExternally: boolean;
   setDisableToolTip: React.Dispatch<React.SetStateAction<boolean>>;
   selectedChartType?: ChartType;
   adsAccountIds?: AdsAccount['id'][];
@@ -21,6 +22,7 @@ export const ChartContext = createContext<{
 }>({
   id: '',
   disableScales: false,
+  focusedExternally: false,
   isWidget: false,
   isStatic: false,
   selectedChartType: ChartType.BAR,

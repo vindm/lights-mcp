@@ -8,6 +8,7 @@ import { SidebarBody, SidebarCloseButton, SidebarHeader, SidebarHeading } from '
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
 import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
 import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
+import { ValuedAdBreakdownFilter } from '#/src/components/Report/ReportFilters';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import {
   AdBreakdownModel,
@@ -124,6 +125,23 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
             onChange={handleBreakdownChange}
             buttonProps={breakdownButtonProps}
           />
+
+          {subModel.modelData.config.dynamicFilters?.map((filter, index) => (
+            <ValuedAdBreakdownFilter
+              size={'sm'}
+              index={index}
+              disabled
+              adsAccounts={subModel.adsAccounts}
+              value={filter}
+              isStatic={true}
+              className={'flex flex-1 max-w-[600px] overflow-hidden'}
+              buttonProps={{
+                'data-testid': `valued-filter-${index}-dropdown`
+              }}
+              contentItemId={model.id}
+              currency={subModel.modelData.config.convertToCurrency}
+            />
+          ))}
         </div>
         <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />
       </SidebarBody>

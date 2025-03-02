@@ -24,7 +24,7 @@ export const GallerySnippetInfo = (props) => {
     focused
   } = props;
 
-  const { currency, adsAccountIds } = useContext(ChartContext);
+  const { currency, adsAccountIds, focusedExternally } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   return (
@@ -32,7 +32,7 @@ export const GallerySnippetInfo = (props) => {
       className={classNames(
         'flex flex-col p-4 pb-0 gap-y-2 text-sm shrink-0 transition-all',
         openData ? 'cursor-pointer' : '',
-        focused ? 'bg-gray-100' : 'bg-white hover:bg-gray-100',
+        focused ? (focusedExternally ? 'bg-gray-50' : 'bg-gray-100') : 'bg-white hover:bg-gray-100',
         size === 'md' ? 'pb-4' : ''
       )}
       onClick={openData ? () => openData?.(item) : undefined}

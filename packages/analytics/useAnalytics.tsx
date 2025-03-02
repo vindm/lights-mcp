@@ -40,11 +40,16 @@ export const useTrackUserAuth = () => {
     try {
       const resp = await fetch('/api/user/me', { method: 'PUT' });
 
-      const authData = await resp.json();
-      const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
-      await analytics.trackAuth(authEvent, params);
-      if (typeof tolt_referral === 'string') {
-        tolt.signup(authData.user.email);
+      if (resp.ok) {
+        const authData = await resp.json();
+        const authEvent = authData.isNewUser ? AuthEvent.SIGNUP : AuthEvent.LOGIN;
+
+        await analytics.trackAuth(authEvent, params);
+        if (typeof tolt_referral === 'string') {
+          tolt.signup(authData.user.email);
+        }
+      } else {
+        console.error(resp);
       }
     } catch (e) {
       console.error('User authentication failed', e);

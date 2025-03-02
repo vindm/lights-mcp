@@ -8,7 +8,7 @@ export const BarGroupOverlay: React.FC<
     className?: string;
   }
 > = memo((props) => {
-  const { className, width, height, left, top, focused, ...rest } = props;
+  const { className, width, height, left, top, focused, focusedExternally, ...rest } = props;
 
   return (
     <rect
@@ -18,7 +18,10 @@ export const BarGroupOverlay: React.FC<
       height={height}
       strokeLinecap={'round'}
       strokeLinejoin={'round'}
-      className={classNames(className, focused ? 'fill-black/5' : 'fill-transparent')}
+      className={classNames(
+        className,
+        focused ? (focusedExternally ? 'fill-gray-100/30' : 'fill-black/5') : 'fill-transparent'
+      )}
       {...rest}
     />
   );

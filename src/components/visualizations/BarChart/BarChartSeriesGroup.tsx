@@ -40,8 +40,15 @@ export const BarChartSeriesGroup: React.FC<
     ...rest
   } = props;
 
-  const { id, adsAccountIds, currency, disableToolTip, disableScales, isStatic } =
-    useContext(ChartContext);
+  const {
+    id,
+    adsAccountIds,
+    currency,
+    disableToolTip,
+    disableScales,
+    isStatic,
+    focusedExternally
+  } = useContext(ChartContext);
 
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
@@ -78,13 +85,14 @@ export const BarChartSeriesGroup: React.FC<
         transition={groupTransition}
         className={disableScales ? '' : 'group/bars'}
       >
-        {disableToolTip ? null : (
+        {disableToolTip && !focusedExternally ? null : (
           <BarGroupOverlay
             left={barGroup.x0}
             top={40}
             width={xBandwidth}
             height={height - top + 2}
             focused={selected}
+            focusedExternally={focusedExternally}
           />
         )}
         <AnimatePresence>
@@ -104,6 +112,7 @@ export const BarChartSeriesGroup: React.FC<
               selected={selected}
               hasSelected={hasSelected}
               focused={stack.bars.some((bar) => focusedXAxisKey === bar.key)}
+              focusedExternally={focusedExternally}
             />
           ))}
         </AnimatePresence>

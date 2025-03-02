@@ -4,8 +4,14 @@ import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 export type VisualizationFocusedAxesKey = any | null;
 export type VisualizationFocusedAxes = Partial<Record<AxisAssignment, VisualizationFocusedAxesKey>>;
 
+export enum VisualizationFocusedSource {
+  CHART = 'chart',
+  TABLE = 'table'
+}
+
 export interface VisualizationFocusedAxesState {
   focusedAxisKeys: VisualizationFocusedAxes;
+  focusedAxisSource: VisualizationFocusedSource | null;
   focusedXAxisKey?: any;
   focusedYAxisKey?: any;
   focusedSeriesAxisKey?: any;
@@ -13,15 +19,26 @@ export interface VisualizationFocusedAxesState {
 
   getAxisFocusedKey(axis: AxisAssignment): VisualizationFocusedAxesKey;
 
-  setAxisFocusedKey(axis: AxisAssignment, focusedKey: any): void;
+  setAxisFocusedKey(
+    axis: AxisAssignment,
+    focusedKey: any,
+    opts?: { source: VisualizationFocusedSource }
+  ): void;
 }
 
 export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesState => {
   const [focusedAxisKeys, setFocusedAxisKeys] = useState<VisualizationFocusedAxes>({});
+  const [focusedAxisSource, setFocusedAxisSource] = useState<VisualizationFocusedSource | null>(
+    null
+  );
 
-  const setAxisFocusedKey = useCallback((axis: AxisAssignment, focusedKey: any) => {
-    setFocusedAxisKeys((prev) => ({ ...prev, [axis]: focusedKey }));
-  }, []);
+  const setAxisFocusedKey = useCallback(
+    (axis: AxisAssignment, focusedKey: any, opts: { source: VisualizationFocusedSource }) => {
+      setFocusedAxisKeys((prev) => ({ ...prev, [axis]: focusedKey }));
+      setFocusedAxisSource(opts?.source || null);
+    },
+    []
+  );
 
   const getAxisFocusedKey = useCallback(
     (axis: AxisAssignment) => {
@@ -35,6 +52,7 @@ export const useVisualizationFocusedAxesState = (): VisualizationFocusedAxesStat
   const focusedSeriesAxisKey = getAxisFocusedKey(AxisAssignment.SERIES);
 
   return {
+    focusedAxisSource,
     focusedAxisKeys,
     focusedXAxisKey,
     focusedYAxisKey,

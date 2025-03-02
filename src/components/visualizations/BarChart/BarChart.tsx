@@ -36,6 +36,7 @@ export const BarChart = memo(
       chartViewportRef,
       layoutMode,
       size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
+      focusedExternally,
       focusedXAxisKey,
       focusedSeriesAxisKey,
       setFocusedAxisKey
@@ -93,6 +94,7 @@ export const BarChart = memo(
         chartContainerRef={chartViewportRef}
         layoutMode={layoutMode}
         breakdowns={loadedBreakdowns}
+        focusedExternally={focusedExternally}
       >
         <BarChartWrapper
           id={id}

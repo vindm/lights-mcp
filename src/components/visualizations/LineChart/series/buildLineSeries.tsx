@@ -56,7 +56,7 @@ export const buildLineSeries = (props: {
 
       const summary = buildSummary({
         datum: d as Datum,
-        previousPeriod: getters.y(d.previousPeriod),
+        previousPeriod: d.previousPeriod && getters.y(d.previousPeriod),
         frameTotal: frameTotals[x],
         groupTotal: groupTotals[getters.series(d)],
         prevY: getters.y(sortedValues[index - 1]),

@@ -15,7 +15,7 @@ export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> 
   adsAccounts?: AdsAccount[];
   value?: AdBreakdownSpecsFilter;
   contentItemId: string;
-  onChange: (value?: AdBreakdownSpecsFilter) => void;
+  onChange?: (value?: AdBreakdownSpecsFilter) => void;
   currency?: string;
 }
 
@@ -28,6 +28,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
     buttonClassName,
     contentItemId,
     currency,
+    className,
     ...rest
   } = props;
   const appliedFilters = value?.conditions?.length || 0;
@@ -45,7 +46,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
   const withResetBtn = appliedFilters > 0 && !disabled;
 
   return (
-    <div className={'relative w-fit'}>
+    <div className={classNames('relative w-fit', className)}>
       <Dropdown
         size={'sm'}
         color={'white'}
@@ -59,7 +60,11 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
             setIsOpen(isOpen);
           }
         }}
-        tip={appliedFilters === 0 ? null : <FilterTip>{selectedLabel}</FilterTip>}
+        tip={
+          appliedFilters === 0
+            ? null
+            : { content: <FilterTip>{selectedLabel}</FilterTip>, positionStrategy: 'fixed' }
+        }
         icon={appliedFilters > 0 ? FunnelIcon : appliedFilters == 0 ? PlusIcon : undefined}
         label={
           appliedFilters === 0 ? 'Add filter' : <span className={'truncate'}>{selectedLabel}</span>

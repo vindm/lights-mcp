@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { PencilSquareIcon } from '@heroicons/react/24/outline';
+import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Key } from 'react-aria-components';
@@ -116,8 +116,6 @@ export const BreakdownSelect = (
 
   const onAction = useCallback(
     (breakdown: Key | Key[]) => {
-      console.log('onAction');
-
       Array.isArray(breakdown) && (breakdown = breakdown[0]);
 
       if (multiple) {
@@ -200,7 +198,7 @@ export const BreakdownSelect = (
                 navigate.push('/settings/custom-dimensions?from=popup');
                 onOpenChange(false);
               }}
-              icon={PencilSquareIcon}
+              icon={Cog6ToothIcon}
               disableExtraIconPadding
             />
           }

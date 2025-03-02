@@ -14,7 +14,7 @@ export const AdBreakdownFilterForm: React.FC<{
   contentItemId: string;
   setIsOpen: (isOpen: boolean) => void;
   setIsSubOpen: (isOpen: boolean) => void;
-  onChange: (value: AdBreakdownSpecsFilter) => void;
+  onChange?: (value: AdBreakdownSpecsFilter) => void;
 }> = memo((props) => {
   const { value, adsAccountsIds, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
 
@@ -34,7 +34,7 @@ export const AdBreakdownFilterForm: React.FC<{
     value,
     onChange: useCallback(
       (value) => {
-        onChange(value);
+        onChange?.(value);
         setIsOpen(false);
       },
       [onChange]

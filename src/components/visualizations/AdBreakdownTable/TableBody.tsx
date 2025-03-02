@@ -36,7 +36,7 @@ export const TableBody: React.FC<
     ...rest
   } = props;
 
-  const { id, currency, compareMetrics, breakdowns, adsAccountIds } =
+  const { id, currency, compareMetrics, breakdowns, adsAccountIds, focusedExternally } =
     useContext(AdBreakdownTableContext);
 
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -88,7 +88,10 @@ export const TableBody: React.FC<
                     focused={focusedKey === buildDataAxisKey(cell.row.original, breakdowns)}
                     className={classNames(
                       focusedKey === buildDataAxisKey(cell.row.original, breakdowns)
-                        ? 'bg-gray-100 border-l-dark-100'
+                        ? {
+                            'bg-gray-100/50 border-l-dark-100': focusedExternally,
+                            'bg-gray-100 border-l-dark-100': !focusedExternally
+                          }
                         : '',
                       cellIndex === 0 ? '' : 'line-clamp-2',
                       'border-b border-b-neutral-200'

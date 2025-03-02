@@ -50,6 +50,7 @@ export async function getSessionWorkspace(queryClient: QueryClient, opts) {
           serverFetch(getWorkspacesQueryUrl(), {
             onError: (response?: any) => {
               unauthorized || (unauthorized = response.status === 401);
+              console.log('workspaces data err', response);
 
               return null;
             }

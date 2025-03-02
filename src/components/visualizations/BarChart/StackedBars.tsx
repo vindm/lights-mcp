@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import React, { memo } from 'react';
+import { classNames } from '#/packages/ui';
 import { Bar } from '#/src/components/visualizations/BarChart/series/types';
 import { StackedBarsGradient } from '#/src/components/visualizations/BarChart/StackedBarsGradient';
 import { StackedBarsPath } from '#/src/components/visualizations/BarChart/StackedBarsPath';
@@ -31,6 +32,7 @@ export const StackedBars: React.FC<StackedBarsProps> = memo((props) => {
     bars,
     loading,
     focused,
+    focusedExternally,
     selected,
     hasSelected,
     stackKey,
@@ -63,11 +65,13 @@ export const StackedBars: React.FC<StackedBarsProps> = memo((props) => {
         bars={bars}
         offset={offset}
         fill={`url(#${id}-stack-gradient)`}
-        className={
+        className={classNames(
           loading
             ? 'animate-pulse'
-            : 'group-hover/stacked-bar-group:stroke-black/50 group-hover/stacked-bar-group:stroke-1'
-        }
+            : focused
+              ? 'stroke-black/50 stroke-1'
+              : 'group-hover/stacked-bar-group:stroke-black/50 group-hover/stacked-bar-group:stroke-1'
+        )}
         style={dashed ? dashedStyle : null}
       />
       {disableScales ? null : <StackedBarsTriggers id={id} bars={bars} top={y} />}

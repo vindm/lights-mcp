@@ -10,6 +10,7 @@ export const AdBreakdownTableContext = createContext<{
   currency?: AdsAccount['currency'];
   isPublic?: boolean;
   withCompare?: boolean;
+  focusedExternally?: boolean;
   compareMetrics: Record<string, boolean>;
   setCompareMetrics: Dispatch<SetStateAction<Record<string, boolean>>>;
 }>({
@@ -20,6 +21,7 @@ export const AdBreakdownTableContext = createContext<{
   currency: 'USD',
   isPublic: false,
   withCompare: false,
+  focusedExternally: false,
   compareMetrics: {},
   setCompareMetrics: (value) => console.log(value)
 });

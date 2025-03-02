@@ -37,7 +37,7 @@ export const AdBreakdownFilterCondition: React.FC<{
   const operator = watch('operator');
 
   return (
-    <div className={'flex input-group items-center gap-x-2'}>
+    <div className={'flex input-group items-center gap-x-2 max-w-full overflow-hidden'}>
       <div
         className={classNames(
           'shrink-0 text-right',
@@ -61,7 +61,7 @@ export const AdBreakdownFilterCondition: React.FC<{
         )}
       </div>
 
-      <div className={'flex flex-1 items-center'}>
+      <div className={'flex items-center'}>
         <Controller
           name={`conditions.${index}.propertyName`}
           rules={{ required: true }}

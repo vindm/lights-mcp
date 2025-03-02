@@ -46,6 +46,8 @@ export async function serverFetch(
     if (e !== 'No current user') {
       console.error(e);
     }
+
+    throw e;
   }
 
   const isGetHead = ['GET', 'HEAD'].includes(method);
@@ -65,6 +67,7 @@ export async function serverFetch(
     .then((response) => (response.ok ? response.json() : Promise.reject(response)))
     .then((data) => {
       if (data.error) {
+        console.error(data.error);
         throw new Error(data.error);
       }
       return onSuccess(data);

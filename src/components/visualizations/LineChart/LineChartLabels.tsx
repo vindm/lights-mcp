@@ -142,7 +142,7 @@ const LineChartLabelItem = memo<{
       >
         {label}
       </ChartLabel>
-      {typeof prevY === 'number' ? (
+      {typeof prevY === 'number' && prevY ? (
         <Circle x={x} y={prevY} xFocused={xFocused} yFocused={seriesFocused} />
       ) : null}
     </>

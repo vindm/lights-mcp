@@ -44,7 +44,7 @@ export const MeasurementSelectionCheckbox: React.FC<
         tipProps={tipProps}
         {...rest}
         className={classNames(rest.className, 'truncate gap-2')}
-        color={selected ? measurementColor || 'gray-500' : 'gray-500'}
+        color={selected && initialSelected ? measurementColor || 'gray-500' : 'gray-500'}
         isSelected={selected}
         isDisabled={isDisabled}
         onChange={setSelected}

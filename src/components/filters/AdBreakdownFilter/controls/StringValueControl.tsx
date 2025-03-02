@@ -157,6 +157,8 @@ export const AutoCompleteStringValueControl: React.FC<
   return (
     <Select
       buttonProps={{
+        flex: true,
+        className: 'w-[300px]',
         ['data-testid']: 'select-filter-value-dropdown'
       }}
       dropdownMenuClassName='w-[300px]'
