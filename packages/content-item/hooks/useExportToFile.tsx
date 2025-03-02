@@ -133,6 +133,12 @@ export const useExportToFile = ({
       return;
     }
 
+    analytics.track('report.export', {
+      type: 'csv',
+      subscriptionType: subscription?.type,
+      subscriptionStatus: subscription?.status
+    });
+
     toast.promise(
       (async () => {
         await fetchData(queryKey, adsAccounts, model).then((data) => {
@@ -176,6 +182,12 @@ export const useExportToFile = ({
       return;
     }
 
+    analytics.track('report.export', {
+      type: 'xlsx',
+      subscriptionType: subscription?.type,
+      subscriptionStatus: subscription?.status
+    });
+
     toast.promise(
       (async () => {
         await fetchData(queryKey, adsAccounts, model).then((data) => {
@@ -216,6 +228,12 @@ export const useExportToFile = ({
       });
       return;
     }
+
+    analytics.track('report.export', {
+      type: 'pdf',
+      subscriptionType: subscription?.type,
+      subscriptionStatus: subscription?.status
+    });
 
     toast.promise(
       (async () => {
