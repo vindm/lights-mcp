@@ -67,7 +67,6 @@ export async function serverFetch(
     .then((response) => (response.ok ? response.json() : Promise.reject(response)))
     .then((data) => {
       if (data.error) {
-        console.error(data.error);
         throw new Error(data.error);
       }
       return onSuccess(data);

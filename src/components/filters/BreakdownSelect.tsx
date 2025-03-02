@@ -320,7 +320,7 @@ export const BreakdownSelect = (
           onAction={onAction}
           data-userflow-id={'group-by-dropdown'}
           truncate={10}
-          dependencies={[groups]}
+          dependencies={[groups, value, disabledKeys, hiddenKeys, filter, multiple, sort, onAction]}
         />
         {isMultipleBreakdownsEnabled ? (
           <div className={'px-4 py-3 border-t z-50'}>

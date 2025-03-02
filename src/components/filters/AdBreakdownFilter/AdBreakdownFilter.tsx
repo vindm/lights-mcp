@@ -53,7 +53,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
         weight={'outline'}
         withChevron={false}
         open={isOpen}
-        placement={'bottom'}
+        placement={'bottom right'}
         onOpenChange={(isOpen) => {
           // prevent closing if internal dropdown is open
           if (!isSubOpen) {
