@@ -47,9 +47,11 @@ export const LineChartLabels: React.FC<
         x: scales.x(datum as Datum),
         y: scales.y(datum as Datum),
         previousPeriod: datum.previousPeriod,
-        prev: {
-          y: scales.y({ ...datum, y: datum.prev?.y || 0 } as Datum)
-        }
+        prev: datum.prev
+          ? {
+              y: scales.y({ ...datum, y: datum.prev?.y || 0 } as Datum)
+            }
+          : null
       }));
 
       s.forEach((datum, index) => {
