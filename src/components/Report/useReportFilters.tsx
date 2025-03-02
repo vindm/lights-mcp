@@ -112,7 +112,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
       analytics.track('date-range.use', {
         subscriptionType: subscription?.type,
         subscriptionStatus: subscription?.status,
-        withCompare: Boolean(compare),
+        withCompare: Boolean(compare?.timeRangeType),
         timeRangeType
       });
     },
