@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { isAIDimension, isChannelDimension, isCustomDimension } from '#/packages/model-field';
@@ -56,9 +57,36 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
   const handleAdAccountChange = useCallback(
     (adsAccountIds: Selection) => {
-      model.setAdsAccountId(Array.from(adsAccountIds) as string[]);
+      adsAccountIds = Array.from(adsAccountIds) as string[];
+      model.setAdsAccountId(adsAccountIds);
+
+      analytics.track('ad-accounts.use', {
+        isMultiple: adsAccountIds.length > 1,
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status,
+        isMeta: adsAccountIds.some(
+          (adsAccountId) =>
+            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.META
+        ),
+        isTikTok: adsAccountIds.some(
+          (adsAccountId) =>
+            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.TIKTOK
+        ),
+        isLinkedIn: adsAccountIds.some(
+          (adsAccountId) =>
+            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.LINKEDIN
+        ),
+        isGoogle: adsAccountIds.some(
+          (adsAccountId) =>
+            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.GOOGLE_ADS
+        )
+      });
     },
-    [model.setAdsAccountId]
+    [model.setAdsAccountId, model.adsAccounts, subscription]
   );
 
   const handleDateRangeChange = useCallback(
@@ -80,8 +108,15 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         customLast,
         customSince
       );
+
+      analytics.track('date-range.use', {
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status,
+        withCompare: Boolean(compare),
+        timeRangeType
+      });
     },
-    [model.setDateRange]
+    [model.setDateRange, subscription]
   );
 
   const handleBreakdownChange = useCallback(
@@ -101,24 +136,35 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         return;
       }
 
-      breakdowns
-        .filter((breakdown) => !model.modelData.config.breakdowns.includes(breakdown))
-        .forEach((breakdown) => {
-          const modelField = modelFieldsMap?.get(breakdown as string);
+      const usedBreakdowns = breakdowns.filter(
+        (breakdown) => !model.modelData.config.breakdowns.includes(breakdown)
+      );
 
-          if (modelField) {
-            analytics.track('dimension.use', {
-              source: 'breakdown',
-              type: isCustomDimension(modelField)
-                ? 'custom'
-                : isAIDimension(modelField)
-                  ? 'ai'
-                  : isChannelDimension(modelField)
-                    ? 'channel'
-                    : ''
-            });
-          }
-        });
+      analytics.track('dimension.use', {
+        source: 'breakdown',
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status,
+        isMultipleUsed: usedBreakdowns.length > 1,
+        isCustomUsed: usedBreakdowns.some((breakdown) =>
+          isCustomDimension(modelFieldsMap?.get(breakdown as string))
+        ),
+        isAIUsed: usedBreakdowns.some((breakdown) =>
+          isAIDimension(modelFieldsMap?.get(breakdown as string))
+        ),
+        isChannelUsed: usedBreakdowns.some((breakdown) =>
+          isChannelDimension(modelFieldsMap?.get(breakdown as string))
+        ),
+        type:
+          usedBreakdowns.length === 1
+            ? isCustomDimension(modelFieldsMap?.get(usedBreakdowns[0] as string))
+              ? 'custom'
+              : isAIDimension(modelFieldsMap?.get(usedBreakdowns[0] as string))
+                ? 'ai'
+                : isChannelDimension(modelFieldsMap?.get(usedBreakdowns[0] as string))
+                  ? 'channel'
+                  : ''
+            : ''
+      });
 
       const finalBreakdowns = customSort(breakdowns, null, (a, b) =>
         modelFieldsMap?.get(a)?.index - modelFieldsMap?.get(b)?.index > 0 ? 1 : -1
