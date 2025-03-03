@@ -27,10 +27,10 @@ export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = memo(
 
     const setFocusedAxisKeyFromChart = useCallback(
       (axis, key) =>
-        focusedAxes.setAxisFocusedKey?.(axis, key, {
+        focusedAxes?.setAxisFocusedKey?.(axis, key, {
           source: VisualizationFocusedSource.CHART
         }),
-      [focusedAxes.setAxisFocusedKey]
+      [focusedAxes?.setAxisFocusedKey]
     );
 
     if (!Component) {
