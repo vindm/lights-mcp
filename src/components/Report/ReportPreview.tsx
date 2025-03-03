@@ -5,6 +5,7 @@ import { classNames } from '#/packages/ui';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -17,6 +18,7 @@ export const ReportPreview: React.FC<{
 }> = (props) => {
   const { id, model, height = 68.636, selectedVisualization, size, publicMode } = props;
   const [selectedColumns] = useSelectedColumns({ model });
+  const focusedAxes = useVisualizationFocusedAxesState();
 
   return (
     <div
@@ -42,6 +44,7 @@ export const ReportPreview: React.FC<{
             // isDataEmpty={isEmpty}
             // disabled={disabled}
             // isStatic={isStatic}
+            focusedAxes={focusedAxes}
             publicMode={publicMode}
             selectedColumns={selectedColumns}
           />

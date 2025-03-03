@@ -4,6 +4,7 @@ import { classNames } from '#/packages/ui';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
+import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { ChartType } from '#/src/types/ChartType';
 import { NavButton } from '../NavButton';
 
@@ -13,6 +14,7 @@ export const CollectionReportBody = (props) => {
   const finalHeight = height - offset;
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
+  const focusedAxes = useVisualizationFocusedAxesState();
 
   return (
     <div
@@ -45,6 +47,7 @@ export const CollectionReportBody = (props) => {
         publicMode={publicMode}
         selectedColumns={selectedColumns}
         setSelectedColumns={setSelectedColumns}
+        focusedAxes={focusedAxes}
         isWidget={true}
         disableUI={true}
       />
