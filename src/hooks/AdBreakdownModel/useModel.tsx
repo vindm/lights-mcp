@@ -84,9 +84,7 @@ export const useModel = (props: {
               (field) =>
                 field.propertyName === breakdown &&
                 (field.visible ||
-                  [Breakdown.AD_ID, Breakdown.CREATIVE_ID, Breakdown.AD_ACCOUNT_ID].includes(
-                    field.propertyName
-                  ))
+                  [Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(field.propertyName))
             ) &&
             !getCustomDimensionFields(modelFields).some((field) => field.propertyName === breakdown)
         )

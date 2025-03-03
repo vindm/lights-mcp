@@ -26,12 +26,9 @@ export const initConfig = (
   if (
     modelFieldsMap &&
     (!config.breakdowns.length ||
-      config.breakdowns.some((breakdown) => !modelFieldsMap.has(breakdown)) ||
-      (config.breakdowns.length === 1 &&
-        [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
-          config.breakdowns[0]
-        ) &&
-        config?.adsAccountIds?.length < 2))
+      config.breakdowns.some(
+        (breakdown) => !modelFieldsMap.has(breakdown) || !modelFieldsMap.get(breakdown)?.visible
+      ))
   ) {
     const firstVisibleDimension = (Array.from(modelFieldsMap) as [Breakdown, ModelField][]).find(
       (dimension) =>
