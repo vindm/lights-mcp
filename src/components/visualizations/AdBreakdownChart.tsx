@@ -18,7 +18,7 @@ const chartByType: Partial<Record<ChartType, React.FC<any>>> = {
 
 export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = memo(
   React.forwardRef((props, ref) => {
-    const { focusedAxes, ...rest } = props;
+    const { focusedAxes = {}, ...rest } = props;
 
     const modelValue = props.model.modelData;
     const selectedVisualization = modelValue.config?.selectedVisualization;
