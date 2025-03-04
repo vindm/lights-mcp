@@ -13,13 +13,15 @@ export async function getContentItems(
   queryClient?: QueryClient,
   opts?: {
     prefetch: boolean;
+    mandatory?: boolean;
   }
 ) {
   queryClient || (queryClient = getQueryClient());
+  const { mandatory = false, prefetch } = opts || {};
   const workspaceId = await getSessionWorkspaceId();
 
   try {
-    if (opts?.prefetch) {
+    if (prefetch) {
       return queryClient.prefetchQuery<
         ContentItem[],
         DefaultError,
@@ -27,17 +29,23 @@ export async function getContentItems(
         ContentItemsQueryKey
       >({
         queryKey: getContentItemsQueryKey(workspaceId),
-        queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1]))
+        queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1])),
+        retry: 3
       });
     }
     return queryClient.fetchQuery<ContentItem[], DefaultError, ContentItem[], ContentItemsQueryKey>(
       {
         queryKey: getContentItemsQueryKey(workspaceId),
-        queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1]))
+        queryFn: ({ queryKey }) => serverFetch(getContentItemsQueryUrl(queryKey[1])),
+        retry: 3
       }
     );
   } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data', e);
+    console.log('[ERROR] Failed to fetch server session data', e);
+
+    if (mandatory) {
+      throw e;
+    }
 
     return;
   }

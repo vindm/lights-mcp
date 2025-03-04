@@ -8,7 +8,8 @@ import { Subscriber } from '#/packages/subscription/types/Checkout';
 import { serverFetch } from '#/src/api/serverFetch';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 
-export async function getSessionSubscription(queryClient: QueryClient) {
+export async function getSessionSubscription(queryClient: QueryClient, opts) {
+  const { mandatory = false } = opts || {};
   const workspaceId = await getSessionWorkspaceId();
 
   let res: any[];
@@ -20,11 +21,15 @@ export async function getSessionSubscription(queryClient: QueryClient) {
         // subscription data
         queryClient.fetchQuery<Subscriber, DefaultError, Subscriber, SubscriberQueryKey>({
           queryKey: getSubscriberQueryKey(workspaceId),
-          queryFn: ({ queryKey }) => serverFetch(getSubscriberQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) => serverFetch(getSubscriberQueryUrl(queryKey[1])),
+          retry: 3
         })
     ]);
   } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data', e);
+    console.log('[ERROR] Failed to fetch server session data', e);
+    if (mandatory) {
+      throw e;
+    }
     res = [];
   }
 

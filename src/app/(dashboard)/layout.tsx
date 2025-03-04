@@ -24,7 +24,15 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
 
   const from = cookies().get('utm_from')?.value;
 
-  const { workspace, unauthorized } = await getSessionWorkspace(queryClient);
+  const { workspace, unauthorized } = await getSessionWorkspace(queryClient, {
+    mandatory: true
+  });
+
+  await Promise.all([
+    getSessionUser(queryClient, { mandatory: true }),
+    getSessionSubscription(queryClient, { mandatory: true }),
+    getContentItems(queryClient, { prefetch: true, mandatory: true })
+  ]);
 
   if (unauthorized) {
     return (
@@ -37,12 +45,6 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
       />
     );
   }
-
-  await Promise.all([
-    getSessionUser(queryClient),
-    getSessionSubscription(queryClient),
-    getContentItems(queryClient, { prefetch: true })
-  ]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

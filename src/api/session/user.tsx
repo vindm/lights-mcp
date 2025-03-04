@@ -34,28 +34,29 @@ export async function checkUserAuth(opts?: { onError: (err: any) => any }) {
   } catch (error: any) {
     const { onError = () => redirect('/login') } = opts || {};
 
-    console.error(error);
+    console.log(error);
 
     return onError?.(error);
   }
 }
 
-export async function getSessionUser(queryClient: QueryClient) {
-  let res: any[];
+export async function getSessionUser(queryClient: QueryClient, opts) {
+  let sessionUser: IUserInfo | null;
+  const { mandatory = false } = opts || {};
 
   try {
-    res = await Promise.all([
-      queryClient.fetchQuery<IUserInfo, DefaultError, IUserInfo, string[]>({
-        queryKey: getUseUserQueryKey(),
-        queryFn: () => serverFetch(getUseUserQueryUrl())
-      })
-    ]);
+    sessionUser = await queryClient.fetchQuery<IUserInfo, DefaultError, IUserInfo, string[]>({
+      queryKey: getUseUserQueryKey(),
+      queryFn: () => serverFetch(getUseUserQueryUrl()),
+      retry: 3
+    });
   } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data', e);
-    res = [];
+    console.log('[ERROR] Failed to fetch server session data', e);
+    if (mandatory) {
+      throw e;
+    }
+    sessionUser = null;
   }
-
-  const [sessionUser] = res as [IUserInfo | null | undefined];
 
   return sessionUser;
 }

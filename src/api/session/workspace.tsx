@@ -19,10 +19,11 @@ export async function getSessionWorkspaceId(): Promise<string | undefined> {
   return cookies().get(workspaceIdCookieName)?.value;
 }
 
-export async function getSessionWorkspace(queryClient: QueryClient) {
+export async function getSessionWorkspace(queryClient: QueryClient, opts) {
   const workspaceId = await getSessionWorkspaceId();
+  const { mandatory = false } = opts || {};
 
-  let unauthorized;
+  let unauthorized: boolean;
   let res: any[];
 
   try {
@@ -32,7 +33,15 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
         // workspace data
         queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
           queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) => serverFetch(getWorkspaceQueryUrl(queryKey[1]))
+          queryFn: ({ queryKey }) =>
+            serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
+              onError: (response?: any) => {
+                unauthorized || (unauthorized = response.status === 401);
+
+                return null;
+              }
+            }),
+          retry: 3
         }),
       // workspaces data
       queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
@@ -40,16 +49,21 @@ export async function getSessionWorkspace(queryClient: QueryClient) {
         queryFn: () =>
           serverFetch(getWorkspacesQueryUrl(), {
             onError: (response?: any) => {
-              unauthorized = response.status === 401;
+              unauthorized || (unauthorized = response.status === 401);
 
               return null;
             }
-          })
+          }),
+        retry: 3
       })
     ]);
   } catch (e) {
-    console.error('[ERROR] Failed to fetch server session data', e);
+    console.log('[ERROR] Failed to fetch server session data', e);
     res = [];
+
+    if (mandatory) {
+      throw e;
+    }
   }
 
   const [workspace, workspaces] = res as [
