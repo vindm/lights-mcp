@@ -54,12 +54,12 @@ export const StackedBarsGradient: React.FC<
       <AnimatePresence>
         {bars.map((bar, barIndex) => {
           const color = bar.color || 'loader';
-
+          const delay = 0;
+          const duration = 0;
           const stopColor = `var(--color-${color})`;
-          const stopOpacity = hasSelected ? (focused ? 1 : selected ? 1 : 0.9) : 1;
-          const duration = 0.5;
-          const opacityDuration = 0.5;
+          const stopOpacity = hasSelected ? (focused ? 1 : selected ? 1 : 0.5) : 1;
           const opacityDelay = 0;
+          const opacityDuration = 0.25;
 
           const barOffset = offsets[barIndex];
 
@@ -75,7 +75,7 @@ export const StackedBarsGradient: React.FC<
                 bounce: 0,
                 opacity: { duration: opacityDuration, delay: opacityDelay },
                 stopOpacity: { duration: opacityDuration, delay: opacityDelay },
-                stopColor: { duration: opacityDuration, delay: opacityDelay }
+                stopColor: { duration: duration, delay: delay }
               }
             }),
             hidden: () => ({
@@ -84,8 +84,6 @@ export const StackedBarsGradient: React.FC<
               offset: `${start + 20}%`
             })
           });
-
-          const delay = 0;
 
           return (
             <React.Fragment key={bar.index}>

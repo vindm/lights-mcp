@@ -149,7 +149,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
         ...initialData,
         result: initialData.result.slice(
           0,
-          settingsModel?.modelValue?.[AxisAssignment.X]?.[0].numberAdsLoaded ||
+          settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.numberAdsLoaded ||
             DEFAULT_SELECTED_ITEMS_COUNT
         )
       });

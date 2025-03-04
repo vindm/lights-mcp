@@ -49,7 +49,7 @@ export const GalleryChartSettings: React.FC<{
         <span className={'text-xs font-medium text-gray-500 tracking-wide'}>Cards orientation</span>
         <div className='flex gap-2'>
           <OrientationButton
-            isActive={xAxisSettings.galleryCardsOrientation === GALLERY_CARDS_ORIENTATION.SQUARE}
+            isActive={xAxisSettings?.galleryCardsOrientation === GALLERY_CARDS_ORIENTATION.SQUARE}
             onClick={() => {
               setOrientation(GALLERY_CARDS_ORIENTATION.SQUARE);
             }}
@@ -57,7 +57,7 @@ export const GalleryChartSettings: React.FC<{
             Square
           </OrientationButton>
           <OrientationButton
-            isActive={xAxisSettings.galleryCardsOrientation === GALLERY_CARDS_ORIENTATION.PORTRAIT}
+            isActive={xAxisSettings?.galleryCardsOrientation === GALLERY_CARDS_ORIENTATION.PORTRAIT}
             onClick={() => {
               setOrientation(GALLERY_CARDS_ORIENTATION.PORTRAIT);
             }}
