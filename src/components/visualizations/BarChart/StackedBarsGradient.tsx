@@ -57,9 +57,9 @@ export const StackedBarsGradient: React.FC<
           const delay = 0;
           const duration = 0;
           const stopColor = `var(--color-${color})`;
-          const stopOpacity = hasSelected ? (focused ? 1 : selected ? 1 : 0.5) : 1;
+          const stopOpacity = hasSelected ? (focused ? 1 : selected ? 1 : 0.9) : 1;
           const opacityDelay = 0;
-          const opacityDuration = 0.25;
+          const opacityDuration = focused ? 0.2 : 0.5;
 
           const barOffset = offsets[barIndex];
 
