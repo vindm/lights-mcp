@@ -69,11 +69,11 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const showPlaceholder = isLoading || isImporting;
   const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
-  const focusedExternally = focusedAxes.focusedAxisSource !== VisualizationFocusedSource.TABLE;
-  const focusedKey = focusedAxes.focusedSeriesAxisKey;
+  const focusedExternally = focusedAxes?.focusedAxisSource !== VisualizationFocusedSource.TABLE;
+  const focusedKey = focusedAxes?.focusedSeriesAxisKey;
   const setFocusedKey = useCallback(
     (datum) => {
-      focusedAxes.setAxisFocusedKey?.(
+      focusedAxes?.setAxisFocusedKey?.(
         AxisAssignment.SERIES,
         buildDataAxisKey(datum, model.modelData.config.breakdowns),
         {
@@ -81,7 +81,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         }
       );
     },
-    [model.modelData.config.breakdowns, focusedAxes.setAxisFocusedKey]
+    [model.modelData.config.breakdowns, focusedAxes?.setAxisFocusedKey]
   );
 
   const { compareMetrics, setCompareMetrics, withCompare } = useTableComparison({ model });
