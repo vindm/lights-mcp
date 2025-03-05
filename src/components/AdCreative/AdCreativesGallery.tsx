@@ -173,11 +173,7 @@ export const AdCreativesGallery = (props) => {
           />
           <div className={'flex h-full sm:min-h-[600px]'}>
             <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
-              <div
-                className={
-                  'flex flex-col flex-1 w-full max-h-full justify-center items-center gap-x-6 rounded-b-lg'
-                }
-              >
+              <div className={'flex flex-col flex-1 w-full max-h-full  gap-x-6 rounded-b-lg'}>
                 {/* Undo/Redo Controls */}
                 {imageHistory.length > 0 && (
                   <div className='flex gap-2 justify-center py-2 relative z-10'>

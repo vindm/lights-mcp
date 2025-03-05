@@ -1,5 +1,4 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
-import { format, parse } from 'date-fns';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
@@ -27,7 +26,12 @@ export const initConfig = (
     modelFieldsMap &&
     (!config.breakdowns.length ||
       config.breakdowns.some(
-        (breakdown) => !modelFieldsMap.has(breakdown) || !modelFieldsMap.get(breakdown)?.visible
+        (breakdown) =>
+          !modelFieldsMap.has(breakdown) ||
+          !(
+            modelFieldsMap.get(breakdown)?.visible ||
+            [Breakdown.CREATIVE_ID, Breakdown.AD_ID].includes(breakdown)
+          )
       ))
   ) {
     const firstVisibleDimension = (Array.from(modelFieldsMap) as [Breakdown, ModelField][]).find(

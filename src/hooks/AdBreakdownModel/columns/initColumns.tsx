@@ -1,4 +1,3 @@
-import { isDimension } from '#/packages/model-field';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { tablesConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
@@ -62,8 +61,6 @@ export const updateSpecsColumnsByBreakdown = (
   columns = columns.filter((column) => !clearColumns.includes(column.propertyName));
 
   if (breakdowns.length) {
-    columns = columns.filter((column) => !isDimension(modelFieldsMap.get(column.propertyName)));
-
     breakdowns.forEach((breakdown) => {
       appendColumn(columns, createBaseColumn(breakdown));
     });
