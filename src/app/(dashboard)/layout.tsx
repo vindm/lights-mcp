@@ -28,11 +28,13 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
     mandatory: true
   });
 
-  await Promise.all([
-    getSessionUser(queryClient, { mandatory: true }),
-    getSessionSubscription(queryClient, { mandatory: true }),
-    getContentItems(queryClient, { prefetch: true, mandatory: true })
-  ]);
+  if (workspace) {
+    await Promise.all([
+      getSessionUser(queryClient, { mandatory: true }),
+      getSessionSubscription(queryClient, { mandatory: true }),
+      getContentItems(queryClient, { prefetch: true, mandatory: true })
+    ]);
+  }
 
   if (unauthorized) {
     return (
