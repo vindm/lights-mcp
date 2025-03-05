@@ -23,13 +23,6 @@ export function useAllWorkspacesQuery(): UseQueryResult<WorkspaceWithMembers[]> 
   });
 }
 
-export function useAllWorkspacesWithoutMembersQuery(): UseQueryResult<WorkspaceWithMembers[]> {
-  return useQuery<WorkspaceWithMembers[]>({
-    queryKey: ['getWorkspaces', 'all'],
-    queryFn: () => httpClient.get('/workspace/all')
-  });
-}
-
 export function usePendingWorkspacesQuery(): UseQueryResult<WorkspaceInvite[]> {
   return useQuery<WorkspaceInvite[]>({
     queryKey: ['getWorkspaces', 'pending'],
