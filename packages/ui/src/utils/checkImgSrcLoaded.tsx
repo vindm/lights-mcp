@@ -1,5 +1,5 @@
 export const checkImgSrcLoaded = (src) => {
-  if (!src) {
+  if (!src || typeof window === 'undefined') {
     return false;
   }
 
