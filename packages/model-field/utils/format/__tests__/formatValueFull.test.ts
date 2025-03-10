@@ -26,7 +26,7 @@ describe('formatValueFull', () => {
     ['example.com', 'example.com'],
     ['http://example.com/', 'example.com'],
     ['https://example.com/', 'example.com'],
-    ['https://example.com/test?foo=bar', 'example.com/test'],
+    ['https://example.com/test?foo=bar', 'example.com/test?foo=bar'],
     ['http://example.com/test', 'example.com/test'],
     ['https://example.com/test/', 'example.com/test']
   ])('should format URL for URL format: %s', (input, expected) => {

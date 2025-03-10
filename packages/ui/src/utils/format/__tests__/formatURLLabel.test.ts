@@ -68,6 +68,6 @@ describe('formatURLLabel', () => {
 
   it('should handle a complex URL with query parameters and fragments', () => {
     const result = formatURLLabel('https://www.example.com/path?query=1#fragment');
-    expect(result).toBe('example.com/path');
+    expect(result).toBe('example.com/path?query=1#fragment');
   });
 });
