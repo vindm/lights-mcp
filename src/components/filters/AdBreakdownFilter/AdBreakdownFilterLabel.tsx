@@ -31,7 +31,7 @@ export const useFilterConditionsLabels = (props: {
       [`${condition.propertyName}:${condition.operator}`]: [
         ...(acc[`${condition.propertyName}:${condition.operator}`] || []),
         condition.value
-      ]
+      ].flat()
     }),
     {} as Record<string, string[]>
   );
@@ -63,17 +63,17 @@ export const useFilterConditionsLabels = (props: {
           : STRING_OPERATOR_LABELS[operator as STRING_COMPARISON]) || operator;
 
       const valuesLabel = values
-        ?.map((value: string) =>
-          modelField
+        ?.map((value: string) => {
+          return modelField
             ? (modelField.propertyName === Breakdown.PLATFORM && PLATFORM_DECL[value]?.name) ||
-              ([Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
-                (modelField?.propertyName || propertyName) as Breakdown
-              ) &&
-                adsAccounts?.find((acc) => String(acc.adsAccountId) === String(value))
-                  ?.adsAccountName) ||
-              formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
-            : value
-        )
+                ([Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(
+                  (modelField?.propertyName || propertyName) as Breakdown
+                ) &&
+                  adsAccounts?.find((acc) => String(acc.adsAccountId) === String(value))
+                    ?.adsAccountName) ||
+                formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
+            : value;
+        })
         .join(` ${value?.operator?.toLowerCase()} `);
 
       return { fieldLabel, operatorLabel, valuesLabel };
