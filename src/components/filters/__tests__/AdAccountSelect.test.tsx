@@ -9,7 +9,6 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { MetaLogo } from '#/packages/ui/src/icons/MetaLogo';
 import { TikTokLogo } from '#/packages/ui/src/icons/TikTokLogo';
-import { YouTubeLogo } from '#/packages/ui/src/icons/YouTubeLogo';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { render } from '#/src/utils/test-utils/render';
 import { AdAccountSelect } from '../AdAccountSelect';
@@ -25,7 +24,7 @@ describe('AdAccountSelect', () => {
 
   const defaultAdAccounts = [
     { id: '1', adsAccountName: 'Account A', type: Platform.META },
-    { id: '2', adsAccountName: 'Account B', type: Platform.GOOGLE_ADS }
+    { id: '2', adsAccountName: 'Account B', type: Platform.TIKTOK }
   ] as AdsAccount[];
 
   const defaultPlatformOptions: PlatformOption[] = [
@@ -40,13 +39,13 @@ describe('AdAccountSelect', () => {
       disabled: false
     },
     {
-      value: Platform.GOOGLE_ADS,
-      label: 'Youtube - ',
+      value: Platform.TIKTOK,
+      label: 'Tiktok - ',
       // @ts-expect-error - test
-      imgSrc: () => YouTubeLogo({ 'data-testid': 'icon-youtube' }),
+      imgSrc: () => TikTokLogo({ 'data-testid': 'icon-tiktok' }),
       alpha: false,
       // @ts-expect-error - test
-      Icon: () => YouTubeLogo({ 'data-testid': 'icon-youtube' }),
+      Icon: () => TikTokLogo({ 'data-testid': 'icon-tiktok' }),
       disabled: false
     }
   ];
@@ -130,7 +129,7 @@ describe('AdAccountSelect', () => {
     const options = screen.getAllByRole('group');
 
     expect(options[0]).toHaveTextContent('Meta - Account A');
-    expect(options[1]).toHaveTextContent('Youtube - Account B');
+    expect(options[1]).toHaveTextContent('Tiktok - Account B');
   });
 
   it('should call onChange normally', async () => {
@@ -253,7 +252,7 @@ describe('AdAccountSelect', () => {
     });
 
     expect(screen.getByTestId('icon-meta')).toBeInTheDocument();
-    expect(screen.getByTestId('icon-youtube')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-tiktok')).toBeInTheDocument();
   });
 
   it('should display search field when there are more than 5 ad accounts', async () => {
