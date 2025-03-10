@@ -6,8 +6,11 @@ import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
 const API_URL = process.env.BACKEND_BASE_URL || '';
 
 const defaultOnFetchError = (response?: any) => {
+  if (response.status === 404) {
+    return null;
+  }
+
   throw new Error(response?.error || 'Unknown error');
-  return null;
 };
 const defaultOnFetchSuccess = (data: any) => {
   return data;
