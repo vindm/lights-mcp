@@ -65,7 +65,8 @@ export const AdAccountSelect = React.forwardRef<
             group: platform?.label,
             buttonProps: {
               className: 'cursor-pointer'
-            }
+            },
+            type: a.type
           } as IMenuItem;
         }) || []
     );
@@ -79,7 +80,7 @@ export const AdAccountSelect = React.forwardRef<
     filter,
     hiddenKeys,
     selectedKeys,
-    disabledKeys,
+    disabledKeys: disabledKeysFromDropdown,
     selectedProperties,
     multiple,
     setMultiple,
@@ -91,6 +92,19 @@ export const AdAccountSelect = React.forwardRef<
     value: rest.value,
     onChange
   });
+
+  const disabledKeys = useMemo(() => {
+    return [
+      ...disabledKeysFromDropdown,
+      ...accountOptions
+        .filter((a) => {
+          const platform = platformOptions.find((v) => v?.value == a.type);
+
+          return multiple && platform && platform.value === Platform.GOOGLE_ADS;
+        })
+        .map((a) => a.id)
+    ].filter(Boolean);
+  }, [disabledKeysFromDropdown, accountOptions, platformOptions, multiple]);
 
   const switchMultipleSelection = useMemo(
     () =>
@@ -148,7 +162,10 @@ export const AdAccountSelect = React.forwardRef<
                   (accountId) =>
                     adsAccounts?.find((acc) => acc.id === accountId)?.type === multipleGroup
                 )
-              : selection;
+              : selection.filter(
+                  (accountId) =>
+                    adsAccounts?.find((acc) => acc.id === accountId)?.type !== Platform.GOOGLE_ADS
+                );
 
           setValue?.(value);
         }
