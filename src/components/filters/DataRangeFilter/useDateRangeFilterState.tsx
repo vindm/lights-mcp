@@ -1,7 +1,7 @@
 'use client';
 
 import { createCalendar, getLocalTimeZone, parseDate, today } from '@internationalized/date';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useDateRangePicker, useLocale, useRangeCalendar } from 'react-aria';
 import { useDateRangePickerState, useRangeCalendarState } from 'react-stately';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
@@ -33,7 +33,7 @@ export const useDateRangeFilterState = ({
   const ref = useRef(null);
   const labelId = useId();
 
-  const recreateCompareValue = (prev: typeof intermediateState) => {
+  const recreateCompareValue = useCallback((prev: typeof intermediateState) => {
     const newComparePeriod = prev?.period
       ? createComparePeriod(prev?.period, COMPARE_RANGE_TYPE.PREVIOUS_PERIOD)
       : null;
@@ -55,7 +55,17 @@ export const useDateRangeFilterState = ({
             : null
       }
     };
-  };
+  }, []);
+
+  useEffect(() => {
+    const incomingValue = { ...value, compareValue };
+    const updatedIntermediateState = {
+      ...incomingValue,
+      ...recreateCompareValue(incomingValue)
+    };
+
+    setIntermediateState(updatedIntermediateState);
+  }, [value, compareValue]);
 
   const state = useDateRangePickerState({
     onChange: (v) => {

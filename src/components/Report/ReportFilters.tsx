@@ -13,7 +13,7 @@ import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeF
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { useReportFilters } from '#/src/components/Report/useReportFilters';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { type AdBreakdownModel, type AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdAccountsCurrencySelect } from '../filters/AdAccountsCurrencySelect';
 
 export const ReportFilters: React.FC<{
