@@ -9,12 +9,15 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const publicKey = searchParams.get('publicKey');
+    const timestamp = searchParams.get('timestamp');
 
     if (!publicKey || !SUPERADS_EXPORTER_URL) {
       return new NextResponse('Missing credentials', { status: 400 });
     }
 
-    const response = await fetch(`${SUPERADS_EXPORTER_URL}/pdf?publicKey=${publicKey}`);
+    const response = await fetch(
+      `${SUPERADS_EXPORTER_URL}/pdf?publicKey=${publicKey}&timestamp=${timestamp}`
+    );
 
     if (!response.ok) {
       return new NextResponse('Failed to fetch PDF', { status: response.status });
@@ -28,7 +31,8 @@ export async function GET(request: NextRequest) {
     return new NextResponse(pdfBuffer, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${filename}"`
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Cache-Control': 'no-store, no-cache, must-revalidate'
       }
     });
   } catch (error) {
