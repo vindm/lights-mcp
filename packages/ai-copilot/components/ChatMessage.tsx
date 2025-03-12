@@ -7,7 +7,8 @@ import {
   Square2StackIcon
 } from '@heroicons/react/24/outline';
 import { SparklesIcon } from '@heroicons/react/24/solid';
-import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
@@ -27,10 +28,13 @@ interface MessageProps {
   onResponseRegenerate?: (message: IChatMessage) => void;
   chatStatus?: string | null;
   chatState?: any;
+  className?: string;
+  isMessageComplete?: boolean;
 }
 
-const useTypingAnimation = (text: string, duration = 500) => {
+const useTypingAnimation = (text: string, duration = 500, isMessageComplete: boolean) => {
   const [displayedText, setDisplayedText] = useState('');
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (!text) {
@@ -38,27 +42,37 @@ const useTypingAnimation = (text: string, duration = 500) => {
       return;
     }
 
-    const textLength = text.length;
-    const chunkLength = textLength - displayedText.length;
-    const intervalTime = duration / chunkLength;
+    // Split text into words
+    const words = text.split(/(\s+)/); // Split on whitespace but keep separators
+    const displayedWords = displayedText.split(/(\s+)/);
+    const remainingWords = words.length - displayedWords.length;
+    const intervalTime = duration / remainingWords;
 
-    const animateText = (currentLength: number, isInitial = false) => {
-      if (currentLength > textLength) return;
+    const animateText = (currentWordCount: number, isInitial = false) => {
+      if (currentWordCount >= words.length) return;
 
-      const timeout = setTimeout(
+      timeoutRef.current = setTimeout(
         () => {
-          setDisplayedText(text.slice(0, currentLength + 1));
-          animateText(currentLength + 1, false);
+          const wordsToAdd = isMessageComplete
+            ? Math.floor(Math.random() * 2) + 2 // 2-3 words if complete
+            : 1; // 1 word if not complete
+          const newWordCount = Math.min(currentWordCount + wordsToAdd, words.length);
+          setDisplayedText(words.slice(0, newWordCount).join(''));
+          animateText(newWordCount, false);
         },
         isInitial ? 0 : intervalTime
       );
-
-      return () => clearTimeout(timeout);
     };
 
-    const cleanup = animateText(displayedText.length, displayedText.length === 0);
-    return cleanup;
-  }, [text, duration]);
+    animateText(displayedWords.length, displayedWords.length === 0);
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, [text, duration, isMessageComplete]);
 
   return displayedText;
 };
@@ -75,7 +89,8 @@ export const ChatMessage: React.FC<MessageProps> = ({
   onResponseRegenerate,
   chatStatus,
   chatState,
-  className
+  className,
+  isMessageComplete
 }) => {
   const hasActions = Boolean(message.actions?.length);
   const hasAppliedActions = Boolean(message.hasAppliedActions);
@@ -91,7 +106,11 @@ export const ChatMessage: React.FC<MessageProps> = ({
     copiedTooltipText: 'Copied'
   });
 
-  const animatedStreamedMessage = useTypingAnimation(chatState?.streamedMessage);
+  const animatedStreamedMessage = useTypingAnimation(
+    chatState?.streamedMessage,
+    500,
+    isMessageComplete ?? false
+  );
 
   return (
     <div
@@ -187,13 +206,15 @@ export const ChatMessage: React.FC<MessageProps> = ({
               ) : null}
 
               {message.role === IChatMessageRole.ASSISTANT ? (
-                <div
+                <motion.div
                   className={classNames(
                     'flex items-center justify-between -ml-2',
                     isLast
                       ? 'opacity-100'
                       : 'opacity-0 group-hover:opacity-100 transition-all delay-200 group-hover:delay-0'
                   )}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 100, transition: { duration: 0.35, delay: 0.65 } }}
                 >
                   <div className={'flex items-center flex-1 gap-0.5'}>
                     {!loading && (
@@ -252,7 +273,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                       </ChatActionButton>
                     )}
                   </div>
-                </div>
+                </motion.div>
               ) : null}
             </>
           )}

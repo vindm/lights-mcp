@@ -5,7 +5,7 @@ import {
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export type ModelAction = {
   name: string;
@@ -36,7 +36,10 @@ export function handleModelAction(model: AdBreakdownModel, action: ModelAction) 
       model.setDateRange(
         action.period,
         action.time_range_type as TIME_RANGE_TYPE,
-        action.time_bucket
+        action.time_bucket,
+        undefined,
+        action.custom_last,
+        action.custom_since
       );
       break;
 
@@ -86,6 +89,31 @@ export function handleModelAction(model: AdBreakdownModel, action: ModelAction) 
       model.setVisualizationColumns(
         getCurrentYColumns(model).filter((col) => !action.columns.includes(col)),
         AxisAssignment.Y
+      );
+      break;
+
+    case 'enable_compare':
+      model.setDateRange(
+        model.modelData.config.period,
+        model.modelData.config.timeRangeType,
+        null,
+        {
+          period: null,
+          timeRangeType: COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
+        },
+        model.modelData.config.customLast,
+        model.modelData.config.customSince
+      );
+      break;
+
+    case 'disable_compare':
+      model.setDateRange(
+        model.modelData.config.period,
+        model.modelData.config.timeRangeType,
+        null,
+        undefined,
+        model.modelData.config.customLast,
+        model.modelData.config.customSince
       );
       break;
 

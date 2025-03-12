@@ -429,6 +429,8 @@ export const useChatMessages = () => {
       console.log('Sending pending message');
       const messages = pendingMessageRef.current;
       pendingMessageRef.current = null;
+
+      setChatState((prevState) => ({ ...prevState, streamedMessage: undefined }));
       sendMessageMutation.mutate(messages);
     }
   }, [ad?.isLoading, reportIsLoading, copilotType, sendMessageMutation]);
