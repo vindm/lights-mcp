@@ -14,13 +14,15 @@ import {
 import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
+  ColumnSizingState,
   getCoreRowModel,
   getExpandedRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { useContext, useMemo, useRef } from 'react';
+import cookie from 'js-cookie';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { LoaderOverlay, useScrollSync } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
@@ -32,9 +34,11 @@ import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { TablePagination } from './pagination/TablePagination';
 
 const EMPTY_DATA: AdBreakdownResult['result'] = [];
+const COOKIE_COLUMN_WIDTHS_KEY = 'ad-breakdown-table-column-widths-';
 
 export const Table: React.FC<TableProps> = (props) => {
   const {
+    id,
     scrollToRef,
     modelColumns,
     data = EMPTY_DATA,
@@ -69,6 +73,11 @@ export const Table: React.FC<TableProps> = (props) => {
 
   const columnOrder = useMemo(() => columns.map((c) => c.accessorKey as string), [columns]);
 
+  const [columnSizing, setColumnSizing] = useState<ColumnSizingState>(() => {
+    const savedSizing = cookie.get(COOKIE_COLUMN_WIDTHS_KEY + id);
+    return savedSizing ? JSON.parse(savedSizing) : {};
+  });
+
   const table = useReactTable({
     data,
     columns,
@@ -79,6 +88,11 @@ export const Table: React.FC<TableProps> = (props) => {
     },
     enableColumnResizing: !isWidget,
     columnResizeMode: 'onChange',
+    onColumnSizingChange: (updater) => {
+      const newSizing = typeof updater === 'function' ? updater(columnSizing) : updater;
+      setColumnSizing(newSizing);
+      cookie.set(COOKIE_COLUMN_WIDTHS_KEY + id, JSON.stringify(newSizing), { expires: 365 });
+    },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
@@ -95,7 +109,8 @@ export const Table: React.FC<TableProps> = (props) => {
         pageIndex: pagination?.pageNumber || 0,
         pageSize: pagination?.pageSize || 20
       },
-      columnOrder
+      columnOrder,
+      columnSizing
     },
     enableSorting: true,
     manualSorting: true,

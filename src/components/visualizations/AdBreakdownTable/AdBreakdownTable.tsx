@@ -163,6 +163,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
       }}
     >
       <Table
+        id={model.id}
         scrollToRef={scrollToRef}
         modelColumns={modelColumns}
         data={finalData}
