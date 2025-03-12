@@ -23,10 +23,14 @@ export function useDuplicateContentItemMutation({
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
-  const { mutate: updateChildrens } = useUpdateContentItemsChildren();
+  const { mutate: updateChildrens } = useUpdateContentItemsChildren({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getContentItemsQueryKey(workspaceId) });
+    }
+  });
   const { contentItems, contentItemsMap } = useContentItems({});
   const queryClient = useQueryClient();
-  const workspaceId = useSessionWorkspaceId() || '';
+  const workspaceId = useSessionWorkspaceId() ?? '';
 
   const withContentItemLimit = useFlag('superads.content-item.limit');
 
@@ -95,7 +99,7 @@ export function useDuplicateContentItemMutation({
           it
             ? {
                 ...it,
-                children: parentChildren ?? [...(parentChildren || []), tempId]
+                children: parentChildren ?? [...(parentChildren ?? []), tempId]
               }
             : it
       );
@@ -108,15 +112,6 @@ export function useDuplicateContentItemMutation({
 
       const parent = contentItems.find((i) => i.children.includes(originId));
       const updatedParent = { ...parent } as ContentItem;
-
-      if (parent?.id) {
-        updateChildrens([
-          {
-            contentItemId: parent.id,
-            children: parent.children.map((child) => (child === context.tempId ? id : child))
-          }
-        ]);
-      }
 
       await Promise.all([
         queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId), (input) => {
@@ -151,6 +146,15 @@ export function useDuplicateContentItemMutation({
             ...updatedParent
           })
       ]);
+
+      if (parent?.id) {
+        updateChildrens([
+          {
+            contentItemId: parent.id,
+            children: parent.children.map((child) => (child === context.tempId ? id : child))
+          }
+        ]);
+      }
 
       analytics.track('contentItem.duplicate', data);
 

@@ -5,7 +5,7 @@ import { setItem } from './optimistic-utils';
 import { getContentItemQueryKey } from './useContentItemQuery';
 import { ContentItem } from '../types/ContentItem';
 
-export function useUpdateContentItemsChildren() {
+export function useUpdateContentItemsChildren({ onSuccess }: { onSuccess?: () => void } = {}) {
   const queryClient = useQueryClient();
   const workspaceId = useSessionWorkspaceId();
 
@@ -35,7 +35,7 @@ export function useUpdateContentItemsChildren() {
       return Promise.all(
         items.map(({ contentItemId, children }) =>
           !contentItemId
-            ? Promise.reject('No content item uuid')
+            ? Promise.reject(new Error('No content item uuid'))
             : httpClient.post(`/content-item/${contentItemId}/children`, { children })
         )
       );
@@ -61,8 +61,8 @@ export function useUpdateContentItemsChildren() {
     onError: (_err, _newData, context) =>
       context?.items ? Promise.all(context?.items.map(setChildren)) : null,
 
-    // TODO: Add duplicated element if there's one
     onSuccess: (contentItems) => {
+      onSuccess?.();
       return Promise.all(
         contentItems?.map(
           (contentItem) =>

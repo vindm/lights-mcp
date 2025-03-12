@@ -211,7 +211,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.itemShouldBeDisplayedInTable(labels.UntitledBoard);
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await reportsSteps.clickOnUIButton(buttons.CreateReport);
+    await reportsSteps.clickOnUIButton(buttons.AddReport);
     // todo: add after TikTok account will be connected
     // await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
     // await reportsSteps.selectAdAccountForReport(

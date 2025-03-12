@@ -5,6 +5,7 @@ import { ContentItemBreadcrumbs } from '#/packages/content-item/components/Conte
 import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
 import { ContentItemNameInput } from '#/packages/content-item/components/ContentItemNameInput';
 import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
+import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { Skeleton } from '#/packages/ui';
 import { BoardEmpty } from '#/src/app/(dashboard)/board/[uuid]/BoardEmpty';
@@ -14,13 +15,14 @@ import { PageHeader } from '#/src/components/Page/PageHeader';
 
 type PageProps = {
   params?: {
-    uuid: string;
+    readonly uuid: string;
   };
 };
 
-export function DashboardCollection(props: PageProps) {
+export function DashboardCollection(props: Readonly<PageProps>) {
   const uuid = props.params?.uuid;
 
+  const { contentItemsMap } = useContentItems();
   const { data: contentItem, isLoading } = useContentItemQuery(uuid);
   const updatedAt = contentItem?.updatedAt ? Number(`${contentItem?.updatedAt}000`) : null;
 
@@ -35,6 +37,8 @@ export function DashboardCollection(props: PageProps) {
       />
     );
   }
+
+  const allChildrenMissing = contentItem?.children.every((child) => !contentItemsMap.get(child));
 
   return (
     <div className='relative' data-updated-at={updatedAt}>
@@ -59,7 +63,7 @@ export function DashboardCollection(props: PageProps) {
         }
       />
 
-      {contentItem?.children.length ? (
+      {contentItem?.children.length && !allChildrenMissing ? (
         <Collection key={contentItem?.id} id={contentItem?.id} />
       ) : (
         <BoardEmpty id={contentItem?.id} />

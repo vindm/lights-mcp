@@ -1,3 +1,4 @@
+import { Button } from '#/packages/ui';
 import { NavButton, NavButtonProps } from '../NavButton';
 
 export const EmptyScreen: React.FC<{
@@ -6,6 +7,7 @@ export const EmptyScreen: React.FC<{
   Icon?: any;
   buttonLabel?: string;
   buttonProps?: NavButtonProps;
+  buttonOnClick?: () => void;
   secondaryButtonLabel?: string;
   secondaryButtonProps?: NavButtonProps;
 }> = ({
@@ -15,7 +17,8 @@ export const EmptyScreen: React.FC<{
   buttonLabel,
   buttonProps,
   secondaryButtonLabel,
-  secondaryButtonProps
+  secondaryButtonProps,
+  buttonOnClick
 }) => {
   return (
     <div className={'flex flex-col w-full items-center justify-center p-2 sm:p-20'}>
@@ -35,9 +38,21 @@ export const EmptyScreen: React.FC<{
             ) : null}
           </div>
           {buttonLabel ? (
-            <NavButton color={'primary'} size={'md'} prefetch {...buttonProps}>
-              {buttonLabel}
-            </NavButton>
+            buttonOnClick ? (
+              <Button
+                color={'primary'}
+                size={'xl'}
+                prefetch
+                {...buttonProps}
+                onClick={buttonOnClick}
+              >
+                {buttonLabel}
+              </Button>
+            ) : (
+              <NavButton color={'primary'} size={'xl'} prefetch {...buttonProps}>
+                {buttonLabel}
+              </NavButton>
+            )
           ) : null}
         </div>
         {secondaryButtonLabel ? (

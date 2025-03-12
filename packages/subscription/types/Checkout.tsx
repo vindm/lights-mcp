@@ -27,6 +27,7 @@ export interface Flags {
   contentItemReportsLeft: number;
   aiDimension: boolean;
   multiAccount: boolean;
+  contentItemsCreation: boolean;
 }
 
 export type Subscriber = {
