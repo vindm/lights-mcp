@@ -62,7 +62,11 @@ export const DateRangeFilterFooter: React.FC<DateRangeFilterFooterProps> = ({
             };
           });
         }}
-        tip={{ content: withCompare ? 'Compare selected period to previous one' : 'Coming soon' }}
+        tip={{
+          content: withCompare ? 'Compare selected period to previous one' : 'Coming soon',
+          positionStrategy: 'fixed',
+          place: 'bottom'
+        }}
         isDisabled={isDisabled || !withCompare}
       >
         Compare
