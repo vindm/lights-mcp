@@ -35,13 +35,19 @@ export const TH: React.FC<THProps> = React.memo(
       style,
       expanded,
       setExpanded,
+      disableUI,
       ...rest
     } = props;
 
     const cantSort =
-      showHeaderPlaceholder || !header || header.isPlaceholder || isResizing || !canSort;
+      showHeaderPlaceholder ||
+      !header ||
+      header.isPlaceholder ||
+      isResizing ||
+      !canSort ||
+      disableUI;
 
-    const cantResize = isLast || !header;
+    const cantResize = isLast || !header || disableUI;
 
     return (
       <th
