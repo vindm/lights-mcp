@@ -1,6 +1,6 @@
+import { useFlag } from '@unleash/nextjs';
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useFlagWithAnalytics } from '#/packages/analytics';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -18,8 +18,8 @@ export const useModelValue = (props: {
 }): [AdBreakdownSpecs, Dispatch<SetStateAction<AdBreakdownSpecs>>] => {
   const { modelData: initialModelData, initSpecs, allAdsAccounts } = props;
 
-  const withCompare = useFlagWithAnalytics('superads.report.compare.dates');
-  const withMultipleBreakdowns = useFlagWithAnalytics('superads.report.breakdown.multiple');
+  const withCompare = useFlag('superads.report.compare.dates');
+  const withMultipleBreakdowns = useFlag('superads.report.breakdown.multiple');
   const modelData = useModelDataWithAdsAccount({ modelData: initialModelData, allAdsAccounts });
 
   const workspace = useWorkspace()[0] as Workspace;

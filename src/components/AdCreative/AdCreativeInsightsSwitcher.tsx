@@ -1,6 +1,5 @@
 import { SparklesIcon } from '@heroicons/react/24/outline';
 import React from 'react';
-import { useFlagWithAnalytics } from '#/packages/analytics';
 import { ButtonGroup } from '#/packages/ui';
 import { AdCreativeInsightType } from '#/src/components/AdCreative/enums';
 
@@ -21,7 +20,7 @@ export const AdCreativeInsightsSwitcher: React.FC<{
   onChange: (value: AdCreativeInsightType) => void;
 }> = (props) => {
   const { value, onChange } = props;
-  const withAICopilot = useFlagWithAnalytics('superads.aicopilot.enabled');
+  const withAICopilot = true;
 
   let options = VIEWS.map((view) => {
     const typeView = VIEWS_DECL[view];

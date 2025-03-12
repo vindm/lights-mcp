@@ -1,7 +1,6 @@
 import { SparklesIcon } from '@heroicons/react/16/solid';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useContext } from 'react';
-import { useFlagWithAnalytics } from '#/packages/analytics';
 import { ActionsMenu } from '#/packages/content-item/components/ActionsMenu';
 import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
@@ -25,8 +24,7 @@ export const ContentItemTopBar = (props) => {
   const inited = useComponentInitialized();
   const { isChatOpen, toggleChat } = useContext(AICopilotContext);
 
-  const withAICopilot =
-    useFlagWithAnalytics('superads.aicopilot.enabled') && !isFolderContentItem(contentItem);
+  const withAICopilot = !isFolderContentItem(contentItem);
 
   return inited ? (
     <div className={'flex gap-x-3 gap-y-2 items-center flex-wrap-reverse'}>
