@@ -98,7 +98,7 @@ export const BarChartSeriesGroup: React.FC<
         <AnimatePresence>
           {barGroup.barStacks.map((stack) => (
             <StackedBars
-              key={`${id}-${normalizeKey(barGroup.xKey)}-${stack.index}-stack`}
+              key={`${id}-${normalizeKey(barGroup.xKey)}-${stack.key}-stack`}
               id={`${id}-${barGroup.index}-${stack.index}`}
               index={barGroup.index * barGroup.barStacks.length + (stack.index + 1)}
               bars={stack.bars}
