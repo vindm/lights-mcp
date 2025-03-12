@@ -100,7 +100,9 @@ const openPdfAndTrackFocus = (pdfPublicKey: string) =>
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    window.open(`/api/pdf?publicKey=${pdfPublicKey}`, '_self');
+
+    const timestamp = Date.now();
+    window.open(`/api/pdf?publicKey=${pdfPublicKey}&timestamp=${timestamp}`, '_self');
   });
 
 export const useExportToFile = ({
