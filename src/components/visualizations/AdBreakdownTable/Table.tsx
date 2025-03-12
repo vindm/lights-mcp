@@ -22,7 +22,7 @@ import {
 } from '@tanstack/react-table';
 import React, { useContext, useMemo, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { LoaderOverlay, useScrollSync, useWhyDidYouUpdate } from '#/packages/ui';
+import { LoaderOverlay, useScrollSync } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
@@ -58,7 +58,9 @@ export const Table: React.FC<TableProps> = (props) => {
     expandedState,
     setExpandedState,
     focusedKey,
-    setFocusedKey
+    setFocusedKey,
+    disableUI,
+    isWidget
   } = props;
 
   const { adsAccountIds } = useContext(AdBreakdownTableContext);
@@ -75,6 +77,7 @@ export const Table: React.FC<TableProps> = (props) => {
       size: 150,
       maxSize: Number.MAX_SAFE_INTEGER
     },
+    enableColumnResizing: !isWidget,
     columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -146,16 +149,18 @@ export const Table: React.FC<TableProps> = (props) => {
       sensors={sensors}
     >
       <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
-        <AdBreakdownTableBar
-          ref={thirdRef}
-          onScroll={handleScroll}
-          width={width}
-          columns={modelColumns}
-          setColumns={setModelColumns}
-          table={table}
-          loading={showHeaderPlaceholder}
-          setBreakdown={setBreakdown}
-        />
+        {!disableUI ? (
+          <AdBreakdownTableBar
+            ref={thirdRef}
+            onScroll={handleScroll}
+            width={width}
+            columns={modelColumns}
+            setColumns={setModelColumns}
+            table={table}
+            loading={showHeaderPlaceholder}
+            setBreakdown={setBreakdown}
+          />
+        ) : null}
         <div className='relative'>
           <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
           <div
@@ -176,6 +181,7 @@ export const Table: React.FC<TableProps> = (props) => {
               className={
                 'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'
               }
+              disableUI={disableUI}
             />
             <TableBody
               ref={secondRef}

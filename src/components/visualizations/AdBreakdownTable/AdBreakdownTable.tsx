@@ -53,7 +53,9 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     openMedia,
     selectedColumns,
     setSelectedColumns,
-    isExport
+    isExport,
+    disableUI,
+    isWidget
   } = props;
 
   const { modelData, adsAccounts } = model;
@@ -183,6 +185,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         expandedState={expandedState}
         focusedKey={focusedKey}
         setFocusedKey={setFocusedKey}
+        disableUI={disableUI}
+        isWidget={isWidget}
       />
     </AdBreakdownTableContext.Provider>
   );

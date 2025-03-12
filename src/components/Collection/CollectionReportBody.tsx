@@ -5,8 +5,11 @@ import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownCha
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { NavButton } from '../NavButton';
+import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
+import { useTableData } from '../visualizations/useTableData';
 
 export const CollectionReportBody = (props) => {
   const { model, width, height = 460, publicMode, isStatic, disabled, offset, blocked } = props;
@@ -15,6 +18,11 @@ export const CollectionReportBody = (props) => {
 
   const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
   const focusedAxes = useVisualizationFocusedAxesState();
+
+  const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
+    model,
+    disabled
+  });
 
   return (
     <div
@@ -37,20 +45,41 @@ export const CollectionReportBody = (props) => {
           <div className='absolute z-[9998] top-0 left-0 w-full h-full bg-white/80'></div>
         </div>
       )}
-      <AdBreakdownChart
-        id={`${model.id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
-        model={model}
-        width={width}
-        height={finalHeight}
-        disabled={disabled}
-        isStatic={isStatic}
-        publicMode={publicMode}
-        selectedColumns={selectedColumns}
-        setSelectedColumns={setSelectedColumns}
-        focusedAxes={focusedAxes}
-        isWidget={true}
-        disableUI={true}
-      />
+      {model.modelData.layout.mode === AdBreakdownSpecsLayoutMode.TABLE ? (
+        <div className='relative m-0 overflow-hidden'>
+          <AdBreakdownTable
+            id={`${model.id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
+            model={model}
+            data={data}
+            width={width}
+            disabled={disabled}
+            focusedAxes={focusedAxes}
+            isError={isError}
+            isLoading={isLoading}
+            selectedRowsLimit={selectedRowsLimit}
+            selectedColumnsLimit={selectedColumnsLimit}
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+            disableUI={true}
+            isWidget={true}
+          />
+        </div>
+      ) : (
+        <AdBreakdownChart
+          id={`${model.id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
+          model={model}
+          width={width}
+          height={finalHeight}
+          disabled={disabled}
+          isStatic={isStatic}
+          publicMode={publicMode}
+          selectedColumns={selectedColumns}
+          setSelectedColumns={setSelectedColumns}
+          focusedAxes={focusedAxes}
+          isWidget={true}
+          disableUI={true}
+        />
+      )}
       {model.modelData.config.selectedVisualization === ChartType.GALLERY ? (
         <div
           className={
