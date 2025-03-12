@@ -189,7 +189,7 @@ export class ReportsSteps extends BaseSteps {
     );
     await boardInTable.hover();
     await boardInTable.click();
-    await this.clickOnUIButton(buttons.CreateReport);
+    await this.clickOnUIButton(buttons.AddReport);
     await BaseSteps.waitForMiliseconds(2500);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(1500);

@@ -8,6 +8,7 @@ export const buttons = {
   AddAccount: 'Add',
   AllowAllCookies: 'Allow all cookies',
   AddMoreAdAccounts: 'Add more ad accounts',
+  AddReport: 'Add report',
   // B
   Back: 'Back',
   // C

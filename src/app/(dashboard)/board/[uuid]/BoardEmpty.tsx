@@ -1,35 +1,36 @@
 'use client';
 import { PlusIcon } from '@heroicons/react/20/solid';
+import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import React, { useCallback } from 'react';
+import React from 'react';
+import { ContentItem } from '#/packages/content-item';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
-import { Button } from '#/packages/ui';
+import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 
 export const BoardEmpty: React.FC<{ id?: string }> = ({ id }) => {
   const navigate = useRouter();
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'empty-board',
-    onCreated: useCallback((data) => {
-      navigate.push(`/report/${data.id}`);
-    }, [])
+    onCreated: (data: ContentItem) => navigate.push(`/report/${data.id}`)
   });
 
   return (
     <div className='flex flex-col items-center justify-center gap-2 h-[50vh]'>
-      <span className='text-sm text-gray-600'>There's nothing. Yet.</span>
-      <Button
-        icon={PlusIcon}
-        color={'primary'}
-        isLoading={isContentItemCreating}
-        isStatic={isContentItemCreating}
-        size={'xl'}
-        onClick={() => {
+      <EmptyScreen
+        title={'This board is empty'}
+        subtitle={'Add a report to start getting insights into your creative performance.'}
+        Icon={ViewColumnsIcon}
+        buttonLabel={'Add report'}
+        buttonOnClick={() => {
           createContentItem({ isFolder: false, parentId: id });
         }}
-      >
-        Create report
-      </Button>
+        buttonProps={{
+          icon: PlusIcon,
+          isLoading: isContentItemCreating,
+          isStatic: isContentItemCreating
+        }}
+      />
     </div>
   );
 };
