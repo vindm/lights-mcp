@@ -150,7 +150,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                   {messages.map((message, index) => (
                     <motion.div
                       ref={index === messages.length - 1 ? lastMessageRef : null}
-                      key={message.id}
+                      key={index}
                       data-message-id={message.id}
                       data-message-index={index}
                       className='overflow-hidden pt-2'
@@ -170,23 +170,30 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
                       ) : null}
                     </motion.div>
                   ))}
+
+                  {isMessageComplete || lastMessage?.role === 'assistant' ? null : (
+                    <motion.div
+                      key={messages?.length || 0}
+                      className={'overflow-hidden pt-2'}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 100 }}
+                    >
+                      <ChatMessage
+                        key={(messages?.length || 0) + 1}
+                        loading
+                        isLast
+                        message={{ role: IChatMessageRole.ASSISTANT }}
+                        chatStatus={chatState.status}
+                        chatState={chatState}
+                        isMessageComplete={isMessageComplete}
+                      />
+                    </motion.div>
+                  )}
                 </AnimatePresence>
               </div>
             ) : null}
 
             <AnimatePresence>
-              {isMessageComplete || lastMessage?.role === 'assistant' ? null : (
-                <ChatMessage
-                  key={(messages?.length || 0) + 1}
-                  loading
-                  isLast
-                  message={{ role: IChatMessageRole.ASSISTANT }}
-                  chatStatus={chatState.status}
-                  chatState={chatState}
-                  className={'px-3 pb-1'}
-                />
-              )}
-
               {canShowSuggestions() ? (
                 <div
                   className={'flex flex-row flex-wrap justify-center items-center gap-2 mt-4 mx-3'}

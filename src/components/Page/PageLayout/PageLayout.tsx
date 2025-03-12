@@ -223,7 +223,7 @@ export default function PageLayout(props: PageLayoutProps) {
           ) : null}
           <div
             data-test-id={'page-main'}
-            className='max-lg:!pl-0 min-h-full flex flex-col flex-1 transition-all relative'
+            className='max-lg:!pl-0 min-h-full flex flex-col flex-1 transition-all relative max-md:!pr-0'
             style={{
               paddingLeft: `${sidebarWidth}px`,
               paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px',
