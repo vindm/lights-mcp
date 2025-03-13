@@ -32,5 +32,8 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({ position, ...props }
         props.className
       )
     }
+    style={{
+      zIndex: 1000000
+    }}
   />
 );
