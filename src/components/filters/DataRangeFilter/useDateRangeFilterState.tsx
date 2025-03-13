@@ -4,6 +4,10 @@ import { createCalendar, getLocalTimeZone, parseDate, today } from '@internation
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useDateRangePicker, useLocale, useRangeCalendar } from 'react-aria';
 import { useDateRangePickerState, useRangeCalendarState } from 'react-stately';
+import { useAnalytics } from '#/packages/analytics';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriod } from '#/src/utils/date/createPeriod';
@@ -32,6 +36,9 @@ export const useDateRangeFilterState = ({
   });
   const ref = useRef(null);
   const labelId = useId();
+  const analytics = useAnalytics();
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
 
   const recreateCompareValue = useCallback((prev: typeof intermediateState) => {
     const newComparePeriod = prev?.period
@@ -138,6 +145,26 @@ export const useDateRangeFilterState = ({
 
   const applyChanges = () => {
     if (!intermediateState?.period || !intermediateState?.timeRangeType) {
+      return;
+    }
+
+    const selectedPeriod = createPeriod(intermediateState.period, intermediateState.timeRangeType);
+    const diffInDays = selectedPeriod?.end.compare(selectedPeriod?.start);
+
+    const isApplyRestricted = diffInDays && diffInDays >= 60 && !subscription?.paid;
+
+    console.log({
+      diffInDays,
+      isApplyRestricted,
+      subscription
+    });
+
+    if (isApplyRestricted) {
+      paywallTrigger(PAYWALL_TYPE.TWO_MONTHS_LIMIT);
+      analytics.track('upgrade.paywall', {
+        currentSubscription: subscription?.type,
+        paywallType: PAYWALL_TYPE.TWO_MONTHS_LIMIT
+      });
       return;
     }
 

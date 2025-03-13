@@ -1,6 +1,7 @@
 import { useAnalytics } from '#/packages/analytics';
+import { PAYWALL_DATA } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
+import { PAYWALL_TYPE, SubscriberStatus } from '#/packages/subscription/types/Checkout';
 import { Image, Modal, ModalCloseButton } from '#/packages/ui';
 import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
 import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
@@ -31,7 +32,8 @@ const Loader = () => {
 
 export const ContentItemLimitModalV2: React.FC<{
   onClose: () => void;
-}> = ({ onClose }) => {
+  paywallType?: PAYWALL_TYPE;
+}> = ({ onClose, paywallType }) => {
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
 
@@ -60,8 +62,8 @@ export const ContentItemLimitModalV2: React.FC<{
         <div className='md:p-10 p-6 w-full'>
           <h1 className='text-2xl font-medium text-gray-900'>Try Superads Professional for free</h1>
           <p className='mt-8 max-md:hidden'>
-            Unlock all Superads features and supercharge your creative and marketing teams
-            {subscription?.status === SubscriberStatus.CANCELLED ? '.' : ', free for 30 days.'}
+            {(paywallType && PAYWALL_DATA?.[paywallType]?.subtitle) ||
+              `Unlock all Superads features and supercharge your creative and marketing teams${subscription?.status === SubscriberStatus.CANCELLED ? '.' : ', free for 30 days.'}`}
           </p>
 
           <div className='flex flex-col gap-4 mt-6 mb-10'>

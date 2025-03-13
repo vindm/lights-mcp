@@ -52,7 +52,10 @@ export const ContentItemActionsProvider: React.FC<{
       {actionAndContentItem?.action === 'delete' && <ContentItemDeleteModal onClose={onClose} />}
 
       {Boolean(paywallType) && (
-        <ContentItemLimitModalV2 onClose={() => setPaywallType(undefined)} />
+        <ContentItemLimitModalV2
+          paywallType={paywallType}
+          onClose={() => setPaywallType(undefined)}
+        />
       )}
 
       {children}

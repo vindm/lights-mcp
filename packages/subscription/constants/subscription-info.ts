@@ -1,4 +1,4 @@
-import { SubscriberStatus, SubscriptionType } from '../types/Checkout';
+import { PAYWALL_TYPE, SubscriberStatus, SubscriptionType } from '../types/Checkout';
 
 export const SUBSCRIPTION_BADGES: Record<
   SubscriberStatus,
@@ -42,3 +42,10 @@ export const PROFESSIONAL_PRICE_SCALE: {
 ];
 
 export const REPORTS_LIMIT = 10;
+
+export const PAYWALL_DATA = {
+  [PAYWALL_TYPE.TWO_MONTHS_LIMIT]: {
+    subtitle:
+      'Upgrade to view data beyond 60 days and unlock all Superads premium features to enhance your creative and marketing performance.'
+  }
+} as Record<PAYWALL_TYPE, { subtitle: string }>;

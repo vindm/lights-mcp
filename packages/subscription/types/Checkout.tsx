@@ -51,5 +51,6 @@ export enum PAYWALL_TYPE {
   PDF = 'pdf',
   CSV = 'csv',
   XLSX = 'xlsx',
-  COMPARE = 'compare'
+  COMPARE = 'compare',
+  TWO_MONTHS_LIMIT = 'two-months-limit'
 }
