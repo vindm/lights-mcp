@@ -14,8 +14,6 @@ export const useToggleSidebar = ({
   const analytics = useAnalytics();
   const [hiddenSidebar, setHiddenSidebar] = useState(initialHiddenSidebar ?? '0');
 
-  console.log({ hiddenSidebar, initialHiddenSidebar }, cookie.get(HIDDEN_SIDEBAR_COOKIE_NAME));
-
   const toggleSidebar = useCallback(() => {
     const newValue = hiddenSidebar === '0' ? '1' : '0';
     analytics.track(hiddenSidebar === '0' ? 'sidebar.hide' : 'sidebar.open');
