@@ -2,6 +2,7 @@ import {
   ArrowUpOnSquareIcon,
   ChartBarIcon,
   DocumentDuplicateIcon,
+  InboxArrowDownIcon,
   PencilSquareIcon,
   TrashIcon,
   ViewColumnsIcon
@@ -87,15 +88,16 @@ export const useContentItemDropMenu = ({
     return [
       {
         items: [
-          // boardParents?.items?.length > 0 && {
-          //   id: ContentItemDropMenuItems.MOVE_TO,
-          //   'data-testid': 'move-content-item',
-          //   icon: InboxArrowDownIcon,
-          //   label: 'Move to...',
-          //   onClick: () => {
-          //     setBoardParents(true);
-          //   }
-          // },
+          {
+            id: ContentItemDropMenuItems.MOVE_TO,
+            'data-testid': 'move-content-item',
+            icon: InboxArrowDownIcon,
+            label: 'Move to...',
+            onClick: () => {
+              setActionAndContentItem({ action: 'move', id, name, isFolder });
+              setDropOpened?.(false);
+            }
+          },
           {
             id: ContentItemDropMenuItems.RENAME,
             'data-testid': 'rename-content-item',

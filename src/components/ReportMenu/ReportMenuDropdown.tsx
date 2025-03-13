@@ -1,6 +1,11 @@
 'use client';
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { DocumentDuplicateIcon, PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
+import {
+  DocumentDuplicateIcon,
+  InboxArrowDownIcon,
+  PencilSquareIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction } from 'react';
@@ -31,6 +36,16 @@ export const ReportMenuDropdown: React.FC<{
   const dropdownItemGroups = [
     {
       items: [
+        {
+          id: ContentItemDropMenuItems.MOVE_TO,
+          'data-testid': 'move-content-item',
+          icon: InboxArrowDownIcon,
+          label: 'Move to...',
+          onClick: () => {
+            setActionAndContentItem({ action: 'move', id, name, isFolder });
+            setDropOpened?.(false);
+          }
+        },
         {
           id: ContentItemDropMenuItems.RENAME,
           'data-testid': 'rename-content-item',
