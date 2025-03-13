@@ -9,12 +9,13 @@ import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
-import { ResizeHandler, useLocalStorage, useResizableElement } from '#/packages/ui';
+import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { useUserflow } from '#/src/hooks/useUserflow';
 import layoutStyles from './layout.module.css';
+import { useToggleSidebar } from './useToggleSidebar';
 import { NavButton } from '../../NavButton';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 
@@ -25,6 +26,7 @@ interface PageLayoutProps {
   sidebarWidth?: string;
   desktopSidebar?: React.ReactNode;
   mobileSidebar?: React.ReactNode;
+  initialHiddenSidebar?: string;
 }
 
 export const LayoutContext = createContext<{
@@ -41,7 +43,7 @@ export const AICopilotContext = createContext<{
   isChatOpen?: boolean;
   toggleChat: (isOpen: boolean) => void;
   init: (opts: any) => void;
-}>(null);
+} | null>(null);
 
 const toggleScroll = (enabled: boolean) => {
   if (!enabled) {
@@ -64,7 +66,7 @@ export default function PageLayout(props: PageLayoutProps) {
   );
 
   const searchParams = useSearchParams();
-  const fromParam = searchParams?.get('from') || '/';
+  const fromParam = searchParams?.get('from') ?? '/';
 
   const {
     children,
@@ -72,17 +74,16 @@ export default function PageLayout(props: PageLayoutProps) {
     withFrom,
     from = withFrom ? fromParam : undefined,
     desktopSidebar,
-    mobileSidebar = desktopSidebar
+    mobileSidebar = desktopSidebar,
+    initialHiddenSidebar
   } = props;
 
-  const [hiddenSidebar, setHiddenSidebar] = useLocalStorage<string | null>('hiddenSidebar', '0');
-
-  const toggleSidebar = () => {
-    analytics.track(hiddenSidebar === '0' ? 'sidebar.hide' : 'sidebar.open');
-    setHiddenSidebar(hiddenSidebar === '0' ? '1' : '0');
-  };
-
-  const { handlerRef, value, isResizing, handleHandlerPointerDown } = useResizableElement({
+  const {
+    handlerRef,
+    value: resizeableSidebarWidth,
+    isResizing,
+    handleHandlerPointerDown
+  } = useResizableElement({
     minValue: 180,
     defaultValue: (defaultSidebarWidth && Number(defaultSidebarWidth)) || 260,
     maxValue: 550,
@@ -90,8 +91,10 @@ export default function PageLayout(props: PageLayoutProps) {
     cookieKey: 'nav-sidebar-width'
   });
 
-  const sidebarWidth = hiddenSidebar === '1' ? 0 : value;
-  const isHiddenSidebar = hiddenSidebar === '1';
+  const { sidebarWidth, isHiddenSidebar, toggleSidebar } = useToggleSidebar({
+    resizeableSidebarWidth,
+    initialHiddenSidebar
+  });
 
   const {
     ref: rightSidebarRef,

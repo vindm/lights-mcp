@@ -23,6 +23,7 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   const queryClient = getQueryClient();
 
   const from = cookies().get('utm_from')?.value;
+  const initialHiddenSidebar = cookies().get('hiddenSidebar')?.value;
 
   const { workspace, unauthorized } = await getSessionWorkspace(queryClient, {
     mandatory: true
@@ -51,7 +52,7 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
-        <PageLayout desktopSidebar={<SidebarMenu />}>
+        <PageLayout desktopSidebar={<SidebarMenu />} initialHiddenSidebar={initialHiddenSidebar}>
           {props.children}
           {props.settings}
         </PageLayout>
