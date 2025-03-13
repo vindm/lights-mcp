@@ -24,7 +24,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = (props) => {
     <motion.div
       className={classNames(
         'flex flex-col justify-center items-center h-full w-full min-h-[inherit]',
-        size === 'xs' ? 'gap-y-1' : 'gap-y-2',
+        size === 'xs' ? 'gap-y-1' : 'gap-y-4',
         className
       )}
       initial={{ opacity: 0, y: 30 }}
@@ -32,22 +32,33 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = (props) => {
       exit={{ opacity: 0, y: 30 }}
       {...(rest as MotionProps)}
     >
-      <ExclamationTriangleIcon
-        data-testid={'error-message-icon'}
-        className={size === 'xs' ? 'w-4 h-4 text-gray-400' : 'w-6 h-6 text-gray-400'}
-      />
-      <div className={'flex flex-col gap-y-1 justify-center items-center'}>
-        <span
-          className={classNames(
-            'text-center',
-            size === 'xs' ? 'text-xs font-normal leading-3 text-gray-400' : 'font-medium'
-          )}
-        >
-          {title}
-        </span>
-        {size === 'xs' ? null : (
-          <p className={'text-sm text-gray-500 text-center max-w-full truncate'}>{message}</p>
+      <div
+        className={classNames(
+          'flex items-center justify-center bg-secondary-100 rounded-full p-7',
+          size === 'xs' && 'p-0 bg-transparent '
         )}
+      >
+        <ExclamationTriangleIcon
+          data-testid={'error-message-icon'}
+          className={classNames('w-7 h-7 text-secondary-800', size === 'xs' && 'w-4 h-4')}
+        />
+      </div>
+      <div className={'flex flex-col gap-y-1 justify-center items-center'}>
+        {title ? (
+          <h2
+            className={classNames(
+              'text-gray-750 text-xl font-medium text-center',
+              size === 'xs' && 'text-xs leading-3 text-gray-400'
+            )}
+          >
+            {title}
+          </h2>
+        ) : null}
+        {message && size !== 'xs' ? (
+          <p className={'text-gray-500 text-sm font-normal text-center max-w-full truncate'}>
+            {message}
+          </p>
+        ) : null}
       </div>
     </motion.div>
   );
