@@ -38,14 +38,14 @@ export const MetricCard: React.FC<MetricCardProps> = (props) => {
 
   return (
     <div className={'flex flex-col gap-y-1 items-start'}>
-      <TooltipTitle className={'text-white text-sm font-medium'}>
+      <TooltipTitle className={'text-white'}>
         {name}
         {fullName ? ` (${fullName})` : null}
       </TooltipTitle>
-      {description ? <TooltipBody className={'text-xs'}>{description}</TooltipBody> : null}
+      {description ? <TooltipBody>{description}</TooltipBody> : null}
       {formula ? (
         <div className={'mt-1 text-start'}>
-          <span className={'text-xs text-secondary-300'}>Formula</span>
+          <span className={'text-[11px] text-secondary-300'}>Formula</span>
           <Formula>{formula}</Formula>
         </div>
       ) : null}
