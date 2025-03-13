@@ -24,8 +24,5 @@ module.exports = {
       fullUrl: true
     }
   },
-  transpilePackages: ['nanoid', 'uuid', 'react-merge-refs', 'd3-format'],
-  experimental: {
-    serverComponentsExternalPackages: ['playwright', '@sparticuz/chromium-min']
-  }
+  transpilePackages: ['nanoid', 'uuid', 'react-merge-refs', 'd3-format']
 };
