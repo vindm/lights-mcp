@@ -27,16 +27,16 @@ export const Tooltip: React.FC<TooltipProps> = memo(
         noArrow
         closeEvents={closeEvents}
         className={classNames(
-          'rounded !p-3 !z-[100] !text-sm !font-normal max-w-[80vw] sm:max-w-lg',
+          'rounded !p-2 !z-[100] !text-[11px] !font-normal max-w-[80vw] sm:max-w-lg',
           {
             '!bg-white !shadow-2xl !text-black': variant === 'light',
-            '!bg-dark-950 !shadow-2xl !text-white': variant === 'dark'
+            '!bg-secondary-950 !shadow-2xl !text-white': variant === 'dark'
           },
           className
         )}
         {...rest}
       >
-        <div className={'space-y-1 max-w-full font-medium'}>
+        <div className={'max-w-full font-medium flex flex-col items-start justify-start gap-y-1'}>
           {typeof title === 'string' ? <TooltipTitle>{title}</TooltipTitle> : title}
           {typeof content === 'string' ? <TooltipBody>{content}</TooltipBody> : <>{content}</>}
         </div>
@@ -48,7 +48,7 @@ export const Tooltip: React.FC<TooltipProps> = memo(
 export const TooltipTitle: React.FC<React.ComponentProps<'h3'>> = memo((props) => (
   <h3
     className={classNames(
-      'w-full text-sm text-left inline whitespace-pre-wrap font-medium text-white',
+      'w-full text-xs text-left inline whitespace-pre-wrap font-semibold text-white',
       props.className
     )}
   >
@@ -58,7 +58,7 @@ export const TooltipTitle: React.FC<React.ComponentProps<'h3'>> = memo((props) =
 export const TooltipBody: React.FC<React.ComponentProps<'p'>> = memo((props) => (
   <p
     className={classNames(
-      'max-w-full whitespace-break-spaces text-start font-medium',
+      'text-[11px] max-w-full whitespace-break-spaces text-start font-medium',
       props.className
     )}
   >

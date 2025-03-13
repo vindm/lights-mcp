@@ -124,7 +124,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       {...rest}
       buttonProps={{
         tipProps: {
-          style: { width: '420px' }
+          style: { maxWidth: '240px' }
         },
         ...(rest.buttonProps || {}),
         ...(rest.size !== 'xs' && {
