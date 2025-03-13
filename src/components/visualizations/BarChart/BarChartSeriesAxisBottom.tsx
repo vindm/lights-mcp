@@ -280,7 +280,7 @@ const SeriesTick = memo(
 
         {!isVertical && withImage ? (
           <foreignObject x='16' y='20' width='30' height='40' className='absolute z-[99999]'>
-            <div className='absolute w-full h-full group z-[99999] flex items-start justify-start'>
+            <div className='fixed w-full h-full group z-[99999] flex items-start justify-start'>
               <ReportItemDropdown
                 items={items}
                 open={isOpen}
