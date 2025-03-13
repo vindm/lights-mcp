@@ -1,18 +1,17 @@
 'use client';
-import { ArrowRightOnRectangleIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/20/solid';
+
+import { ArrowRightStartOnRectangleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { ChevronDoubleLeftIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import React, { Key, useCallback, useContext, useMemo, useState } from 'react';
 import {
   AvatarInitials,
   Button,
   Dropdown,
   DropdownMenu,
-  DropdownMenuProps,
   DropdownMenuSearchField,
   DropdownProps,
   IMenuItem,
-  IMenuItemsGroup,
   MenuSearchEmptyResult,
   Skeleton,
   classNames,
@@ -20,18 +19,18 @@ import {
   useDropdownMenu
 } from '#/packages/ui';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
-import { NavButton } from '#/src/components/NavButton';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
+  toggleSidebar: () => void;
 };
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
-  const { disableOptions, toggleSidebar, ...rest } = props;
+  const { toggleSidebar, ...rest } = props;
   const navigate = useRouter();
-  const { sidebarWidth, setSidebarOpen } = useContext(LayoutContext);
+  const { sidebarWidth = 0, setSidebarOpen } = useContext(LayoutContext) || {};
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
   const { data } = useWorkspacesQuery({});
@@ -44,7 +43,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         id: it.id,
         label: it.name,
         icon: it.logo ? (
-          <img src={it.logo} className='h-4 w-4 rounded-full' />
+          <img alt={it.name} src={it.logo} className='h-4 w-4 rounded-full' />
         ) : (
           <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
         )
@@ -55,7 +54,6 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const {
     open,
     groups,
-    value,
     setValue,
     filter,
     hiddenKeys,
@@ -68,10 +66,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
     options: menuItems,
     value: workspace?.id,
     onChange: useCallback(
-      (key) => {
+      (key: Key | Key[]) => {
         Array.isArray(key) && (key = key[0]);
 
-        setSidebarOpen(false);
+        setSidebarOpen?.(false);
 
         const workspace = data?.find((workspace) => workspace.id === key);
 
@@ -105,7 +103,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           {
             id: 'sign-out',
             icon: (
-              <ArrowRightOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
+              <ArrowRightStartOnRectangleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
             ),
             label: 'Sign out',
             onClick: () => {
@@ -189,7 +187,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               }
               truncate={10}
               sortFn={sort}
-              onAction={setValue}
+              onAction={setValue as (key: Key | Key[]) => void}
               dependencies={[finalGroups, selectedKeys, disabledKeys, hiddenKeys, filter, setValue]}
             />
           </Dropdown>

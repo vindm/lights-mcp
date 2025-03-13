@@ -3,7 +3,11 @@ import React from 'react';
 import WorkspaceDropdown from '#/packages/workspace/components/WorkspaceDropdown';
 import { NavBackButton } from '#/src/components/Page/Sidebar/BackButton';
 
-export const DesktopSidebar: React.FC<{ from?: string; children?: React.ReactNode }> = (props) => {
+export const DesktopSidebar: React.FC<{
+  from?: string;
+  children?: React.ReactNode;
+  toggleSidebar: () => void;
+}> = (props) => {
   const { from, children, toggleSidebar } = props;
 
   return (

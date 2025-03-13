@@ -9,7 +9,7 @@ export const useDropdownMenu = (props: {
   open?: boolean;
   options: IMenuItem[];
   groups?: IMenuItemsGroup[];
-  onChange?: (value: Key[]) => void;
+  onChange?: (value: Key | Key[]) => void;
   onOpenChange?: (isOpen: boolean) => void;
   sort?: UseMenuSearch<IMenuItem>['sort'];
   withMultiple?: boolean;
