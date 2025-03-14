@@ -1,6 +1,7 @@
+import { NextRequest } from 'next/server';
 import fetch from 'node-fetch';
 
-export async function GET(request) {
+export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const imageUrl = searchParams.get('url');
 
@@ -9,14 +10,30 @@ export async function GET(request) {
   }
 
   try {
-    const response = await fetch(imageUrl);
+    const url = new URL(imageUrl);
+    const allowedDomains = [
+      'superads.ai',
+      'files.superads.ai',
+      'superads-etl-prod.s3-accelerate.amazonaws.com',
+      's3.us-west-2.amazonaws.com'
+    ];
+    const isAllowed = allowedDomains.includes(url.hostname);
+
+    if (!isAllowed) {
+      return new Response('Domain not allowed', { status: 403 });
+    }
+
+    const response = await fetch(imageUrl, {
+      redirect: 'error'
+    });
+
     const contentType = response.headers.get('content-type');
     const buffer = await response.arrayBuffer();
 
     return new Response(buffer, {
       status: response.status,
       headers: {
-        'Content-Type': contentType,
+        'Content-Type': contentType ?? 'image/jpeg',
         'Access-Control-Allow-Origin': '*',
         'Cache-Control': 'public, max-age=86400'
       }
