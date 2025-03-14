@@ -39,7 +39,7 @@ export const ReportItem: React.FC<
   const value = contentItemName({ name, isFolder });
   const url = `/${isFolder ? `board` : `report`}/${id}`;
   const { isActive, gridListItemRef } = useScrollToContentItem({ id });
-  const { setSidebarOpen } = useContext(LayoutContext);
+  const { setSidebarOpen } = useContext(LayoutContext) || {};
   const { openFolder } = useOpenFolder();
   const [dropOpened, setDropOpened] = useState(false);
   const [createDropOpened, setCreateDropOpened] = useState(false);
@@ -122,7 +122,7 @@ export const ReportItem: React.FC<
                 <Button size={'xs'} slot='drag' onClick={(e) => e.stopPropagation()} />
               </div>
 
-              <Link href={url} onClick={() => setSidebarOpen(false)}>
+              <Link href={url} onClick={() => setSidebarOpen?.(false)}>
                 <span className='absolute inset-0'></span>
               </Link>
 
