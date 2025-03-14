@@ -45,10 +45,10 @@ export default function AuthenticationLayoutV2(props: AuthenticationLayoutProps)
                   className='mb-auto mt-auto'
                   avatar={'/john-mabels.jpg'}
                   text={
-                    <p>
+                    <>
                       “Superads is my secret weapon for paid social ad optimization. It{' '}
                       <b>provides so much value</b>!”
-                    </p>
+                    </>
                   }
                   position={'Joe Machen, Digital Marketing Manager at'}
                   logo={<MabelsLabelsLogo className='w-[114px]' />}
