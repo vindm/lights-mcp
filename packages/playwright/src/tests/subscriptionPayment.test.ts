@@ -31,7 +31,7 @@ let isTestingUrl: boolean;
 let customDimensionsArray: [string, string][];
 let boardsArray: string[];
 
-test.skip(`${specName}`, () => {
+test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
       
@@ -182,12 +182,14 @@ test.skip(`${specName}`, () => {
     await reportsSteps.checkIfReportIsDisplayedInTable(subUser.reportName);
     await reportsSteps.clickOnMultipleSelectionToggle();
 
-    const adAccount1 = await (
-      await reportsSteps.getReportPage()
-    ).getAdAccountLocatorByName(addAccounts.SuperAdsAdAccount1);
+    // const adAccount1 = await (
+    //   await reportsSteps.getReportPage()
+    // ).getAdAccountLocatorByName(addAccounts.SupersideBySuperside);
     const adAccount2 = await (
       await reportsSteps.getReportPage()
-    ).getAdAccountLocatorByName(addAccounts.SuperadsTestUser);
+    ).getAdAccountLocatorByName(addAccounts.SupersideBySuperside);
+    // console.log('➡️ adAccount1', adAccount1);
+    // console.log('➡️ adAccount2', adAccount2);
     await reportsSteps.forceClickOnXPATHLocator(adAccount2);
     // await BaseSteps.waitForMiliseconds(2000);
     // await reportsSteps.verifyCheckboxChecked(adAccount1);
