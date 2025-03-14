@@ -1,8 +1,8 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { IMenuItem, Menu, Modal } from '#/packages/ui';
-import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItemsActionsContext } from './ContentItemActionsProvider';
 import { useContentItems } from '../hooks/useContentItems';
 import { useUpdateContentItemsChildren } from '../queries/useUpdateContentItemsChildren';
@@ -12,9 +12,9 @@ export const ContentItemMoveModal: React.FC<{ onClose: () => void }> = ({ onClos
   const { actionAndContentItem } = useContentItemsActionsContext();
   const { id, name } = actionAndContentItem ?? {};
   const title = `Move ${name}`;
-
+  const navigate = useRouter();
   const { contentItems, contentItemsMap, itemsParentMap } = useContentItems();
-  const { openFolder } = useOpenFolder();
+
   const { mutate: updateChildrens } = useUpdateContentItemsChildren();
 
   const boardOptions = useMemo(
@@ -40,9 +40,7 @@ export const ContentItemMoveModal: React.FC<{ onClose: () => void }> = ({ onClos
             id: it.id,
             label: <span className='max-w-full truncate'>{contentItemName(it)}</span>,
             onClick: () => {
-              openFolder(it.id, true);
-
-              if (!prevParentId) {
+              if (!prevParentId || !id) {
                 return;
               }
 
@@ -64,12 +62,14 @@ export const ContentItemMoveModal: React.FC<{ onClose: () => void }> = ({ onClos
                 { contentItemId: it.id, children: newParentChildren }
               ]);
 
+              navigate.push(`/${isFolderContentItem(it) ? 'board' : 'report'}/${it.id}`);
+
               onClose();
             }
           };
         })
         .filter(Boolean),
-    [contentItems, id, itemsParentMap, contentItemsMap, openFolder, updateChildrens, onClose]
+    [contentItems, id, itemsParentMap, contentItemsMap, updateChildrens, onClose]
   );
 
   return (

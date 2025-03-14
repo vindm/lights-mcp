@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
-import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
-import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
 import { useIsWaitingForReportUpdate } from '../useIsWaitingForReportUpdate';
@@ -15,28 +13,18 @@ jest.mock('axios', () => ({
   post: jest.fn(),
   create: jest.fn()
 }));
-jest.mock('../../../../packages/content-item/queries/useContentItemsQuery');
 jest.mock('../../../../packages/content-item/queries/useContentItemQuery');
-jest.mock('../../../../packages/subscription/queries/useSubscriberQuery');
 jest.mock('../../../../packages/content-item/queries/useContentItemByPublicKeyQuery');
 jest.mock('../useIsWaitingForReportUpdate');
 jest.mock('../../../../packages/subscription/hooks/useSubscription', () => ({
   useSubscription: jest.fn()
 }));
-const mockSubscriber = { id: '123', name: 'Test Subscriber' };
 
 describe('useAdBreakdownResultQuery', () => {
   const mockUseQueryMock = useQuery as jest.Mock;
-  const mockUseContentItemsQueryMock = useContentItemsQuery as jest.Mock;
-  const mockUseSubscriberQuery = useSubscriberQuery as jest.Mock;
   const mockUseContentItemQueryMock = useContentItemQuery as jest.Mock;
   const mockUseContentItemByPublicKeyQueryMock = useContentItemByPublicKeyQuery as jest.Mock;
   const mockUseIsWaitingForReportUpdateMock = useIsWaitingForReportUpdate as jest.Mock;
-
-  beforeEach(() => {
-    mockUseSubscriberQuery.mockReturnValue({ data: mockSubscriber, isLoading: false });
-    mockUseContentItemsQueryMock.mockReturnValue({ data: [{ item: 'internal-report' }] });
-  });
 
   afterEach(() => {
     jest.restoreAllMocks();

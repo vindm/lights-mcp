@@ -1,8 +1,8 @@
-import { useCallback } from 'react';
-import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { useCallback, useContext } from 'react';
+import { LayoutContext } from '../../Page/PageLayout/PageLayout';
 
 export const useOpenFolder = () => {
-  const { openedFolders, setOpenedFolders } = useContentItemsActionsContext();
+  const { openedFolders, setOpenedFolders } = useContext(LayoutContext) || {};
 
   const openFolder = useCallback(
     (id?: string, forceOpen?: boolean) => {

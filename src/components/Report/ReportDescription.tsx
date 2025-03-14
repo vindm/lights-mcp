@@ -72,7 +72,11 @@ export const ReportDescription: React.FC<{
               .slice(0, 5)
               .reverse()
               .map((id) => (
-                <Icon icon={platforms.get(id)?.element} iconProps={{ className: 'w-3.5 h-3.5' }} />
+                <Icon
+                  key={id}
+                  icon={platforms.get(id)?.element}
+                  iconProps={{ className: 'w-3.5 h-3.5' }}
+                />
               ))}
           </AvatarStack>
         ) : (
