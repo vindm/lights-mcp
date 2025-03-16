@@ -153,18 +153,13 @@ export const useDateRangeFilterState = ({
 
     const isApplyRestricted = diffInDays && diffInDays >= 60 && !subscription?.paid;
 
-    console.log({
-      diffInDays,
-      isApplyRestricted,
-      subscription
-    });
-
     if (isApplyRestricted) {
       paywallTrigger(PAYWALL_TYPE.TWO_MONTHS_LIMIT);
       analytics.track('upgrade.paywall', {
         currentSubscription: subscription?.type,
         paywallType: PAYWALL_TYPE.TWO_MONTHS_LIMIT
       });
+      state.close();
       return;
     }
 
