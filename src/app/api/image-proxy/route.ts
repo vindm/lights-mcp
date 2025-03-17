@@ -14,8 +14,7 @@ export async function GET(request: NextRequest) {
     const allowedDomains = [
       'superads.ai',
       'files.superads.ai',
-      'superads-etl-prod.s3-accelerate.amazonaws.com',
-      's3.us-west-2.amazonaws.com'
+      'superads-etl-prod.s3-accelerate.amazonaws.com'
     ];
     const isAllowed = allowedDomains.includes(url.hostname);
 
@@ -28,6 +27,7 @@ export async function GET(request: NextRequest) {
     });
 
     const contentType = response.headers.get('content-type');
+    console.log('contentType', contentType);
     const buffer = await response.arrayBuffer();
 
     return new Response(buffer, {
