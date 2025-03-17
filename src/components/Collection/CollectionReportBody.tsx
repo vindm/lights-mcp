@@ -21,7 +21,7 @@ export const CollectionReportBody = (props) => {
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
     model,
-    disabled
+    disabled: disabled || publicMode
   });
 
   return (
