@@ -152,6 +152,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             setIntermediateState={setIntermediateState}
             resetChanges={resetChanges}
             applyChanges={applyChanges}
+            onClose={() => state.close()}
             isDisabled={Boolean(
               intermediateState?.period &&
                 intermediateState?.period?.end < intermediateState?.period?.start

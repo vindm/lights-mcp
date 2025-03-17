@@ -12,6 +12,7 @@ interface DateRangeFilterFooterProps {
   setIntermediateState: React.Dispatch<React.SetStateAction<any>>;
   resetChanges: () => void;
   applyChanges: () => void;
+  onClose: () => void;
   isDisabled?: boolean;
 }
 
@@ -20,7 +21,8 @@ export const DateRangeFilterFooter: React.FC<DateRangeFilterFooterProps> = ({
   setIntermediateState,
   resetChanges,
   applyChanges,
-  isDisabled
+  isDisabled,
+  onClose
 }) => {
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
@@ -39,6 +41,7 @@ export const DateRangeFilterFooter: React.FC<DateRangeFilterFooterProps> = ({
               paywallType: PAYWALL_TYPE.COMPARE
             });
             paywallTrigger(PAYWALL_TYPE.COMPARE);
+            onClose?.();
             return;
           }
 
