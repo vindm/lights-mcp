@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
@@ -7,7 +8,7 @@ import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useM
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { MenuKey } from '#/packages/ui';
+import { MenuKey, useLocalStorage } from '#/packages/ui';
 import {
   AdBreakdownModel,
   type AdBreakdownSpecsFilter,
@@ -24,6 +25,10 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
+  const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
+    LATEST_SELECTED_ADS_ACCOUNT_ID,
+    null
+  );
 
   const state = {
     adsAccountIds: config.adsAccountIds || model.adsAccounts?.map((acc) => acc.id),
@@ -59,6 +64,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
     (adsAccountIds: Selection) => {
       adsAccountIds = Array.from(adsAccountIds) as string[];
       model.setAdsAccountId(adsAccountIds);
+      setLatestSelectedAdsAccountId(adsAccountIds[0]);
 
       analytics.track('ad-accounts.use', {
         isMultiple: adsAccountIds.length > 1,

@@ -1,7 +1,13 @@
 import { useMemo } from 'react';
+import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
+import { useLocalStorage } from '#/packages/ui';
 
 export const useModelDataWithAdsAccount = (props) => {
   const { modelData: initialModelData, allAdsAccounts } = props;
+  const [latestSelectedAdsAccountId] = useLocalStorage<string | null>(
+    LATEST_SELECTED_ADS_ACCOUNT_ID,
+    null
+  );
 
   return useMemo(() => {
     const finalData = structuredClone(initialModelData || {});
@@ -20,7 +26,9 @@ export const useModelDataWithAdsAccount = (props) => {
     );
 
     if (!finalData.config.adsAccountIds.length) {
-      finalData.config.adsAccountIds = allAdsAccounts?.[0]?.id ? [allAdsAccounts?.[0]?.id] : [];
+      finalData.config.adsAccountIds = [
+        latestSelectedAdsAccountId ?? allAdsAccounts?.[0]?.id
+      ].filter(Boolean);
     }
 
     if (finalData.config?.adsAccountId) {
@@ -28,5 +36,5 @@ export const useModelDataWithAdsAccount = (props) => {
     }
 
     return finalData;
-  }, [initialModelData, allAdsAccounts]);
+  }, [initialModelData, allAdsAccounts, latestSelectedAdsAccountId]);
 };
