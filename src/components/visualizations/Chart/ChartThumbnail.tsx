@@ -34,6 +34,7 @@ export const ChartThumbnail: React.FC<
   ) : (
     <Thumbnail
       {...rest}
+      data-testid={'ad-thumbnail'}
       Loader={Loader}
       fill={fill}
       lowSrc={lowSrc}

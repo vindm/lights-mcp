@@ -145,6 +145,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
             },
             'leading-[22px] space-y-1 min-h-6 flex flex-col justify-center'
           )}
+          data-test-id={`ask-ai-message-${message.role}` + (loading ? '-loading' : '')}
         >
           {loading ? (
             <>

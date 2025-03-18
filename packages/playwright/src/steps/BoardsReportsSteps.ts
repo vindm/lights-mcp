@@ -835,4 +835,12 @@ export class ReportsSteps extends BaseSteps {
     // Compare the screenshot with the resized downloaded image (85% threshold)
     await this.compareImages(screenshotPath, resizedImagePath, 0.8);
   }
+
+  /**
+   * Clicks on the first ad thumbnail in the report
+   */
+  async clickOnAdThumbnail() {
+    Logger.log('Clicking on ad thumbnail');
+    await this.page.click(this.reportsPage.adThumbnailLocator);
+  }
 }

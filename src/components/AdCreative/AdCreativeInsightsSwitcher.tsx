@@ -11,7 +11,8 @@ const VIEWS_DECL = {
   },
   [AdCreativeInsightType.SUGGESTIONS]: {
     label: 'Ask AI',
-    Icon: SparklesIcon
+    Icon: SparklesIcon,
+    testId: 'ad-creative-insights-switcher-ask-ai'
   }
 };
 
@@ -26,8 +27,9 @@ export const AdCreativeInsightsSwitcher: React.FC<{
     const typeView = VIEWS_DECL[view];
     const label = typeView.label;
     const Icon = 'Icon' in typeView ? typeView.Icon : undefined;
+    const testId = 'testId' in typeView ? typeView.testId : undefined;
 
-    return { id: view, Icon, label };
+    return { id: view, Icon, label, testId };
   });
 
   if (!withAICopilot) {

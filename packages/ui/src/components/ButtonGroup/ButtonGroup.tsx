@@ -10,6 +10,7 @@ export interface ButtonGroupProps {
     Icon?: ButtonProps['icon'];
     title?: ButtonProps['tip'];
     label?: React.ReactNode;
+    testId?: string;
   }[];
   value: string;
   onChange: (value: string) => void;
@@ -21,7 +22,7 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = (props) => {
   return (
     <div className='isolate inline-flex rounded-md'>
       {options.map((option, i) => {
-        const { id, Icon, title, label } = option;
+        const { id, Icon, title, label, testId } = option;
 
         return (
           <Button
@@ -31,6 +32,7 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = (props) => {
             color={'white'}
             weight={'outline'}
             isActive={id === value}
+            data-testid={testId}
             className={classNames(
               'relative -ml-px inline-flex rounded-none focus-visible:ring-offset-0',
               i === 0 ? 'rounded-l border-r-0' : '',

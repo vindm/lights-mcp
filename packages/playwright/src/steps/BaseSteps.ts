@@ -151,7 +151,7 @@ export class BaseSteps {
 
   async signOut() {
     Logger.log('Signing out');
-    await BaseSteps.waitForMiliseconds(2000);
+    await BaseSteps.waitForMiliseconds(4000);
     await this.page.click(this.basePage.userMenuButton, { force: true });
     console.log('userMenuButton: ', this.basePage.userMenuButton);
     await BaseSteps.waitForMiliseconds(300);

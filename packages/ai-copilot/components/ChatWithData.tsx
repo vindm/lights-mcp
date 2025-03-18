@@ -98,7 +98,7 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
           <div className='flex flex-col flex-grow gap-4'>
             <div className='flex flex-row flex-grow justify-between mb-2'>
               <div className={'flex items-center gap-2'}>
-                <SidebarHeading>Ask AI</SidebarHeading>
+                <SidebarHeading data-test-id={'ask-ai-sidebar-heading'}>Ask AI</SidebarHeading>
                 <Badge
                   color={'neutral'}
                   type={'rounded'}

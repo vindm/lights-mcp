@@ -27,6 +27,7 @@ export const ChatInputForm = (props) => {
         <TextArea
           value={message}
           autoFocus={true}
+          data-test-id={'ask-ai-input'}
           onChange={(e) => setMessage(e.target.value)}
           placeholder='Type your message here...'
           className='text-sm !border-0 rounded-3xl w-full !ring-0 !outline-0 resize-none max-h-96'
@@ -39,6 +40,7 @@ export const ChatInputForm = (props) => {
         />
         <div className='flex flex-col'>
           <Button
+            data-test-id={'ask-ai-send-button'}
             type={'submit'}
             className='p-2.5 rounded-full hover:bg-primary-800 hover:text-white'
             tipProps={{

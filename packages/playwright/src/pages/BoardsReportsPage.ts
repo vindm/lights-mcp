@@ -28,6 +28,8 @@ export class ReportsPage extends BasePage {
   public createBoardButtonLocator = '[data-testid="create-board-button"]';
   public expandBoardButtonLocator = '[data-testid="expand-board-button"]';
   public boardActionButtonLocator = '[data-testid="board-action-button"]';
+  public adThumbnailLocator = '[data-testid="ad-thumbnail"]:first-of-type';
+  public adModalLocator = '[data-testid="ad-modal"]';
   public createBoardReportbuttonLocator = '[data-testid="create-board-report-button"]';
   public createReportbuttonLocator = '[data-testid="create-report-in-board"]';
   public createSubboardbuttonLocator = '[data-testid="create-subboard-in-board"]';
