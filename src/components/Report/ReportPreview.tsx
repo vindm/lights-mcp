@@ -2,6 +2,7 @@ import { ParentSize } from '@visx/responsive';
 import React from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { classNames } from '#/packages/ui';
+import { AdBreakdownVisualizationProps } from '#/src/components/Report/ReportVisualizations';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
@@ -11,6 +12,7 @@ import { ChartType } from '#/src/types/ChartType';
 
 export const ReportPreview: React.FC<{
   id: ContentItem['id'];
+  size: AdBreakdownVisualizationProps['size'];
   height?: number;
   publicMode: boolean;
   model: AdBreakdownModel;
