@@ -111,6 +111,7 @@ export const Suggestion = (props: {
         onClick={() => onSelect(hint)}
         icon={icon}
         iconProps={{ className: 'text-primary-700 group-hover/button:text-white' }}
+        data-testid={`ai-suggestion`}
       >
         <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
           {hint}

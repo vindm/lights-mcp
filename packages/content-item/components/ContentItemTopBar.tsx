@@ -56,6 +56,7 @@ export const ContentItemTopBar = (props) => {
               className={'hidden sm:flex'}
               icon={SparklesIcon}
               data-userflow-id={'ask-ai'}
+              data-test-id={'report-ask-ai'}
             >
               Ask AI
             </Button>
