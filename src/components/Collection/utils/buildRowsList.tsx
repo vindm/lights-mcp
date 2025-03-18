@@ -4,6 +4,7 @@ import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { IBoardCell, IBoardItemData, IBoardRow } from '#/src/components/Collection/Board/types';
 import { normalizeRatios } from '#/src/components/Collection/Board/utils/normalizeRatios/normalizeRatios';
 import { columnsBase } from '#/src/components/Collection/constants';
+import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 
 /**
  * Builds the final layout by arranging items into rows and cells.
@@ -33,7 +34,7 @@ export const buildRowsList = (
 
   while (i < items.length) {
     const currentItem = items[i];
-    const currentIsFolder = isFolderContentItem(currentItem as ContentItem);
+    const currentIsFolder = isFolderContentItem(currentItem);
     let savedRow: IBoardRow | null = null;
     let rowCells: IBoardCell[] = [];
     let canReuseRow = false;
@@ -49,7 +50,8 @@ export const buildRowsList = (
           return {
             ...cell,
             index: itemData ? itemData.index : -1,
-            isFolder: itemData ? isFolderContentItem(itemData as ContentItem) : false
+            isFolder: itemData ? isFolderContentItem(itemData as ContentItem) : false,
+            mode: itemData?.specs?.layout?.mode
           };
         })
         .sort((a, b) => a.index - b.index);
@@ -68,7 +70,8 @@ export const buildRowsList = (
         rowCells.push({
           id: savedRowItems[k].id,
           ratio: savedRowItems[k].ratio,
-          type: getType(savedRowItems[k].type)
+          type: getType(savedRowItems[k].type),
+          mode: savedRowItems[k].mode
         });
         j++;
         k++;
@@ -153,7 +156,8 @@ export const buildRowsList = (
       id: rowId,
       height: savedRow ? savedRow.height : null,
       hidden: currentIsFolder || (savedRow ? savedRow.hidden : false) || false,
-      cells: rowCells
+      cells: rowCells,
+      wholeRowIsTable: rowCells.every((cell) => cell.mode === AdBreakdownSpecsLayoutMode.TABLE)
     };
 
     finalRows.push(row);

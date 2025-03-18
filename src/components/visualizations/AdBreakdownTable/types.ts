@@ -40,4 +40,5 @@ export interface TableProps {
   includeThumbnail: boolean;
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
+  disableUI?: boolean;
 }

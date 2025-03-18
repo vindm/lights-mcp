@@ -68,7 +68,7 @@ const BoardChunk: React.FC<{
     enabled: !disabled,
     minValue: 300,
     defaultValue: row?.value.height || 400,
-    maxValue: 600,
+    maxValue: row?.value.wholeRowIsTable ? 1480 : 600,
     orientation: 'vertical',
     direction: 'bottom',
     onStart: useCallback(() => {

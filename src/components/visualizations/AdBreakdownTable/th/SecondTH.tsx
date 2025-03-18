@@ -84,14 +84,16 @@ export const SecondTH = memo<
             </div>
           ) : (
             <div className='flex items-center gap-x-1.5 w-full' data-tooltip-id={tooltip?.id}>
-              <MeasurementSelectionCheckbox
-                itemId={id}
-                isOverLimit={isOverLimit}
-                selected={selected}
-                isLoading={showHeaderPlaceholder}
-                color={color}
-                onChange={onSelected}
-              />
+              {rest.disableUI ? null : (
+                <MeasurementSelectionCheckbox
+                  itemId={id}
+                  isOverLimit={isOverLimit}
+                  selected={selected}
+                  isLoading={showHeaderPlaceholder}
+                  color={color}
+                  onChange={onSelected}
+                />
+              )}
 
               <div
                 className={'flex flex-1 h-full items-center truncate cursor-grab'}
