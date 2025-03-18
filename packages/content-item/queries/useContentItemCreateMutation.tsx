@@ -17,9 +17,10 @@ export function createContentItemApi(data: Partial<ContentItem>): Promise<Conten
 export function useContentItemCreateMutation(props: {
   onCreated?: (data: ContentItemWithParentId) => void;
   onSuccess?: (data: ContentItemWithParentId) => void;
+  onError?: (err: Error) => void;
   source?: string;
 }) {
-  const { onCreated, onSuccess, source } = props;
+  const { onCreated, onSuccess, onError, source } = props;
   const analytics = useAnalytics();
 
   const workspaceId = useSessionWorkspaceId() || '';
@@ -125,6 +126,39 @@ export function useContentItemCreateMutation(props: {
       return {
         tempId
       };
+    },
+    onError: (err, variables, context) => {
+      if (!context?.tempId) return;
+
+      queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId!), (input) => {
+        if (input) {
+          return input
+            .filter((it) => it.id !== context.tempId) // Remove the optimistically added item
+            .map((it) => {
+              if (variables.parentId === it.id) {
+                return {
+                  ...it,
+                  children: it.children.filter((childId) => childId !== context.tempId) // Remove tempId from parent's children
+                };
+              }
+              return it;
+            });
+        }
+      });
+
+      queryClient.setQueryData<ContentItem>(
+        getContentItemQueryKey(variables.parentId),
+        (parent: ContentItem | undefined) => {
+          if (!parent) return parent;
+          return {
+            ...parent,
+            children: parent.children.filter((childId) => childId !== context.tempId) // Remove tempId from parent's children
+          };
+        }
+      );
+
+      onError?.(err);
+      console.error('Failed to create content item:', err);
     },
     onSuccess: async (data, variables, context) => {
       const [createdItem, updatedParent] = data || [];

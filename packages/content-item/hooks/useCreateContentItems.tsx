@@ -1,6 +1,7 @@
 'use client';
 import { useFlag } from '@unleash/nextjs';
 import { useCallback } from 'react';
+import { toast } from 'react-toastify';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemCreateMutation } from '#/packages/content-item/queries/useContentItemCreateMutation';
@@ -25,6 +26,7 @@ export const useCreateContentItems = (props: {
   enabled?: boolean;
   source?: string;
   onCreated?: (data: ContentItemWithParentId) => void;
+  onError?: (err: Error) => void;
   onReject?: () => void;
 }) => {
   const analytics = useAnalytics();
@@ -32,7 +34,19 @@ export const useCreateContentItems = (props: {
   const { paywallTrigger } = useContentItemsActionsContext();
   const { mutateAsync, isPending, isSuccess } = useContentItemCreateMutation({
     source: props.source,
-    onCreated: props.onCreated
+    onCreated: props.onCreated,
+    onError: useCallback(
+      (err) => {
+        toast.error(
+          err?.status === 403
+            ? `You don’t have permission to create reports in this workspace.`
+            : 'Failed to create a report. Please try again.',
+          { autoClose: 5000 }
+        );
+        props.onError?.(err);
+      },
+      [props.onError]
+    )
   });
 
   const withContentItemLimit = useFlag('superads.content-item.limit');
