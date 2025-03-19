@@ -96,7 +96,7 @@ export const TableBody: React.FC<
                       cellIndex === 0 ? '' : 'line-clamp-2',
                       'border-b border-b-neutral-200'
                     )}
-                    sticky={cellIndex === 0}
+                    sticky={!rest.disableUI && cellIndex === 0}
                     includeThumbnail={cellIndex === 0 && withThumbnail}
                     left={left}
                     isFirstFirst={breakdowns[0] === cell.column.id}

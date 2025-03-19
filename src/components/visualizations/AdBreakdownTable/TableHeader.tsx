@@ -60,7 +60,7 @@ export const TableHeader: React.FC<
                   key={header.id}
                   {...thProps}
                   isFirst={headerIndex === 0}
-                  sticky={headerIndex === 0}
+                  sticky={!disableUI && headerIndex === 0}
                   left={left}
                   field={meta.field}
                   expanded={meta.expanded}

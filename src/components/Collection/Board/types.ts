@@ -1,10 +1,12 @@
 import { Key } from 'react-aria-components';
 import { IBoardCellRender } from '#/src/components/Collection/Board/BoardCell/BoardCell';
+import { AdBreakdownSpecs, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 
 export type IBoardCell = {
   id: string;
   ratio: number;
   type?: string;
+  mode?: AdBreakdownSpecsLayoutMode;
 };
 
 export type IBoardRow = {
@@ -12,6 +14,7 @@ export type IBoardRow = {
   height: number | null;
   hidden: boolean;
   cells: IBoardCell[];
+  wholeRowIsTable: boolean;
 };
 
 export type IBoardItem = IBoardCell & {
@@ -29,4 +32,4 @@ export type IBoardItem = IBoardCell & {
   onResizing: (id: Key, width: number) => void;
   onEndResizing: (id: Key) => void;
 };
-export type IBoardItemData = { id: string; isFolder: boolean };
+export type IBoardItemData = { id: string; isFolder: boolean; specs: AdBreakdownSpecs };

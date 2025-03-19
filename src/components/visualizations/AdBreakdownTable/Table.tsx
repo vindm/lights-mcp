@@ -24,7 +24,7 @@ import {
 import cookie from 'js-cookie';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { LoaderOverlay, useScrollSync } from '#/packages/ui';
+import { LoaderOverlay, classNames, useScrollSync } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
@@ -178,12 +178,14 @@ export const Table: React.FC<TableProps> = (props) => {
         ) : null}
         <div className='relative'>
           <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
-          <div
-            className={
-              'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
-            }
-            data-testid={'ad-breakdown-table-shadow'}
-          />
+          {!disableUI && (
+            <div
+              className={
+                'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
+              }
+              data-testid={'ad-breakdown-table-shadow'}
+            />
+          )}
           <table className='block relative w-full border-spacing-0'>
             <TableHeader
               ref={firstRef}
@@ -193,14 +195,18 @@ export const Table: React.FC<TableProps> = (props) => {
               isLoading={isModelFieldsLoading || (isLoading && !queryResult)}
               showHeaderPlaceholder={showHeaderPlaceholder}
               onScroll={handleScroll}
-              className={
-                'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'
-              }
+              className={classNames(
+                'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10',
+                disableUI && 'pr-0 lg:pr-0'
+              )}
               disableUI={disableUI}
             />
             <TableBody
               ref={secondRef}
-              className={'block overflow-x-auto scrollbar pr-4 lg:pr-10'}
+              className={classNames(
+                'block overflow-x-auto scrollbar pr-4 lg:pr-10',
+                disableUI && 'pr-0 lg:pr-0'
+              )}
               rows={rowModel.rows}
               summary={summary}
               width={width}
@@ -211,10 +217,11 @@ export const Table: React.FC<TableProps> = (props) => {
               openData={openData}
               excludeData={excludeData}
               onScroll={handleScroll}
+              disableUI={disableUI}
             />
           </table>
 
-          {data?.length && paginationMeta ? (
+          {!disableUI && data?.length && paginationMeta ? (
             <TablePagination table={table} total={paginationMeta.count} />
           ) : null}
         </div>
