@@ -319,7 +319,7 @@ export const BreakdownSelect = (
           sortFn={sort}
           onAction={onAction}
           data-userflow-id={'group-by-dropdown'}
-          truncate={10}
+          truncate={Infinity}
           dependencies={[groups, value, disabledKeys, hiddenKeys, filter, multiple, sort, onAction]}
         />
         {isMultipleBreakdownsEnabled ? (
@@ -328,7 +328,7 @@ export const BreakdownSelect = (
               <span className={'text-xs font-medium'}>Multiple selection</span>
               {value && value?.length > 1 && !multiple ? (
                 <span className={'text-[11px] font-normal text-gray-400 -ml-1 mt-0.5'}>
-                  Select one ad account
+                  Select one dimension
                 </span>
               ) : null}
             </Switch>
