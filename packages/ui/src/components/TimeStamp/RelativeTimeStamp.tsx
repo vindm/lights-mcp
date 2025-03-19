@@ -1,10 +1,15 @@
 'use client';
-import React, { ReactNode, useId } from 'react';
-import enUS from 'date-fns/locale/en-US';
-import { formatDistanceStrict, formatDistance, intlFormatDistance } from 'date-fns';
+import enUS, {
+  differenceInMinutes,
+  differenceInSeconds,
+  formatDistance,
+  formatDistanceStrict,
+  intlFormatDistance
+} from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
-import { roundFormatDistance } from '../../utils/date';
+import React, { ReactNode, memo, useEffect, useId, useMemo, useState } from 'react';
 import { useCurrentTime, useTimeStamp } from '../../hooks';
+import { roundFormatDistance } from '../../utils/date';
 import { Tooltip } from '../Tooltip';
 
 type formatTypes = 'strict' | 'helpers' | 'human' | 'round';
@@ -50,7 +55,7 @@ export const useRelativeTimeTooltipTimeStamp = (props) =>
     divider: ', '
   });
 
-export const RelativeTimeStamp: React.FC<RelativeTimeStampProps> = (props) => {
+export const RelativeTimeStamp: React.FC<RelativeTimeStampProps> = memo((props) => {
   const {
     live = false,
     time,
@@ -65,15 +70,29 @@ export const RelativeTimeStamp: React.FC<RelativeTimeStampProps> = (props) => {
   } = props;
 
   const id = useId();
-  const currentTime = useCurrentTime({ live });
+  const [refreshCycle, setRefreshCycle] = useState(1000);
+  const currentTime = useCurrentTime({ live, refreshCycle });
   const relativeTime = useCurrentTime({ time });
   const zonedTime = timezone ? utcToZonedTime(relativeTime, timezone) : relativeTime;
 
-  const timestampLabel = getRelativeLabelByFormat(format, zonedTime, currentTime);
-  const label = [prefix, timestampLabel, timestampLabel.endsWith('now') ? nowSuffix : suffix]
-    .filter(Boolean)
-    .reduce((prev, curr) => [prev, ' ', curr]);
+  useEffect(() => {
+    if (differenceInSeconds(currentTime, zonedTime) < 60) {
+      setRefreshCycle(1000);
+    } else if (differenceInMinutes(currentTime, zonedTime) < 60) {
+      setRefreshCycle(1000 * 60);
+    } else {
+      setRefreshCycle(1000 * 60 * 60);
+    }
+  }, [currentTime, zonedTime]);
 
+  const timestampLabel = getRelativeLabelByFormat(format, zonedTime, currentTime);
+  const label = useMemo(
+    () =>
+      [prefix, timestampLabel, timestampLabel.endsWith('now') ? nowSuffix : suffix]
+        .filter(Boolean)
+        .reduce((prev, curr) => [prev, ' ', curr]),
+    [prefix, nowSuffix, suffix, timestampLabel, timestampLabel]
+  );
   const { timestamp } = useTimeStamp({
     time,
     timeZone: timezone,
@@ -83,16 +102,43 @@ export const RelativeTimeStamp: React.FC<RelativeTimeStampProps> = (props) => {
     divider: ', '
   });
 
+  const finalLabel = useMemo(
+    () => (label?.every((chunk) => typeof chunk === 'string') ? label.join('') : label),
+    [label]
+  );
+
+  return (
+    <RelativeTimeStampLabel
+      id={id}
+      timestamp={timestamp}
+      tooltip={tooltip}
+      Component={Component}
+      {...rest}
+    >
+      {finalLabel}
+    </RelativeTimeStampLabel>
+  );
+});
+
+const RelativeTimeStampLabel: React.FC<{
+  id: string;
+  timestamp: string;
+  tooltip?: any;
+  Component?: React.FC;
+  children?: any;
+}> = memo((props) => {
+  const { id, timestamp, tooltip, Component = 'span', ...rest } = props;
+
   return (
     <>
       <Component data-tooltip-id={tooltip && id} {...rest}>
-        {label}
+        {rest.children}
+        {tooltip ? (
+          <Tooltip id={id} content={typeof tooltip === 'string' ? tooltip : timestamp} />
+        ) : null}
       </Component>
-      {tooltip ? (
-        <Tooltip id={id} content={typeof tooltip === 'string' ? tooltip : timestamp} />
-      ) : null}
     </>
   );
-};
+});
 
 export default RelativeTimeStamp;
