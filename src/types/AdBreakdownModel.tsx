@@ -137,7 +137,6 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   tableConfigHash: number;
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
-  visualizationConfigHashWithoutSelectedRows: number;
 }
 
 export interface AdBreakdownModelSetters {

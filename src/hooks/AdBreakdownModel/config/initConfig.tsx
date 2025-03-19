@@ -48,7 +48,7 @@ export const initConfig = (
     }
   }
 
-  config.selectedRows = config.selectedRows?.filter(Boolean);
+  config.selectedRows = null;
   config.selectedVisualization =
     config.selectedVisualization ?? (value ? ChartType.GALLERY : undefined);
 
@@ -70,7 +70,7 @@ export const initConfig = (
   config.convertToCurrency =
     value?.config?.adsAccountIds?.length && value?.config?.adsAccountIds?.length > 1
       ? config.convertToCurrency || preselectedCurrency
-      : undefined;
+      : null;
 
   if (!config.customSince) {
     config.customSince = { start: today(getLocalTimeZone()).subtract({ days: 4 }).toString() };
@@ -112,6 +112,6 @@ export const initConfig = (
     config.comparePeriod = createComparePeriod(period, config.compareTo);
   } else {
     config.comparePeriod = null;
-    config.compareTo = config.compareTo ?? undefined;
+    config.compareTo = config.compareTo ?? null;
   }
 };

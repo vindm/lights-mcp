@@ -1,6 +1,6 @@
 import isEqual from 'lodash.isequal';
 import { Dispatch, SetStateAction, useEffect } from 'react';
-// import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
+import { compareModelsValue } from '#/src/hooks/AdBreakdownModel/compareModelsValue';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const useModalUpdater = (
@@ -17,11 +17,25 @@ export const useModalUpdater = (
       isEqual(
         {
           ...modelData,
+          config: {
+            ...modelData.config,
+            accountId: undefined,
+            breakdown: undefined,
+            selectedRows: undefined,
+            comparePeriod: undefined
+          },
           pagination: undefined,
           visualizations: undefined
         },
         {
           ...modelValue,
+          config: {
+            ...modelValue.config,
+            accountId: undefined,
+            breakdown: undefined,
+            selectedRows: undefined,
+            comparePeriod: undefined
+          },
           pagination: undefined,
           visualizations: undefined
         }
@@ -31,23 +45,40 @@ export const useModalUpdater = (
       return;
     }
 
-    // compareModelsValue(
-    //   {
-    //     ...modelData,
-    //     pagination: undefined,
-    //     visualizations: undefined
-    //   },
-    //   {
-    //     ...modelValue,
-    //     pagination: undefined,
-    //     visualizations: undefined
-    //   }
-    // );
+    compareModelsValue(
+      {
+        ...modelData,
+        config: {
+          ...modelData.config,
+          accountId: undefined,
+          breakdown: undefined,
+          selectedRows: undefined,
+          comparePeriod: undefined
+        },
+        pagination: undefined,
+        visualizations: undefined
+      },
+      {
+        ...modelValue,
+        config: {
+          ...modelValue.config,
+          accountId: undefined,
+          breakdown: undefined,
+          selectedRows: undefined,
+          comparePeriod: undefined
+        },
+        pagination: undefined,
+        visualizations: undefined
+      }
+    );
 
     updateFunction({
       config: {
         ...modelValue.config,
-        breakdown: null
+        accountId: undefined,
+        breakdown: undefined,
+        selectedRows: undefined,
+        comparePeriod: undefined
       },
       layout: modelValue.layout,
       columns: modelValue.columns,

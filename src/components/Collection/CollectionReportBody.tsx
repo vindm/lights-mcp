@@ -9,7 +9,7 @@ import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { NavButton } from '../NavButton';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
-import { useTableData } from '../visualizations/useTableData';
+import { useTableData } from '../visualizations/useVisualizationData/useTableData';
 
 export const CollectionReportBody = (props) => {
   const { model, width, height = 460, publicMode, isStatic, disabled, offset, blocked } = props;

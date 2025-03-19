@@ -77,7 +77,6 @@ export const createDetailedBreakdownModelSpecs = (
     ...modelData.config,
     selectedVisualization: ChartType.BAR,
     sort: [{ propertyName: nextBreakdown, direction: 'ASC' }],
-    selectedRows: undefined,
     breakdowns: [nextBreakdown],
     dynamicFilters: [
       currentBreakdowns && data
