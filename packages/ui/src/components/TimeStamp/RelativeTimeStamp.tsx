@@ -1,11 +1,14 @@
+/* eslint-disable import/no-duplicates */
 'use client';
-import enUS, {
+
+import {
   differenceInMinutes,
   differenceInSeconds,
   formatDistance,
   formatDistanceStrict,
   intlFormatDistance
 } from 'date-fns';
+import enUS from 'date-fns/locale/en-US';
 import { utcToZonedTime } from 'date-fns-tz';
 import React, { ReactNode, memo, useEffect, useId, useMemo, useState } from 'react';
 import { useCurrentTime, useTimeStamp } from '../../hooks';
@@ -90,8 +93,8 @@ export const RelativeTimeStamp: React.FC<RelativeTimeStampProps> = memo((props) 
     () =>
       [prefix, timestampLabel, timestampLabel.endsWith('now') ? nowSuffix : suffix]
         .filter(Boolean)
-        .reduce((prev, curr) => [prev, ' ', curr]),
-    [prefix, nowSuffix, suffix, timestampLabel, timestampLabel]
+        .reduce((prev, curr) => [...prev, ' ', curr], []),
+    [prefix, nowSuffix, suffix, timestampLabel]
   );
   const { timestamp } = useTimeStamp({
     time,
