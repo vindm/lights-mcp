@@ -27,13 +27,28 @@ export async function GET(request: NextRequest) {
     });
 
     const contentType = response.headers.get('content-type');
-    console.log('contentType', contentType);
+
+    let finalContentType = contentType;
+
+    if (contentType === 'binary/octet-stream') {
+      const extension = imageUrl.split('?')[0].toLowerCase().split('.').pop();
+
+      finalContentType =
+        extension && ['jpeg', 'jpg', 'png'].includes(extension)
+          ? `image/${extension}`
+          : contentType;
+    }
+
+    if (!finalContentType?.startsWith('image/')) {
+      return new Response('Invalid content type', { status: 400 });
+    }
+
     const buffer = await response.arrayBuffer();
 
     return new Response(buffer, {
       status: response.status,
       headers: {
-        'Content-Type': contentType ?? 'image/jpeg',
+        'Content-Type': finalContentType ?? 'image/jpeg',
         'Access-Control-Allow-Origin': '*',
         'Cache-Control': 'public, max-age=86400'
       }
