@@ -2902,7 +2902,6 @@ export const mockAdBreakdownModelData = {
   tableConfigHash: 3295253904,
   tableConfigHashWithoutPageNumber: 2814586735,
   visualizationConfigHash: 699698339,
-  visualizationConfigHashWithoutSelectedRows: 4263220682,
   adsAccount: mockAdAccountsData[0],
   includeThumbnail: true
 };

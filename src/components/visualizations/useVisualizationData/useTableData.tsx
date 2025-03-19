@@ -1,5 +1,4 @@
-import isEqual from 'lodash.isequal';
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
@@ -7,14 +6,14 @@ import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdown
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
-import { DEFAULT_SELECTED_ITEMS_COUNT, buildDataAxisKey } from './utils';
+import { buildDataAxisKey } from '../utils';
 
 export const useTableData = (props: {
   model: AdBreakdownModel;
   defaultSelectedCount?: number;
   disabled?: boolean;
 }) => {
-  const { model, disabled, defaultSelectedCount = DEFAULT_SELECTED_ITEMS_COUNT } = props;
+  const { model, disabled } = props;
 
   const config = model.modelData.config;
 
@@ -36,39 +35,14 @@ export const useTableData = (props: {
     }
   );
 
-  const selectedRows = config?.selectedRows;
   const pageNumber = model.modelData.pagination?.pageNumber || 0;
-  const lastResponseItems = useRef<string>(selectedRows?.join(' | ') || '');
 
-  // Sets selectedRows when selectedRows is undefined
   useEffect(() => {
     if (isLoading || isWaiting || (!data && !isError) || pageNumber > 0) {
       return;
     }
 
     setIsDataPending(!data?.completed);
-
-    if (!data?.completed) {
-      return;
-    }
-
-    if (selectedRows) {
-      lastResponseItems.current = selectedRows?.join(' | ');
-      return;
-    }
-
-    const nextSelectedRows = getSelectedRows(
-      data?.result || [],
-      config?.breakdowns,
-      config?.sort[0],
-      defaultSelectedCount,
-      lastResponseItems
-    );
-
-    if (!isEqual(nextSelectedRows, selectedRows)) {
-      lastResponseItems.current = nextSelectedRows?.join(' | ');
-      model.setSelectedRows(nextSelectedRows);
-    }
   }, [data, pageNumber, isError, isLoading, isWaiting]);
 
   return {
@@ -85,7 +59,7 @@ const EMPTY_ROWS: string[] = [];
 export const getSelectedRows = (
   data: AdBreakdownResult['result'],
   breakdowns: AdBreakdownSpecs['config']['breakdown'][],
-  sort: AdBreakdownSpecs['config']['sort'][0],
+  sort: AdBreakdownSpecs['config']['sort'],
   count: number,
   lastResponseItems: MutableRefObject<string>
 ) => {

@@ -7,7 +7,7 @@ import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownCha
 import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTable';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
-import { useTableData } from '#/src/components/visualizations/useTableData';
+import { useTableData } from '#/src/components/visualizations/useVisualizationData/useTableData';
 import { buildDataAxisKey, normalizeKey } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import {

@@ -40,8 +40,8 @@ export const initVisualizationConfig = (props: {
   });
 
   return {
-    [AxisAssignment.Y]: yConfig,
     [AxisAssignment.X]: xConfig,
+    [AxisAssignment.Y]: yConfig,
     [AxisAssignment.SERIES]: seriesConfig
   };
 };

@@ -21,25 +21,14 @@ export const useModelHashes = (value: AdBreakdownSpecs) =>
       pageNumber: value.pagination?.pageNumber || 0
     });
 
-    const visualizationConfigHashWithoutSelectedRows = getAdBreakdownResultQueryHash(
-      {
-        ...value,
-        config: {
-          ...value.config,
-          selectedRows: undefined
-        }
-      },
+    const visualizationConfigHash = getAdBreakdownResultQueryHash(
+      value,
       value.config.selectedVisualization
     );
-    const visualizationConfigHash = objectHash({
-      visualizationConfigHashWithoutSelectedRows,
-      selectedRows: value.config.selectedRows
-    });
 
     return {
       tableConfigHash,
       tableConfigHashWithoutPageNumber,
-      visualizationConfigHash,
-      visualizationConfigHashWithoutSelectedRows
+      visualizationConfigHash
     };
   }, [value]);

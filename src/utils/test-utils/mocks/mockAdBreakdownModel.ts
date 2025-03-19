@@ -10,7 +10,6 @@ export const mockAdBreakdownModelWithoutSetters: Omit<
   tableConfigHash: 273656299,
   tableConfigHashWithoutPageNumber: 493890405,
   visualizationConfigHash: 2989802281,
-  visualizationConfigHashWithoutSelectedRows: 3744810560,
   adsAccount: mockAdAccountsData[0],
   modelData: mockInitiatedAdBreakdownSpecs,
   includeThumbnail: true

@@ -107,10 +107,16 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         guidelines: groupConfig?.guidelines ?? true,
         thumbnails: groupConfig?.thumbnails ?? true,
         galleryCardsOrientation:
-          groupConfig?.galleryCardsOrientation ?? GALLERY_CARDS_ORIENTATION.SQUARE,
-        numberAdsLoaded: groupConfig?.numberAdsLoaded ?? undefined,
-        itemsPerRow: groupConfig?.itemsPerRow ?? undefined
+          groupConfig?.galleryCardsOrientation ?? GALLERY_CARDS_ORIENTATION.SQUARE
       };
+
+      if (groupConfig?.itemsPerRow) {
+        axisConfig.itemsPerRow = groupConfig?.itemsPerRow;
+      }
+
+      if (groupConfig?.numberAdsLoaded) {
+        axisConfig.numberAdsLoaded = groupConfig?.numberAdsLoaded;
+      }
 
       return {
         ...acc,

@@ -28,8 +28,6 @@ export interface ReportProps {
   isExport?: boolean;
 }
 
-const NOOP = () => null;
-
 const chartLayoutStyle = { width: '100%' };
 
 export const normalizeReportSpecs = (specs?: AdBreakdownSpecs) => {
@@ -43,24 +41,15 @@ export const normalizeReportSpecs = (specs?: AdBreakdownSpecs) => {
 };
 
 export const useReportModel = (props) => {
-  const { id, report, block = report?.specs, updateFunction = NOOP } = props;
+  const { id, report, block = report?.specs, updateFunction } = props;
   const finalBlock = useMemo(() => normalizeReportSpecs(block), [block]);
 
   return useAdBreakdownModel(id, finalBlock, updateFunction);
 };
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {
-  const {
-    id,
-    block,
-    loading,
-    disabled,
-    adAccounts,
-    updateFunction = NOOP,
-    disableUI,
-    blocked,
-    isExport
-  } = props;
+  const { id, block, loading, disabled, adAccounts, updateFunction, disableUI, blocked, isExport } =
+    props;
 
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();

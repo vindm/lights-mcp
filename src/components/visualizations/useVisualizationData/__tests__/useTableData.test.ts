@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import { useIsSSR } from 'react-aria';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { getSelectedRows, useTableData } from '../../useTableData';
+import { getSelectedRows, useTableData } from '../useTableData';
 
 jest.mock('../../../../queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery');
 jest.mock('react-aria', () => ({
@@ -147,34 +147,6 @@ describe('useTableData', () => {
     );
 
     expect(model.setSelectedRows).not.toHaveBeenCalledWith(['row1', 'row2']);
-  });
-
-  it('sets selected rows correctly when selectedRows is undefined', () => {
-    const mockData = {
-      result: [{ someBreakdown: 'row1' }, { someBreakdown: 'row2' }],
-      completed: true
-    };
-    mockUseAdBreakdownResultQuery.mockReturnValue({
-      data: mockData,
-      isLoading: false,
-      isWaiting: false,
-      isError: false
-    });
-    mockUseIsSSR.mockReturnValue(false);
-
-    renderHook(() =>
-      useTableData({
-        model: {
-          ...model,
-          modelData: {
-            ...model.modelData,
-            config: { ...model.modelData.config, selectedRows: undefined }
-          }
-        }
-      })
-    );
-
-    expect(model.setSelectedRows).toHaveBeenCalledWith(['row1', 'row2']);
   });
 });
 

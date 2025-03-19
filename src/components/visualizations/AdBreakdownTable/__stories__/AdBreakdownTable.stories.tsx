@@ -7,7 +7,7 @@ import { mockContentItem } from '#/src/utils/test-utils/mocks/mockContentItemQue
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
 import { mockGetModelFieldsQueryRes } from '#/src/utils/test-utils/mocks/mockGetModelFieldsQueryRes';
 import { useSelectedColumns } from '../../useSelectedColumnsState';
-import { useTableData } from '../../useTableData';
+import { useTableData } from '../../useVisualizationData/useTableData';
 import { AdBreakdownTable } from '../AdBreakdownTable';
 
 const noop = () => null;

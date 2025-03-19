@@ -254,8 +254,7 @@ const meta: Meta<typeof PageLayout> = {
                       ]
                     }
                   ],
-                  selectedVisualization: 'BAR',
-                  selectedRows: ['Main Countries', 'New Markets']
+                  selectedVisualization: 'BAR'
                 },
                 columns: [
                   {
