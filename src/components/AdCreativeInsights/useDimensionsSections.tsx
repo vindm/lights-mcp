@@ -31,6 +31,11 @@ export const useDimensionsSections = (props) => {
       Breakdown.IMAGE_ASSET,
       Breakdown.PLATFORM,
       Breakdown.CREATIVE,
+      ...(ad?.assetType === AdCreativeAssetType.VIDEO
+        ? ['aiImageCamera', 'aiImageHookTheme']
+        : ad?.assetType === AdCreativeAssetType.IMAGE
+          ? ['aiVideoCamera', 'aiVideoHookTheme']
+          : []),
       ...(exclude || [])
     ]
   });

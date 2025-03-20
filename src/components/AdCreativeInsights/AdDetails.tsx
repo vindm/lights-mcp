@@ -150,6 +150,10 @@ export const DimensionsSection = memo((props) => {
     [loading, isLoading, config.items, ad, modelFieldsMap]
   );
 
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
     <InsightsSection
       id={config.id}

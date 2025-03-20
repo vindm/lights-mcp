@@ -45,33 +45,6 @@ export const useModalUpdater = (
       return;
     }
 
-    compareModelsValue(
-      {
-        ...modelData,
-        config: {
-          ...modelData.config,
-          accountId: undefined,
-          breakdown: undefined,
-          selectedRows: undefined,
-          comparePeriod: undefined
-        },
-        pagination: undefined,
-        visualizations: undefined
-      },
-      {
-        ...modelValue,
-        config: {
-          ...modelValue.config,
-          accountId: undefined,
-          breakdown: undefined,
-          selectedRows: undefined,
-          comparePeriod: undefined
-        },
-        pagination: undefined,
-        visualizations: undefined
-      }
-    );
-
     updateFunction({
       config: {
         ...modelValue.config,
