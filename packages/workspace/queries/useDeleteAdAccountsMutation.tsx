@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getAdAccountsQueryKey,
-  getAdAccountsQueryUrl
+  getAdAccountsQueryUrl,
+  getWorkspaceQueryKey
 } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
 import httpClient from '#/src/api/backendHttpClient';
@@ -20,6 +21,7 @@ export function useDeleteAdAccountsMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getAdAccountsQueryKey(workspaceId!) });
+      queryClient.invalidateQueries({ queryKey: getWorkspaceQueryKey(workspaceId!) });
     }
   });
 }
