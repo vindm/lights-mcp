@@ -7,6 +7,7 @@ import {
 } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { NumericValueControl } from '../../filters/AdBreakdownFilter/controls/NumericValueControl';
+import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 const MAX_NUMBER_ADS_LOADED = 10000;
 const MIN_NUMBER_ADS_LOADED = 1;
@@ -103,7 +104,7 @@ export const GalleryChartSettings: React.FC<{
 
       <div className={'flex flex-col gap-2'}>
         <span className={'text-xs font-medium text-gray-500 tracking-wide'}>
-          # ads loaded in gallery
+          Amount of items loaded in gallery
         </span>
 
         <NumericValueControl
@@ -115,7 +116,7 @@ export const GalleryChartSettings: React.FC<{
           min={MIN_NUMBER_ADS_LOADED.toString()}
           placeholder={'10, e.g.'}
           className={'max-w-32'}
-          value={xAxisSettings.numberAdsLoaded}
+          value={xAxisSettings.numberAdsLoaded ?? DEFAULT_SELECTED_ITEMS_COUNT}
           onChange={(event) => {
             setNumberAdsLoaded(event.target.value);
           }}

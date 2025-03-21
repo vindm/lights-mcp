@@ -41,4 +41,5 @@ export interface TableProps {
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   disableUI?: boolean;
+  setBreakdown: AdBreakdownModel['setBreakdown'];
 }

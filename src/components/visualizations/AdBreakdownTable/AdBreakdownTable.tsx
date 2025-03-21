@@ -62,6 +62,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const modelColumns = modelData.columns;
   const setModelColumns = model.setColumns;
+  const setBreakdown = model.setBreakdown;
   const pagination = modelData.pagination;
   const adsAccountIds = modelData.config.adsAccountIds;
   const breakdowns = modelData.config.breakdowns;
@@ -108,7 +109,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     setCompareMetrics
   });
 
-  const { sortConfig, handleSortChange } = useTableSort({ model });
+  const { sortConfig, handleSortChange } = useTableSort({ model, breakdowns });
   const { scrollToRef, paginationMeta, handlePaginationChange } = useTablePagination({
     model,
     isPublic: disabled,
@@ -178,6 +179,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         showPlaceholder={showPlaceholder}
         showHeaderPlaceholder={showHeaderPlaceholder}
         setModelColumns={setModelColumns}
+        setBreakdown={setBreakdown}
         openData={openData}
         openMedia={openMedia}
         excludeData={excludeData}

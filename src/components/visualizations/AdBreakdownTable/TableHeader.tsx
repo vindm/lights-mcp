@@ -15,8 +15,16 @@ export const TableHeader: React.FC<
       columnOrder: string[];
     }
 > = React.forwardRef((props, ref) => {
-  const { width, isLoading, headerGroups, showHeaderPlaceholder, columnOrder, disableUI, ...rest } =
-    props;
+  const {
+    width,
+    isLoading,
+    headerGroups,
+    showHeaderPlaceholder,
+    columnOrder,
+    disableUI,
+    sortConfig,
+    ...rest
+  } = props;
 
   const { id, withCompare, breakdowns } = useContext(AdBreakdownTableContext);
 
@@ -42,7 +50,8 @@ export const TableHeader: React.FC<
                 canSort: header?.column.getCanSort() && !header.id.includes('_prev'),
                 isSorted: header?.column.getIsSorted(),
                 isResizing: header?.column.getIsResizing(),
-                disableUI
+                disableUI,
+                sortConfig
               };
 
               const isMain = !withCompare || header?.depth === 1;
