@@ -36,6 +36,7 @@ export const TH: React.FC<THProps> = React.memo(
       expanded,
       setExpanded,
       disableUI,
+      sortConfig,
       ...rest
     } = props;
 
@@ -79,6 +80,7 @@ export const TH: React.FC<THProps> = React.memo(
                 isDisabled={isLoading}
                 sortDir={isSorted}
                 onClick={header.column.getToggleSortingHandler()}
+                data-th-id={header.id}
               />
             )}
             {setExpanded ? <ColExpander expanded={expanded} setExpanded={setExpanded} /> : null}

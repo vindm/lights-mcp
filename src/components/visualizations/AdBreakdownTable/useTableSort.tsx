@@ -1,9 +1,10 @@
 import type { OnChangeFn, SortingState } from '@tanstack/table-core';
 import { useCallback, useMemo } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
-export const useTableSort = (props: { model: AdBreakdownModel }) => {
-  const { model } = props;
+export const useTableSort = (props: { model: AdBreakdownModel; breakdowns: Breakdown[] }) => {
+  const { model, breakdowns } = props;
 
   const sortConfig = useMemo<SortingState>(() => {
     const sort = Array.isArray(model.modelData.config.sort)
@@ -22,10 +23,15 @@ export const useTableSort = (props: { model: AdBreakdownModel }) => {
       model.setSorting(
         newSort
           .filter(Boolean)
+          .sort((a, b) => {
+            const aIndex = breakdowns.findIndex((bd) => bd === a.id);
+            const bIndex = breakdowns.findIndex((bd) => bd === b.id);
+            return aIndex - bIndex;
+          })
           .map((it) => ({ propertyName: it.id, direction: it.desc ? 'DESC' : 'ASC' }))
       );
     },
-    [sortConfig]
+    [sortConfig, breakdowns]
   );
 
   return {

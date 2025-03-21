@@ -155,7 +155,8 @@ export const FirstTD: React.FC<
                   'font-medium',
                   isFirstFirst
                     ? 'truncate'
-                    : 'line-clamp-2 overflow-ellipsis overflow-hidden max-w-full break-auto'
+                    : 'line-clamp-2 overflow-ellipsis overflow-hidden max-w-full break-auto',
+                  typeof props.children === 'string' && !props.children.includes(' ') && 'break-all'
                 )}
               >
                 {props.children}

@@ -1,3 +1,5 @@
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import React, { memo, useMemo } from 'react';
 import { ModelField } from '#/packages/model-field';
 import { classNames } from '#/packages/ui';
@@ -13,15 +15,22 @@ export const FirstTH = memo<
 >((props) => {
   const { left = 0, field, isFirst, sticky, ...rest } = props;
 
+  const id = rest?.header?.column.id;
+  const { attributes, isDragging, listeners, setNodeRef, transform } = useSortable({
+    id: id || ''
+  });
+
   const style = useMemo(
-    () =>
-      sticky
-        ? {
-            ...rest.style,
-            left: `${left}px`
-          }
-        : rest.style,
-    [sticky, left, rest.style]
+    () => ({
+      ...rest.style,
+      opacity: isDragging ? 0.8 : 1,
+      position: 'relative',
+      transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
+      transition: 'width transform 0.2s ease-in-out',
+      zIndex: isDragging ? 1 : 0,
+      ...(sticky ? { left: `${left}px` } : {})
+    }),
+    [sticky, left, rest.style, isDragging, transform]
   );
 
   return (
@@ -34,8 +43,11 @@ export const FirstTH = memo<
         rest.isLastRow ? '[&>div]:rounded-bl' : ''
       )}
       style={style}
+      ref={setNodeRef}
     >
-      <div className={'flex flex-1'}>{props.children}</div>
+      <div className={'flex flex-1 h-full items-center cursor-grab'} {...attributes} {...listeners}>
+        {props.children}
+      </div>
     </TH>
   );
 });

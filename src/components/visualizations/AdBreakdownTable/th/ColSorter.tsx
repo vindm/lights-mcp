@@ -14,8 +14,6 @@ const tipByDir = {
   nodir: 'Not sorted'
 };
 
-const tip = { content: 'Sort', positionStrategy: 'fixed' };
-
 export const ColSorter: React.FC<ButtonProps & { sortDir?: SortDirection | false }> = React.memo(
   (props) => {
     const { sortDir, ...rest } = props;
@@ -36,7 +34,7 @@ export const ColSorter: React.FC<ButtonProps & { sortDir?: SortDirection | false
             : 'w-0 m-0 p-0 opacity-0 group-hover:opacity-50 group-hover:w-fit group-hover:m-1 group-hover:-mr-0.5 group-hover:p-1',
           'hover:!opacity-100'
         )}
-        tip={tip}
+        tip={{ content: tipByDir?.[sortDir || 'nodir'], positionStrategy: 'fixed' }}
         icon={Icon}
         {...rest}
       />

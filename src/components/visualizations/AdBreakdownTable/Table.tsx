@@ -23,7 +23,9 @@ import {
 } from '@tanstack/react-table';
 import cookie from 'js-cookie';
 import React, { useContext, useMemo, useRef, useState } from 'react';
+import { PressEvent } from 'react-aria';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LoaderOverlay, classNames, useScrollSync } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
@@ -67,7 +69,7 @@ export const Table: React.FC<TableProps> = (props) => {
     isWidget
   } = props;
 
-  const { adsAccountIds } = useContext(AdBreakdownTableContext);
+  const { adsAccountIds, breakdowns } = useContext(AdBreakdownTableContext);
 
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
@@ -113,6 +115,16 @@ export const Table: React.FC<TableProps> = (props) => {
       columnSizing
     },
     enableSorting: true,
+    isMultiSortEvent: (_e) => {
+      const e = _e as PressEvent;
+      const columnId = (e?.target as HTMLButtonElement)?.dataset?.thId;
+      const isColumnBreakdown = breakdowns.includes(columnId as Breakdown);
+      const allPreviousSortAreBreakdowns = sortConfig.every((s) =>
+        breakdowns.includes(s.id as Breakdown)
+      );
+
+      return isColumnBreakdown && allPreviousSortAreBreakdowns;
+    },
     manualSorting: true,
     manualPagination: true,
     onSortingChange: onSortChange,
@@ -146,6 +158,11 @@ export const Table: React.FC<TableProps> = (props) => {
         return (indexA !== -1 ? indexA : Infinity) - (indexB !== -1 ? indexB : Infinity);
       });
 
+      setBreakdown(
+        sortedArray
+          .map((item) => item.propertyName as Breakdown)
+          .filter((it) => breakdowns.includes(it))
+      );
       setModelColumns(sortedArray);
     }
   };
@@ -200,6 +217,7 @@ export const Table: React.FC<TableProps> = (props) => {
                 disableUI && 'pr-0 lg:pr-0'
               )}
               disableUI={disableUI}
+              sortConfig={sortConfig}
             />
             <TableBody
               ref={secondRef}
