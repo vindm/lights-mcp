@@ -9,7 +9,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
-import { handleModelAction } from '#/packages/ai-copilot/handleModelAction';
+import {
+  SubscriptionValidationError,
+  handleModelAction
+} from '#/packages/ai-copilot/handleModelAction';
 import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatHistory } from '#/packages/ai-copilot/hooks/useChatHistory';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
@@ -24,6 +27,7 @@ import {
   IChatMessageRole
 } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import backendHttpClient from '#/src/api/backendHttpClient';
 
 export const useChatMessages = () => {
@@ -35,6 +39,7 @@ export const useChatMessages = () => {
 
   const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, !isNewChat);
   const initialMessages = useMemo(() => selectedChat?.messages || [], [selectedChat]);
+  const { subscription } = useSubscription();
 
   useEffect(() => {
     setMessages(initialMessages);
@@ -210,18 +215,35 @@ export const useChatMessages = () => {
 
     analytics.track('ai-copilot.chat.action.applied');
 
+    const appliedActions: IChatAction[] = [];
+    let hasErrorDueToPaidSubscription = false;
     actions.forEach((action) => {
-      handleModelAction(model, action);
+      try {
+        handleModelAction(model, action, subscription);
+        appliedActions.push(action);
+      } catch (error) {
+        console.error('Error applying action:', error);
+        if (error instanceof SubscriptionValidationError) {
+          hasErrorDueToPaidSubscription = true;
+          toast.error(error.message);
+        } else {
+          toast.error('Error changing the report');
+        }
+      }
     });
 
     // If not all actions were applied, we need to summarize the changes,
     // because the default summary includes all actions.
     // Also, if the message is empty (which can sometimes happen), we need to summarize the changes as well.
-    const isSummaryRequired = actions.length !== message.actions?.length || message.content === '';
+    const isSummaryRequired = appliedActions.length !== actions.length || message.content === '';
 
     if (isSummaryRequired) {
       // Send the actions to the backend to summarize the changes
-      sendAppliedActions({ messageId: message.id, actions });
+      sendAppliedActions({
+        messageId: message.id,
+        actions: appliedActions,
+        hasErrorDueToPaidSubscription
+      });
 
       setMessages((prevMessages) =>
         prevMessages.map((msg) =>
@@ -308,7 +330,15 @@ export const useChatMessages = () => {
   };
 
   const { mutate: sendAppliedActions } = useMutation({
-    mutationFn: ({ messageId, actions }: { messageId: string; actions: IChatAction[] }) => {
+    mutationFn: ({
+      messageId,
+      actions,
+      hasErrorDueToPaidSubscription
+    }: {
+      messageId: string;
+      actions: IChatAction[];
+      hasErrorDueToPaidSubscription: boolean;
+    }) => {
       return backendHttpClient.post(`/adgen/copilot/chats/${chatId}/messages/${messageId}`, {
         actions: actions.map((action) => ({
           name: action.name,
@@ -319,7 +349,8 @@ export const useChatMessages = () => {
         ads_accounts: adsAccounts,
         messages: messages.map((message) => {
           return { id: message.id, role: message.role, content: message.content };
-        })
+        }),
+        has_error_due_to_paid_subscription: hasErrorDueToPaidSubscription
       });
     },
     onError: (error) => {
@@ -375,6 +406,7 @@ export const useChatMessages = () => {
         chat_id: chatId,
         model: report,
         fields: modelFields,
+        subscription: subscription,
         messages: newMessages.map((message) => {
           return { id: message.id, role: message.role, content: message.content };
         })
