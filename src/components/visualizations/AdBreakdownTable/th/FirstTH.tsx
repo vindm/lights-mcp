@@ -24,11 +24,17 @@ export const FirstTH = memo<
     () => ({
       ...rest.style,
       opacity: isDragging ? 0.8 : 1,
-      position: 'relative',
-      transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
-      transition: 'width transform 0.2s ease-in-out',
-      zIndex: isDragging ? 1 : 0,
-      ...(sticky ? { left: `${left}px` } : {})
+      zIndex: isDragging ? 2 : sticky ? 1 : 0,
+      ...(sticky && !isDragging
+        ? {
+            left: `${left}px`,
+            position: 'sticky'
+          }
+        : {
+            position: 'relative',
+            transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
+            transition: 'width transform 0.2s ease-in-out'
+          })
     }),
     [sticky, left, rest.style, isDragging, transform]
   );
