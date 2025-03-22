@@ -11,7 +11,7 @@ import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotRea
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
@@ -47,6 +47,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   isStatic?: boolean;
   isWidget?: boolean;
   currency?: string;
+  model: AdBreakdownModel;
 }
 
 export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
@@ -79,6 +80,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     className,
     children,
     currency,
+    model,
     ...rest
   } = props;
 
@@ -151,6 +153,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
               setView={setView}
               selectedChartType={selectedChartType}
               withSettings={Boolean(settingsComponent)}
+              model={model}
             />
           </motion.div>
         ) : null}

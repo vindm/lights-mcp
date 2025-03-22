@@ -149,6 +149,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         onTimeBucketChange={setTimeBucket}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
         setFocusedAxisKey={setFocusedAxisKey}
+        model={model}
       />
     </ChartContextProvider>
   );

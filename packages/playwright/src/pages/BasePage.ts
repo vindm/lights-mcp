@@ -45,7 +45,7 @@ export class BasePage {
   public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
   public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
   public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
-  public selectVizualizationDropdownLocator = '[data-userflow-id="change-vizualization"]';
+  public selectVizualizationDropdownLocator = '[data-testid="change-chart-style-button"]';
 
   // facebook login modal
   public facebookLoginEmailLocator = 'input#email';

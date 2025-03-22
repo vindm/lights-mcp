@@ -56,7 +56,8 @@ export const BarChartWrapper = (
     size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
     focusedXAxisKey,
     focusedSeriesAxisKey,
-    setFocusedAxisKey
+    setFocusedAxisKey,
+    model
   } = props;
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -105,6 +106,7 @@ export const BarChartWrapper = (
         />
       }
       currency={data?.[0]?.currency}
+      model={model}
     >
       <BarChartLayout
         data={data}
