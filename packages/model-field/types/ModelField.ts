@@ -1,3 +1,5 @@
+import { Breakdown } from './Breakdown';
+
 export enum FieldRenderFormat {
   STRING = 'STRING',
   URL = 'URL',
@@ -26,7 +28,7 @@ export enum ModelFieldGroupName {
 }
 
 export interface ModelField {
-  propertyName: string;
+  propertyName: Breakdown;
   name: string;
   groupName?: ModelFieldGroupName;
   description?: string;

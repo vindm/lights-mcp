@@ -173,6 +173,7 @@ export const GalleryChart = (
             options={measurementOptions}
           />
         }
+        model={model}
       >
         <GalleryLayout
           className={'chart-content'}

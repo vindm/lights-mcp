@@ -23,7 +23,6 @@ import {
 } from '@tanstack/react-table';
 import cookie from 'js-cookie';
 import React, { useContext, useMemo, useRef, useState } from 'react';
-import { PressEvent } from 'react-aria';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LoaderOverlay, classNames, useScrollSync } from '#/packages/ui';
@@ -115,16 +114,7 @@ export const Table: React.FC<TableProps> = (props) => {
       columnSizing
     },
     enableSorting: true,
-    isMultiSortEvent: (_e) => {
-      const e = _e as PressEvent;
-      const columnId = (e?.target as HTMLButtonElement)?.dataset?.thId;
-      const isColumnBreakdown = breakdowns.includes(columnId as Breakdown);
-      const allPreviousSortAreBreakdowns = sortConfig.every((s) =>
-        breakdowns.includes(s.id as Breakdown)
-      );
-
-      return isColumnBreakdown && allPreviousSortAreBreakdowns;
-    },
+    isMultiSortEvent: () => true,
     manualSorting: true,
     manualPagination: true,
     onSortingChange: onSortChange,

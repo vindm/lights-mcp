@@ -115,6 +115,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
           height={450}
           style={chartLayoutStyle}
           adsAccountIds={adsAccountIds}
+          model={model}
         />
       ) : null}
 

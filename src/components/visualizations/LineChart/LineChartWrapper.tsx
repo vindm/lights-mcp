@@ -59,7 +59,8 @@ export const LineChartWrapper = (
     onTimeBucketChange,
     onExclude,
     focusedSeriesAxisKey,
-    setFocusedAxisKey
+    setFocusedAxisKey,
+    model
   } = props;
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -109,6 +110,7 @@ export const LineChartWrapper = (
         </div>
       }
       currency={data?.[0]?.currency}
+      model={model}
     >
       <LineChartLayout
         id={id}
