@@ -2,18 +2,21 @@ import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ModelField } from '#/packages/model-field/types/ModelField';
+import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
+import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { QueryResultItem } from '#/src/types/AdBreakdownResult';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{
   data: QueryResultItem;
   adsAccounts?: AdsAccount[];
-  breakdowns: Breakdown[];
+  breakdowns: (Breakdown | CustomDimension)[];
 }> = (props) => {
   const { data, breakdowns, adsAccounts } = props;
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
+  const { data: customBreakdowns } = useCustomBreakdownQuery();
 
   return (
     <div className={'flex flex-col flex-1 truncate gap-y-0.5'}>
@@ -29,9 +32,12 @@ export const AdBreakdownTitle: React.FC<{
       <span className={'font-normal text-xs text-gray-500'}>
         {breakdowns
           ?.map((breakdown) =>
-            breakdown === Breakdown.AD_ACCOUNT_ID
-              ? 'Account name'
-              : modelFieldsMap?.get(breakdown)?.name
+            getGroupingLabel(
+              typeof breakdown === 'string' ? modelFieldsMap?.get(breakdown) : breakdown,
+              {
+                customBreakdowns
+              }
+            )
           )
           .join(', ')}
         {data?.countAdId > 1 ? (

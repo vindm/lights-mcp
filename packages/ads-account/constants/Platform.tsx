@@ -30,6 +30,8 @@ export type PlatformDeclaration = {
   alternativeName?: string;
   logo: string;
   element: React.ComponentType;
+  enabled?: boolean;
+  alpha?: boolean;
 };
 
 export const PLATFORM_DECL: Record<Platform, PlatformDeclaration | undefined> = {

@@ -1,4 +1,4 @@
-import React, { ComponentType, ElementType, ForwardedRef, SyntheticEvent } from 'react';
+import React, { ComponentType, ElementType, ForwardedRef, SyntheticEvent, useMemo } from 'react';
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { ForwardRef } from 'react-is';
 
@@ -131,7 +131,18 @@ export const Button = React.forwardRef(
 
     const icon = getIcon({
       icon: initialIcon,
-      iconProps,
+      iconProps: useMemo(
+        () => ({
+          ...iconProps,
+          className: classNames(
+            {
+              'text-white': isActive && color === 'white'
+            },
+            iconProps?.className
+          )
+        }),
+        [iconProps]
+      ),
       loader,
       isLoading
     });

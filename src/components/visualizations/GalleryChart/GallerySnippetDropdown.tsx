@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { memo, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { classNames } from '#/packages/ui';
 import { ReportItemDropdown } from '#/src/components/Report/ReportItemDropdown';
@@ -8,9 +8,9 @@ export const GallerySnippetDropdown: React.FC<{
   item: any;
   openMedia?: (item: any) => void;
   openData?: (item: any) => void;
-  onExclude: () => void;
+  onExclude: (item: any) => void;
   copyGallerySnippetToClipboard: () => Promise<void>;
-}> = ({ item, openMedia, openData, copyGallerySnippetToClipboard, onExclude }) => {
+}> = memo(({ item, openMedia, openData, copyGallerySnippetToClipboard, onExclude }) => {
   const { items, isOpen, setIsOpen } = useReportItemActions({
     item,
     openMedia,
@@ -32,7 +32,7 @@ export const GallerySnippetDropdown: React.FC<{
       onOpenChange={setIsOpen}
       color={'neutral'}
       buttonProps={{ noBorder: true }}
-      buttonClassName={classNames('absolute top-2 right-2 z-[9999]', isOpen && 'bg-opacity-100')}
+      containerClassName={classNames('absolute top-2 right-2 z-[9999]', isOpen && 'bg-opacity-100')}
     />
   ) : null;
-};
+});

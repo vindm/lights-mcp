@@ -24,7 +24,16 @@ export enum ModelFieldGroupName {
   Performance = 'Performance',
   AI_DIMENSION = 'AI Analyzed',
   CHANNEL_DIMENSION = 'Default',
-  CUSTOM_DIMENSION = 'Custom'
+  CUSTOM_DIMENSION = 'Custom',
+  COMPARE_DIMENSION = 'Compare'
+}
+
+export enum ModelFieldType {
+  MEASUREMENT = 'MEASUREMENT',
+  DIMENSION = 'DIMENSION',
+  AI_DIMENSION = 'AI_DIMENSION',
+  CUSTOM_DIMENSION = 'CUSTOM_DIMENSION',
+  CALCULATED = 'CALCULATED'
 }
 
 export interface ModelField {
@@ -40,12 +49,4 @@ export interface ModelField {
   renderFormat: FieldRenderFormat;
 
   includeThumbnail?: boolean;
-}
-
-export enum ModelFieldType {
-  MEASUREMENT = 'MEASUREMENT',
-  DIMENSION = 'DIMENSION',
-  AI_DIMENSION = 'AI_DIMENSION',
-  CUSTOM_DIMENSION = 'CUSTOM_DIMENSION',
-  CALCULATED = 'CALCULATED'
 }

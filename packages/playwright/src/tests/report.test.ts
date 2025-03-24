@@ -275,7 +275,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -300,7 +300,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.UIElementShouldBeDisplayed(reportsTestUser.reportDescription);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -453,7 +453,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -463,12 +463,12 @@ test.describe(`${specName}`, () => {
     });
     await reportsSteps.deleteFilter(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair,
       false
     );
@@ -483,7 +483,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.UIElementShouldBeDisplayed(reportsTestUser.reportDescription);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair,
       false
     );

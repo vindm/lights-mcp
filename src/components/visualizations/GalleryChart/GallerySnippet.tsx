@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { classNames } from '#/packages/ui';
 import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart/GallerySnippetInfo';
@@ -56,6 +56,8 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
   const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns.length;
   const width = parentHeight - bottomHeight - 16 - 14;
 
+  const handleExclude = useCallback((item) => onExclude(xKeys, item), [xKeys, onExclude]);
+
   return (
     <div
       className='relative group'
@@ -73,7 +75,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
           includeThumbnail={includeThumbnail}
           openMedia={openMedia}
           openData={openData}
-          onExclude={() => onExclude(xKeys, item)}
+          onExclude={handleExclude}
           copyGallerySnippetToClipboard={copyGallerySnippetToClipboard}
         />
       )}

@@ -1,6 +1,8 @@
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { MetricCardProps } from '#/src/components/metrics/MetricCard';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 const checkboxSize = 30;
 const defaultSecondCellSize = 150;
@@ -24,23 +26,25 @@ export const getFieldExportColumnSize = (
 export const getFieldExportColumnSizes = (
   fields: ModelField[],
   parentWidth: number,
-  breakdwons: Breakdown[]
+  breakdowns: (Breakdown | CustomDimension)[]
 ) => {
   const firstSize = (1.5 * parentWidth) / fields.length;
   const secondSize = (parentWidth - firstSize) / (fields.length - 1);
+  const breakdownNames = getBreakdownsPropertyNames(breakdowns);
 
-  return fields.map((field, i) => {
-    return breakdwons.includes(field.propertyName) ? firstSize : secondSize;
+  return fields.map((field) => {
+    return breakdownNames.includes(field.propertyName) ? firstSize : secondSize;
   });
 };
 
 export const getFieldDefaultColumnSizes = (
   fields: ModelField[],
   parentWidth: number,
-  breakdwons: Breakdown[]
+  breakdowns: (Breakdown | CustomDimension)[]
 ) => {
+  const breakdownNames = getBreakdownsPropertyNames(breakdowns);
   const baseSizes = fields.map((field) =>
-    breakdwons.includes(field.propertyName)
+    breakdownNames.includes(field.propertyName)
       ? COL_SIZES[field.propertyName] || defaultFirstCellSize
       : (COL_SIZES[field.propertyName] || defaultSecondCellSize) +
         (field.propertyName.includes('_prev') ? 0 : checkboxSize)

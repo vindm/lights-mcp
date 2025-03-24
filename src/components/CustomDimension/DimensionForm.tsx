@@ -2,7 +2,7 @@ import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller, FieldValues, useFieldArray, useForm } from 'react-hook-form';
 import { Button, FormField, Select, TextInput } from '#/packages/ui';
-import { LOGICAL_OPERATOR } from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR } from '#/src/components/filters/filter/enums';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
   CustomDimension,
@@ -14,7 +14,7 @@ import { DimensionValueDefinition } from './DimensionValue/DimensionValueDefinit
 import { DimensionValueExtraction } from './DimensionValue/DimensionValueExtraction';
 
 export type DimensionFormProps = {
-  value?: Partial<CustomDimension>;
+  value?: Partial<CustomDimension> | null;
   onSubmit: (form: FieldValues) => Promise<CustomDimension>;
   mode?: 'create' | 'edit';
   referenceValue?: string;

@@ -46,9 +46,7 @@ export const BarChartWrapper = (
     setSelectedColumns,
     setChartType,
     selectedVisualization,
-    isStatic,
     isWidget,
-    disableUI,
     disableScales,
     openData,
     openMedia,
@@ -85,7 +83,7 @@ export const BarChartWrapper = (
       isEmpty={isEmpty}
       isEmptyFiltered={isEmptyFiltered}
       noColumns={selectedColumns?.length === 0}
-      noRows={selectedRows?.length === 0}
+      noRows={false}
       adsAccountIds={adsAccountIds}
       isDataEmpty={isDataEmpty}
       isDataError={isDataError}

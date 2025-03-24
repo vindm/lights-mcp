@@ -16,7 +16,7 @@ export const MeasurementsSelect: React.FC<{
   label: MetricsDropdownProps['label'];
   display: MetricsDropdownProps['display'];
 }> = (props) => {
-  const { columns, setColumns, options, label = 'Change columns', display = 'edit' } = props;
+  const { columns, setColumns, options, label = 'Add column' } = props;
 
   const selectedKeys = columns.map((it) => it.propertyName);
   const handleMeasurementsChange = (keys: Selection) => {
@@ -25,9 +25,9 @@ export const MeasurementsSelect: React.FC<{
 
   return (
     <MetricsDropdown
-      display={display}
       label={label}
       selectionMode={'multiple'}
+      weight={'ghost'}
       options={options}
       selectedKeys={selectedKeys}
       onSelectionChange={handleMeasurementsChange}

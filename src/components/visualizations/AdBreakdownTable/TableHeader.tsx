@@ -1,6 +1,7 @@
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { HeaderGroup } from '@tanstack/react-table';
-import React, { useContext } from 'react';
+import React, { forwardRef, useContext, useMemo } from 'react';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { FirstTH } from '#/src/components/visualizations/AdBreakdownTable/th/FirstTH';
 import { SecondTH } from '#/src/components/visualizations/AdBreakdownTable/th/SecondTH';
@@ -14,7 +15,7 @@ export const TableHeader: React.FC<
       headerGroups: HeaderGroup<AdBreakdownResult['result']>[];
       columnOrder: string[];
     }
-> = React.forwardRef((props, ref) => {
+> = forwardRef((props, ref) => {
   const {
     width,
     isLoading,
@@ -27,6 +28,11 @@ export const TableHeader: React.FC<
   } = props;
 
   const { id, withCompare, breakdowns } = useContext(AdBreakdownTableContext);
+
+  const tableBreakdowns = useMemo(
+    () => (breakdowns?.length === 0 ? [Breakdown.NONE] : breakdowns),
+    [breakdowns]
+  );
 
   return (
     <thead
@@ -64,7 +70,11 @@ export const TableHeader: React.FC<
                       .slice(0, headerIndex)
                       .reduce((acc, header) => acc + header.getSize() || 0, 0);
 
-              return breakdowns.includes(header.id) ? (
+              return tableBreakdowns.some((breakdown) =>
+                typeof breakdown === 'string'
+                  ? header.id === breakdown
+                  : header.id === breakdown.propertyName
+              ) ? (
                 <FirstTH
                   key={header.id}
                   {...thProps}

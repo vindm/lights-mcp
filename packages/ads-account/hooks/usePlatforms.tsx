@@ -1,6 +1,10 @@
 import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
-import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
+import {
+  PLATFORM_DECL,
+  Platform,
+  PlatformDeclaration
+} from '#/packages/ads-account/constants/Platform';
 
 export const usePlatforms = () => {
   const isLinkedInEnabled = useFlag('superads.connect.linkedin');
@@ -10,7 +14,7 @@ export const usePlatforms = () => {
   const isYoutubeEnabled = useFlag('superads.connect.youtube');
   const isYoutubeAlpha = useFlag('superads.connect.youtube.alpha');
 
-  return useMemo(
+  return useMemo<Map<Platform, PlatformDeclaration>>(
     () =>
       new Map(
         [
@@ -35,7 +39,7 @@ export const usePlatforms = () => {
             alpha: isYoutubeAlpha
           }
         ].map((p) => [p.id, p])
-      ),
+      ) as Map<Platform, PlatformDeclaration>,
     [
       isTiktokEnabled,
       isTiktokAlpha,

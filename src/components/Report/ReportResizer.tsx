@@ -22,7 +22,7 @@ export const ReportResizer = (props) => {
       {isResizable || layoutMode === AdBreakdownSpecsLayoutMode.CHART ? (
         <div
           className={classNames(
-            'bg-transparent w-full lg:mr-10 absolute top-1/2 left-0 -translate-y-1/2 group-hover:opacity-100 transition-all',
+            'bg-transparent w-full absolute top-1/2 left-0 -translate-y-1/2 group-hover:opacity-100 transition-all rounded',
             layoutMode === AdBreakdownSpecsLayoutMode.CHART
               ? 'bg-neutral-100 h-px'
               : 'opacity-0 h-[5px] border-y border-t-white border-b-gray-50',

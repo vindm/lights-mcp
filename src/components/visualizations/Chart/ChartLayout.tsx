@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useContext, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
@@ -116,6 +117,8 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     size === 'md' || size === 'sm' ? false : true
   );
 
+  const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
+
   const showStatusMsg = noRows || noColumns || isDataError || isError;
   const showLoader =
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
@@ -154,6 +157,8 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
               selectedChartType={selectedChartType}
               withSettings={Boolean(settingsComponent)}
               model={model}
+              isModelFieldsLoading={isModelFieldsLoading}
+              isDataLoading={isLoading || isProcessing || isDataLoading}
             />
           </motion.div>
         ) : null}

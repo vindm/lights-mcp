@@ -1,4 +1,4 @@
-import { ModelFieldType } from '#/packages/model-field';
+import { ModelFieldType, isDimension } from '#/packages/model-field';
 import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
@@ -45,14 +45,10 @@ export const setBreakdown = (
         (breakdown) =>
           createColumn(breakdown, visualizationConfig?.breakdownAxis) as AdBreakdownSpecsColumn
       ),
-      ...(getVisualizationAxisColumns(
+      ...getVisualizationAxisColumns(
         modelData.visualization?.columns || [],
         visualizationConfig?.breakdownAxis
-      ).filter(
-        (column) =>
-          !modelData.config.breakdowns.includes(column.propertyName) &&
-          !breakdowns.includes(column.propertyName)
-      ) as AdBreakdownSpecsColumn[])
+      ).filter((column) => !isDimension(modelFieldsMap?.get(column.propertyName)))
     ]
   });
 
@@ -68,7 +64,6 @@ export const setBreakdown = (
     pagination: resetPagination(modelData.pagination),
     config: {
       ...modelData.config,
-      breakdown: breakdowns[0],
       breakdowns,
       selectedRows: undefined,
       sort: clearSort(modelData.config, true)

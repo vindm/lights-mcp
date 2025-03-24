@@ -55,7 +55,8 @@ export const BarChartLayout = (
 
   const { breakdowns, disableScales, compareDateRange } = useContext(ChartContext);
 
-  const xKeys = (xAxisColumns || breakdowns) as Breakdown[];
+  const initalXKeys = (xAxisColumns || breakdowns) as Breakdown[];
+  const xKeys = initalXKeys.length ? initalXKeys : [Breakdown.NONE];
 
   const placeholder = usePlaceholder({
     count: Math.min(

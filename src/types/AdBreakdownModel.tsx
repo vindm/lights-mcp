@@ -1,16 +1,17 @@
 import { CalendarDate } from '@internationalized/date';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   LOGICAL_OPERATOR,
   NUMERIC_COMPARISON,
   STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+} from '#/src/components/filters/filter/enums';
 import { AxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { ChartType } from './ChartType';
 import { CUSTOM_LAST_UNIT } from './CustomLastUnitType';
-import type { Breakdown } from '../../packages/model-field/types/Breakdown';
 
 export interface InitialAdBreakdownSpecsConfig {
   adsAccountIds: string;
@@ -18,19 +19,17 @@ export interface InitialAdBreakdownSpecsConfig {
 
 interface AdBreakdownSpecsConfig {
   workspaceId?: string;
+  adsAccountIds?: string[];
+  breakdowns: (Breakdown | CustomDimension)[];
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
   comparePeriod: AdBreakdownSpecsPeriod | null;
   compareTo?: COMPARE_RANGE_TYPE | null;
-  breakdown: Breakdown | null;
-  breakdowns: Breakdown[];
   sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
-  selectedVisualization: ChartType;
-  adsAccountIds?: string[];
   dynamicFilters?: AdBreakdownSpecsFilter[];
+  selectedVisualization: ChartType;
   selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
-  pageSize?: number;
   convertToCurrency?: string;
   customSince?: { start: string };
   customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
@@ -157,7 +156,7 @@ export interface AdBreakdownModelSetters {
   ): void;
 
   setBreakdown(
-    breakdown: string | Breakdown | Breakdown[],
+    breakdown: string | Breakdown | (Breakdown | Partial<CustomDimension>)[],
     opts?: { allowedColumns?: AdBreakdownSpecsColumn['propertyName'][] }
   ): void;
 

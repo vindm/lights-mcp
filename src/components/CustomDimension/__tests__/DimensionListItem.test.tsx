@@ -1,8 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
+import { LOGICAL_OPERATOR } from '#/src/components/filters/filter/enums';
 import { CustomDimension, CustomDimensionType } from '#/src/types/CustomDimension';
 import { render } from '#/src/utils/test-utils/render';
-import { LOGICAL_OPERATOR } from '../../filters/AdBreakdownFilter/enums';
 import { CustomDimensionsListItem } from '../DimensionsListItem';
 
 const mockCustomDimension: CustomDimension = {
@@ -62,7 +62,7 @@ describe('CustomDimensionsListItem', () => {
       expect(screen.getByText('Channels')).toBeInTheDocument();
       expect(screen.getByText('Filters')).toBeInTheDocument();
       expect(screen.getByText('Group 1')).toBeInTheDocument();
-      expect(screen.getByText('campaign_name contains test')).toBeInTheDocument();
+      expect(screen.getByText('ad group contains test')).toBeInTheDocument();
     });
   });
 

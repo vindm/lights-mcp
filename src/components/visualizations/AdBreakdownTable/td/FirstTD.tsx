@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames, pluralize } from '#/packages/ui';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
 import {
@@ -76,7 +77,7 @@ export const FirstTD: React.FC<
 
   const handleThumbnailClick = useCallback(
     () =>
-      breakdowns.some((breakdown) =>
+      getBreakdownsPropertyNames(breakdowns).some((breakdown) =>
         [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(breakdown)
           ? openData?.(data)
           : openMedia?.(data)
@@ -113,7 +114,7 @@ export const FirstTD: React.FC<
       onPointerOver={breakdowns.length ? handlePointerOver : undefined}
       onPointerOut={breakdowns.length ? handlePointerOut : undefined}
     >
-      {showPlaceholder || !breakdowns.length ? (
+      {showPlaceholder ? (
         <CellSkeleton isFirstCell includeThumbnail={finalIncludeThumbnail} />
       ) : (
         <div

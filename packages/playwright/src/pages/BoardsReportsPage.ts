@@ -25,6 +25,7 @@ export class ReportsPage extends BasePage {
   public datepickerApplyButtonLocator = '[data-testid="apply-date-range-button"]';
   public datepickerNextButtonLocator = '[aria-label="Next"]';
   public addFilterSearchInputLocator = 'input[placeholder="Search value"]';
+  public removeFilterButtonLocator = '[data-testid="remove-filter-button"]';
   public createBoardButtonLocator = '[data-testid="create-board-button"]';
   public expandBoardButtonLocator = '[data-testid="expand-board-button"]';
   public boardActionButtonLocator = '[data-testid="board-action-button"]';

@@ -1,21 +1,30 @@
 import { useCallback, useMemo } from 'react';
+import { Key } from 'react-aria-components';
 import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
-import { isAIDimension, isChannelDimension, isCustomDimension } from '#/packages/model-field';
-import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import {
+  ModelField,
+  isAIDimension,
+  isChannelDimension,
+  isCustomDimension
+} from '#/packages/model-field';
+import {
+  ModelFieldsMap,
+  useModelFieldsByAdsAccountIds
+} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { MenuKey, useLocalStorage } from '#/packages/ui';
+import { useLocalStorage } from '#/packages/ui';
 import {
   AdBreakdownModel,
   type AdBreakdownSpecsFilter,
   AdBreakdownSpecsPeriod
 } from '#/src/types/AdBreakdownModel';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { customSort } from '#/src/utils/custom-sort';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {
@@ -24,20 +33,23 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
   const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
     LATEST_SELECTED_ADS_ACCOUNT_ID,
     null
   );
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
 
-  const state = {
-    adsAccountIds: config.adsAccountIds || model.adsAccounts?.map((acc) => acc.id),
-    breakdowns: config.breakdowns,
-    filters: config.filters,
-    period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
-    timeRangeType: config.timeRangeType,
-    convertToCurrency: config.convertToCurrency || model.adsAccounts?.[0]?.currency
-  };
+  const state = useMemo(
+    () => ({
+      adsAccountIds: config.adsAccountIds || model.adsAccounts?.map((acc) => acc.id) || [],
+      breakdowns: config.breakdowns,
+      filters: config.filters,
+      period: createPeriod(config.period as AdBreakdownSpecsPeriod, config.timeRangeType),
+      timeRangeType: config.timeRangeType,
+      convertToCurrency: config.convertToCurrency || model.adsAccounts?.[0]?.currency
+    }),
+    [config, model.adsAccounts]
+  );
 
   const dateRange = useMemo(
     () => ({
@@ -61,10 +73,10 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleAdAccountChange = useCallback(
-    (adsAccountIds: Selection) => {
+    (adsAccountIds: Key[]) => {
       adsAccountIds = Array.from(adsAccountIds) as string[];
-      model.setAdsAccountId(adsAccountIds);
-      setLatestSelectedAdsAccountId(adsAccountIds[0]);
+      model.setAdsAccountId(adsAccountIds as string[]);
+      setLatestSelectedAdsAccountId(adsAccountIds[0] as string);
 
       analytics.track('ad-accounts.use', {
         isMultiple: adsAccountIds.length > 1,
@@ -72,22 +84,22 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         subscriptionStatus: subscription?.status,
         isMeta: adsAccountIds.some(
           (adsAccountId) =>
-            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            model.adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
             Platform.META
         ),
         isTikTok: adsAccountIds.some(
           (adsAccountId) =>
-            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            model.adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
             Platform.TIKTOK
         ),
         isLinkedIn: adsAccountIds.some(
           (adsAccountId) =>
-            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            model.adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
             Platform.LINKEDIN
         ),
         isGoogle: adsAccountIds.some(
           (adsAccountId) =>
-            model.adsAccounts.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            model.adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
             Platform.GOOGLE_ADS
         )
       });
@@ -122,11 +134,11 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         timeRangeType
       });
     },
-    [model.setDateRange, subscription]
+    [model, subscription, analytics]
   );
 
   const handleBreakdownChange = useCallback(
-    (breakdown: MenuKey | MenuKey[]) => {
+    (breakdown: (Breakdown | Partial<CustomDimension>)[]) => {
       const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
 
       if (
@@ -142,7 +154,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         return;
       }
 
-      const usedBreakdowns = breakdowns.filter(
+      const changedBreakdowns = breakdowns.filter(
         (breakdown) => !model.modelData.config.breakdowns.includes(breakdown)
       );
 
@@ -150,35 +162,46 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         source: 'breakdown',
         subscriptionType: subscription?.type,
         subscriptionStatus: subscription?.status,
-        isMultipleUsed: usedBreakdowns.length > 1,
-        isCustomUsed: usedBreakdowns.some((breakdown) =>
-          isCustomDimension(modelFieldsMap?.get(breakdown as string))
+        isMultipleUsed: changedBreakdowns.length > 1,
+        isCustomUsed: changedBreakdowns.some(
+          (breakdown) =>
+            typeof breakdown === 'string' &&
+            modelFieldsMap?.has(breakdown) &&
+            isCustomDimension(modelFieldsMap.get(breakdown) as ModelField)
         ),
-        isAIUsed: usedBreakdowns.some((breakdown) =>
-          isAIDimension(modelFieldsMap?.get(breakdown as string))
+        isCompareUsed: changedBreakdowns.some((breakdown) => typeof breakdown !== 'string'),
+        isAIUsed: changedBreakdowns.some(
+          (breakdown) =>
+            typeof breakdown === 'string' &&
+            modelFieldsMap?.has(breakdown) &&
+            isAIDimension(modelFieldsMap.get(breakdown) as ModelField)
         ),
-        isChannelUsed: usedBreakdowns.some((breakdown) =>
-          isChannelDimension(modelFieldsMap?.get(breakdown as string))
+        isChannelUsed: changedBreakdowns.some(
+          (breakdown) =>
+            typeof breakdown === 'string' &&
+            modelFieldsMap?.has(breakdown) &&
+            isChannelDimension(modelFieldsMap.get(breakdown) as ModelField)
         ),
         type:
-          usedBreakdowns.length === 1
-            ? isCustomDimension(modelFieldsMap?.get(usedBreakdowns[0] as string))
+          changedBreakdowns.length === 1
+            ? typeof changedBreakdowns[0] !== 'string'
               ? 'custom'
-              : isAIDimension(modelFieldsMap?.get(usedBreakdowns[0] as string))
-                ? 'ai'
-                : isChannelDimension(modelFieldsMap?.get(usedBreakdowns[0] as string))
-                  ? 'channel'
-                  : ''
+              : modelFieldsMap?.has(changedBreakdowns[0]) &&
+                  isCustomDimension(modelFieldsMap.get(changedBreakdowns[0]) as ModelField)
+                ? 'custom'
+                : modelFieldsMap?.has(changedBreakdowns[0]) &&
+                    isAIDimension(modelFieldsMap.get(changedBreakdowns[0]) as ModelField)
+                  ? 'ai'
+                  : modelFieldsMap?.has(changedBreakdowns[0]) &&
+                      isChannelDimension(modelFieldsMap.get(changedBreakdowns[0]) as ModelField)
+                    ? 'channel'
+                    : ''
             : ''
       });
 
-      const finalBreakdowns = customSort(breakdowns, null, (a, b) =>
-        modelFieldsMap?.get(a)?.index - modelFieldsMap?.get(b)?.index > 0 ? 1 : -1
-      ) as Breakdown[];
-
-      model.setBreakdown(finalBreakdowns);
+      model.setBreakdown(breakdowns);
     },
-    [analytics, model, modelFieldsMap, paywallTrigger, subscription]
+    [analytics, model, paywallTrigger, subscription, modelFieldsMap]
   );
 
   const handleValuedFiltersChange = useCallback(
@@ -187,7 +210,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
       model.setFilters(nextFilters as AdBreakdownSpecsFilter[]);
     },
-    [model.setFilters, config.filters]
+    [model, config.filters]
   );
 
   const handleFiltersChange = useCallback(
@@ -204,14 +227,14 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         [...(config.filters || []), filter].filter(Boolean) as AdBreakdownSpecsFilter[]
       );
     },
-    [model.setFilters, config.filters, analytics]
+    [model, config.filters, analytics]
   );
 
   const handleConvertToCurrency = useCallback(
     (convertToCurrency: string) => {
       model.setConvertToCurrency(convertToCurrency);
     },
-    [model.setConvertToCurrency]
+    [model]
   );
 
   return {

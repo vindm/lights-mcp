@@ -3,14 +3,19 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const normalizeBreakdownTitle = (props: {
-  keys: ModelField['propertyName'][];
+  keys: (CustomDimension | ModelField['propertyName'])[];
   data: any;
   title?: any;
   adsAccounts?: AdsAccount[];
 }) => {
   const { keys, data, title, adsAccounts } = props;
+
+  if (keys.length === 0 || keys[0] === Breakdown.NONE) {
+    return 'All ads';
+  }
 
   const label =
     title ||
@@ -19,8 +24,9 @@ export const normalizeBreakdownTitle = (props: {
         if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
           return (
             data?.accountName ||
-            adsAccounts?.find((item) => item.adsAccountId === data?.[Breakdown.AD_ACCOUNT_ID])
-              ?.adsAccountName ||
+            adsAccounts?.find(
+              (item) => String(item.adsAccountId) === String(data?.[Breakdown.AD_ACCOUNT_ID])
+            )?.adsAccountName ||
             'None'
           );
         }

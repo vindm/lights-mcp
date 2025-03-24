@@ -3,22 +3,30 @@ import React, { forwardRef, useCallback, useEffect, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { AdBreakdownFilterCondition } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterCondition';
-import { useFilterConditionsLabels } from '#/src/components/filters/AdBreakdownFilter/AdBreakdownFilterLabel';
-import { useAdBreakdownFilters } from '#/src/components/filters/AdBreakdownFilter/useAdBreakdownFilters';
+import { AdBreakdownFilterCondition } from '#/src/components/filters/filter/AdBreakdownFilterCondition';
+import { useAdBreakdownFilters } from '#/src/components/filters/filter/useAdBreakdownFilters';
+import { useFilterConditionsLabels } from '#/src/components/filters/filter/useFilterConditionsLabels';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
 
 export const DimensionValueRuleFilters = forwardRef<
   HTMLButtonElement,
   Omit<DropdownProps, 'children'> & {
+    adAccountIds: AdsAccount['id'][];
     disabled?: boolean;
-    adsAccountsIds?: AdsAccount['id'][];
+    placeholder?: string;
     value?: AdBreakdownSpecsFilter;
-    onChange: (value?: AdBreakdownSpecsFilter & { adAccountId?: AdsAccount['id'] }) => void;
+    onChange: (value?: AdBreakdownSpecsFilter & { adAccountIds?: AdsAccount['id'][] }) => void;
   }
 >((props, ref) => {
-  const { adsAccountsIds, disabled, value, onChange, ...rest } = props;
+  const {
+    adAccountIds,
+    disabled,
+    value,
+    onChange,
+    placeholder = 'Select filters',
+    ...rest
+  } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -31,23 +39,25 @@ export const DimensionValueRuleFilters = forwardRef<
     isLoading,
     watch,
     control,
+    setValue,
     addCondition,
     removeCondition,
+    resetField,
     applyChanges,
     cancelChanges
   } = useAdBreakdownFilters({
-    adsAccountsIds,
+    adsAccountsIds: adAccountIds,
     value,
     onChange: useCallback(
       async (filter) => {
-        await onChange({ ...filter, adAccountIds: adsAccountsIds });
+        await onChange({ ...filter, adAccountIds });
         setIsOpen(false);
       },
-      [onChange, adsAccountsIds]
+      [onChange, adAccountIds]
     )
   });
 
-  const adsAccounts = useWorkspaceAdsAccount(adsAccountsIds) as AdsAccount[];
+  const adsAccounts = useWorkspaceAdsAccount(adAccountIds) as AdsAccount[];
   const { operator, rules, colorScale } = useFilterConditionsLabels({ value, adsAccounts });
 
   useEffect(() => {
@@ -63,7 +73,7 @@ export const DimensionValueRuleFilters = forwardRef<
       weight={'outline'}
       width={'[32rem]'}
       placement={'bottom start'}
-      withChevron={false}
+      withChevron={Boolean(rules?.length)}
       open={isOpen}
       controlled
       isLoading={isLoading}
@@ -75,11 +85,18 @@ export const DimensionValueRuleFilters = forwardRef<
         }
       }}
       wFull
+      icon={
+        appliedFilters === 0 ? (
+          <PlusIcon
+            className={'w-4 h-4 text-gray-500 group-hover/button:text-secondary-950 transition-all'}
+          />
+        ) : null
+      }
       label={
         appliedFilters === 0 ? (
-          <span className={isOpen ? 'text-black' : 'text-gray-500'}>Select filters</span>
+          placeholder
         ) : (
-          <div className={classNames('space-y-1.5 text-start leading-[14px] truncate')}>
+          <div className={classNames('space-y-1.5 text-start leading-[16px] truncate')}>
             {rules.map((rule, i) => (
               <div key={i} className={'flex space-x-1 truncate'}>
                 <span className={'w-10 shrink-0 text-end'}>{i === 0 ? 'Where' : operator}</span>
@@ -114,8 +131,10 @@ export const DimensionValueRuleFilters = forwardRef<
               value={it.propertyName}
               watch={watch}
               control={control}
+              setValue={setValue}
+              resetField={resetField}
               onSubOpenChange={setIsSubOpen}
-              adsAccountIds={adsAccountsIds}
+              adsAccountIds={adAccountIds}
               removeCondition={removeCondition}
             />
           ))}

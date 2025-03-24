@@ -55,6 +55,8 @@ export function useCreateCustomBreakdownMutation() {
   });
 }
 
+export const getCustomBreakdownMutationQueryKey = () => ['update-custom-breakdown'];
+
 export function useUpdateCustomBreakdownMutation() {
   const queryClient = useQueryClient();
   const workspaceId = useWorkspaceId();
@@ -62,6 +64,7 @@ export function useUpdateCustomBreakdownMutation() {
   const queryKey = getCustomBreakdownsQueryKey(workspaceId);
 
   return useMutation({
+    mutationKey: getCustomBreakdownMutationQueryKey(),
     mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
       data.workspaceId = workspaceId;
       data.expressions = data.expressions.map((it) => ({
@@ -74,23 +77,26 @@ export function useUpdateCustomBreakdownMutation() {
     onMutate: async (data) => {
       await queryClient.cancelQueries({ queryKey });
 
-      const previousTodos = queryClient.getQueryData(queryKey);
+      const previous = queryClient.getQueryData(queryKey);
 
       await queryClient.setQueryData(queryKey, (prev: CustomDimension[]) =>
         prev.map((item) => (item.id === data.id ? data : item))
       );
 
-      return { previousTodos };
+      return { previous };
     },
     onError: (err, newTodo, context) => {
-      queryClient.setQueryData(queryKey, context?.previousTodos);
+      queryClient.setQueryData(queryKey, context?.previous);
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey });
       await queryClient.invalidateQueries({ queryKey: getModelFieldsQueryKey() });
+      await queryClient.invalidateQueries({ queryKey: ['getQueryResult'] });
     }
   });
 }
+
+export const getCustomBreakdownDeleteUrl = (id: string) => `${customBreakdownApiUrl}/${id}`;
 
 export function useDeleteCustomBreakdownMutation() {
   const queryClient = useQueryClient();
@@ -98,7 +104,7 @@ export function useDeleteCustomBreakdownMutation() {
 
   return useMutation({
     mutationFn: (data: CustomDimension): Promise<CustomDimension> => {
-      return httpClient.del(`${customBreakdownApiUrl}/${data.id}`);
+      return httpClient.del(getCustomBreakdownDeleteUrl(data.id));
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: getCustomBreakdownsQueryKey(workspaceId) });

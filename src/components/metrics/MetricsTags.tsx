@@ -11,7 +11,7 @@ import {
   ListBoxProps,
   useDragAndDrop
 } from 'react-aria-components';
-import { Button, DropdownMenuProps, MenuKey, Tooltip, classNames } from '#/packages/ui';
+import { Button, MenuKey, Tooltip, classNames } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -35,22 +35,10 @@ export type MeasurementTagsProps = Pick<
   onChange: (value: Array<string>) => void;
 };
 
-export const MetricsTags = memo((props: MeasurementTagsProps) => {
-  const {
-    value: initialValue,
-    options,
-    readOnly,
-    disabled,
-    colorScale,
-    tooltipMsg,
-    className,
-    selectionMode,
-    ...rest
-  } = props;
+export const useChips = (props) => {
+  const { value: initialValue, options, onChange: initialOnChange } = props;
 
-  const [value, setValue] = useImmediateItemState<Set<Key>>(initialValue, (v) =>
-    props.onChange(Array.from(v) as string[])
-  );
+  const [value, onChange] = useImmediateItemState<Key[]>(initialValue, initialOnChange);
 
   const valueAsSet = useMemo(() => new Set<MenuKey>(value || []), [value]);
   const valueAsArray = useMemo(
@@ -68,22 +56,22 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
   const onRemove = useCallback(
     (key: string) => {
       valueAsSet.delete(key as string);
-      setValue(valueAsSet);
+      onChange(Array.from(valueAsSet));
     },
-    [valueAsSet, setValue]
+    [valueAsSet, onChange]
   );
 
   const onReorder = useCallback(
     (target: Key, drag: Set<Key>, direction: DropPosition) => {
-      const newValueAsSet = Array.from(valueAsSet);
-      const targetIndex = newValueAsSet?.findIndex((item) => item === target);
-      const dragIndex = newValueAsSet?.findIndex((item) => item === [...drag][0]);
+      const newValue = Array.from(valueAsSet);
+      const targetIndex = newValue?.findIndex((item) => item === target);
+      const dragIndex = newValue?.findIndex((item) => item === [...drag][0]);
 
       if (targetIndex === -1 || dragIndex === -1 || targetIndex === dragIndex) {
         return;
       }
 
-      const [draggedItem] = newValueAsSet.splice(dragIndex, 1);
+      const [draggedItem] = newValue.splice(dragIndex, 1);
 
       let newIndex = targetIndex;
 
@@ -93,12 +81,41 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
         newIndex = targetIndex + (dragIndex > targetIndex ? 1 : 0);
       }
 
-      newValueAsSet.splice(newIndex, 0, draggedItem);
+      newValue.splice(newIndex, 0, draggedItem);
 
-      setValue(new Set(newValueAsSet));
+      onChange(newValue);
     },
-    [valueAsSet, setValue]
+    [valueAsSet, onChange]
   );
+
+  return {
+    value,
+    valueAsSet,
+    valueAsArray,
+    onChange,
+    onReorder,
+    onRemove
+  };
+};
+
+export const MetricsTags = memo((props: MeasurementTagsProps) => {
+  const {
+    value: initialValue,
+    options,
+    readOnly,
+    disabled,
+    colorScale,
+    tooltipMsg,
+    className,
+    selectionMode,
+    ...rest
+  } = props;
+
+  const { value, valueAsArray, onChange, onReorder, onRemove } = useChips({
+    value: initialValue,
+    options,
+    onChange: useCallback((value) => props.onChange(Array.from(value)), [props.onChange])
+  });
 
   const { dragAndDropHooks } = useDragAndDrop({
     getItems: (keys) =>
@@ -109,6 +126,19 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
       onReorder(e.target.key, e.keys, e.target.dropPosition);
     }
   });
+
+  const onAction = useCallback(
+    (metric: Key | Key[] | null) => {
+      Array.isArray(metric) && (metric = metric[0]);
+      const nextValue =
+        metric && value?.includes(metric)
+          ? (value || []).filter((v) => v !== metric)
+          : (Array.from(new Set([...(value || []), metric].filter(Boolean))) as Key[]);
+
+      onChange?.(nextValue);
+    },
+    [value, onChange]
+  );
 
   return (
     <div className={classNames('flex flex-wrap -m-1', className, styles.listBox)}>
@@ -127,7 +157,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
             key={item.value}
             id={item.value as string}
             textValue={item.label}
-            className={styles.listBoxItem}
+            className={classNames(styles.listBoxItem, 'group/list-box-item')}
           >
             <Button
               size={'sm'}
@@ -135,24 +165,29 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
               weight='outline'
               color='white'
               className={'cursor-grab m-1 bg-white'}
-              data-tooltip-id={`metric-tag-tooltip-${item.value}`}
             >
-              <MetricLabel
-                className={'text-black'}
-                propertyName={item.value as string}
-                name={item.label}
-                colorScale={colorScale}
-              />
+              <div
+                className={'flex items-center'}
+                data-tooltip-id={`metric-tag-tooltip-${item.value}`}
+              >
+                <MetricLabel
+                  className={'text-black'}
+                  propertyName={item.value as string}
+                  name={item.label}
+                  colorScale={colorScale}
+                />
+              </div>
               {readOnly ? null : (
                 <Button
                   slot={'close'}
                   size={'sm'}
                   color={'neutral'}
-                  plain
                   noBorder
-                  weight={'outline'}
+                  weight={'ghost'}
                   tip={{ content: 'Remove metric', place: 'bottom' }}
-                  className={'-ml-1 -mr-2.5 pr-[5px] text-gray-500 hover:text-black '}
+                  className={
+                    'relative z-0 p-0.5 -ml-1 -mr-1.5 -my-0.5 text-gray-500 group-hover/button:text-gray-600 !hover:text-black hover:bg-neutral-400'
+                  }
                   icon={XMarkIcon}
                   onClick={() => onRemove(item.value)}
                 />
@@ -197,8 +232,8 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
                 : undefined)
             }}
             disabled={disabled}
-            selectedKeys={valueAsSet}
-            onSelectionChange={setValue as DropdownMenuProps['onSelectionChange']}
+            selectedKeys={value}
+            onAction={onAction}
             options={options}
           />
 

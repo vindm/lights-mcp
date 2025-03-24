@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { classNames } from '#/packages/ui';
 
-export const ContentItemDescription = (props) => {
+export const ContentItemDescription = memo((props) => {
   return (
     <p
       className={classNames(
@@ -12,4 +12,4 @@ export const ContentItemDescription = (props) => {
       {props.children}
     </p>
   );
-};
+});

@@ -110,9 +110,10 @@ export const BarChartSeriesAxisBottom: React.FC<
         tickLineProps={{ className: tickLineClassName, pointerEvents: 'none' }}
         tickLabelProps={{ className: tickLabelClassName, transform: 'rotate(45deg)' }}
         tickComponent={(props) => {
-          const item = data?.find(
-            (it) => buildDataAxisKey(it, breakdowns) === props.formattedValue
-          );
+          const item =
+            breakdowns.length === 0
+              ? data[0]
+              : data?.find((it) => buildDataAxisKey(it, breakdowns) === props.formattedValue);
 
           const title = normalizeBreakdownTitle({
             adsAccounts,

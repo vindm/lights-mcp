@@ -8,13 +8,15 @@ export const useModelFieldsByAdsAccountIds = (
   adsAccountIds?: AdsAccount['id'][]
 ): {
   isLoading: boolean;
+  isFetching: boolean;
   modelFields?: ModelField[];
   modelFieldsMap?: ModelFieldsMap;
 } => {
-  const { data, isLoading } = useModelFieldsQuery(adsAccountIds);
+  const { data, isLoading, isFetching } = useModelFieldsQuery(adsAccountIds);
 
   return {
     isLoading,
+    isFetching,
     modelFields: data?.list,
     modelFieldsMap: data?.map
   };
@@ -23,6 +25,7 @@ export const useModelFieldsByAdsAccounts = (
   adsAccounts?: AdsAccount[]
 ): {
   isLoading: boolean;
+  isFetching: boolean;
   modelFields?: ModelField[];
   modelFieldsMap?: ModelFieldsMap;
 } => {
@@ -30,6 +33,3 @@ export const useModelFieldsByAdsAccounts = (
 
   return useModelFieldsByAdsAccountIds(ids);
 };
-
-const emptyArr = [];
-const emptyMap = new Map([]);

@@ -1,20 +1,18 @@
 'use client';
-import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
-import React, { useEffect, useState } from 'react';
+import { ChevronRightIcon } from '@heroicons/react/20/solid';
+import React, { useEffect, useMemo, useState } from 'react';
+import { MenuSection as BaseMenuSection, Popover, SubmenuTrigger } from 'react-aria-components';
 import {
-  MenuSection as BaseMenuSection,
-  Header,
-  Popover,
-  SubmenuTrigger
-} from 'react-aria-components';
+  MenuSectionHeader,
+  MenuSectionHeaderProps
+} from '#/packages/ui/src/components/Menu/MenuSectionHeader';
 import { Menu } from './Menu';
-import { MenuButtonItem, MenuItem, MenuItemContainer } from './MenuItem';
+import { MenuButtonItem, MenuItem } from './MenuItem';
 import { UseMenuSearch } from './MenuSearch/useMenuSearch';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
+import { ShowMoreMenuItem } from './ShowMoreMenuItem';
 import { IMenuItem, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { classNames } from '../../utils/classNames';
-import { Tooltip } from '../Tooltip';
-import { ShowMoreMenuItem } from './ShowMoreMenuItem';
 
 export interface MenuSectionProps {
   size?: 'sm' | 'md' | 'lg';
@@ -38,98 +36,6 @@ export interface MenuSectionProps {
   sortFn?: UseMenuSearch<IMenuItem | '-'>['sort'];
 }
 
-export type MenuSectionHeaderProps = {
-  group: React.ReactNode | string;
-  headers?: Record<string, React.ReactNode>;
-  actions?: React.ReactNode;
-  actionsPre?: React.ReactNode;
-  expanded?: boolean;
-  onExpanded?: (expanded: boolean) => void;
-  itemsCount?: number;
-  className?: string;
-};
-
-export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
-  const {
-    group,
-    headers,
-    itemsCount,
-    actions,
-    actionsPre,
-    expanded,
-    onExpanded,
-    className,
-    selectedItems
-  } = props;
-
-  const finalHeader =
-    headers && typeof group === 'string' ? (
-      headers[group]
-    ) : (
-      <div className={'flex items-center gap-x-2'}>
-        {group}
-        {!expanded && itemsCount > 0 ? (
-          <div className={'flex justify-center items-center p-2'}>
-            <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
-          </div>
-        ) : null}
-        {!expanded && selectedItems?.length ? (
-          <div
-            data-tooltip-id={`${group}-tooltip`}
-            className={'w-1 h-1 bg-gray-200 flex justify-center items-center p-2 rounded-full'}
-          >
-            <span className={'text-black text-[10px] font-normal'}>{selectedItems.length}</span>
-          </div>
-        ) : null}
-        {!expanded && selectedItems?.length ? (
-          <Tooltip
-            id={`${group}-tooltip`}
-            positionStrategy={'fixed'}
-            content={`${selectedItems.length} selected: ${selectedItems.map((item) => item.label).join(', ')}`}
-          />
-        ) : null}
-      </div>
-    );
-
-  return finalHeader ? (
-    <Header
-      className={classNames(
-        'group font-medium py-1 px-2 pr-0 text-xs text-gray-600 tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%] transition-all',
-        onExpanded || actions ? 'flex gap-2 justify-between' : '',
-        onExpanded ? 'hover:text-gray-900 cursor-pointer' : '',
-        expanded
-          ? 'pb-1 text-gray-800 border-b border-px border-gray-100'
-          : onExpanded
-            ? 'pb-1 border-b border-px border-gray-100'
-            : '',
-        className,
-        'leading-6'
-      )}
-      onClick={
-        onExpanded
-          ? () => {
-              onExpanded(!expanded);
-            }
-          : undefined
-      }
-    >
-      {finalHeader}
-      <div className={'flex items-center gap-x-2'}>
-        {actionsPre}
-        {onExpanded ? (
-          <ChevronDownIcon
-            className={classNames(
-              'transition-all ease-in text-gray-400 group-hover:text-gray-800 rounded w-6 h-6 p-1',
-              expanded ? 'text-gray-700 -rotate-180' : ''
-            )}
-          />
-        ) : null}
-        {actions}
-      </div>
-    </Header>
-  ) : null;
-};
-
 export const MenuSection: React.FC<MenuSectionProps> = (props) => {
   const {
     index,
@@ -145,6 +51,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     truncate,
     nextWithSeparator,
     className,
+    scrollable = false,
     multiple = false,
     collapsible,
     expanded,
@@ -158,41 +65,64 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id as MenuKey)
   );
 
-  const [limit, setLimit] = useState(truncate);
+  const [limit, setLimit] = useState(truncate || Infinity);
+
   const totalLength = items.length;
 
   const hidden = totalLength - limit;
-  const limitable = !hiddenKeys?.length && hidden > 1 && collapsible;
-  const limited = limit > -1 && limitable;
+  const limitable = collapsible && !hiddenKeys?.length && hidden > 1;
+  const limited = limit > -1 && limitable && items.length > 8;
 
-  const visibleItems = items.slice(0, limited ? limit : Infinity).sort(sortFn);
+  const selectedItems = useMemo(
+    () => selectedKeys?.map((key) => items.find((item) => item.id === key)).filter(Boolean),
+    [selectedKeys, items]
+  );
 
-  const selectedItems = selectedKeys
-    ?.map((key) => items.find((item) => item.id === key))
-    .filter(Boolean);
+  const visibleItems = useMemo(() => {
+    const visibleItems = [...items].sort(sortFn).slice(0, limited ? limit : Infinity);
 
-  const selectedHiddenItems = selectedKeys
-    ?.filter((key) => visibleItems.every((item) => item.id !== key))
-    .map((key) => items.find((item) => item.id === key))
-    .filter(Boolean);
+    let c1 = visibleItems;
+
+    const c2 = selectedItems.slice(0, limited ? limit : Infinity).filter((it) => !c1.includes(it));
+
+    if (c2.length) {
+      c1 = c1.slice(0, Math.max(0, Math.min(c1.length - c2.length, limit)));
+    }
+
+    return limited ? [...c1, ...c2].sort(sortFn) : visibleItems;
+  }, [items, selectedItems, limited, limit, sortFn]);
+
+  const selectedHiddenItems = useMemo(
+    () =>
+      selectedKeys
+        ?.filter((key) => visibleItems.every((item) => item.id !== key))
+        .map((key) => items.find((item) => item.id === key))
+        .filter(Boolean),
+    [selectedKeys, visibleItems, items]
+  );
 
   useEffect(() => {
     if (collapsible && !expanded) {
-      setLimit(truncate);
+      setLimit(truncate || Infinity);
     }
-  }, [collapsible, expanded]);
+  }, [collapsible, expanded, truncate]);
 
   return (
     <BaseMenuSection
       className={classNames(
         'flex flex-col',
-        isHidden ? 'hidden' : 'mx-2',
-        expanded ? (limitable ? 'pb-1' : 'pb-2') : '',
+        isHidden ? 'hidden' : 'px-2',
+        scrollable ? 'overflow-y-auto scrollbar' : '',
+        scrollable && expanded ? '' : 'shrink-0',
+        expanded ? 'pb-1' : '',
         className
       )}
+      style={scrollable && collapsible ? { scrollbarGutter: 'stable' } : null}
       dependencies={[limit, hiddenKeys, items, limited]}
     >
-      {limitable && !hiddenKeys?.length && !first && expanded ? <MenuSeparator /> : null}
+      {collapsible && !hiddenKeys?.length && !first && expanded && !scrollable ? (
+        <MenuSeparator />
+      ) : null}
       {header ? (
         <MenuSectionHeaderComponent
           group={header}
@@ -267,8 +197,8 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           onClick={() => setLimit((prev) => (prev === truncate ? -1 : truncate))}
         />
       ) : null}
-      {limitable && !nextWithSeparator && !last && expanded ? (
-        <MenuSeparator className={'mt-1'} />
+      {collapsible && !nextWithSeparator && !last && expanded && !scrollable ? (
+        <MenuSeparator className={'mb-0'} />
       ) : null}
     </BaseMenuSection>
   );

@@ -61,7 +61,9 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   const [data, setData] = useState<AdBreakdownResult['result']>(EMPTY_DATA);
   const [selectedColumns, setSelectedColumns] = useState(initialSelectedColumns);
 
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(state.adsAccountIds);
+  const { modelFieldsMap, isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(
+    state.adsAccountIds
+  );
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(
     initialData
@@ -135,13 +137,21 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     onStateChange: setState
   });
 
-  const showPlaceholder = (isProcessing || isFinalLoading) && isEmpty;
+  const showPlaceholder = isModelFieldsLoading || ((isProcessing || isFinalLoading) && isEmpty);
 
   useEffect(() => {
     if (loadedData && needToLoadData) {
       handleDataChange(loadedData);
     }
-  }, [loadedData, needToLoadData, type, disabled, isFinalLoading, initialSelectedColumns]);
+  }, [
+    loadedData,
+    needToLoadData,
+    type,
+    disabled,
+    isFinalLoading,
+    initialSelectedColumns,
+    handleDataChange
+  ]);
 
   useEffect(() => {
     if (initialData && !needToLoadData) {
@@ -163,7 +173,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     disabled,
     isFinalLoading,
     initialSelectedColumns,
-    settingsModel.modelValue
+    settingsModel.modelValue,
+    handleDataChange
   ]);
 
   const onExclude = useExcludeData({

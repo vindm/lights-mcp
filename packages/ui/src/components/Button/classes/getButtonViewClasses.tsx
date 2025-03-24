@@ -157,6 +157,7 @@ export function getButtonViewClasses(props: {
         ? { 'bg-primary-900 border-primary-800 text-light-950': !isInline && !isDisabled }
         : {
             'bg-white text-dark-900': isSolid && !isDisabled,
+            'text-dark-900 hover:text-dark-950': isGhost && !isDisabled,
             'border-neutral-50': isSolid && !isDisabled,
             'border-primary-800/20 bg-white': isOutline && !isDisabled,
 

@@ -144,7 +144,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               )
             }}
             type={'menu'}
-            color={'secondary'}
+            color={'white'}
             weight={'ghost'}
             width={`${sidebarWidth - 24}px`}
             wFull

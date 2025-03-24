@@ -1,5 +1,5 @@
 import { Bars3Icon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { Button, classNames, useScrollDirection } from '#/packages/ui';
 import WorkspaceDropdown from '#/packages/workspace/components/WorkspaceDropdown';
@@ -7,10 +7,18 @@ import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
 
 export const MobileHeader = (props) => {
   const { mobileSidebar, sidebarOpen, setSidebarOpen, from } = props;
-  const scrollDirection = useScrollDirection();
+
+  const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const scrollDirection = useScrollDirection({ enabled: ready });
+
+  useEffect(() => {
+    setReady(Boolean(ref.current && ref.current.innerHeight > 0));
+  }, []);
 
   return (
     <div
+      ref={ref}
       className={classNames(
         'lg:hidden sticky z-40 transition-all',
         scrollDirection === 'down' ? '-top-24' : 'top-0',

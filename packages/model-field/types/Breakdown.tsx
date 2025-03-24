@@ -1,4 +1,5 @@
 export enum Breakdown {
+  NONE = 'none',
   AD_ID = 'adId',
   AD_ACCOUNT_ID = 'accountId',
   AD_ACCOUNT_NAME = 'accountName',

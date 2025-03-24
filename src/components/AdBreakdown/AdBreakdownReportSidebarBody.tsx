@@ -6,9 +6,9 @@ import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useMod
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { SidebarBody, SidebarCloseButton, SidebarHeader, SidebarHeading } from '#/packages/ui';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
-import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
-import DateRangeFilter from '#/src/components/filters/DataRangeFilter/DateRangeFilter';
-import { ValuedAdBreakdownFilter } from '#/src/components/Report/ReportFilters';
+import { BreakdownControl } from '#/src/components/filters/breakdown/BreakdownControl';
+import DateRangeFilter from '#/src/components/filters/date-range/DateRangeFilter';
+import { ValuedAdBreakdownFilter } from '#/src/components/filters/filter/ValuedAdBreakdownFilter';
 import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
 import {
   AdBreakdownModel,
@@ -53,29 +53,36 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
 
   const subModel = useAdDetailedBreakdownModel(id, input);
 
-  const compareDateRange = useMemo(
-    () => ({
-      period:
-        subModel.modelData?.config.comparePeriod || subModel.modelData?.config.compareTo
-          ? createComparePeriod(
-              subModel.modelData?.config.comparePeriod as AdBreakdownSpecsPeriod,
-              subModel.modelData?.config.compareTo
-            )
-          : null,
-      timeRangeType: subModel.modelData?.config.compareTo
-    }),
-    [subModel.modelData?.config.comparePeriod, subModel.modelData?.config.compareTo]
-  );
-
   const dateRange = useMemo(
     () => ({
       period: createPeriod(
         subModel.modelData.config.period as AdBreakdownSpecsPeriod,
         subModel.modelData.config.timeRangeType
       ),
-      timeRangeType: subModel.modelData.config.timeRangeType
+      timeRangeType: subModel.modelData.config.timeRangeType,
+      customLast: subModel.modelData.config.customLast,
+      customSince: subModel.modelData.config.customSince
     }),
-    [subModel.modelData.config.timeRangeType, subModel.modelData.config.period]
+    [
+      subModel.modelData.config.period,
+      subModel.modelData.config.timeRangeType,
+      subModel.modelData.config.customLast,
+      subModel.modelData.config.customSince
+    ]
+  );
+
+  const compareDateRange = useMemo(
+    () => ({
+      period:
+        subModel.modelData.config.comparePeriod || subModel.modelData.config.compareTo
+          ? createPeriod(
+              subModel.modelData.config.comparePeriod as AdBreakdownSpecsPeriod,
+              subModel.modelData.config.compareTo
+            )
+          : null,
+      timeRangeType: subModel.modelData.config.compareTo
+    }),
+    [subModel.modelData.config.comparePeriod, subModel.modelData.config.compareTo]
   );
 
   const handleDateRangeChange = useCallback(
@@ -109,23 +116,13 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
       </SidebarHeader>
 
       <SidebarBody ref={ref}>
-        <div className='mt-4 flex items-start gap-2'>
+        <div className='mt-4 flex items-start gap-2 flex-wrap'>
           <DateRangeFilter
             size={'xs'}
             value={dateRange}
             compareValue={compareDateRange}
             onChange={handleDateRangeChange}
           />
-          <BreakdownSelect
-            size={'sm'}
-            withAdId
-            exclude={modelData?.config.breakdowns}
-            value={subModel.modelData.config.breakdowns}
-            adsAccounts={model.adsAccounts}
-            onChange={handleBreakdownChange}
-            buttonProps={breakdownButtonProps}
-          />
-
           {subModel.modelData.config.dynamicFilters?.map((filter, index) => (
             <ValuedAdBreakdownFilter
               size={'sm'}
@@ -142,6 +139,14 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
               currency={subModel.modelData.config.convertToCurrency}
             />
           ))}
+          <BreakdownControl
+            value={subModel.modelData.config.breakdowns}
+            disabled={disabled}
+            convertToCurrency={subModel.modelData.config.convertToCurrency}
+            adsAccounts={model.adsAccounts}
+            adsAccountIds={subModel.modelData.config.adsAccountIds}
+            onChange={handleBreakdownChange}
+          />
         </div>
         <AdBreakdownReport model={subModel} disabled={disabled} countAdId={data?.countAdId} />
       </SidebarBody>

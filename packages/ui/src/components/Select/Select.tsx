@@ -1,6 +1,14 @@
 'use client';
 import { useInView } from 'framer-motion';
-import React, { ChangeEvent, forwardRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  ChangeEvent,
+  forwardRef,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
 import { classNames } from '../../utils';
@@ -62,7 +70,7 @@ export const Select: React.FC<
     onOpenChange,
     onFilterChange: onFilterChangeProp,
     loadMore,
-    truncate = 7,
+    truncate,
     dropdownClassName,
     dropdownMenuStyle,
     dropdownMenuClassName,
@@ -91,14 +99,22 @@ export const Select: React.FC<
     }
   };
 
-  const handleFilterChange = (e: ChangeEvent<HTMLInputElement>) => {
-    onFilterChange(e.target.value);
-    onFilterChangeProp?.(e.target.value);
-  };
+  const handleFilterChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      onFilterChange(e?.target?.value);
+      onFilterChangeProp?.(e?.target?.value);
+    },
+    [onFilterChange, onFilterChangeProp]
+  );
 
   const selectedKeys = useMemo<MenuKey[]>(
-    () => (Array.isArray(value) ? value : [value]).filter(Boolean) as MenuKey[],
-    [value]
+    () =>
+      (Array.isArray(value) ? value : [value]).filter(
+        (val) =>
+          typeof val !== 'undefined' &&
+          (loadMore || items?.some((it) => it.id && it.id === val) || !val || val === 'None')
+      ) as MenuKey[],
+    [value, loadMore]
   );
   const disabledKeys = useMemo<MenuKey[]>(
     () => initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.value),
@@ -106,14 +122,17 @@ export const Select: React.FC<
   );
 
   const selectedProperties = useMemo(() => {
-    return selectedKeys.map((key) => {
-      return (
-        items?.find((it) => it.id && it.id === key) || {
-          label: key === null ? 'None' : key,
-          value: key
-        }
-      );
-    });
+    return selectedKeys
+      .map((key) => {
+        return (
+          items?.find((it) => it.id && it.id === key) ||
+          ((!key || key === 'None') && {
+            label: key === null ? 'None' : key,
+            value: key
+          })
+        );
+      })
+      .filter(Boolean);
   }, [items, selectedKeys]);
 
   useLayoutEffect(() => {
@@ -129,7 +148,6 @@ export const Select: React.FC<
       size={'xs'}
       color={'neutral'}
       weight='outline'
-      style={{ width: '100px' }}
       className={classNames('!max-h-[55vh] overflow-x-hidden', dropdownClassName)}
       label={
         typeof label === 'function' ? (

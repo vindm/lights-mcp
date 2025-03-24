@@ -33,7 +33,5 @@ dist-ssr
 **/coverage
 junit.xml
 
-
-.vercel
-
 certificates
+.vercel

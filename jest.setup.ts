@@ -22,10 +22,16 @@ mockIntersectionObserver.mockReturnValue({
   unobserve: () => null,
   disconnect: () => null
 });
-window.IntersectionObserver = mockIntersectionObserver;
+global.IntersectionObserver = mockIntersectionObserver;
+
+global.ResizeObserver = jest.fn().mockImplementation(() => ({
+  observe: jest.fn(),
+  unobserve: jest.fn(),
+  disconnect: jest.fn()
+}));
 
 // eslint-disable-next-line @typescript-eslint/no-empty-function
-window.HTMLElement.prototype.scrollIntoView = function () {};
+global.HTMLElement.prototype.scrollIntoView = function () {};
 
 beforeEach(() => {
   const storageMock = function () {

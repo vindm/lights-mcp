@@ -1,5 +1,6 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTableColumns } from '#/src/components/visualizations/AdBreakdownTable/useTableColumns';
 import { useTableComparison } from '#/src/components/visualizations/AdBreakdownTable/useTableComparison';
@@ -68,23 +69,21 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const breakdowns = modelData.config.breakdowns;
   const currency = modelData.config.convertToCurrency ?? adsAccounts?.[0]?.currency;
 
+  const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
+
   const isImporting = !isLoading && !isError && !data?.completed;
-  const showPlaceholder = isLoading || isImporting;
+  const showPlaceholder = isModelFieldsLoading || isLoading || isImporting;
   const showHeaderPlaceholder = isImporting || (isLoading && !data?.result);
 
   const focusedExternally = focusedAxes?.focusedAxisSource !== VisualizationFocusedSource.TABLE;
   const focusedKey = focusedAxes?.focusedSeriesAxisKey;
   const setFocusedKey = useCallback(
     (datum) => {
-      focusedAxes?.setAxisFocusedKey?.(
-        AxisAssignment.SERIES,
-        buildDataAxisKey(datum, model.modelData.config.breakdowns),
-        {
-          source: VisualizationFocusedSource.TABLE
-        }
-      );
+      focusedAxes?.setAxisFocusedKey?.(AxisAssignment.SERIES, buildDataAxisKey(datum, breakdowns), {
+        source: VisualizationFocusedSource.TABLE
+      });
     },
-    [model.modelData.config.breakdowns, focusedAxes?.setAxisFocusedKey]
+    [breakdowns, focusedAxes]
   );
 
   const { compareMetrics, setCompareMetrics, withCompare } = useTableComparison({ model });
@@ -110,6 +109,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   });
 
   const { sortConfig, handleSortChange } = useTableSort({ model, breakdowns });
+
   const { scrollToRef, paginationMeta, handlePaginationChange } = useTablePagination({
     model,
     isPublic: disabled,

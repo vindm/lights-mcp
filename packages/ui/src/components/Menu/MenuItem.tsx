@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   MenuItem as BaseMenuItem,
   MenuItemProps as BaseMenuItemProps
@@ -109,7 +109,7 @@ export const MenuItemButton: React.FC<
     disabled?: boolean;
     selectionMode?: MenuSelectionMode;
   }
-> = (props) => {
+> = memo((props) => {
   const { selected, disabled, selectionMode, className, size = 'sm', ...rest } = props;
 
   return (
@@ -123,22 +123,24 @@ export const MenuItemButton: React.FC<
       isStatic={selected && selectionMode !== 'multiple'}
       isDisabled={disabled}
       className={classNames(
-        'group relative flex items-center hover:bg-transparent hover:border-transparent outline-none text-sm px-2 transition-none',
+        'group relative flex items-center hover:bg-transparent hover:border-transparent outline-none text-sm px-2 transition-none font-normal',
         { 'py-4 px-4': size === 'lg' },
         { 'py-1.5': true },
         selected
-          ? 'font-normal text-gray-900 bg-neutral-100 hover:bg-neutral-100'
-          : 'font-normal text-gray-800 hover:text-black hover:bg-neutral-50 group-hover/menu-item:text-black group-hover/menu-item:bg-neutral-50',
-        !selected || selectionMode === 'multiple' || selectionMode === 'group-multiple'
+          ? 'text-gray-900 bg-neutral-100 hover:bg-neutral-100'
+          : disabled
+            ? 'text-gray-400'
+            : 'text-gray-800 hover:text-black hover:bg-neutral-50 group-hover/menu-item:text-black group-hover/menu-item:bg-neutral-50',
+        !disabled &&
+          (!selected || selectionMode === 'multiple' || selectionMode === 'group-multiple')
           ? 'hover:bg-neutral-100 group-hover/menu-item:bg-neutral-100'
           : '',
-        disabled && 'text-gray-400',
         className
       )}
       {...rest}
     />
   );
-};
+});
 
 export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (props) => {
   const { item, hidden, selectionMode, className, ...rest } = props;
@@ -161,7 +163,7 @@ export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (p
   );
 };
 
-export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
+export const MenuItemLabel: React.FC<MenuItemProps> = memo((props) => {
   const { item } = props;
 
   return (
@@ -175,4 +177,4 @@ export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
       {item.extra}
     </div>
   );
-};
+});

@@ -5,8 +5,6 @@ import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensions
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { Skeleton } from '#/packages/ui';
-// import { BreakdownSelect } from '#/src/components/filters/BreakdownSelect';
-// import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { DimensionsSelect } from '#/src/components/visualizations/AdBreakdownTable/DimensionsSelect';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
@@ -92,19 +90,6 @@ export const AdBreakdownTableBar = forwardRef<
         }}
       >
         <div className={'sticky left-0 z-20 p-2 border-l rounded-t gap-x-2 flex items-center'}>
-          {/*<Skeleton active={loading || isModelFieldsLoading} width={'162px'}>*/}
-          {/*  <BreakdownSelect*/}
-          {/*    withAdId*/}
-          {/*    selectionMode={'multiple'}*/}
-          {/*    value={secondaryBreakdown}*/}
-          {/*    adsAccounts={adsAccounts}*/}
-          {/*    onChange={setBreakdown}*/}
-          {/*    buttonProps={{*/}
-          {/*      'data-userflow-id': 'group-by',*/}
-          {/*      'data-testid': 'select-breakdown-dropdown'*/}
-          {/*    }}*/}
-          {/*  />*/}
-          {/*</Skeleton>*/}
           {isSecondBreakdown ? (
             <Skeleton active={loading}>
               <DimensionsSelect

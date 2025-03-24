@@ -29,7 +29,6 @@ describe('setBreakdown', () => {
       modelFieldsMap: mockModelFieldsMap
     });
 
-    expect(result.config.breakdown).toBe('new_breakdown');
     expect(result.config.breakdowns).toEqual(['new_breakdown']);
     expect(result.visualizations).toBeNull();
   });
@@ -40,7 +39,6 @@ describe('setBreakdown', () => {
       modelFieldsMap: mockModelFieldsMap
     });
 
-    expect(result.config.breakdown).toBe('breakdown1');
     expect(result.config.breakdowns).toEqual(['breakdown1', 'breakdown2']);
   });
 

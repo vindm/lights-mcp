@@ -17,7 +17,7 @@ export const DimensionsListItemChannels: React.FC<{
   ) as AdsAccount[];
 
   return (
-    <div className={'flex gap-2'}>
+    <div className={'flex gap-2 truncate'}>
       {selectedAdAccounts.map((adAccount) => {
         const platform = adAccount.type;
         const config = platformOptions.find((config) => config?.value === platform);

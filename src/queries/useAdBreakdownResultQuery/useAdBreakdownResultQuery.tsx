@@ -22,6 +22,7 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
+import { useCustomModelFieldsMutating } from './useCustomModelFieldsMutating';
 
 export const useAdBreakdownQueryKey = (props: {
   id: string;
@@ -71,6 +72,10 @@ export function useAdBreakdownResultQuery(
   const { data: internalReport } = useContentItemQuery(opts?.public ? undefined : id);
   const { data: publicReport } = useContentItemByPublicKeyQuery(opts?.public ? id : undefined);
   const report = internalReport || publicReport?.item;
+
+  const isCustomDimensionsUpdating = useCustomModelFieldsMutating({
+    model
+  });
 
   const [isFiltersApplying, setIsFiltersApplying] = useState(false);
 
@@ -144,6 +149,8 @@ export function useAdBreakdownResultQuery(
     ...query,
     data: query.data || (opts?.keepPreviousData ? lastData.current : undefined),
     isNew: !report?.specs,
-    isWaiting: Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || isFiltersApplying))
+    isWaiting:
+      Boolean(needToWaitForReportUpdate && (isWaitingForReportUpdate || isFiltersApplying)) ||
+      isCustomDimensionsUpdating
   };
 }

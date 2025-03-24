@@ -1,6 +1,7 @@
 import { Row } from '@tanstack/react-table';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { classNames } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { TableSummaryCell } from '#/src/components/visualizations/AdBreakdownTable/summary/TableSummaryCell';
@@ -40,9 +41,14 @@ export const TableBody: React.FC<
   const { id, currency, compareMetrics, breakdowns, adsAccountIds, focusedExternally } =
     useContext(AdBreakdownTableContext);
 
+  const tableBreakdowns = useMemo(
+    () => (breakdowns?.length === 0 ? [Breakdown.NONE] : breakdowns),
+    [breakdowns]
+  );
+
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
-  const withThumbnail = shouldIncludeThumbnail(breakdowns, modelFieldsMap);
+  const withThumbnail = shouldIncludeThumbnail(tableBreakdowns, modelFieldsMap);
 
   return (
     <tbody {...rest} ref={ref}>
@@ -82,7 +88,7 @@ export const TableBody: React.FC<
                   isLastRow: rowIndex === rows.length - 1
                 };
 
-                return breakdowns.includes(cell.column.id) ? (
+                return tableBreakdowns.includes(cell.column.id) ? (
                   <FirstTD
                     key={cell.id}
                     {...cellProps}
@@ -100,8 +106,8 @@ export const TableBody: React.FC<
                     sticky={!disableUI && cellIndex === 0}
                     includeThumbnail={cellIndex === 0 && withThumbnail}
                     left={left}
-                    isFirstFirst={breakdowns[0] === cell.column.id}
-                    isLastFirst={breakdowns[breakdowns.length - 1] === cell.column.id}
+                    isFirstFirst={tableBreakdowns[0] === cell.column.id}
+                    isLastFirst={tableBreakdowns[tableBreakdowns.length - 1] === cell.column.id}
                     openData={openData}
                     openMedia={openMedia}
                     excludeData={excludeData}
@@ -116,7 +122,7 @@ export const TableBody: React.FC<
                     className={classNames(
                       {
                         'border-r border-r-neutral-100':
-                          breakdowns[breakdowns.length - 1] === cell.column.id ||
+                          tableBreakdowns[tableBreakdowns.length - 1] === cell.column.id ||
                           cell.column.id.endsWith('_prev_change_rate') ||
                           compareMetrics[cells[cellIndex + 1]?.column.id.replace('_current', '')]
                       },

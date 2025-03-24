@@ -1,7 +1,9 @@
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { FieldGoalDirection, ModelField } from '#/packages/model-field/types/ModelField';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { kMeans } from './kMeans';
 
 export type TableSummaryTop = Record<string, any> & {
@@ -18,20 +20,21 @@ export type TableSummary = Record<
 >;
 
 export const calcSummary = (
-  breakdowns: Breakdown[],
+  breakdowns: (Breakdown | CustomDimension)[],
   queryResult: AdBreakdownResult['result'],
   summary: Summary
 ): TableSummary => {
   return Object.entries(summary || {}).reduce((acc, [propertyName, summary]) => {
     const items = (queryResult || []).filter((item) => Boolean(item[propertyName]));
     const shouldBeMore = summary.goalDirection === FieldGoalDirection.HIGHER;
+    const breakdownNames = getBreakdownsPropertyNames(breakdowns);
 
     const sorted = items
       .filter((item) =>
         shouldBeMore ? item[propertyName] > summary.avg : item[propertyName] < summary.avg
       )
       .map((item) =>
-        breakdowns.reduce((acc, breakdown) => ({ ...acc, [breakdown]: item[breakdown] }), {
+        breakdownNames.reduce((acc, breakdown) => ({ ...acc, [breakdown]: item[breakdown] }), {
           diff: Math.abs(item[propertyName] - summary.avg)
         })
       )

@@ -1,7 +1,6 @@
-import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/solid';
 import React, { Dispatch, SetStateAction, memo } from 'react';
-import { Button, Skeleton, classNames } from '#/packages/ui';
+import { Button, DropdownButton, Skeleton } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
@@ -13,13 +12,23 @@ export const ChartLayoutSettingButtons: React.FC<{
   setView: Dispatch<SetStateAction<SideScreen | null>>;
   selectedChartType?: ChartType;
   withSettings?: boolean;
+  isDataLoading?: boolean;
+  isModelFieldsLoading?: boolean;
   model: AdBreakdownModel;
 }> = memo((props) => {
-  const { view, setView, selectedChartType, withSettings, model } = props;
+  const {
+    view,
+    setView,
+    selectedChartType,
+    withSettings,
+    model,
+    isDataLoading,
+    isModelFieldsLoading
+  } = props;
 
   return (
     <div className={'flex items-center gap-x-2'} data-userflow-id={'change-vizualization'}>
-      <Skeleton active={!selectedChartType}>
+      <Skeleton active={!selectedChartType || isModelFieldsLoading}>
         <SortBy model={model} />
       </Skeleton>
       {withSettings ? (
@@ -39,26 +48,20 @@ export const ChartLayoutSettingButtons: React.FC<{
         </Skeleton>
       ) : null}
       <Skeleton active={!selectedChartType}>
-        <Button
+        <DropdownButton
           size={'sm'}
           color={'white'}
           weight={view === 'chart' ? 'solid' : 'outline'}
-          isActive={view === 'chart'}
+          isOpen={view === 'chart'}
           tip={'Chart style'}
+          isPending={isDataLoading}
           icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
           onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
-          className={view !== 'chart' ? 'bg-white' : ''}
           data-testid={'change-chart-style-button'}
+          withChevron
         >
           {selectedChartType ? VIEWS_DECL[selectedChartType]?.title : 'placeholder'}
-
-          <ChevronRightIcon
-            className={classNames(
-              'w-4 h-4 text-inherit -mx-0.5 transition-all',
-              view === 'chart' ? '-rotate-90' : 'rotate-90'
-            )}
-          />
-        </Button>
+        </DropdownButton>
       </Skeleton>
     </div>
   );
