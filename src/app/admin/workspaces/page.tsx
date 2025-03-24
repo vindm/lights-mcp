@@ -2,6 +2,7 @@
 
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
@@ -25,6 +26,8 @@ export default function AdminWorkspaces() {
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
   const [filter, setFilter] = useState<string | null>(null);
   const [displayedItemsCount, setDisplayedItemsCount] = useState(100);
+  const searchParams = useSearchParams();
+  const searchParamUuid = searchParams.get('uuid');
 
   useEffect(() => {
     fetchAuthSession().then((session) => {
@@ -81,6 +84,16 @@ export default function AdminWorkspaces() {
       setDisplayedItemsCount((prevCount) => Math.min(prevCount + 100, totalItemsCount));
     }
   }
+
+  useEffect(() => {
+    if (searchParamUuid && data?.length && !isLoading) {
+      const item = data.find((it) => it.id === searchParamUuid);
+      if (item) {
+        setRedirecting(true);
+        setWorkspace(item);
+      }
+    }
+  }, [searchParamUuid, data, isLoading]);
 
   if (redirecting) {
     return <Navigate to='/' />;
