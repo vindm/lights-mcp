@@ -21,7 +21,7 @@ export interface MenuProps
   hiddenKeys?: MenuKey[] | Set<MenuKey>;
   autoFocus?: boolean;
   className?: string;
-  truncate?: number;
+  truncate?: number | ((group: IMenuItemsGroup) => number);
   emptyList?: React.ReactNode;
   children?: React.ReactNode;
   onAction?: (key: MenuKey | MenuKey[]) => void;
@@ -37,7 +37,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
   const {
     size,
     items = [],
-    truncate = 7,
+    truncate,
     groups: initialGroups,
     children,
     hiddenKeys,
@@ -129,6 +129,8 @@ export const Menu: React.FC<MenuProps> = (props) => {
     }
   }, [expanded, ref.current]);
 
+  const sectionScrollable = collapseMode === 'single' && groups.length < 7 ? 'flex flex-col' : '';
+
   return (
     <>
       {allHidden ? (
@@ -144,6 +146,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
         ref={ref as LegacyRef<HTMLDivElement> | undefined}
         aria-label='menu'
         {...rest}
+        className={classNames(rest.className, sectionScrollable ? 'flex flex-col' : '')}
         dependencies={dependencies}
         selectionMode={rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode}
       >
@@ -187,7 +190,13 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     index={i}
                     first={i === firstNonHiddenGroupIndex}
                     last={i === lastNonHiddenGroupIndex}
-                    truncate={truncate}
+                    truncate={
+                      truncate
+                        ? typeof truncate === 'function'
+                          ? truncate(group)
+                          : truncate
+                        : null
+                    }
                     nextWithSeparator={nextWithSeparator}
                     items={group.items}
                     header={group.header}
@@ -199,11 +208,16 @@ export const Menu: React.FC<MenuProps> = (props) => {
                     withCheckMark={withCheckMark}
                     MenuSectionHeaderComponent={MenuSectionHeaderComponent}
                     expanded={sectionExpanded}
+                    scrollable={sectionScrollable}
                     setExpanded={setSectionExpanded}
                     className={classNames(
                       sectionClassName,
                       group.className,
-                      i === firstNonHiddenGroupIndex ? 'pt-2' : '',
+                      i === firstNonHiddenGroupIndex
+                        ? group.header
+                          ? '[&>header]:pt-3'
+                          : 'pt-2'
+                        : '',
                       i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-3' : 'pb-2') : ''
                     )}
                     sortFn={group.static ? undefined : sortFn}

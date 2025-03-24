@@ -13,6 +13,9 @@ export const isCustomDimension = (field: ModelField) =>
   (field.fieldType === ModelFieldType.DIMENSION &&
     field.groupName === ModelFieldGroupName.CUSTOM_DIMENSION);
 
+export const isCompareDimension = (field: ModelField) =>
+  isCustomDimension(field) && field.name.includes(' vs. ');
+
 export const isAIDimension = (field: ModelField) =>
   field.fieldType === ModelFieldType.DIMENSION &&
   field.groupName === ModelFieldGroupName.AI_DIMENSION;
@@ -56,7 +59,4 @@ export const getMeasurementFields = (modelFields?: ModelField[]) => {
 };
 
 export const isMeasurementField = (field: ModelField) =>
-  field?.visible &&
-  field.fieldType !== ModelFieldType.CUSTOM_DIMENSION &&
-  field.fieldType !== ModelFieldType.DIMENSION &&
-  isMeasurableField(field.propertyName);
+  field?.visible && !isDimension(field) && isMeasurableField(field.propertyName);

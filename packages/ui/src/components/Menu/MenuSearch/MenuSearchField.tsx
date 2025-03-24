@@ -1,6 +1,7 @@
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Label, SearchField } from 'react-aria-components';
+import { classNames } from '#/packages/ui';
 import { useMenuAutoFocusSearchField } from './useMenuAutoFocusSearchField';
 import { TextInput, TextInputProps } from '../../TextInput';
 
@@ -11,7 +12,7 @@ export const MenuSearchField: React.FC<MenuSearchFieldProps> = (props) => {
   const { ref } = useMenuAutoFocusSearchField({ autoFocus });
 
   return (
-    <SearchField className={className}>
+    <SearchField className={classNames(className, 'group/search')} {...rest}>
       <Label className={'sr-only'}>Search</Label>
       <TextInput
         autoComplete={'none'}
@@ -22,7 +23,7 @@ export const MenuSearchField: React.FC<MenuSearchFieldProps> = (props) => {
         color={'gray'}
         icon={MagnifyingGlassIcon}
         iconProps={{
-          className: 'text-dark-950'
+          className: 'text-gray-500 group-hover/search:text-gray-600'
         }}
         {...rest}
       />

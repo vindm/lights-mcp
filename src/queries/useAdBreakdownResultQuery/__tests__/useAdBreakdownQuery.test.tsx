@@ -3,6 +3,7 @@ import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
+import { useCustomModelFieldsMutating } from '../useCustomModelFieldsMutating';
 import { useIsWaitingForReportUpdate } from '../useIsWaitingForReportUpdate';
 
 jest.mock('@tanstack/react-query', () => ({
@@ -16,6 +17,7 @@ jest.mock('axios', () => ({
 jest.mock('../../../../packages/content-item/queries/useContentItemQuery');
 jest.mock('../../../../packages/content-item/queries/useContentItemByPublicKeyQuery');
 jest.mock('../useIsWaitingForReportUpdate');
+jest.mock('../useCustomModelFieldsMutating');
 jest.mock('../../../../packages/subscription/hooks/useSubscription', () => ({
   useSubscription: jest.fn()
 }));
@@ -25,6 +27,7 @@ describe('useAdBreakdownResultQuery', () => {
   const mockUseContentItemQueryMock = useContentItemQuery as jest.Mock;
   const mockUseContentItemByPublicKeyQueryMock = useContentItemByPublicKeyQuery as jest.Mock;
   const mockUseIsWaitingForReportUpdateMock = useIsWaitingForReportUpdate as jest.Mock;
+  const mockUseCustomModelFieldsMutatingMock = useCustomModelFieldsMutating as jest.Mock;
 
   afterEach(() => {
     jest.restoreAllMocks();
@@ -96,6 +99,7 @@ describe('useAdBreakdownResultQuery', () => {
 
   it('should keep previous data when specified', () => {
     mockUseContentItemQueryMock.mockReturnValue({ data: 'internal-report' });
+    mockUseCustomModelFieldsMutatingMock.mockReturnValue(false);
     mockUseIsWaitingForReportUpdateMock.mockReturnValue({
       needToWaitForReportUpdate: false,
       isWaitingForReportUpdate: false

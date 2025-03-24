@@ -3,7 +3,11 @@ import React, { act } from 'react';
 
 import { useAnalytics } from '#/packages/analytics';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { useUpdateCustomBreakdownMutation } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
+import {
+  useCustomBreakdownQuery,
+  useUpdateCustomBreakdownMutation
+} from '#/src/components/CustomDimension/useCustomDimensionsQuery';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
   CustomDimension,
@@ -12,7 +16,6 @@ import {
 } from '#/src/types/CustomDimension';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { render } from '#/src/utils/test-utils/render';
-import { LOGICAL_OPERATOR } from '../../filters/AdBreakdownFilter/enums';
 import { EditDimensionForm } from '../EditDimensionForm';
 
 jest.mock('../../../components/CustomDimension/useCustomDimensionsQuery');
@@ -43,7 +46,9 @@ const mockDimension: CustomDimension = {
       rules: [
         {
           adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
-          conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Test filter' }],
+          conditions: [
+            { operator: STRING_COMPARISON.IN, propertyName: 'adName', value: ['Test filter'] }
+          ],
           operator: LOGICAL_OPERATOR.AND
         }
       ]
@@ -66,6 +71,10 @@ describe('EditDimensionForm', () => {
   beforeEach(() => {
     (useUpdateCustomBreakdownMutation as jest.Mock).mockReturnValue({
       mutateAsync: mockUpdateCustomBreakdown
+    });
+    (useCustomBreakdownQuery as jest.Mock).mockReturnValue({
+      data: [],
+      isLoading: false
     });
 
     (useWorkspace as jest.Mock).mockReturnValue([

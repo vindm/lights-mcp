@@ -16,6 +16,12 @@ module.exports = {
     'react-refresh/only-export-components': 'warn',
     // turn on errors for missing imports
     'import/no-unresolved': 'error',
+    'prettier/prettier': [
+      'error',
+      {
+        endOfLine: 'auto'
+      }
+    ],
     'sort-imports': [
       'warn',
       {

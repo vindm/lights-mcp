@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { TooltipBody, TooltipTitle } from '#/packages/ui/src/components/Tooltip/Tooltip';
 import { Formula } from '#/src/components/Formula';
 
@@ -33,7 +33,7 @@ export const getMetricCardDataFromField = (field: {
   return res;
 };
 
-export const MetricCard: React.FC<MetricCardProps> = (props) => {
+export const MetricCard: React.FC<MetricCardProps> = memo((props) => {
   const { name, fullName, description, formula } = props;
 
   return (
@@ -51,4 +51,4 @@ export const MetricCard: React.FC<MetricCardProps> = (props) => {
       ) : null}
     </div>
   );
-};
+});

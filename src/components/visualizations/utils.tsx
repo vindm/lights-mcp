@@ -1,5 +1,8 @@
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
+import { getBreakdownValue } from '#/packages/model-field/utils/getBreakdownValue';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const DEFAULT_SELECTED_ITEMS_COUNT = 10;
 
@@ -24,18 +27,24 @@ export const neutralColorsRange = Array(4)
   .map((_, i) => `gray-${i + 1}00`)
   .reverse();
 
-export const buildDataAxisKey = (datum, props) => {
+export const buildDataAxisKey = (
+  datum: Record<string, any>,
+  props: (Breakdown | CustomDimension)[]
+) => {
   return datum
     ? props
-        .map((prop) => datum?.[prop] || 'None')
+        .map((prop) => getBreakdownValue(datum, prop) || 'None')
         .filter(Boolean)
         .join(' | ')
     : '';
 };
 
-export const buildDataAxisLabel = (datum, props) => {
-  return props
-    .map((prop) => formatBreakdownLabel(props, datum?.[prop]))
+export const buildDataAxisLabel = (
+  datum: Record<string, any>,
+  props: (Breakdown | CustomDimension)[]
+) => {
+  return getBreakdownsPropertyNames(props)
+    .map((prop) => formatBreakdownLabel(prop, datum?.[prop]))
     .filter(Boolean)
     .join(', ');
 };

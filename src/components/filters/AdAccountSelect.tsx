@@ -1,10 +1,10 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useAnalytics, useFlagWithAnalytics } from '#/packages/analytics';
+import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
@@ -18,10 +18,10 @@ import {
   Icon,
   MenuSearchEmptyResult,
   MenuSectionHeader,
+  MenuSectionHeaderProps,
   Switch,
   useDropdownMenu
 } from '#/packages/ui';
-import { MenuSectionHeaderProps } from '#/packages/ui/src/components/Menu/MenuSection';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { NavButton } from '../NavButton';
 
@@ -39,14 +39,7 @@ export const AdAccountSelect = React.forwardRef<
   const { paywallTrigger } = useContentItemsActionsContext();
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
-  const withMultipleSelectionSubscriptionFlag = subscription?.flags.multiAccount;
-  const withMultipleSelectionUnleashFlag = useFlagWithAnalytics('superads.adaccounts.multiple');
-
-  const withMultipleSelection =
-    withMultipleSelectionSubscriptionFlag && withMultipleSelectionUnleashFlag;
-
-  const withGroupMultipleSelection =
-    useFlagWithAnalytics('superads.adaccounts.multiple-group') && !withMultipleSelection;
+  const withMultipleSelection = subscription?.flags.multiAccount;
 
   const platformOptions = usePlatformOptions();
 
@@ -124,31 +117,13 @@ export const AdAccountSelect = React.forwardRef<
       }),
     [setMultiple, withMultipleSelection, subscription?.type, onOpenChange]
   );
-  const [multipleGroup, setMultipleGroup] = useState<Platform | null>(() =>
-    selectedProperties?.length > 1 && withGroupMultipleSelection
-      ? (platformOptions.find((opt) => opt?.label === selectedProperties[0].group)
-          ?.value as Platform)
-      : null
-  );
-
-  const groupsWithMultiple = useMemo(
-    () =>
-      groups.map((group) => ({
-        ...group,
-        multiple:
-          multipleGroup === platformOptions.find((opt) => opt?.label === group.header)?.value
-      })),
-    [multipleGroup, groups, platformOptions]
-  );
 
   const onAction = useCallback(
     (accountId: Key | Key[]) => {
       Array.isArray(accountId) && (accountId = accountId[0]);
-      const account = adsAccounts?.find((acc) => acc.id === accountId);
-
       let selection;
 
-      if (multiple || multipleGroup === account?.type) {
+      if (multiple) {
         if (selectedKeys.includes(accountId)) {
           selection = selectedKeys.length > 1 && selectedKeys?.filter((key) => key !== accountId);
         } else {
@@ -156,26 +131,21 @@ export const AdAccountSelect = React.forwardRef<
         }
 
         if (selection) {
-          const value =
-            !multiple && multipleGroup
-              ? selection.filter(
-                  (accountId) =>
-                    adsAccounts?.find((acc) => acc.id === accountId)?.type === multipleGroup
-                )
-              : selection.filter(
-                  (accountId) =>
-                    adsAccounts?.find((acc) => acc.id === accountId)?.type !== Platform.GOOGLE_ADS
-                );
+          const value = !multiple
+            ? selection
+            : selection.filter(
+                (accountId) =>
+                  adsAccounts?.find((acc) => acc.id === accountId)?.type !== Platform.GOOGLE_ADS
+              );
 
           setValue?.(value);
         }
       } else {
-        setMultipleGroup(null);
         setValue?.([accountId]);
         onOpenChange(false);
       }
     },
-    [onOpenChange, adsAccounts, multipleGroup, selectedKeys, multiple]
+    [onOpenChange, selectedKeys, multiple, adsAccounts]
   );
 
   const MenuSectionHeaderComponent = useCallback(
@@ -183,7 +153,6 @@ export const AdAccountSelect = React.forwardRef<
       const platform = platformOptions.find(
         (v) => v?.label == menuSectionHeaderComponentProps.group
       );
-      const isMultiple = multipleGroup === platform?.value;
       const adsAccountsForPlatformLength =
         adsAccounts?.filter((acc) => acc.type === platform?.value)?.length || 0;
 
@@ -191,23 +160,6 @@ export const AdAccountSelect = React.forwardRef<
         <MenuSectionHeader
           {...menuSectionHeaderComponentProps}
           className={adsAccountsForPlatformLength > 5 ? 'sticky top-0' : ''}
-          actions={
-            withGroupMultipleSelection && adsAccountsForPlatformLength > 1 ? (
-              <Switch
-                tip={{
-                  content: isMultiple ? 'Select single' : 'Select multiple',
-                  place: 'bottom-start',
-                  positionStrategy: 'fixed'
-                }}
-                aria-label={isMultiple ? 'Select single' : 'Select multiple'}
-                className={'mr-0'}
-                isSelected={isMultiple}
-                onChange={(isSelected) =>
-                  setMultipleGroup(isSelected && platform?.value ? platform?.value : null)
-                }
-              />
-            ) : null
-          }
           group={
             platform ? (
               <div className={'inline-flex items-center gap-x-2'}>
@@ -224,7 +176,7 @@ export const AdAccountSelect = React.forwardRef<
         />
       );
     },
-    [platformOptions, multipleGroup, adsAccounts, withGroupMultipleSelection]
+    [platformOptions, adsAccounts]
   );
 
   const label = (
@@ -263,19 +215,13 @@ export const AdAccountSelect = React.forwardRef<
           />
         ) : null}
         <DropdownMenu
-          groups={groupsWithMultiple}
+          groups={groups}
           autoFocus={false}
           selectedKeys={value}
           disabledKeys={disabledKeys}
           hiddenKeys={hiddenKeys}
           collapseMode={'multiple'}
-          selectionMode={
-            multiple && withMultipleSelection
-              ? 'multiple'
-              : withGroupMultipleSelection
-                ? 'group-multiple'
-                : 'single'
-          }
+          selectionMode={multiple && withMultipleSelection ? 'multiple' : 'single'}
           emptyList={
             filter ? (
               <MenuSearchEmptyResult />

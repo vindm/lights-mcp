@@ -27,6 +27,7 @@ export const initConfig = (
     (!config.breakdowns.length ||
       config.breakdowns.some(
         (breakdown) =>
+          typeof breakdown !== 'string' ||
           !modelFieldsMap.has(breakdown) ||
           !(
             modelFieldsMap.get(breakdown)?.visible ||

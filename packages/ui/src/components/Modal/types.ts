@@ -5,7 +5,7 @@ export type ModalPosition = 'left' | 'right' | 'top' | 'bottom' | 'center';
 export type ModalAnimate = 'zoom' | 'slide' | 'fade';
 
 export interface ModalProps {
-  show: boolean;
+  show?: boolean;
   type?: 'announcement';
   size?: ModalSize;
   position?: ModalPosition;
@@ -21,7 +21,7 @@ export interface ModalProps {
   absoluteHeader?: boolean;
   dialogClassName?: string;
   headerClassName?: string;
-  onClose: () => void;
+  onClose?: () => void;
   children: ReactNode | ReactNode[] | ((opts: { close: () => void }) => ReactNode);
   ariaLabel?: string;
 }

@@ -1,6 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { PencilIcon } from '@heroicons/react/24/outline';
-import React, { useMemo, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import {
   Dropdown,
   DropdownMenu,
@@ -8,11 +8,11 @@ import {
   DropdownMenuSearchField,
   DropdownProps,
   IMenuItem,
-  IMenuItemsGroup,
   MenuKey,
-  MenuSearchEmptyResult
+  MenuSearchEmptyResult,
+  classNames,
+  useDropdownMenu
 } from '#/packages/ui';
-import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { MetricCard, getMetricCardDataFromField } from './MetricCard';
 
 export type MetricsDropdownOption = IMenuItem & {
@@ -22,25 +22,29 @@ export type MetricsDropdownOption = IMenuItem & {
   display: string;
 };
 
-export type MetricsDropdownProps = Omit<DropdownProps, 'children'> & {
-  display?: 'edit' | 'add';
-  options: MetricsDropdownOption[];
-  selectedKeys?: DropdownMenuProps['selectedKeys'];
-  selectionMode?: DropdownMenuProps['selectionMode'];
-  onAction?: DropdownMenuProps['onAction'];
-  onSelectionChange?: DropdownMenuProps['onSelectionChange'];
-  menuProps?: Omit<
-    DropdownMenuProps,
-    'selectedKeys' | 'selectionMode' | 'onAction' | 'onSelectionChange'
-  >;
-};
+export type MetricsDropdownProps = Omit<DropdownProps, 'children'> &
+  Pick<DropdownMenuProps, 'selectionMode'> & {
+    selectedKeys?: MenuKey[];
+    hiddenKeys?: MenuKey[];
+    disabledKeys?: MenuKey[];
+    onAction?: (value: MenuKey) => void;
+    onSelectionChange?: (value: MenuKey | MenuKey[]) => void;
+    display?: 'edit' | 'add';
+    options: MetricsDropdownOption[];
+    placeholder?: string;
+    menuProps?: Omit<
+      DropdownMenuProps,
+      'selectedKeys' | 'selectionMode' | 'onAction' | 'onSelectionChange'
+    >;
+  };
 
-export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
+export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
   const {
     options,
     display,
     menuProps,
-    selectedKeys,
+    selectedKeys: initialSelectedKeys,
+    disabledKeys: initialDisabledKeys,
     selectionMode = 'multiple',
     placeholder = 'Search metric...',
     onAction,
@@ -48,13 +52,6 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     buttonProps,
     ...rest
   } = props;
-
-  const [open, setOpen] = useState(false);
-
-  const disabledKeys = useMemo(
-    () => options.filter((it) => it.disabled).map((it) => it.value) as MenuKey[],
-    [options]
-  );
 
   const items = useMemo<MetricsDropdownOption[]>(
     () =>
@@ -75,32 +72,33 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
     [options]
   );
 
-  const groups = useMemo<IMenuItemsGroup[]>(() => {
-    const grouped = items.reduce(
-      (groups, { group, ...item }) => ({
-        ...groups,
-        [group || '']: { items: [...((group && groups[group]?.items) || []), item] }
-      }),
-      {} as Record<string, { items: IMenuItem[] }>
-    );
-
-    return Object.keys(grouped).map((header) => ({
-      header,
-      items: grouped[header].items,
-      collapsible: true
-    }));
-  }, [items]);
-
   const {
+    setValue,
+    open,
+    groups,
     filter,
-    filteredKeys: hiddenKeys,
+    hiddenKeys,
+    selectedKeys,
+    disabledKeys,
     onFilterChange,
     sort
-  } = useMenuSearch<MetricsDropdownOption>(items);
+  } = useDropdownMenu({
+    options: items,
+    selectedKeys: initialSelectedKeys,
+    disabledKeys: initialDisabledKeys,
+    withMultiple: selectionMode === 'multiple',
+    onChange: onSelectionChange
+  });
 
   const icon = useMemo(() => {
     if (display == 'edit') {
-      return PencilIcon;
+      return (props) => (
+        <PencilIcon
+          {...props}
+          className={classNames(props.className, 'w-3 h-3 m-0.5')}
+          strokeWidth={2}
+        />
+      );
     } else if (selectionMode == 'multiple' || display === 'add') {
       return PlusIcon;
     } else {
@@ -113,18 +111,11 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       size={'sm'}
       type={'menu'}
       color={'white'}
-      weight='outline'
+      weight={selectedKeys?.length ? 'ghost' : 'outline'}
       width={'350px'}
       buttonProps={{
         flex: true,
-        iconProps: display === 'edit' ? { className: 'w-3 h-3 mr-0' } : {},
-        className: !open ? 'bg-white' : '',
-        isActive: open,
         ...buttonProps
-      }}
-      onOpenChange={(isOpen) => {
-        onFilterChange('');
-        setOpen(isOpen);
       }}
       icon={icon}
       label={display == 'edit' ? 'Change metrics' : 'Add metric'}
@@ -145,7 +136,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
         hiddenKeys={hiddenKeys}
         selectionMode={selectionMode}
         onAction={onAction}
-        onSelectionChange={onSelectionChange}
+        onSelectionChange={setValue}
         emptyList={filter ? <MenuSearchEmptyResult /> : undefined}
         sortFn={sort}
         data-userflow-id={`metrics-dropdown-menu`}
@@ -153,4 +144,4 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = (props) => {
       />
     </Dropdown>
   );
-};
+});

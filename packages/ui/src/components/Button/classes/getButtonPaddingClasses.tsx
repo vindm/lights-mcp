@@ -24,11 +24,11 @@ export function getButtonPaddingClasses(props: {
     pr = 'pr-2';
   } else if (size == 'sm') {
     py = noBorder ? 'py-1.5' : 'py-[5px]';
-    pl = iconOnly ? 'pl-1.5' : 'pl-2.5';
+    pl = iconOnly ? 'pl-1.5' : withIcon ? 'pl-2' : 'pl-2.5';
     pr = iconOnly ? 'pr-1.5' : 'pr-2.5';
   } else if (size == 'md') {
     py = noBorder ? 'py-2' : 'py-[7px]';
-    pl = iconOnly ? 'pl-2' : 'pl-3';
+    pl = iconOnly ? 'pl-2' : withIcon ? 'pl-2.5' : 'pl-3';
     pr = iconOnly ? 'pr-2' : needIncreasePadding ? 'pr-4' : 'pr-3';
   } else if (size == 'lg') {
     py = noBorder ? 'py-2' : 'py-[7px]';

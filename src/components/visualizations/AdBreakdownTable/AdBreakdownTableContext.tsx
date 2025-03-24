@@ -1,12 +1,13 @@
 import { Dispatch, SetStateAction, createContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const AdBreakdownTableContext = createContext<{
   id: string;
   tableId: string;
   adsAccountIds?: string[];
-  breakdowns: Breakdown[];
+  breakdowns: (Breakdown | CustomDimension)[];
   currency?: AdsAccount['currency'];
   isPublic?: boolean;
   withCompare?: boolean;

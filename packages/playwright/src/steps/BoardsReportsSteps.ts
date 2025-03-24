@@ -321,7 +321,7 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Adding group by filter with name '${dimensionName}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     await BaseSteps.waitForMiliseconds(300);
-    await this.clickOnUIButtonByStringLocator(this.reportsPage.groupByDropdownLocator);
+    await this.page.click(this.reportsPage.groupByDropdownLocator);
     await BaseSteps.waitForMiliseconds(300);
 
     await this.page.click(
@@ -335,10 +335,10 @@ export class ReportsSteps extends BaseSteps {
     } catch (error) {
       await this.UIElementShouldBeDisplayed(dimensionName, false);
       await BaseSteps.waitForMiliseconds(300);
-      await this.forceClickOnXPATHLocator(
-        await this.basePage.getUiElementLocator(buttons.ShowMore)
-      );
-      await BaseSteps.waitForMiliseconds(300);
+      // await this.forceClickOnXPATHLocator(
+      //   await this.basePage.getUiElementLocator(buttons.ShowMore)
+      // );
+      // await BaseSteps.waitForMiliseconds(300);
     }
 
     const customDimensionFilterLocator = await this.reportsPage.getOptionLocator(dimensionName);
@@ -380,7 +380,13 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
     const filterValueLocator =
       await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue);
+    Logger.log(`Filter value locator: ${filterValueLocator}`);
     await this.forceClickOnXPATHLocator(filterValueLocator);
+    await BaseSteps.waitForMiliseconds(1000);
+    await this.page.evaluate(() => {
+      const elements = document.querySelectorAll('[data-userflow-id="dropdown-close"]');
+      elements[elements.length - 1]?.click();
+    });
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);
@@ -393,12 +399,7 @@ export class ReportsSteps extends BaseSteps {
     );
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     await BaseSteps.waitForMiliseconds(300);
-    const deleteButtonLocator = await this.reportsPage.getDeleteFilterButtonLocatorByValue(
-      filterType,
-      filterCondition,
-      filterValue
-    );
-    await this.forceClickOnXPATHLocator(deleteButtonLocator);
+    await this.page.click(this.reportsPage.removeFilterButtonLocator);
     await BaseSteps.waitForMiliseconds(300);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
   }

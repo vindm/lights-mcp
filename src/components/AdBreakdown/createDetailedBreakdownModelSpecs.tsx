@@ -3,10 +3,7 @@ import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAds
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
-import {
-  LOGICAL_OPERATOR,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
@@ -80,14 +77,22 @@ export const createDetailedBreakdownModelSpecs = (
     breakdowns: [nextBreakdown],
     dynamicFilters: [
       currentBreakdowns && data
-        ? {
+        ? currentBreakdowns.map((breakdown) => ({
             operator: LOGICAL_OPERATOR.AND,
-            conditions: currentBreakdowns.map((breakdown) => ({
-              propertyName: breakdown as string,
-              operator: STRING_COMPARISON.EQUALS,
-              value: data[breakdown]
-            }))
-          }
+            conditions:
+              typeof breakdown === 'string'
+                ? [
+                    {
+                      propertyName: breakdown as string,
+                      operator: STRING_COMPARISON.IN,
+                      value: [data[breakdown]]
+                    }
+                  ]
+                : breakdown.expressions.find(
+                    // @fixme
+                    (exp) => exp.groupName === data[breakdown.propertyName]
+                  )?.rules[0].conditions || []
+          }))
         : null
     ].filter(Boolean)
   };

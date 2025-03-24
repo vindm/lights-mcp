@@ -107,7 +107,7 @@ export class BaseSteps {
     try {
       const button = newPage.locator(buttonLocator);
       await button.waitFor({ state: 'visible', timeout: config.defaultNavigationTimeout });
-      await button.click();
+      await button.click({ force: true });
       await BaseSteps.waitForMiliseconds(500);
       return;
     } catch (error) {
@@ -134,7 +134,7 @@ export class BaseSteps {
     try {
       const button = newPage.locator(buttonStringLocator);
       await button.waitFor({ state: 'visible', timeout: config.defaultNavigationTimeout });
-      await button.click();
+      await button.click({ force: true });
       await BaseSteps.waitForMiliseconds(500);
       return;
     } catch (error) {

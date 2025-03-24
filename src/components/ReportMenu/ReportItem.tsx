@@ -47,9 +47,7 @@ export const ReportItem: React.FC<
   const icon = temp ? (
     <Spinner size={'xsmall'} className={'mx-0.5'} />
   ) : isFolder ? (
-    <ChevronRightIcon
-      className={classNames('shrink-0 h-4 w-4 transition-all', open && 'rotate-90')}
-    />
+    ChevronRightIcon
   ) : selectedVisualization ? (
     VIEWS_DECL[selectedVisualization].Icon
   ) : (
@@ -107,6 +105,7 @@ export const ReportItem: React.FC<
               noBorder
               style={{ pointerEvents: isFolder ? 'auto' : 'none' }}
               icon={icon}
+              iconProps={{ className: classNames(open ? 'rotate-90' : '') }}
               data-testid={isFolder ? `expand-board-button` : undefined}
               onClick={
                 isFolder

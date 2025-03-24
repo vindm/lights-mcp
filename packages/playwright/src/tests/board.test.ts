@@ -140,7 +140,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -177,7 +177,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -196,7 +196,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.openReportOnPublishedBoard(firstReport.reportName);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -208,7 +208,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.openReportOnPublishedBoard(secondReport.reportName);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -374,7 +374,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -411,7 +411,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -433,7 +433,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.openReportOnPublishedBoard(firstReport.reportName);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
@@ -446,7 +446,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.openReportOnPublishedBoard(secondReport.reportName);
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
-      addFilterConditions.Equals,
+      addFilterConditions.Is,
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({

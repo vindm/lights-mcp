@@ -1,6 +1,7 @@
 import { ParentSize } from '@visx/responsive';
-import React from 'react';
+import React, { memo } from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { AdBreakdownVisualizationProps } from '#/src/components/Report/ReportVisualizations';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
@@ -17,7 +18,7 @@ export const ReportPreview: React.FC<{
   publicMode: boolean;
   model: AdBreakdownModel;
   selectedVisualization?: ChartType;
-}> = (props) => {
+}> = memo((props) => {
   const { id, model, height = 68.636, selectedVisualization, size, publicMode } = props;
   const [selectedColumns] = useSelectedColumns({ model });
   const focusedAxes = useVisualizationFocusedAxesState();
@@ -36,7 +37,7 @@ export const ReportPreview: React.FC<{
       <ParentSize>
         {({ width }) => (
           <AdBreakdownChart
-            id={`${id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
+            id={`${id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
             model={model}
             width={width}
             height={height - (selectedVisualization === ChartType.GALLERY ? -16 : -24)}
@@ -54,4 +55,4 @@ export const ReportPreview: React.FC<{
       </ParentSize>
     </div>
   );
-};
+});

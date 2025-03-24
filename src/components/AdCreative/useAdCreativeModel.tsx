@@ -4,10 +4,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import {
-  LOGICAL_OPERATOR,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import type {
   AdBreakdownModel,
   AdBreakdownSpecs,
@@ -35,16 +32,23 @@ const createAdCreativeModelSpecs = (
       ],
       breakdowns: [AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID],
       selectedVisualization: ChartType.PREVIEW,
-      dynamicFilters: [
-        modelData.config.breakdowns && {
+      dynamicFilters: modelData.config.breakdowns
+        ?.map((breakdown) => ({
           operator: LOGICAL_OPERATOR.AND,
-          conditions: modelData.config.breakdowns.map((breakdown) => ({
-            propertyName: breakdown,
-            operator: STRING_COMPARISON.EQUALS,
-            value: adBreakdownData[breakdown]
-          }))
-        }
-      ].filter(Boolean) as AdBreakdownSpecsFilter[]
+          conditions:
+            typeof breakdown === 'string'
+              ? [
+                  {
+                    propertyName: breakdown as string,
+                    operator: STRING_COMPARISON.IN,
+                    value: [adBreakdownData[breakdown]]
+                  }
+                ]
+              : breakdown.expressions.find(
+                  (exp) => exp.groupName === adBreakdownData[breakdown.propertyName]
+                )?.rules[0].conditions || []
+        }))
+        .filter(Boolean) as AdBreakdownSpecsFilter[]
     },
     columns: [
       AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID,
@@ -80,7 +84,7 @@ export const useAdCreativeModel = (props: {
       modelData && modelFields?.length && adsAccounts?.length
         ? createAdCreativeModelSpecs(adsAccounts, adBreakdownData, modelData)
         : undefined,
-    [adBreakdownData, modelData, adsAccounts]
+    [adBreakdownData, modelData, adsAccounts, modelFields?.length]
   );
 
   return useAdBreakdownModel(id, input);

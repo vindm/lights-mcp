@@ -1,5 +1,5 @@
 import { ViewColumnsIcon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { memo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { UNTITLED_BOARD } from '#/packages/content-item';
 import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
@@ -21,51 +21,53 @@ export const LatestBoard: React.FC<
     | 'publicKey'
     | 'parentId'
   > & { className?: string; onClick?: () => void; publicMode?: boolean }
-> = ({
-  id,
-  name,
-  description,
-  specs,
-  updatedAt,
-  createdAt,
-  children,
-  className,
-  publicKey,
-  publicMode,
-  parentId,
-  ...rest
-}) => {
-  const analytics = useAnalytics();
+> = memo(
+  ({
+    id,
+    name,
+    description,
+    specs,
+    updatedAt,
+    createdAt,
+    children,
+    className,
+    publicKey,
+    publicMode,
+    parentId,
+    ...rest
+  }) => {
+    const analytics = useAnalytics();
 
-  const { data: boardData } = useContentItemByPublicKeyQuery(publicKey);
-  const url = publicMode ? `/${publicKey}?pid=${parentId}` : `/board/${id}`;
+    const { data: boardData } = useContentItemByPublicKeyQuery(publicKey);
+    const url = publicMode ? `/${publicKey}?pid=${parentId}` : `/board/${id}`;
 
-  return (
-    <LatestContentListItem
-      key={id}
-      id={id}
-      name={name || UNTITLED_BOARD}
-      description={<CollectionDescription description={description} children={children} />}
-      updatedAt={updatedAt}
-      createdAt={createdAt}
-      to={url}
-      icon={ViewColumnsIcon}
-      className={className}
-      onClick={() => {
-        analytics.track('contentItem.navigate', {
-          source: 'workspace-latest-activity',
-          type: ContentItemType.BOARD
-        });
-      }}
-      {...rest}
-    >
-      <CollectionPreview
-        id={publicMode ? publicKey : id}
-        children={children}
-        publicMode={publicMode}
-        publicChildren={boardData?.publicChildren}
-        specs={specs}
-      />
-    </LatestContentListItem>
-  );
-};
+    return (
+      <LatestContentListItem
+        key={id}
+        id={id}
+        name={name || UNTITLED_BOARD}
+        description={<CollectionDescription description={description} children={children} />}
+        updatedAt={updatedAt}
+        createdAt={createdAt}
+        to={url}
+        icon={ViewColumnsIcon}
+        className={className}
+        onClick={() => {
+          analytics.track('contentItem.navigate', {
+            source: 'workspace-latest-activity',
+            type: ContentItemType.BOARD
+          });
+        }}
+        {...rest}
+      >
+        <CollectionPreview
+          id={publicMode ? publicKey : id}
+          children={children}
+          publicMode={publicMode}
+          publicChildren={boardData?.publicChildren}
+          specs={specs}
+        />
+      </LatestContentListItem>
+    );
+  }
+);

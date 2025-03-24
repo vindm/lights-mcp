@@ -3,6 +3,8 @@ import { screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
+import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
@@ -12,7 +14,13 @@ import { render } from '#/src/utils/test-utils/render';
 import { AdBreakdownModel } from '../../../types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '../../../types/TimeRangeType';
 import { mockAdBreakdownModelData } from '../../../utils/test-utils/mocks/mockAdBreakdownModelData';
-import { ReportFilters } from '../ReportFilters';
+import { ReportFilters as BaseReportFilters } from '../ReportFilters';
+
+const ReportFilters = (props) => (
+  <AICopilotContext.Provider value={{}}>
+    <BaseReportFilters {...props} />
+  </AICopilotContext.Provider>
+);
 
 // Missing tests to be tested in the future with low priority
 // USD
@@ -45,7 +53,9 @@ jest.mock('framer-motion', () => ({
     entry: {
       target: null
     }
-  }))
+  })),
+  AnimatePresence: (props) => props.children,
+  motion: { div: (props) => <div>{props.children}</div> }
 }));
 
 const mockUseWorkspace = useWorkspace as jest.Mock;
@@ -281,11 +291,11 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'equals' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitemradio', { name: 'is' })).toBeInTheDocument();
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'equals' }));
+      await user.click(screen.getByRole('menuitemradio', { name: 'is' }));
     });
 
     // Filter value
@@ -295,15 +305,17 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'Superside' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Superside' })).toBeInTheDocument();
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'Superside' }));
+      await user.click(screen.getByRole('button', { name: 'Superside' }));
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveTextContent('Superside');
+      expect(screen.getByTestId('select-filter-value-dropdown')).toHaveTextContent(
+        'Superads1 more'
+      );
     });
 
     await act(async () => {
@@ -313,7 +325,13 @@ describe('ReportFilters', () => {
     await waitFor(() => {
       expect(mockModel.setFilters).toHaveBeenCalledWith([
         {
-          conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Superside' }],
+          conditions: [
+            {
+              operator: STRING_COMPARISON.IN,
+              propertyName: 'adName',
+              value: ['Superads', 'Superside']
+            }
+          ],
           operator: 'AND'
         }
       ]);
@@ -371,7 +389,7 @@ describe('ReportFilters', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('select-filter-type-dropdown')).toHaveTextContent('Ad name');
-      expect(screen.getByTestId('select-filter-condition-dropdown')).toHaveTextContent('equals');
+      expect(screen.getByTestId('select-filter-condition-dropdown')).toHaveTextContent('is');
       expect(screen.getByTestId('select-filter-value-dropdown')).not.toHaveValue();
     });
 
@@ -396,11 +414,11 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'equals' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitemradio', { name: 'is' })).toBeInTheDocument();
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'equals' }));
+      await user.click(screen.getByRole('menuitemradio', { name: 'is' }));
     });
 
     // Filter value
@@ -410,11 +428,11 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'Superside' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Superside' })).toBeInTheDocument();
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'Superside' }));
+      await user.click(screen.getByRole('button', { name: 'Superside' }));
     });
 
     await act(async () => {
@@ -424,11 +442,19 @@ describe('ReportFilters', () => {
     await waitFor(() => {
       expect(mockModel.setFilters).toHaveBeenCalledWith([
         {
-          conditions: [{ operator: 'CONTAINS', propertyName: 'campaignName', value: 'Superads' }],
+          conditions: [
+            {
+              operator: STRING_COMPARISON.CONTAINS,
+              propertyName: 'campaignName',
+              value: 'Superads'
+            }
+          ],
           operator: 'AND'
         },
         {
-          conditions: [{ operator: 'EQUALS', propertyName: 'adName', value: 'Superside' }],
+          conditions: [
+            { operator: STRING_COMPARISON.IN, propertyName: 'adName', value: ['Superside'] }
+          ],
           operator: 'AND'
         }
       ]);
@@ -449,11 +475,11 @@ describe('ReportFilters', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: 'equals' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitemradio', { name: 'is' })).toBeInTheDocument();
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: 'equals' }));
+      await user.click(screen.getByRole('menuitemradio', { name: 'is' }));
     });
 
     await waitFor(() => {

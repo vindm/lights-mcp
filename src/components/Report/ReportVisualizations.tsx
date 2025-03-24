@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { memo, useCallback } from 'react';
+import React, { memo } from 'react';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { ReportResizer } from '#/src/components/Report/ReportResizer';
 import { useReportResizer } from '#/src/components/Report/useReportResizer';
@@ -8,13 +9,9 @@ import { AdBreakdownTable } from '#/src/components/visualizations/AdBreakdownTab
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useVisualizationData/useTableData';
-import { buildDataAxisKey, normalizeKey } from '#/src/components/visualizations/utils';
+import { normalizeKey } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsLayoutMode,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
 export interface ReportVisualizationsProps {
@@ -64,7 +61,6 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
   const focusedAxes = useVisualizationFocusedAxesState();
 
   const isEmpty = !data?.result?.length && !disabled;
-
   const {
     ref,
     wrapRef,
@@ -128,7 +124,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
           {adBreakdownVisualizationComponent()}
         </div>
       )}
-      <div className='-mr-4 lg:-mr-10 hover:relative z-40' data-testid={'ad-breakdown-table'}>
+      <div className='hover:relative z-40' data-testid={'ad-breakdown-table'}>
         <ReportResizer
           disabled={disabled}
           isError={isError}
@@ -154,37 +150,39 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
           setChartMode={setChartMode}
           width={width}
         />
-        <AnimatePresence>
-          {layoutMode === AdBreakdownSpecsLayoutMode.CHART ? null : (
-            <motion.div
-              className={'w-full h-full'}
-              initial={false}
-              exit={{
-                height: 0,
-                transition: { duration: 0 }
-              }}
-              animate={{ height: 'auto' }}
-            >
-              <AdBreakdownTable
-                id={`${id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
-                model={model}
-                data={data}
-                width={width}
-                disabled={disabled}
-                focusedAxes={focusedAxes}
-                isError={isError}
-                isLoading={isLoading}
-                selectedRowsLimit={selectedRowsLimit}
-                selectedColumnsLimit={selectedColumnsLimit}
-                selectedColumns={selectedColumns}
-                setSelectedColumns={setSelectedColumns}
-                countAdId={countAdId}
-                openData={openData || openMedia}
-                openMedia={openMedia}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div className='-mr-4 lg:-mr-10'>
+          <AnimatePresence>
+            {layoutMode === AdBreakdownSpecsLayoutMode.CHART ? null : (
+              <motion.div
+                className={'w-full h-full'}
+                initial={false}
+                exit={{
+                  height: 0,
+                  transition: { duration: 0 }
+                }}
+                animate={{ height: 'auto' }}
+              >
+                <AdBreakdownTable
+                  id={`${id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
+                  model={model}
+                  data={data}
+                  width={width}
+                  disabled={disabled}
+                  focusedAxes={focusedAxes}
+                  isError={isError}
+                  isLoading={isLoading}
+                  selectedRowsLimit={selectedRowsLimit}
+                  selectedColumnsLimit={selectedColumnsLimit}
+                  selectedColumns={selectedColumns}
+                  setSelectedColumns={setSelectedColumns}
+                  countAdId={countAdId}
+                  openData={openData || openMedia}
+                  openMedia={openMedia}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,15 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { Dispatch, createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  Dispatch,
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
 import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { CopilotType } from '#/packages/ai-copilot/types';
@@ -127,19 +135,31 @@ export default function PageLayout(props: PageLayoutProps) {
 
   const analytics = useAnalytics();
   const [chatOpen, _setChatOpen] = useState(false);
+  const sidebarOpenBeforeChatOpenRef = useRef(sidebarOpen);
   const setChatOpen = useCallback(
     (isOpen: boolean) => {
       _setChatOpen(isOpen);
 
+      if (typeof isOpen === 'function') {
+        isOpen = isOpen(chatOpen);
+      }
+
       if (!chatOpen && isOpen) {
         analytics.track('ai-copilot.opened');
         document.body.classList.add('has-sidebar');
+        sidebarOpenBeforeChatOpenRef.current = !isHiddenSidebar;
+        if (!isHiddenSidebar) {
+          toggleSidebar();
+        }
       } else if (chatOpen && !isOpen) {
         analytics.track('ai-copilot.closed');
         document.body.classList.remove('has-sidebar');
+        if (sidebarOpenBeforeChatOpenRef.current && isHiddenSidebar) {
+          toggleSidebar();
+        }
       }
     },
-    [chatOpen, analytics]
+    [chatOpen, isHiddenSidebar, toggleSidebar, analytics]
   );
   const aiCopilotContextValue = useMemo(
     () => ({

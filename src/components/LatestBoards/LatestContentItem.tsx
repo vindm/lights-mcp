@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { LatestBoard } from '#/src/components/LatestBoards/LatestBoard';
@@ -17,10 +17,10 @@ export const LatestContentItem: React.FC<
     | 'isFolder'
     | 'specs'
   > & { className: string }
-> = ({ isFolder, type, children, ...rest }) => {
+> = memo(({ isFolder, type, children, ...rest }) => {
   return isFolderContentItem({ isFolder, type } as ContentItem) ? (
     <LatestBoard children={children} {...rest} />
   ) : (
     <LatestReport {...rest} />
   );
-};
+});

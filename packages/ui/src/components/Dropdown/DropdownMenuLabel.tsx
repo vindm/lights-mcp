@@ -22,7 +22,7 @@ export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) 
       <span className={open ? 'inherit' : 'text-gray-500'}>{placeholder}</span>
     ) : multiple ? (
       <div className={'flex items-center truncate gap-x-1.5'}>
-        <span>
+        <span className={'truncate'}>
           {selectedProperties?.slice(0, max).map((it, i, all) => {
             return (
               <React.Fragment key={i}>

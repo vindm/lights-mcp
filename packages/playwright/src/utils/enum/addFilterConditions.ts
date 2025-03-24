@@ -4,4 +4,6 @@ export const addFilterConditions = {
   NotEquals: 'not equals',
   Contains: 'contains',
   NotContains: 'not contains',
+  Is: 'is',
+  IsNot: 'is not'
 };

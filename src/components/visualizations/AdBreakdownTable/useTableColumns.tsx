@@ -1,12 +1,14 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import { FieldRenderFormat, ModelField } from '#/packages/model-field';
+import { FieldRenderFormat, ModelField, isCompareDimension } from '#/packages/model-field';
 import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { firstLetterUp } from '#/packages/ui';
+import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { CellChangeLabel } from '#/src/components/visualizations/AdBreakdownTable/CellChangeLabel';
 import { useTableColumnSelection } from '#/src/components/visualizations/AdBreakdownTable/useTableColumnSelection';
@@ -41,6 +43,10 @@ export const useTableColumns = (props) => {
 
   const selectedVisualization = modelData.config.selectedVisualization;
   const breakdowns = modelData.config.breakdowns;
+  const tableBreakdowns = useMemo(
+    () => (breakdowns?.length === 0 ? [Breakdown.NONE] : breakdowns),
+    [breakdowns]
+  );
   const currency = modelData.config.convertToCurrency ?? adsAccounts?.[0]?.currency;
 
   const isImporting = !isLoading && !isError && !data?.completed;
@@ -64,9 +70,9 @@ export const useTableColumns = (props) => {
   const columnSizes = useMemo(
     () =>
       isExport
-        ? getFieldExportColumnSizes(dataFields, width, breakdowns)
-        : getFieldDefaultColumnSizes(dataFields, width, breakdowns),
-    [isExport, dataFields, width, breakdowns]
+        ? getFieldExportColumnSizes(dataFields, width, tableBreakdowns)
+        : getFieldDefaultColumnSizes(dataFields, width, tableBreakdowns),
+    [isExport, dataFields, width, tableBreakdowns]
   );
 
   const dateRangeLabel =
@@ -82,6 +88,8 @@ export const useTableColumns = (props) => {
       )) ||
     '';
 
+  const { data: customBreakdowns } = useCustomBreakdownQuery();
+
   const columns = useMemo(() => {
     const isAnyCompareExpanded = Object.values(compareMetrics).includes(true);
 
@@ -96,10 +104,16 @@ export const useTableColumns = (props) => {
         const header = getGroupingLabel(it)?.split(' ').map(firstLetterUp).join(' ');
         const column = { id, size, meta, header };
 
-        if (breakdowns?.includes(id)) {
+        if (tableBreakdowns?.includes(id)) {
+          const compareBreakdown =
+            isCompareDimension(it) &&
+            customBreakdowns?.find((breakdown) => breakdown.propertyName === id);
+
           return columnHelper.accessor(id, {
             ...column,
             meta: meta,
+            header:
+              compareBreakdown?.expressions?.map((e) => e.groupName).join(' vs. ') || column.header,
             cell: (info) =>
               normalizeBreakdownTitle({
                 data: info.row.original,
@@ -265,7 +279,8 @@ export const useTableColumns = (props) => {
     withCompare,
     setCompareMetrics,
     handleMeasurementSelection,
-    columnColorScale
+    columnColorScale,
+    customBreakdowns
   ]);
 
   return columns;

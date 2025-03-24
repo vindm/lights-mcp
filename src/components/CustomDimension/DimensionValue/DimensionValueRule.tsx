@@ -7,7 +7,7 @@ import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
 
 export const DimensionValueRule = (props) => {
-  const { name, index, control, watch, remove, setValue, required, resetField } = props;
+  const { name, index, control, watch, remove, setValue, required } = props;
 
   const watchAdAccounts = watch(`${name}.adAccountIds`);
 
@@ -32,9 +32,11 @@ export const DimensionValueRule = (props) => {
                 weight={'ghost'}
                 color={'neutral'}
                 placeholder={'Select channel'}
+                containerClassName={'flex sm:w-1/3 truncate'}
                 buttonProps={{
                   noBorder: true,
-                  className: 'flex sm:w-1/3 font-medium',
+                  wFull: true,
+                  className: 'font-medium truncate',
                   'data-testid': 'select-ad-account-dropdown'
                 }}
                 withChevron={false}
@@ -68,11 +70,12 @@ export const DimensionValueRule = (props) => {
                 color={'neutral'}
                 disabled={!watchAdAccounts?.length}
                 tip={!watchAdAccounts?.length && 'Please select a channel'}
+                containerClassName={'flex flex-1 -ml-px'}
                 buttonProps={{
                   noBorder: true,
-                  className: 'flex flex-1 -ml-px font-medium truncate'
+                  className: 'font-medium truncate'
                 }}
-                adsAccountsIds={watchAdAccounts}
+                adAccountIds={watchAdAccounts}
                 {...field}
               />
             )}

@@ -1,6 +1,7 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useEffect, useMemo, useRef } from 'react';
+import { normalizeResponse } from '#/packages/model-field/utils/normalizeResponse';
 import httpClient from '#/src/api/backendHttpClient';
 import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
 import {
@@ -21,7 +22,7 @@ import { ChartType } from '#/src/types/ChartType';
 export function useSimpleAdBreakdownResultQuery(
   id: AdBreakdownModel['id'],
   modelData: AdBreakdownSpecs,
-  selectedChart: ChartType = modelData.config.selectedVisualization,
+  selectedChart: ChartType = modelData?.config?.selectedVisualization,
   opts?: {
     enabled?: boolean;
     public?: boolean;
@@ -31,7 +32,7 @@ export function useSimpleAdBreakdownResultQuery(
   }
 ): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> {
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () => compileRequestParams(modelData, selectedChart),
+    () => compileRequestParams(modelData || {}, selectedChart),
     [modelData, selectedChart]
   );
 
@@ -59,7 +60,9 @@ export function useSimpleAdBreakdownResultQuery(
             throw new Error('Report is not ready');
           }
 
-          return res;
+          return normalizeResponse(res, {
+            breakdowns: modelData.config.breakdowns
+          });
         });
     },
     retry: 5,

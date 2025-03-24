@@ -12,7 +12,7 @@ import {
   formatDateRange,
   useComponentInitialized
 } from '#/packages/ui';
-import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
+import { TIME_RANGE_LABELS } from '#/src/components/filters/date-range/consts';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const ReportDescription: React.FC<{
@@ -30,9 +30,12 @@ export const ReportDescription: React.FC<{
 
   const config = model.modelData.config;
   const groupedBy =
-    config.breakdowns &&
     modelFieldsMap &&
-    config.breakdowns.map((breakdown) => modelFieldsMap.get(breakdown)?.name).join(', ');
+    config.breakdowns
+      ?.map((breakdown) =>
+        typeof breakdown === 'string' ? modelFieldsMap.get(breakdown)?.name : breakdown?.name
+      )
+      .join(', ');
 
   const serializedConfig = [
     adsAccounts?.map((adsAccount) => adsAccount?.adsAccountName).join(', '),

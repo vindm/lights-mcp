@@ -1,5 +1,6 @@
 import React from 'react';
 import { FieldGoalDirection, ModelField } from '#/packages/model-field/types/ModelField';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { CellSkeleton } from '#/src/components/visualizations/AdBreakdownTable/CellSkeleton';
 import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/calcSummary';
@@ -40,7 +41,9 @@ export const SecondaryTD: React.FC<
   const cluster =
     (breakdowns &&
       summary?.top.find((item) =>
-        breakdowns.every((breakdown) => item[breakdown] === data[breakdown])
+        getBreakdownsPropertyNames(breakdowns).every(
+          (breakdown) => item[breakdown] === data[breakdown]
+        )
       )?.cluster) ??
     -1;
 

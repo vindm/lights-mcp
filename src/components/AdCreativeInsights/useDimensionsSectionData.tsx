@@ -1,9 +1,6 @@
 import { useMemo } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
-import {
-  LOGICAL_OPERATOR,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
@@ -30,8 +27,8 @@ export const useDimensionsSectionData = (props) => {
             conditions: [
               {
                 propertyName: idAttr,
-                operator: STRING_COMPARISON.EQUALS,
-                value: adId
+                operator: STRING_COMPARISON.IN,
+                value: [adId]
               }
             ]
           }

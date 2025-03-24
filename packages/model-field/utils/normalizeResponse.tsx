@@ -1,27 +1,36 @@
 import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const normalizeResponse = (
   res: AdBreakdownResult,
-  opts: { breakdowns?: Breakdown[] | null; adsAccounts?: AdsAccount[]; keepEmpty: boolean }
+  opts: {
+    breakdowns?: (Breakdown | CustomDimension)[] | null;
+    adsAccounts?: AdsAccount[];
+    keepEmpty?: boolean;
+  }
 ) => {
   const { adsAccounts, breakdowns, keepEmpty = false } = opts;
+  const breakdownNames = getBreakdownsPropertyNames(breakdowns);
 
   let finalRes = res;
 
-  if (!keepEmpty && breakdowns) {
+  if (!keepEmpty && breakdowns?.length) {
     finalRes = {
       ...finalRes,
-      result: finalRes.result.filter((datum) => breakdowns?.some((breakdown) => datum[breakdown]))
+      result: finalRes.result.filter((datum) =>
+        breakdownNames.slice(0, 1)?.some((breakdown) => datum[breakdown])
+      )
     };
   }
 
   if (
     adsAccounts &&
-    breakdowns?.every((breakdown) =>
-      [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(breakdown)
+    breakdownNames?.every((breakdown) =>
+      [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(breakdown as Breakdown)
     )
   ) {
     finalRes = {
@@ -30,6 +39,7 @@ export const normalizeResponse = (
         const acc = adsAccounts.find(
           (acc) => acc.adsAccountId === item[Breakdown.AD_ACCOUNT_ID]
         ) as AdsAccount;
+
         const logo = PLATFORM_DECL[acc?.type]?.logo;
 
         return logo
@@ -40,7 +50,9 @@ export const normalizeResponse = (
           : item;
       })
     };
-  } else if (breakdowns?.every((breakdown) => [Breakdown.PLATFORM].includes(breakdown))) {
+  } else if (
+    breakdownNames?.every((breakdown) => [Breakdown.PLATFORM].includes(breakdown as Breakdown))
+  ) {
     return {
       ...finalRes,
       result: finalRes.result.map((item) => {

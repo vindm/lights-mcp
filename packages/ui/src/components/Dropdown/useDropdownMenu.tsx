@@ -5,18 +5,24 @@ import { IMenuItem, IMenuItemsGroup, MenuKey } from '../Menu';
 import { UseMenuSearch, useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
 
 export const useDropdownMenu = (props: {
-  value: IMenuItem['id'] | IMenuItem['id'][];
+  value?: MenuKey | MenuKey[];
+  selectedKeys?: MenuKey[] | Set<MenuKey>;
+  disabledKeys?: MenuKey[] | Set<MenuKey>;
+  hiddenKeys?: MenuKey[] | Set<MenuKey>;
   open?: boolean;
   options: IMenuItem[];
   groups?: IMenuItemsGroup[];
-  onChange?: (value: Key | Key[]) => void;
+  onChange?: (value: MenuKey | MenuKey[]) => void;
   onOpenChange?: (isOpen: boolean) => void;
   sort?: UseMenuSearch<IMenuItem>['sort'];
   withMultiple?: boolean;
 }) => {
   const {
     value: initialValue,
+    selectedKeys: initialSelectedKeys = initialValue,
     options,
+    hiddenKeys: initialHiddenKeys,
+    disabledKeys: initialDisabledKeys,
     groups: initialGroups,
     open: initialOpen = false,
     onChange,
@@ -32,6 +38,11 @@ export const useDropdownMenu = (props: {
     onFilterChange,
     sort
   } = useMenuSearch<IMenuItem>(options);
+
+  const finalHiddenKeys = useMemo(
+    () => [...(initialHiddenKeys || []), ...(hiddenKeys || [])],
+    [initialHiddenKeys, hiddenKeys]
+  );
 
   const groups = useMemo<IMenuItemsGroup[]>(() => {
     const grouped =
@@ -52,26 +63,36 @@ export const useDropdownMenu = (props: {
   }, [options, initialGroups]);
 
   const disabledKeys = useMemo<MenuKey[]>(
-    () => options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
-    [options]
+    () => initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
+    [options, initialDisabledKeys]
   );
 
   const selectedKeys = useMemo<MenuKey[]>(
     () =>
       (
-        (Array.isArray(initialValue) ? initialValue : [initialValue]).filter(Boolean) as MenuKey[]
+        (Array.isArray(initialSelectedKeys) ? initialSelectedKeys : [initialSelectedKeys]).filter(
+          Boolean
+        ) as MenuKey[]
       ).slice(0, withMultiple ? undefined : 1),
-    [initialValue, withMultiple]
+    [initialSelectedKeys, withMultiple]
   );
 
   const selectedProperties = useMemo(
     () => options?.filter((it) => it.id && selectedKeys.includes(it.id)),
     [options, selectedKeys]
   );
+  const [multiple, setMultiple] = useState<boolean>(withMultiple && selectedProperties?.length > 1);
 
   const value = selectedKeys;
-  const setValue = onChange;
-  const [multiple, setMultiple] = useState<boolean>(withMultiple && selectedProperties?.length > 1);
+  const setValue = useCallback(
+    (selection) => {
+      console.log({
+        selection
+      });
+      onChange?.(multiple ? Array.from(selection || []) : selection, value);
+    },
+    [value, onChange, multiple]
+  );
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
@@ -96,7 +117,7 @@ export const useDropdownMenu = (props: {
     sort,
     filter,
     onFilterChange,
-    hiddenKeys,
+    hiddenKeys: finalHiddenKeys,
     disabledKeys,
     selectedKeys,
     selectedProperties,

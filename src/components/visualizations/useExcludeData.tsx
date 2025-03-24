@@ -1,8 +1,5 @@
 import { useCallback } from 'react';
-import {
-  LOGICAL_OPERATOR,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 
 export const useExcludeData = (props) => {
   const { filters, setFilters } = props;

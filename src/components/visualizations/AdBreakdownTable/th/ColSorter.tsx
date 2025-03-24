@@ -8,7 +8,7 @@ const iconByDir = {
   desc: ArrowDownIcon,
   nodir: ArrowsUpDownIcon
 };
-const tipByDir = {
+export const sortTipByDir = {
   asc: 'Sorted in ascending order',
   desc: 'Sorted in descending order',
   nodir: 'Not sorted'
@@ -27,14 +27,14 @@ export const ColSorter: React.FC<ButtonProps & { sortDir?: SortDirection | false
         weight={'ghost'}
         noBorder
         className={classNames(
-          'shrink-0 p-0 transition-none',
+          'shrink-0 p-0 transition-none text-gray-600',
           sortDir
-            ? 'opacity-50 w-fit m-1 -mr-0.5 p-1'
-            : 'w-0 m-0 p-0 opacity-0 group-hover:opacity-50 group-hover:w-fit group-hover:m-1 group-hover:-mr-0.5 group-hover:p-1',
+            ? 'w-fit m-1 -mr-0.5 p-1'
+            : 'w-0 m-0 p-0 opacity-0 group-hover:opacity-100 group-hover:w-fit group-hover:m-1 group-hover:-mr-0.5 group-hover:p-1',
           'hover:!opacity-100',
           className
         )}
-        tip={{ content: tipByDir?.[sortDir || 'nodir'], positionStrategy: 'fixed' }}
+        tip={{ content: sortTipByDir?.[sortDir || 'nodir'], positionStrategy: 'fixed' }}
         icon={Icon}
         {...rest}
       />

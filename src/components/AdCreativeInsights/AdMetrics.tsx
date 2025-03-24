@@ -11,15 +11,14 @@ import { generatePlaceholderItemsGroup } from '#/src/components/AdCreativeInsigh
 import { InsightsMetricsList } from '#/src/components/AdCreativeInsights/InsightsMetricsList';
 import { InsightsSection } from '#/src/components/AdCreativeInsights/InsightsSection';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
-import {
-  LOGICAL_OPERATOR,
-  STRING_COMPARISON
-} from '#/src/components/filters/AdBreakdownFilter/enums';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { QueryResultItem } from '#/src/types/AdBreakdownResult';
 import { AdCreative } from '#/src/types/AdCreative';
 import { ChartType } from '#/src/types/ChartType';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { customSort } from '#/src/utils/custom-sort';
 
 export const AdMetrics: React.FC<{
@@ -33,9 +32,7 @@ export const AdMetrics: React.FC<{
   const { ad, model, disabled, expanded, setExpanded, exclude } = props;
 
   const { modelData } = model;
-  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(
-    modelData.config.adsAccountIds
-  );
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(modelData.config.adsAccountIds);
   const measurementsByGroups = useGroupedMeasurementModelFields(modelData.config.adsAccountIds, {
     exclude
   });
@@ -74,7 +71,16 @@ export const AdMetrics: React.FC<{
   );
 };
 
-const MetricsSection = (props) => {
+const MetricsSection = (props: {
+  ad: AdCreative;
+  breakdowns: (Breakdown | CustomDimension)[];
+  model: AdBreakdownModel;
+  disabled: boolean;
+  enabled: boolean;
+  expanded: boolean;
+  config: any;
+  setExpanded: (expanded: boolean) => void;
+}) => {
   const { ad, breakdowns, model, disabled, config, expanded, setExpanded, enabled } = props;
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(model.adsAccounts);
 
@@ -87,16 +93,20 @@ const MetricsSection = (props) => {
         compareTo: null,
         comparePeriod: null,
         sort: [{ propertyName: config.items[0], direction: 'ASC' }],
-        dynamicFilters: [
-          {
-            operator: LOGICAL_OPERATOR.AND,
-            conditions: breakdowns.map((breakdown) => ({
-              propertyName: breakdown,
-              operator: STRING_COMPARISON.EQUALS,
-              value: ad?.[breakdown]
-            }))
-          }
-        ]
+        dynamicFilters: breakdowns?.map((breakdown) => ({
+          operator: LOGICAL_OPERATOR.AND,
+          conditions:
+            typeof breakdown === 'string'
+              ? [
+                  {
+                    propertyName: breakdown as string,
+                    operator: STRING_COMPARISON.IN,
+                    value: [ad?.[breakdown]]
+                  }
+                ]
+              : breakdown.expressions.find((exp) => exp.groupName === ad?.[breakdown.propertyName])
+                  ?.rules[0].conditions || []
+        }))
       },
       pagination: { pageNumber: 0, pageSize: 1 }
     }),
@@ -115,14 +125,16 @@ const MetricsSection = (props) => {
     }
   );
 
-  const loadedAd = data?.result[0] || {};
+  const loadedAd = data?.result[0];
 
   const items = useMemo(
     () =>
       isLoading
         ? generatePlaceholderItemsGroup(Math.min(5, config.items.length))
         : (config.items || [])
-            .map((key) => buildInsightItem(modelFieldsMap?.get(key), loadedAd))
+            .map((key) =>
+              buildInsightItem(modelFieldsMap?.get(key), (loadedAd || {}) as AdCreative)
+            )
             .filter(Boolean),
     [isLoading, config, loadedAd, modelFieldsMap]
   );

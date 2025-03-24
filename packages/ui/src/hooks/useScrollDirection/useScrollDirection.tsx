@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 
 const SCROLL_DELTA = 10;
 
-export const useScrollDirection = () => {
+export const useScrollDirection = (props: { enabled?: true }) => {
+  const { enabled = true } = props || {};
   const [scrollDirection, setScrollDirection] = useState<'down' | 'up' | null>(null);
 
   useEffect(() => {
@@ -22,12 +23,14 @@ export const useScrollDirection = () => {
       lastScrollY = scrollY > 0 ? scrollY : 0;
     };
 
-    window.addEventListener('scroll', updateScrollDirection);
+    if (enabled) {
+      window.addEventListener('scroll', updateScrollDirection);
+    }
 
     return () => {
       window.removeEventListener('scroll', updateScrollDirection);
     };
-  }, [scrollDirection]);
+  }, [scrollDirection, enabled]);
 
   return scrollDirection;
 };

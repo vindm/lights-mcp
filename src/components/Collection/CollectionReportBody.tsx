@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
@@ -48,7 +49,7 @@ export const CollectionReportBody = (props) => {
       {model.modelData.layout.mode === AdBreakdownSpecsLayoutMode.TABLE ? (
         <div className='relative m-0 overflow-hidden'>
           <AdBreakdownTable
-            id={`${model.id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
+            id={`${model.id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
             model={model}
             data={data}
             width={width}
@@ -66,7 +67,7 @@ export const CollectionReportBody = (props) => {
         </div>
       ) : (
         <AdBreakdownChart
-          id={`${model.id}-${normalizeKey(model.modelData.config.breakdowns.join('_'))}`}
+          id={`${model.id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
           model={model}
           width={width}
           height={finalHeight}

@@ -2,7 +2,7 @@ import React from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { formatDateRange } from '#/packages/ui';
-import { TIME_RANGE_LABELS } from '#/src/components/filters/DataRangeFilter/consts';
+import { TIME_RANGE_LABELS } from '#/src/components/filters/date-range/consts';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const useReportDescription: React.FC<{ model: AdBreakdownModel; report: ContentItem }> = (
@@ -15,9 +15,11 @@ export const useReportDescription: React.FC<{ model: AdBreakdownModel; report: C
   const { modelFieldsMap } = useModelFieldsByAdsAccounts(adsAccounts);
 
   const config = model.modelData.config;
-  const groupedBy =
-    config.breakdowns &&
-    config.breakdowns.map((breakdown) => modelFieldsMap?.get(breakdown)?.name).join(', ');
+  const groupedBy = config.breakdowns
+    ?.map((breakdown) =>
+      typeof breakdown === 'string' ? modelFieldsMap?.get(breakdown)?.name : breakdown?.name
+    )
+    .join(', ');
 
   const serializedConfig = [
     adsAccounts?.map((acc) => acc.adsAccountName).join(', '),
