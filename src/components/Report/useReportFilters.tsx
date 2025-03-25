@@ -162,7 +162,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         source: 'breakdown',
         subscriptionType: subscription?.type,
         subscriptionStatus: subscription?.status,
-        isMultipleUsed: changedBreakdowns.length > 1,
+        isMultipleUsed: changedBreakdowns.length > 0 && breakdowns.length > 1,
         isCustomUsed: changedBreakdowns.some(
           (breakdown) =>
             typeof breakdown === 'string' &&

@@ -49,7 +49,7 @@ describe('BreakdownSelect', () => {
   it('should render correctly with default props', () => {
     render(<BreakdownSelect />);
 
-    expect(screen.getByText('Add secondary breakdown')).toBeInTheDocument();
+    expect(screen.getByText('Add breakdown')).toBeInTheDocument();
   });
 
   it('should render with supplied value', () => {
