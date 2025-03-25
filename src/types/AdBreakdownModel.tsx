@@ -23,8 +23,10 @@ interface AdBreakdownSpecsConfig {
   breakdowns: (Breakdown | CustomDimension)[];
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
-  comparePeriod: AdBreakdownSpecsPeriod | null;
+  comparePeriod: AdBreakdownSpecsPeriod | null | undefined;
   compareTo?: COMPARE_RANGE_TYPE | null;
+  breakdown: Breakdown | null | undefined;
+  breakdowns: Breakdown[];
   sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
   dynamicFilters?: AdBreakdownSpecsFilter[];
@@ -131,8 +133,8 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   isProcessing?: boolean;
   modelData: AdBreakdownSpecs;
   includeThumbnail: boolean;
-  // getAxisColumns(axis: AxisAssignment, viz?: ChartType): AdBreakdownSpecsColumn[];
-
+  undo: () => void;
+  undoAvailable: boolean;
   tableConfigHash: number;
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
@@ -155,12 +157,20 @@ export interface AdBreakdownModelSetters {
     customSince?: { start: CalendarDate }
   ): void;
 
+  setTimeBucket(timeBucket: TimeBucket | null): void;
+
   setBreakdown(
     breakdown: string | Breakdown | (Breakdown | Partial<CustomDimension>)[],
     opts?: { allowedColumns?: AdBreakdownSpecsColumn['propertyName'][] }
   ): void;
 
   setSorting(sort: AdBreakdownSpecsSort[]): void;
+
+  setLayout(layout: {
+    mode: AdBreakdownSpecsLayoutMode;
+    layoutMode: AdBreakdownSpecsLayoutMode;
+    chartSize: number;
+  }): void;
 
   setFilters(filters: AdBreakdownSpecsFilter[]): void;
 

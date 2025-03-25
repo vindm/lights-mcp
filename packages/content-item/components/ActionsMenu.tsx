@@ -9,7 +9,9 @@ export const ActionsMenu: React.FC<{
   name: string;
   published?: boolean;
   publicKey?: string;
-}> = ({ id, name, isFolder, published, publicKey }) => {
+  undo: () => void;
+  undoAvailable: boolean;
+}> = ({ id, name, isFolder, published, publicKey, undo, undoAvailable }) => {
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
   const {
@@ -25,7 +27,9 @@ export const ActionsMenu: React.FC<{
     published,
     publicKey,
     isFolder,
-    setDropOpened
+    setDropOpened,
+    undo,
+    undoAvailable
   });
 
   return (

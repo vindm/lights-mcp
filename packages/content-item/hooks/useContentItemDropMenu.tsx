@@ -1,5 +1,6 @@
 import {
   ArrowUpOnSquareIcon,
+  ArrowUturnLeftIcon,
   ChartBarIcon,
   DocumentDuplicateIcon,
   InboxArrowDownIcon,
@@ -31,10 +32,9 @@ export enum ContentItemDropMenuItems {
   EXPORT_TO_PDF = 'export-to-pdf',
   EXPORT_TO_CSV = 'export-to-csv',
   EXPORT_TO_XLSX = 'export-to-xlsx',
-  EXPORT_SUBMENU = 'export-submenu'
+  EXPORT_SUBMENU = 'export-submenu',
+  UNDO = 'undo'
 }
-
-// const defaultHiddenKeys = Object.values(ContentItemDropMenuItems);
 
 export const useContentItemDropMenu = ({
   isFolder,
@@ -42,7 +42,9 @@ export const useContentItemDropMenu = ({
   published,
   publicKey,
   name,
-  setDropOpened
+  setDropOpened,
+  undo,
+  undoAvailable
 }: {
   isFolder: boolean;
   id: string;
@@ -50,6 +52,8 @@ export const useContentItemDropMenu = ({
   setDropOpened?: Dispatch<SetStateAction<boolean>>;
   published?: boolean;
   publicKey?: string;
+  undo: () => void;
+  undoAvailable: boolean;
 }) => {
   const navigate = useRouter();
   const { openFolder } = useOpenFolder();
@@ -76,13 +80,6 @@ export const useContentItemDropMenu = ({
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
   });
-
-  // const { setBoardParents, isBoardParents, boardParents, hiddenKeys } = useBoardParentsDropMenu({
-  //   defaultHiddenKeys,
-  //   moveTo: true,
-  //   id,
-  //   setDropOpened
-  // });
 
   const items = useMemo(() => {
     return [
@@ -158,6 +155,26 @@ export const useContentItemDropMenu = ({
             icon: ArrowUpOnSquareIcon,
             label: 'Export'
           },
+          !isFolder &&
+            undo && {
+              id: ContentItemDropMenuItems.UNDO,
+              'data-testid': 'undo',
+              icon: ArrowUturnLeftIcon,
+              label: (
+                <div className='flex justify-between w-full items-center'>
+                  <span>Undo</span>
+                  <div className='flex items-center gap-x-1'>
+                    <span className='text-xs text-gray-400 hidden sm:inline'>
+                      {/Mac/i.test(navigator.userAgent) ? '⌘Z' : 'Ctrl+Z'}
+                    </span>
+                  </div>
+                </div>
+              ),
+              onClick: () => {
+                undo();
+              },
+              disabled: !undoAvailable
+            },
           {
             id: ContentItemDropMenuItems.DELETE,
             'data-testid': 'delete-content-item',
@@ -185,7 +202,8 @@ export const useContentItemDropMenu = ({
     isFolder,
     name,
     setActionAndContentItem,
-    setDropOpened
+    setDropOpened,
+    undo
   ]) as IMenuItemsGroup[];
 
   const folderActionItems = useMemo(() => {

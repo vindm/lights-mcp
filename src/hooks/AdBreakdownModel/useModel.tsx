@@ -11,6 +11,7 @@ import {
   AdBreakdownSpecs
 } from '#/src/types/AdBreakdownModel';
 import { createModel } from './createModel';
+import { useUndo } from './useUndo';
 import { shouldIncludeThumbnail } from './utils';
 
 export const useModel = (props: {
@@ -19,15 +20,15 @@ export const useModel = (props: {
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
 }): AdBreakdownModel => {
   const { id, value, setValue } = props;
-
+  const { undo, undoAvailable } = useUndo({ value, setValue });
   const allAdsAccounts = useModelAdsAccounts(id);
-  const adsAccounts = useModelAdsAccounts(id, value.config.adsAccountIds);
+  const adsAccounts = useModelAdsAccounts(id, value?.config?.adsAccountIds);
 
   const {
     modelFields,
     modelFieldsMap,
     isLoading: isModelFieldsLoading
-  } = useModelFieldsByAdsAccountIds(value.config.adsAccountIds);
+  } = useModelFieldsByAdsAccountIds(value?.config?.adsAccountIds);
 
   const [isProcessingAdsAccountUpdate, setIsProcessingAdsAccountUpdate] =
     useState(isModelFieldsLoading);
@@ -62,11 +63,11 @@ export const useModel = (props: {
         };
       }
     });
-  }, [setValue, modelFieldsMap, allAdsAccounts, value.config.convertToCurrency]);
+  }, [setValue, modelFieldsMap, allAdsAccounts, value?.config?.convertToCurrency]);
 
   const hashes = useModelHashes(value);
 
-  const includeThumbnail = shouldIncludeThumbnail(value.config.breakdowns, modelFieldsMap);
+  const includeThumbnail = shouldIncludeThumbnail(value?.config?.breakdowns, modelFieldsMap);
 
   // Updates breakdown if it's empty once ads account model fields are ready
   useEffect(() => {
@@ -77,8 +78,8 @@ export const useModel = (props: {
       });
 
       if (
-        !value.config.breakdowns.length ||
-        value.config.breakdowns.some(
+        !value?.config?.breakdowns?.length ||
+        value?.config?.breakdowns?.some(
           (breakdown) =>
             !dimensionFields.some(
               (field) =>
@@ -92,15 +93,16 @@ export const useModel = (props: {
         const breakdown =
           dimensionFields.find((it) =>
             [Breakdown.AD_NAME, Breakdown.CREATIVE_NAME].includes(it.propertyName)
-          )?.propertyName ||
-          dimensionFields.filter((field) => field.visible)[0]?.propertyName ||
+          )?.propertyName ??
+          dimensionFields.filter((field) => field.visible)[0]?.propertyName ??
           dimensionFields[0]?.propertyName;
 
-        model.setBreakdown([breakdown].filter(Boolean) as Breakdown[]);
+        model.setBreakdown([breakdown].filter(Boolean));
       }
     }
 
     setIsProcessingAdsAccountUpdate(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelFields, isModelFieldsLoading]);
 
   return useMemo<AdBreakdownModel>(() => {
@@ -111,7 +113,19 @@ export const useModel = (props: {
       adsAccounts,
       modelData: value,
       includeThumbnail,
-      isProcessing: isProcessingAdsAccountUpdate
+      isProcessing: isProcessingAdsAccountUpdate,
+      undo,
+      undoAvailable
     };
-  }, [id, model, value, adsAccounts, isProcessingAdsAccountUpdate]);
+  }, [
+    id,
+    model,
+    hashes,
+    adsAccounts,
+    value,
+    includeThumbnail,
+    isProcessingAdsAccountUpdate,
+    undo,
+    undoAvailable
+  ]);
 };
