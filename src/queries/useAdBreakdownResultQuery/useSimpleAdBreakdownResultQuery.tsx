@@ -29,6 +29,7 @@ export function useSimpleAdBreakdownResultQuery(
     keepPreviousData?: boolean;
     refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
+    keepEmpty?: boolean;
   }
 ): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> {
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
@@ -61,7 +62,8 @@ export function useSimpleAdBreakdownResultQuery(
           }
 
           return normalizeResponse(res, {
-            breakdowns: modelData.config.breakdowns
+            breakdowns: modelData.config.breakdowns,
+            keepEmpty: opts?.keepEmpty
           });
         });
     },

@@ -4,7 +4,7 @@ import { useCallback, useContext, useMemo } from 'react';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { Button, Dropdown, DropdownMenu, DropdownMenuLabel } from '#/packages/ui';
+import { Dropdown, DropdownMenu, DropdownMenuLabel } from '#/packages/ui';
 import { ActionButton } from '#/packages/ui/src/components/Dropdown/ActionButton';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ColSorter, sortTipByDir } from '../../AdBreakdownTable/th/ColSorter';
@@ -46,18 +46,18 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
 
   const handleSortItemClick = useCallback(
     (field: ModelField, remove?: boolean) => {
-      handleSortChange((sortConfig) => setSortDirection(sortConfig, field.propertyName, remove));
+      handleSortChange((sortConfig) => setSortDirection(sortConfig, field?.propertyName, remove));
     },
     [handleSortChange]
   );
 
   const createSortItem = useCallback(
     (field: ModelField) => {
-      const sortDir = getSortDirection(sortConfig, field.propertyName);
+      const sortDir = getSortDirection(sortConfig, field?.propertyName);
 
       return {
-        id: field.propertyName,
-        label: <span className='truncate text-left w-[calc(100%-16px)]'>{field.name}</span>,
+        id: field?.propertyName,
+        label: <span className='truncate text-left w-[calc(100%-16px)]'>{field?.name}</span>,
         extra: (
           <div className='flex gap-1'>
             {sortDir !== false && sortConfig.length > 1 && (
@@ -72,7 +72,7 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
             <ColSorter
               className='!ml-auto !my-0 !mr-0 !p-0 group-hover:!my-0 group-hover:!p-0 !w-fit'
               sortDir={sortDir}
-              data-th-id={field.propertyName}
+              data-th-id={field?.propertyName}
               weight={'inline'}
               onClick={() => handleSortItemClick(field)}
               tip={null}
@@ -96,14 +96,14 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
   const groups = useMemo(() => {
     const breakdownItems = modelFieldsMap
       ? columns
-          .filter((column) => breakdowns?.includes(column.propertyName))
-          .map((column) => createSortItem(modelFieldsMap.get(column.propertyName) as ModelField))
+          .filter((column) => breakdowns?.includes(column?.propertyName))
+          .map((column) => createSortItem(modelFieldsMap.get(column?.propertyName) as ModelField))
       : [];
 
     const nonBreakdownItems = modelFieldsMap
       ? columns
-          .filter((column) => !breakdowns?.includes(column.propertyName))
-          .map((column) => createSortItem(modelFieldsMap.get(column.propertyName) as ModelField))
+          .filter((column) => !breakdowns?.includes(column?.propertyName))
+          .map((column) => createSortItem(modelFieldsMap.get(column?.propertyName) as ModelField))
       : [];
 
     return [{ items: breakdownItems, className: 'pb-0' }, { items: nonBreakdownItems }];
@@ -111,8 +111,8 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
 
   const selectedProperties = useMemo(() => {
     return sortConfig.map((it) => ({
-      id: it.id,
-      label: columns.find((field) => field.propertyName === it.id)?.name
+      id: it?.id,
+      label: columns.find((field) => field?.propertyName === it.id)?.name
     }));
   }, [sortConfig, columns]);
 
