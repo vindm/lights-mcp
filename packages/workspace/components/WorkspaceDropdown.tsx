@@ -126,7 +126,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         <div className='relative'>
           <Button
             onClick={() => toggleSidebar?.()}
-            className='opacity-0 w-8 h-8 group:opacity-100 transition-opacity absolute right-0 top-0 bottom-0 m-auto bg-transparent border-transparent'
+            className='opacity-0 w-8 h-8 group:opacity-100 transition-opacity absolute z-10 right-0 top-0 bottom-0 m-auto bg-transparent border-transparent hover:bg-black/5'
             icon={ChevronDoubleLeftIcon}
             color={'secondary'}
             weight={'ghost'}
@@ -140,12 +140,13 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               noBorder: true,
               className: classNames(
                 'gap-2 py-1.5 px-1.5 pl-2.5 [&>div+div]:justify-start [&>div+div]:gap-0.5',
-                props.buttonClassName
+                props.buttonClassName,
+                !open && 'hover:bg-black/5'
               )
             }}
             type={'menu'}
-            color={'white'}
-            weight={'ghost'}
+            weight={'inline'}
+            color={'neutral'}
             width={`${sidebarWidth - 24}px`}
             wFull
             withChevron
@@ -161,6 +162,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             open={open}
             onOpenChange={onOpenChange}
             iconProps={{ className: 'rounded-sm' }}
+            containerClassName={'w-full'}
           >
             {(data?.length || 0) > 5 ? (
               <DropdownMenuSearchField
