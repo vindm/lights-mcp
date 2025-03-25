@@ -126,7 +126,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
         value={filter}
         placeholder={placeholder}
         aria-label={placeholder}
-        onChange={(e) => onFilterChange(e.target.value)}
+        onChange={(e) => onFilterChange(e?.target?.value)}
       />
       <DropdownMenu
         groups={groups}
