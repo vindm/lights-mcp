@@ -136,7 +136,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
         item === MenuSeparatorPlaceholder ? (
           <MenuSeparator key={i} />
         ) : item.submenu ? (
-          <SubmenuTrigger>
+          <SubmenuTrigger key={item.id}>
             <MenuButtonItem
               size={size}
               key={item.id}

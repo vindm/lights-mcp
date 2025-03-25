@@ -15,7 +15,7 @@ import {
 import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 export const ContentItemTopBar = (props) => {
-  const { contentItem, isLoading } = props;
+  const { contentItem, isLoading, undo, undoAvailable } = props;
 
   const queryClient = useQueryClient();
   const isSaving = queryClient.isMutating({ mutationKey: getContentItemQueryKey(contentItem?.id) });
@@ -70,6 +70,8 @@ export const ContentItemTopBar = (props) => {
             published={contentItem?.published}
             publicKey={contentItem?.publicKey}
             isFolder={isFolderContentItem(contentItem)}
+            undo={undo}
+            undoAvailable={undoAvailable}
           />
         ) : null}
       </div>

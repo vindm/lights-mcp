@@ -11,14 +11,14 @@ import { ReportAccountInfo } from '#/src/components/Report/ReportAccountInfo';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ReportFilters } from './ReportFilters';
 import { ReportVisualizations, ReportVisualizationsProps } from './ReportVisualizations';
 import AdBreakdownReportSidebar from '../AdBreakdown/AdBreakdownReportSidebar';
 
 export interface ReportProps {
   id: ContentItem['id'] | ContentItemPublicKey;
-  block: AdBreakdownSpecs | undefined;
+  model: AdBreakdownModel;
   updateFunction?: (data: any) => void;
   adAccounts?: AdsAccount[];
   disabled?: boolean;
@@ -48,13 +48,10 @@ export const useReportModel = (props) => {
 };
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {
-  const { id, block, loading, disabled, adAccounts, updateFunction, disableUI, blocked, isExport } =
-    props;
+  const { id, model, loading, disabled, disableUI, blocked, isExport } = props;
 
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
-
-  const model = useReportModel({ id, block, updateFunction });
 
   const { modelFields } = useModelFieldsByAdsAccounts(model.adsAccounts);
   const { setModel } = useChatWithDataContext();

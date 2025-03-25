@@ -1,7 +1,7 @@
 'use client';
 
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import React, { useCallback, useContext, useEffect } from 'react';
+import React, { FC, useCallback, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
 import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
@@ -12,10 +12,9 @@ import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queri
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Skeleton } from '#/packages/ui';
-import { NavButton } from '#/src/components/NavButton';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
-import { Report } from '#/src/components/Report/Report';
+import { Report, useReportModel } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 type PageProps = {
@@ -24,7 +23,7 @@ type PageProps = {
   };
 };
 
-export function DashboardReport(props: PageProps) {
+export const DashboardReport: FC<PageProps> = (props) => {
   const uuid = props.params?.uuid;
 
   const { data: report, isError, error } = useContentItemQuery(uuid);
@@ -48,7 +47,7 @@ export function DashboardReport(props: PageProps) {
       updateData.mutateAsync(data).then(() => {
         analytics.track('contentItem.updateData', report);
       }),
-    [analytics, updateData]
+    [analytics, report, updateData]
   );
 
   if (isError || error) {
@@ -73,19 +72,24 @@ export function DashboardReport(props: PageProps) {
       updateFunction={updateDataWithAnalytics}
     />
   );
-}
+};
 
-export function DashboardReportContent(props: {
+const DashboardReportContent: FC<{
   isLoading: boolean;
   report?: ContentItem;
   data?: AdBreakdownSpecs;
   updateFunction?: (data: AdBreakdownSpecs) => void;
-}) {
-  const { isLoading, report, data, updateFunction } = props;
+}> = ({ isLoading, report, data, updateFunction }) => {
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   const { contentItemsMap } = useContentItems();
   const blocked = contentItemsMap.get(report?.id as ContentItem['id'])?.blocked;
+
+  const model = useReportModel({
+    id: report?.id,
+    block: isLoading ? undefined : data,
+    updateFunction
+  });
 
   return (
     <div className='flex flex-1 flex-col relative -mb-[72px]' data-updated-at={updatedAt}>
@@ -93,7 +97,14 @@ export function DashboardReportContent(props: {
         breadcrumbs={
           <div className={'flex items-start justify-between min-h-8 gap-4 w-full'}>
             <ContentItemBreadcrumbs id={report?.id} />
-            {!blocked && <ContentItemTopBar contentItem={report} isLoading={isLoading} />}
+            {!blocked && (
+              <ContentItemTopBar
+                contentItem={report}
+                isLoading={isLoading}
+                undo={model.undo}
+                undoAvailable={model.undoAvailable}
+              />
+            )}
           </div>
         }
         title={
@@ -112,12 +123,12 @@ export function DashboardReportContent(props: {
 
       <Report
         key={report?.id}
+        model={model}
         id={report?.id as ContentItem['id']}
         loading={isLoading}
-        block={isLoading ? undefined : data}
         updateFunction={updateFunction}
         blocked={blocked}
       />
     </div>
   );
-}
+};

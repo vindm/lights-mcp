@@ -1,4 +1,5 @@
 'use client';
+
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
@@ -14,7 +15,7 @@ import { PDF_EXPORT_SOURCE, PUBLIC_CONTENT_SOURCE } from '#/packages/content-ite
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
-import { Report, ReportProps } from '#/src/components/Report/Report';
+import { Report, ReportProps, useReportModel } from '#/src/components/Report/Report';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const PublicReport = (props: {
@@ -31,12 +32,24 @@ export const PublicReport = (props: {
 
   const { data, isLoading, isError, error } = useContentItemByPublicKeyQuery(publicKey);
   const { data: parentData } = useContentItemByPublicKeyQuery(publicBoardKey);
+  const { item: report, adAccount } = (data || {}) as ContentItemByPublicKey;
 
+  const reportData =
+    !report?.specs || Array.isArray(report?.specs) ? ({} as AdBreakdownSpecs) : report?.specs;
+
+  const model = useReportModel({
+    id: publicKey,
+    block: reportData
+  });
+
+  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
+
+  const reportComponent = (props?: Partial<ReportProps>) => (
+    <Report id={publicKey} model={model} adAccounts={[adAccount]} disabled={true} {...props} />
+  );
   if (isLoading) {
     return <AuthLoading />;
   }
-
-  const { item: report, adAccount } = (data || {}) as ContentItemByPublicKey;
 
   if (isError || error) {
     return (
@@ -51,15 +64,6 @@ export const PublicReport = (props: {
       </div>
     );
   }
-
-  const reportData =
-    !report?.specs || Array.isArray(report?.specs) ? ({} as AdBreakdownSpecs) : report?.specs;
-
-  const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
-
-  const reportComponent = (props?: Partial<ReportProps>) => (
-    <Report id={publicKey} block={reportData} adAccounts={[adAccount]} disabled={true} {...props} />
-  );
 
   if (disableUI) {
     return (

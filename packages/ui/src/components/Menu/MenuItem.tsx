@@ -135,6 +135,8 @@ export const MenuItemButton: React.FC<
           (!selected || selectionMode === 'multiple' || selectionMode === 'group-multiple')
           ? 'hover:bg-neutral-100 group-hover/menu-item:bg-neutral-100'
           : '',
+        disabled &&
+          'text-gray-400 hover:text-gray-400 hover:bg-transparent group-hover/menu-item:bg-transparent group-hover/menu-item:text-gray-400',
         className
       )}
       {...rest}
