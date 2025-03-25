@@ -136,6 +136,7 @@ export const GalleryChart = (
       chartContainerRef={chartViewportRef}
       layoutMode={layoutMode}
       focusedExternally={focusedExternally}
+      breakdowns={loadedBreakdowns}
     >
       <ChartLayout
         id={id}
