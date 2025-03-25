@@ -4,7 +4,13 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Dropdown, DropdownProps, classNames } from '#/packages/ui';
+import {
+  Dropdown,
+  DropdownLabel,
+  DropdownMenuLabel,
+  DropdownProps,
+  classNames
+} from '#/packages/ui';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { Formula } from '#/src/components/Formula';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
@@ -15,6 +21,7 @@ export interface AdBreakdownFilterProps extends Omit<DropdownProps, 'children'> 
   disabled?: boolean;
   adsAccounts?: AdsAccount[];
   value?: AdBreakdownSpecsFilter;
+  prefix?: string;
   contentItemId: string;
   onChange?: (value?: AdBreakdownSpecsFilter) => void;
   currency?: string;
@@ -29,6 +36,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
     buttonClassName,
     contentItemId,
     currency,
+    prefix,
     className,
     onOpenChange,
     ...rest
@@ -110,14 +118,20 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
         appliedFilters === 0 ? (
           'Add filter'
         ) : (
-          <span className={classNames(isOpen ? 'text-white' : '', 'truncate')}>
-            <AdBreakdownFilterLabel
-              adsAccounts={adsAccounts}
-              value={value}
-              currency={currency}
-              isDark={isOpen}
-            />
-          </span>
+          <DropdownLabel
+            prefix={prefix}
+            isActive={isOpen}
+            label={
+              <span className={'truncate'}>
+                <AdBreakdownFilterLabel
+                  adsAccounts={adsAccounts}
+                  value={value}
+                  currency={currency}
+                  isDark={isOpen}
+                />
+              </span>
+            }
+          />
         )
       }
       controlled

@@ -1,4 +1,5 @@
 import { ArrowsPointingInIcon, ArrowsPointingOutIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { CubeIcon } from '@heroicons/react/24/outline';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { memo } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
@@ -39,7 +40,6 @@ export const BreakdownsListBox = memo((props) => {
                 'group/list-box-item outline-0 focus-visible:outline-none flex items-center gap-2 m-0'
               )}
             >
-              {operator}
               <Button
                 size={'sm'}
                 component={'div'}
@@ -48,7 +48,7 @@ export const BreakdownsListBox = memo((props) => {
                 isActive={selected}
                 isLoading={isMutating}
                 className={rest.items?.length > 1 && item.value !== 'custom' ? 'cursor-grab' : ''}
-                icon={item.icon}
+                icon={CubeIcon}
                 iconProps={{
                   className: classNames(
                     'text-gray-500 group-hover/button:text-gray-600',

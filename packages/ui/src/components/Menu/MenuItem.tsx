@@ -52,6 +52,7 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
                   color={'primary'}
                   id={`check-${id}`}
                   isSelected={isSelected}
+                  isDisabled={isDisabled || disabled}
                   size={'sm'}
                 />
               ) : (

@@ -90,16 +90,6 @@ export const AdBreakdownTableBar = forwardRef<
         }}
       >
         <div className={'sticky left-0 z-20 p-2 border-l rounded-t gap-x-2 flex items-center'}>
-          {isSecondBreakdown ? (
-            <Skeleton active={loading}>
-              <DimensionsSelect
-                columns={dimensionColumns}
-                setColumns={handleDimensionsChanged}
-                options={dimensionOptions}
-                adsAccounts={adsAccounts}
-              />
-            </Skeleton>
-          ) : null}
           <Skeleton active={loading}>
             <MeasurementsSelect
               columns={metricColumns}

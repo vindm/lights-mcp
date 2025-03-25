@@ -47,16 +47,18 @@ export const createDetailedBreakdownModelSpecs = (
   const nextBreakdown = (adsAccounts && AD_ID_BY_PLATFORM[adsAccounts[0]?.type]) || Breakdown.AD_ID;
   const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
 
-  const dimensionColumns = [
-    createBaseColumn(nextBreakdown) as AdBreakdownSpecsColumn,
+  const nextBreakdowns = [
+    // nextBreakdown,
     ...dimensionFields
       .filter((field) => field.propertyName !== nextBreakdown)
       .filter(
         (field) => !allowedDimensions || allowedDimensions.includes(field.propertyName as Breakdown)
       )
       .filter((field) => (extraColumns ? !extraColumns.includes(field.propertyName) : true))
-      .map((field) => createBaseColumn(field.propertyName))
-  ].filter(Boolean);
+      .map((field) => field.propertyName)
+  ];
+
+  const dimensionColumns = nextBreakdowns.map(createBaseColumn).filter(Boolean);
 
   const measurementColumns = modelData.columns.filter((col) => {
     const field = modelFieldsMap?.get(col.propertyName);
@@ -73,8 +75,8 @@ export const createDetailedBreakdownModelSpecs = (
   modelData.config = {
     ...modelData.config,
     selectedVisualization: ChartType.BAR,
-    sort: [{ propertyName: nextBreakdown, direction: 'ASC' }],
-    breakdowns: [nextBreakdown],
+    sort: [{ propertyName: measurementColumns[0].propertyName, direction: 'DESC' }],
+    breakdowns: nextBreakdowns,
     dynamicFilters:
       currentBreakdowns && data
         ? currentBreakdowns

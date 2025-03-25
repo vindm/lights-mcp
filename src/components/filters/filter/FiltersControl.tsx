@@ -39,6 +39,7 @@ export const FiltersControl: React.FC<{
             disabled={disabled}
             adsAccounts={adsAccounts}
             value={filter}
+            prefix={index === 0 ? 'Filter by:' : ''}
             buttonClassName={value?.length === 1 ? 'max-w-[360px]' : 'max-w-[240px]'}
             onChange={onValuedChange}
             buttonProps={{ 'data-testid': `valued-filter-${index}-dropdown` }}

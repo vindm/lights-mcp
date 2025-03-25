@@ -1,4 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
+import { CubeIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import React, { memo, useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
@@ -62,13 +63,7 @@ export const BreakdownSelect = memo(
 
     const hasValue = typeof allBreakdowns?.[index] !== 'undefined';
 
-    const finalOptions = useMemo(
-      () =>
-        index === 0
-          ? initialOptions
-          : initialOptions.filter((opt) => allBreakdowns?.[0] !== opt.id),
-      [initialOptions, allBreakdowns, index]
-    );
+    const finalOptions = initialOptions;
 
     const {
       open,
@@ -87,6 +82,7 @@ export const BreakdownSelect = memo(
       value: hasValue ? allBreakdowns?.[index] : allBreakdowns,
       options: finalOptions,
       withMultiple: selectionMode === 'multiple',
+      disabledKeys: useMemo(() => allBreakdowns?.slice(0, 1), [allBreakdowns]),
       onChange
     });
 
@@ -144,7 +140,7 @@ export const BreakdownSelect = memo(
       onOpenChange
     });
 
-    const placeholder = index === 0 ? 'Add breakdown' : 'Add secondary breakdown';
+    const placeholder = 'Add breakdown';
 
     return (
       <Dropdown
@@ -156,7 +152,7 @@ export const BreakdownSelect = memo(
         withChevron={hasValue}
         open={open}
         onOpenChange={onOpenChange}
-        icon={hasValue ? null : PlusIcon}
+        icon={hasValue ? CubeIcon : PlusIcon}
         label={
           hasValue ? (
             <DropdownMenuLabel
