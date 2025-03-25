@@ -75,26 +75,27 @@ export const createDetailedBreakdownModelSpecs = (
     selectedVisualization: ChartType.BAR,
     sort: [{ propertyName: nextBreakdown, direction: 'ASC' }],
     breakdowns: [nextBreakdown],
-    dynamicFilters: [
+    dynamicFilters:
       currentBreakdowns && data
-        ? currentBreakdowns.map((breakdown) => ({
-            operator: LOGICAL_OPERATOR.AND,
-            conditions:
-              typeof breakdown === 'string'
-                ? [
-                    {
-                      propertyName: breakdown as string,
-                      operator: STRING_COMPARISON.IN,
-                      value: [data[breakdown]]
-                    }
-                  ]
-                : breakdown.expressions.find(
-                    // @fixme
-                    (exp) => exp.groupName === data[breakdown.propertyName]
-                  )?.rules[0].conditions || []
-          }))
+        ? currentBreakdowns
+            .map((breakdown) => ({
+              operator: LOGICAL_OPERATOR.AND,
+              conditions:
+                typeof breakdown === 'string'
+                  ? [
+                      {
+                        propertyName: breakdown as string,
+                        operator: STRING_COMPARISON.IN,
+                        value: [data[breakdown]]
+                      }
+                    ]
+                  : breakdown.expressions.find(
+                      // @fixme
+                      (exp) => exp.groupName === data[breakdown.propertyName]
+                    )?.rules[0].conditions || []
+            }))
+            .filter(Boolean)
         : null
-    ].filter(Boolean)
   };
 
   modelData.columns = [

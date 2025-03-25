@@ -140,6 +140,7 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
             />
           ))}
           <BreakdownControl
+            withAdId
             value={subModel.modelData.config.breakdowns}
             disabled={disabled}
             convertToCurrency={subModel.modelData.config.convertToCurrency}
