@@ -30,18 +30,12 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
     [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(xKey)
   );
 
-  const isAssetBreakdown = xKeys.some((xKey) =>
-    [
-      Breakdown.VIDEO_ASSET,
-      Breakdown.DYNAMIC_VIDEO_ASSET,
-      Breakdown.IMAGE_ASSET,
-      Breakdown.DYNAMIC_IMAGE_ASSET
-    ].includes(xKey)
-  );
-
   return (
     <div
-      className={'bg-neutral-10 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden'}
+      className={classNames(
+        'bg-neutral-10 relative flex flex-1 flex-grow-0 basis-auto overflow-hidden',
+        size === 'xs' && isAccBreakdown && 'bg-transparent'
+      )}
       style={
         size === 'md' && !isAccBreakdown
           ? undefined
@@ -53,7 +47,8 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
       <div
         className={classNames(
           `absolute inset-0 max-sm:hidden bg-neutral-50`,
-          showPlaceholder && 'animate-pulse'
+          showPlaceholder && 'animate-pulse bg-neutral-100',
+          size === 'xs' && isAccBreakdown && 'hidden'
         )}
         style={{
           WebkitMaskImage: `url(${waves2Svg.src})`,
@@ -72,6 +67,7 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
         lowSrc={item.thumbnailUrl}
         src={isAccBreakdown || size === 'xs' ? item.thumbnailUrl : item.largeThumbnailUrl}
         size={'xl'}
+        thumbnailSize={size}
         loading={showPlaceholder}
         className={'rounded-t w-full h-full z-10'}
         Loader={null}

@@ -8,50 +8,63 @@ import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownCha
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { TablePreview } from './TablePreview';
 
 export const ReportPreview: React.FC<{
   id: ContentItem['id'];
   size: AdBreakdownVisualizationProps['size'];
   height?: number;
-  publicMode: boolean;
+  publicMode?: boolean;
   model: AdBreakdownModel;
   selectedVisualization?: ChartType;
+  collectionPreview?: boolean;
 }> = memo((props) => {
-  const { id, model, height = 68.636, selectedVisualization, size, publicMode } = props;
+  const {
+    id,
+    model,
+    height = 112,
+    selectedVisualization,
+    size,
+    publicMode,
+    collectionPreview
+  } = props;
   const [selectedColumns] = useSelectedColumns({ model });
   const focusedAxes = useVisualizationFocusedAxesState();
+  const isTableMode = model.modelData.layout.mode === AdBreakdownSpecsLayoutMode.TABLE;
 
   return (
     <div
       className={classNames(
         'flex-0 w-full h-full relative rounded-t overflow-hidden',
-        selectedVisualization === ChartType.GALLERY
+        selectedVisualization === ChartType.GALLERY && !isTableMode
           ? 'p-2 pb-0'
-          : [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization)
+          : [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization) && !isTableMode
             ? 'px-1'
-            : ''
+            : '',
+        collectionPreview && 'rounded'
       )}
     >
       <ParentSize>
-        {({ width }) => (
-          <AdBreakdownChart
-            id={`${id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
-            model={model}
-            width={width}
-            height={height - (selectedVisualization === ChartType.GALLERY ? -16 : -24)}
-            size={size}
-            disableUI
-            disableScales
-            // isDataEmpty={isEmpty}
-            // disabled={disabled}
-            // isStatic={isStatic}
-            focusedAxes={focusedAxes}
-            publicMode={publicMode}
-            selectedColumns={selectedColumns}
-          />
-        )}
+        {({ width }) =>
+          isTableMode ? (
+            <TablePreview collectionPreview={collectionPreview} height={height} />
+          ) : (
+            <AdBreakdownChart
+              id={`${id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
+              model={model}
+              width={width}
+              height={selectedVisualization === ChartType.GALLERY ? height - 8 : height}
+              size={size}
+              disableUI
+              disableScales
+              focusedAxes={focusedAxes}
+              publicMode={publicMode}
+              selectedColumns={selectedColumns}
+            />
+          )
+        }
       </ParentSize>
     </div>
   );

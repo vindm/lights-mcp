@@ -60,7 +60,9 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
 
   return (
     <div
-      className='relative group'
+      className={classNames('relative group', {
+        'first:ml-4 last:mr-0': size === 'sm'
+      })}
       onPointerEnter={() => {
         setFocusedAxisKey(AxisAssignment.SERIES, buildDataAxisKey(item, xKeys));
       }}
@@ -83,8 +85,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
         className={classNames(
           'rounded transition-all ease-in flex flex-col overflow-hidden group relative top-0 left-0',
           {
-            'opacity-80 hover:opacity-100 hover:scale-[1.05]': size === 'xs',
-            'h-fit mt-4 first:ml-4 last:mr-4 min-w-[170px]': size === 'sm',
+            'h-fit mt-4 min-w-[170px]': size === 'sm',
             'border border-neutral-100 hover:bg-neutral-50': size === 'md' || size === 'sm',
             'border-b-0': size === 'sm'
           }

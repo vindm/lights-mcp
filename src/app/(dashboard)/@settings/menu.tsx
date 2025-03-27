@@ -32,7 +32,6 @@ export const SettingsSidebarMenu = () => {
             name='Members'
             replace
             href={`/settings/members?from=${from}`}
-            notification={Boolean(pendingMembers?.length)}
             badge={<MenuItemCounterBadge count={pendingMembers?.length} />}
           />
           <MenuItem
@@ -40,7 +39,6 @@ export const SettingsSidebarMenu = () => {
             name='Data sources'
             replace
             href={`/settings/datasources?from=${from}`}
-            notification={Boolean(expiredDataSources?.length)}
             badge={<MenuItemCounterBadge count={expiredDataSources?.length} />}
           />
           <MenuItem
@@ -68,7 +66,6 @@ export const SettingsSidebarMenu = () => {
             replace
             name='Workspaces'
             href={`/settings/workspaces?from=${from}`}
-            notification={Boolean(pendingWorkspaces?.length)}
             badge={<MenuItemCounterBadge count={pendingWorkspaces?.length} />}
           />
         </ul>

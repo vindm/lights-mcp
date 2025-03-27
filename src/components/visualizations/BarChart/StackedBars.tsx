@@ -68,9 +68,11 @@ export const StackedBars: React.FC<StackedBarsProps> = memo((props) => {
         className={classNames(
           loading
             ? 'animate-pulse'
-            : selected
-              ? 'stroke-black/50 stroke-1'
-              : 'group-hover/stacked-bar-group:stroke-black/50 group-hover/stacked-bar-group:stroke-1'
+            : disableScales
+              ? ''
+              : selected
+                ? 'stroke-black/50 stroke-1'
+                : 'group-hover/stacked-bar-group:stroke-black/50 group-hover/stacked-bar-group:stroke-1'
         )}
         style={dashed ? dashedStyle : null}
       />

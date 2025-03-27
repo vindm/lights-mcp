@@ -20,23 +20,27 @@ export const GallerySnippetTextPreview = (props) => {
           `absolute inset-0 max-sm:hidden bg-neutral-50`,
           showPlaceholder && 'animate-pulse'
         )}
-        style={{
-          WebkitMaskImage: `url(${waves2Svg.src})`,
-          maskImage: `url(${waves2Svg.src})`,
-          WebkitMaskSize: 'cover',
-          maskSize: 'cover',
-          WebkitMaskPosition: 'center',
-          maskPosition: 'center',
-          WebkitMaskRepeat: 'repeat-y',
-          maskRepeat: 'repeat-y'
-        }}
+        style={
+          size !== 'xs'
+            ? {
+                WebkitMaskImage: `url(${waves2Svg.src})`,
+                maskImage: `url(${waves2Svg.src})`,
+                WebkitMaskSize: 'cover',
+                maskSize: 'cover',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+                WebkitMaskRepeat: 'repeat-y',
+                maskRepeat: 'repeat-y'
+              }
+            : {}
+        }
       />
       {showPlaceholder ? (
         <div className={'flex flex-col flex-1 gap-1 w-full items-center justify-center'}>
           <Skeleton
             active={showPlaceholder}
-            width={'50%'}
-            height={'12px'}
+            width={'80%'}
+            height={'8px'}
             className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
           />
           {/* <Skeleton
@@ -52,6 +56,13 @@ export const GallerySnippetTextPreview = (props) => {
             height={'12px'}
             className={['xs', 'sm'].includes(size) ? 'my-0.5' : ''}
           /> */}
+        </div>
+      ) : size === 'xs' ? (
+        <div className='relative z-10 w-full h-full p-0.5 items-start justify-center flex flex-col gap-1'>
+          <div className='bg-neutral-600 w-full h-[3px] rounded-full' />
+          <div className='bg-neutral-600 w-full h-[3px] rounded-full' />
+          <div className='bg-neutral-600 w-full h-[3px] rounded-full' />
+          <div className='bg-neutral-600 w-1/2 h-[3px] rounded-full' />
         </div>
       ) : (
         <p

@@ -49,7 +49,7 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
       className={classNames(
         styles.contentItem,
         transition ? styles.contentItem_transition : '',
-        'group p-px snap-start flex mt-2 flex-1 flex-col items-start w-full h-auto whitespace-normal gap-2 ring-dark-200',
+        'group p-px snap-start hover:bg-neutral-50 flex mt-2 flex-1 flex-col items-start w-full h-auto whitespace-normal gap-2 ring-dark-200',
         className
       )}
       onClick={() => {

@@ -93,8 +93,9 @@ export const GalleryChart = (
     ? Math.max(width / 5, 24)
     : Math.min(Math.max(height - 61 - 32 - 24 - 48, 100), 250);
 
-  const itemsPerRow = modelItemsPerRow || Math.max(1, Math.floor(width / itemWidth));
-
+  const size = disableScales ? 'xs' : isWidget ? 'sm' : 'md';
+  const _itemsPerRow = modelItemsPerRow || Math.max(1, Math.floor(width / itemWidth));
+  const itemsPerRow = size === 'xs' ? Math.min(_itemsPerRow, 4) : _itemsPerRow;
   const placeholder = usePlaceholder({
     count: disableScales ? itemsPerRow * 2 : countAdId || selectedRows?.length || itemsPerRow,
     breakdowns: xKeys as Breakdown,
@@ -112,7 +113,6 @@ export const GalleryChart = (
     modelFieldsMap
   });
 
-  const size = disableScales ? 'xs' : isWidget ? 'sm' : 'md';
   const GalleryLayout = size === 'sm' ? GallerySlider : GalleryGrid;
   const galleryCardsOrientation =
     settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.galleryCardsOrientation;
@@ -177,7 +177,16 @@ export const GalleryChart = (
         model={model}
       >
         <GalleryLayout
-          className={'chart-content'}
+          className={classNames(
+            'chart-content',
+            size === 'xs' &&
+              xKeys?.some((xKey) =>
+                [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+                  xKey
+                )
+              ) &&
+              '!flex items-center justify-center h-full pb-3'
+          )}
           data-testid='chart-gallery-chart'
           disableScales={disableScales}
           itemsPerRow={itemsPerRow}
