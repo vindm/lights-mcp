@@ -17,7 +17,7 @@ export const FormulaText: React.FC<React.ComponentProps<'p'>> = (props) => (
     {...props}
     className={classNames(
       props.className,
-      'font-mono text-xs text-accent-9 max-w-full whitespace-break-spaces'
+      'font-mono text-[11px] text-accent-9 max-w-full whitespace-break-spaces'
     )}
   />
 );

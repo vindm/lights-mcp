@@ -4,13 +4,8 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import {
-  Dropdown,
-  DropdownLabel,
-  DropdownMenuLabel,
-  DropdownProps,
-  classNames
-} from '#/packages/ui';
+import { Dropdown, DropdownLabel, DropdownProps, classNames } from '#/packages/ui';
+import { TooltipTitle } from '#/packages/ui/src/components/Tooltip/Tooltip';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { Formula } from '#/src/components/Formula';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
@@ -163,8 +158,8 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
 
 export const FilterTip: React.FC<{ children: React.ReactNode }> = memo((props) => {
   return (
-    <div className={'flex flex-col gap-y-1 max-w-full'}>
-      <span className={'text-white text-sm font-medium'}>Filter by</span>
+    <div className={'flex flex-col gap-y-1 max-w-[240px]'}>
+      <TooltipTitle>Filter by</TooltipTitle>
       <Formula>{props.children}</Formula>
     </div>
   );
