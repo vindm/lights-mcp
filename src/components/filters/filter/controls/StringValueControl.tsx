@@ -174,7 +174,7 @@ export const AutoCompleteStringValueControl: React.FC<
       containerClassName={'w-auto flex flex-1 basis-1/6 truncate'}
       color={'white'}
       weight={'outline'}
-      dropdownMenuClassName='max-w-[500px]'
+      dropdownMenuClassName='max-w-[400px]'
       multiple={isMultiple}
       withSearch
       searchPlaceholder={`Search value`}
