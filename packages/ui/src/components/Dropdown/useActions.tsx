@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { ButtonProps, classNames } from '#/packages/ui';
 
 export type ButtonAction = ButtonProps & {
-  id: string;
   active?: boolean;
   showOnHover?: boolean;
 };

@@ -37,7 +37,7 @@ export const MetricCard: React.FC<MetricCardProps> = memo((props) => {
   const { name, fullName, description, formula } = props;
 
   return (
-    <div className={'flex flex-col gap-y-1 items-start'}>
+    <div className={'flex flex-col gap-y-1 items-start !max-w-[240px]'}>
       <TooltipTitle className={'text-white'}>
         {name}
         {fullName ? ` (${fullName})` : null}

@@ -1,19 +1,15 @@
 import React from 'react';
 import { Button, ButtonProps, classNames } from '#/packages/ui';
 import { ButtonAction } from '#/packages/ui/src/components/Dropdown/useActions';
+type ActionButtonProps = ButtonAction &
+  ButtonProps & {
+    isOpen?: boolean;
+    showOnHover?: boolean;
+    withChevron?: boolean;
+  };
 
-export const ActionButton: React.FC<
-  ButtonAction &
-    ButtonProps & {
-      index: number;
-      isOpen: boolean;
-      showOnHover?: boolean;
-      withChevron?: boolean;
-    }
-> = (props) => {
+export const ActionButton: React.FC<ActionButtonProps> = (props) => {
   const {
-    id,
-    index = 0,
     icon,
     iconProps = {},
     isOpen,
@@ -40,11 +36,12 @@ export const ActionButton: React.FC<
         isOpen
           ? 'text-gray-400 hover:text-white hover:bg-dark-950'
           : 'text-gray-500 group-hover:text-gray-600 group-hover:hover:text-secondary-950 hover:bg-neutral-400 hover:text-secondary-950',
-        withChevron ? (isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100') : '',
-        showOnHover && !active
-          ? 'sm:opacity-0 sm:p-0 sm:w-0 sm:group-hover:opacity-100 sm:group-hover:p-0.5 sm:group-hover:w-5'
-          : '',
-        active ? 'text-black bg-black/10' : '',
+        withChevron && isOpen && 'opacity-0 pointer-events-none',
+        withChevron && !isOpen && 'opacity-100',
+        showOnHover &&
+          !active &&
+          'sm:opacity-0 sm:p-0 sm:w-0 sm:group-hover:opacity-100 sm:group-hover:p-0.5 sm:group-hover:w-5',
+        active && 'text-black bg-black/10',
         className
       )}
       icon={icon}
@@ -53,17 +50,19 @@ export const ActionButton: React.FC<
   );
 };
 
-export const Actions = (props) => {
+export const Actions = ({
+  actions,
+  isOpen,
+  withChevron
+}: {
+  actions: ActionButtonProps[];
+  isOpen: boolean;
+  withChevron: boolean;
+}) => {
   return (
     <div className={'flex items-center absolute right-1 top-[4px] -translate-x-px gap-0.5'}>
-      {props.actions?.map((action, index) => (
-        <ActionButton
-          key={action.id}
-          index={index}
-          {...action}
-          isOpen={props.isOpen}
-          withChevron={props.withChevron}
-        />
+      {actions?.map((action) => (
+        <ActionButton key={action.id} {...action} isOpen={isOpen} withChevron={withChevron} />
       ))}
     </div>
   );

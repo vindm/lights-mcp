@@ -86,9 +86,6 @@ export const useDropdownMenu = (props: {
   const value = selectedKeys;
   const setValue = useCallback(
     (selection) => {
-      console.log({
-        selection
-      });
       onChange?.(multiple ? Array.from(selection || []) : selection, value);
     },
     [value, onChange, multiple]

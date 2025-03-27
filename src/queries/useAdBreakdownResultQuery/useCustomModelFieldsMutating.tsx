@@ -20,7 +20,6 @@ export const useCustomModelFieldsMutating = (props: { model: AdBreakdownModel })
   const isCustomDBreakdownsMutating = qc.isMutating({
     mutationKey: getCustomBreakdownMutationQueryKey(),
     predicate: (mutation) => {
-      console.log('predicate', customBreakdowns.includes(mutation.state.variables?.propertyName));
       return customBreakdowns.includes(mutation.state.variables?.propertyName);
     }
   });

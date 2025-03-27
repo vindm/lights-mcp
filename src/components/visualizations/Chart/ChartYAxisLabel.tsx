@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { classNames } from '#/packages/ui';
-import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
+import { MetricLabelIcon } from '#/src/components/metrics/MetricLabelIcon';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 

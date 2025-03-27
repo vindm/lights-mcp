@@ -19,18 +19,15 @@ export const useTableSort = (props: { model: AdBreakdownModel; breakdowns: Break
 
   const handleSortChange = useCallback<OnChangeFn<SortingState>>(
     (sort) => {
-      const isBreakdown = (id: string) => breakdowns.includes(id as Breakdown);
+      const isBreakdown = (id: string) => breakdowns?.includes(id as Breakdown);
 
       const newSort = typeof sort === 'function' ? sort(sortConfig) : sort;
       const addedItem = newSort.filter((it) => !sortConfig.some((s) => s.id === it.id))[0];
       const previousConfigMetricId = sortConfig.findIndex((it) => !isBreakdown(it.id));
-      const previousConfigMetric = sortConfig[previousConfigMetricId];
 
       let finalSort = [...newSort];
 
       if (previousConfigMetricId !== -1 && addedItem && !isBreakdown(addedItem?.id)) {
-        console.log({ previousConfigMetric });
-
         finalSort = [...sortConfig];
 
         finalSort[previousConfigMetricId] = addedItem;
@@ -43,8 +40,8 @@ export const useTableSort = (props: { model: AdBreakdownModel; breakdowns: Break
       const modelSort = finalSort
         .filter(Boolean)
         .sort((a, b) => {
-          const aIndex = breakdowns.findIndex((bd) => bd === a.id);
-          const bIndex = breakdowns.findIndex((bd) => bd === b.id);
+          const aIndex = breakdowns?.findIndex((bd) => bd === a.id);
+          const bIndex = breakdowns?.findIndex((bd) => bd === b.id);
           if (aIndex === -1 && bIndex === -1) return 0;
           if (aIndex === -1) return 1;
           if (bIndex === -1) return -1;

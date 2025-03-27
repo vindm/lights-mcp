@@ -4,6 +4,7 @@ import {
   ModelFieldGroupName,
   ModelFieldType
 } from '#/packages/model-field/types/ModelField';
+import { SuperadsMetrics } from '#/src/components/metrics/types';
 
 export const isChannelDimension = (field: ModelField) =>
   field.fieldType === ModelFieldType.DIMENSION && field.groupName === 'Default';
@@ -60,3 +61,6 @@ export const getMeasurementFields = (modelFields?: ModelField[]) => {
 
 export const isMeasurementField = (field: ModelField) =>
   field?.visible && !isDimension(field) && isMeasurableField(field.propertyName);
+
+export const isSuperadsMetric = ({ propertyName }: { propertyName?: string }) =>
+  propertyName && Object.values(SuperadsMetrics).includes(propertyName as SuperadsMetrics);

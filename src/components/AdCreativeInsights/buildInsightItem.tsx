@@ -1,8 +1,14 @@
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { FieldRenderFormat, ModelField, isAIDimension } from '#/packages/model-field';
+import {
+  FieldRenderFormat,
+  ModelField,
+  isAIDimension,
+  isSuperadsMetric
+} from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { AdCreative } from '#/src/types/AdCreative';
+import { MetricProgressBar } from '../metrics/MetricProgressBar';
 
 export const buildInsightItem = (
   field: ModelField | null | undefined,
@@ -54,6 +60,13 @@ export const buildInsightItem = (
 
   if (adsAccount?.type === Platform.META) {
     return formatMetaItem(it, field, ad, adsAccount);
+  }
+
+  if (isSuperadsMetric(field)) {
+    return {
+      ...it,
+      label: <MetricProgressBar value={it.value} />
+    };
   }
 
   return it;

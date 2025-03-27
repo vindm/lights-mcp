@@ -1,6 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { PencilIcon } from '@heroicons/react/24/outline';
-import React, { memo, useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import {
   Dropdown,
   DropdownMenu,
@@ -8,11 +8,15 @@ import {
   DropdownMenuSearchField,
   DropdownProps,
   IMenuItem,
+  Icon,
   MenuKey,
   MenuSearchEmptyResult,
+  MenuSectionHeader,
+  MenuSectionHeaderProps,
   classNames,
   useDropdownMenu
 } from '#/packages/ui';
+import { SuperAdsIconSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { MetricCard, getMetricCardDataFromField } from './MetricCard';
 
 export type MetricsDropdownOption = IMenuItem & {
@@ -106,6 +110,36 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
     }
   }, [selectionMode, display]);
 
+  const MenuSectionHeaderComponent = useCallback(
+    (menuSectionHeaderComponentProps: MenuSectionHeaderProps) => {
+      const isSuperadsMetrics = menuSectionHeaderComponentProps.group === 'Superads scores metrics';
+
+      return (
+        <MenuSectionHeader
+          {...menuSectionHeaderComponentProps}
+          group={
+            isSuperadsMetrics ? (
+              <div className={'inline-flex items-center gap-x-2'}>
+                <Icon
+                  icon={SuperAdsIconSvg}
+                  iconProps={{
+                    className: 'w-4 h-4 p-px shrink-0 bg-secondary-200 rounded-[3.5px]'
+                  }}
+                />
+                <span>
+                  {menuSectionHeaderComponentProps.group?.toString().replace(' metrics', '')}
+                </span>
+              </div>
+            ) : (
+              menuSectionHeaderComponentProps.group
+            )
+          }
+        />
+      );
+    },
+    []
+  );
+
   return (
     <Dropdown
       size={'sm'}
@@ -140,6 +174,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
         emptyList={filter ? <MenuSearchEmptyResult /> : undefined}
         sortFn={sort}
         data-userflow-id={`metrics-dropdown-menu`}
+        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
         {...menuProps}
       />
     </Dropdown>

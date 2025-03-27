@@ -188,8 +188,8 @@ test.describe(`${specName}`, () => {
     const adAccount2 = await (
       await reportsSteps.getReportPage()
     ).getAdAccountLocatorByName(addAccounts.SupersideBySuperside);
-    // console.log('➡️ adAccount1', adAccount1);
-    // console.log('➡️ adAccount2', adAccount2);
+    // Logger.log('➡️ adAccount1' + adAccount1);
+    // Logger.log('➡️ adAccount2' + adAccount2);
     await reportsSteps.forceClickOnXPATHLocator(adAccount2);
     // await BaseSteps.waitForMiliseconds(2000);
     // await reportsSteps.verifyCheckboxChecked(adAccount1);

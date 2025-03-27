@@ -1,6 +1,6 @@
 import React from 'react';
 import { MenuKey, Select } from '#/packages/ui';
-import { MetricLabelIcon } from '#/src/components/metrics/MetricsList';
+import { MetricLabelIcon } from '#/src/components/metrics/MetricLabelIcon';
 import { ColorScale } from '#/src/components/visualizations/utils';
 import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';

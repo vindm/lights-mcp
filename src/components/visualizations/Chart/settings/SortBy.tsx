@@ -4,7 +4,7 @@ import { useCallback, useContext, useMemo } from 'react';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { Dropdown, DropdownMenu, DropdownMenuLabel } from '#/packages/ui';
+import { Dropdown, DropdownMenu, DropdownMenuLabel, MenuSeparator } from '#/packages/ui';
 import { ActionButton } from '#/packages/ui/src/components/Dropdown/ActionButton';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ColSorter, sortTipByDir } from '../../AdBreakdownTable/th/ColSorter';
@@ -21,7 +21,6 @@ const getSortDirection = (sortConfig: SortingState, propertyName: Breakdown) => 
 };
 
 const setSortDirection = (sortConfig: SortingState, propertyName: Breakdown, remove?: boolean) => {
-  console.log({ sortConfig }, propertyName);
   const sortItem = sortConfig.find((it) => it.id === propertyName);
 
   if (sortItem?.desc === false || remove) {
@@ -46,14 +45,16 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
 
   const handleSortItemClick = useCallback(
     (field: ModelField, remove?: boolean) => {
-      handleSortChange((sortConfig) => setSortDirection(sortConfig, field?.propertyName, remove));
+      handleSortChange((sortConfig) =>
+        setSortDirection(sortConfig, field?.propertyName as Breakdown, remove)
+      );
     },
     [handleSortChange]
   );
 
   const createSortItem = useCallback(
     (field: ModelField) => {
-      const sortDir = getSortDirection(sortConfig, field?.propertyName);
+      const sortDir = getSortDirection(sortConfig, field?.propertyName as Breakdown);
 
       return {
         id: field?.propertyName,
@@ -85,7 +86,7 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
           place: 'left'
         },
         buttonProps: {
-          className: '[&>div]:gap-6 max-w-[200px] truncate font-normal'
+          className: '[&>div]:gap-6 max-w-[220px] truncate font-normal'
         },
         onClick: () => handleSortItemClick(field)
       };
@@ -96,13 +97,13 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
   const groups = useMemo(() => {
     const breakdownItems = modelFieldsMap
       ? columns
-          .filter((column) => breakdowns?.includes(column?.propertyName))
+          .filter((column) => breakdowns?.includes(column?.propertyName as Breakdown))
           .map((column) => createSortItem(modelFieldsMap.get(column?.propertyName) as ModelField))
       : [];
 
     const nonBreakdownItems = modelFieldsMap
       ? columns
-          .filter((column) => !breakdowns?.includes(column?.propertyName))
+          .filter((column) => !breakdowns?.includes(column?.propertyName as Breakdown))
           .map((column) => createSortItem(modelFieldsMap.get(column?.propertyName) as ModelField))
       : [];
 
@@ -132,6 +133,10 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
       withChevron
     >
       <DropdownMenu groups={groups} />
+      <MenuSeparator className='-mt-1' />
+      <div className='text-xs px-4 pt-1.5 pb-2.5 max-w-[220px] text-gray-500'>
+        Add more metrics to the report to see more sorting options
+      </div>
     </Dropdown>
   );
 };

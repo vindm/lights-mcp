@@ -91,7 +91,7 @@ export const GalleryChart = (
 
   const itemWidth = disableScales
     ? Math.max(width / 5, 24)
-    : Math.min(Math.max(height - 61 - 32 - 24 - 48, 100), 250);
+    : Math.min(Math.max(height - 32 - 24 - 48, 100), 250);
 
   const itemsPerRow = modelItemsPerRow || Math.max(1, Math.floor(width / itemWidth));
 
