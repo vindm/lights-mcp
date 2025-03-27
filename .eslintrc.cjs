@@ -16,6 +16,7 @@ module.exports = {
     'react-refresh/only-export-components': 'warn',
     // turn on errors for missing imports
     'import/no-unresolved': 'error',
+    'no-console': ['error', { allow: ['warn', 'error'] }],
     'prettier/prettier': [
       'error',
       {
