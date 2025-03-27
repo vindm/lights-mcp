@@ -22,15 +22,11 @@ export const MobileHeader = (props) => {
       className={classNames(
         'lg:hidden sticky z-40 transition-all',
         scrollDirection === 'down' ? '-top-24' : 'top-0',
-        'flex h-12 mb-1 px-2 gap-x-4 shrink-0 items-center',
+        'flex h-12 mb-1 px-2 gap-x-2 shrink-0 items-center',
         'bg-secondary-100'
       )}
     >
       <div className='relative flex flex-1 w-fit'>
-        <WorkspaceDropdown className='w-fit' buttonClassName='w-fit' />
-      </div>
-
-      <div className={'flex justify-end'}>
         <DialogTrigger isOpen={sidebarOpen} onOpenChange={setSidebarOpen}>
           <Button
             key={sidebarOpen ? 'open' : 'close'}
@@ -48,6 +44,8 @@ export const MobileHeader = (props) => {
           {mobileSidebar ? <MobileSidebar from={from}>{mobileSidebar}</MobileSidebar> : null}
         </DialogTrigger>
       </div>
+
+      <WorkspaceDropdown className='w-fit' buttonClassName='w-fit' />
     </div>
   );
 };

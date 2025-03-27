@@ -25,7 +25,7 @@ import CreateWorkspaceModal from './CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
-  toggleSidebar: () => void;
+  toggleSidebar?: () => void;
 };
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { toggleSidebar, ...rest } = props;

@@ -10,7 +10,10 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useVisualizationData/useTableData';
 import { normalizeKey } from '#/src/components/visualizations/utils';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import {
+  VisualizationFocusedAxesState,
+  useVisualizationFocusedAxesState
+} from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 
@@ -34,6 +37,7 @@ export interface AdBreakdownVisualizationProps extends Omit<ChartProps, 'disable
   disableUI?: boolean;
   disabled?: boolean;
   isWidget?: boolean;
+  focusedAxes?: VisualizationFocusedAxesState;
 }
 
 export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((props) => {

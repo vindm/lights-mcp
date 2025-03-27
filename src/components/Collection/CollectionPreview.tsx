@@ -49,7 +49,7 @@ export const CollectionPreview: React.FC<
           item?.specs && item.type === ContentItemType.BREAKDOWN_REPORT ? (
             <div
               key={item.id}
-              className={`relative flex bg-neutral-50 rounded`}
+              className={`relative flex bg-neutral-100 rounded`}
               style={{
                 width: `calc((100% - 8px * ${renderItems.length + 1}) / ${renderItems.length})`
               }}
@@ -58,31 +58,16 @@ export const CollectionPreview: React.FC<
                 className={classNames(styles.contentItem__preview, 'flex w-full overflow-hidden')}
               >
                 {item?.specs ? (
-                  <CollectionPreviewReport
-                    height={68.636 - 16}
-                    item={item}
-                    publicMode={publicMode}
-                  />
+                  <CollectionPreviewReport height={96} item={item} publicMode={publicMode} />
                 ) : (
                   <ViewColumnsIcon className={classNames('text-primary-200 h-8 m-auto')} />
                 )}
               </div>
 
-              <div
-                className={
-                  'absolute z-30 left-0 top-0 rounded-l h-full w-2 shrink-0 from-neutral-50 via-neutral-50 to-transparent from-0% via-10% to-100% bg-gradient-to-r'
-                }
-              />
-
-              <div
-                className={
-                  'absolute z-30 right-0 top-0 rounded-r h-full w-2 shrink-0 from-neutral-50 via-neutral-50 to-transparent from-0% via-10% to-100% bg-gradient-to-l'
-                }
-              />
               {item.specs.config.selectedVisualization === ChartType.GALLERY ? (
                 <div
                   className={
-                    'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-neutral-50 via-neutral-50 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
+                    'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-neutral-100 via-neutral-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
                   }
                 />
               ) : null}
@@ -112,6 +97,7 @@ const CollectionPreviewReport = (props) => {
       height={height}
       publicMode={publicMode}
       selectedVisualization={specs.config?.selectedVisualization}
+      collectionPreview={true}
     />
   );
 };

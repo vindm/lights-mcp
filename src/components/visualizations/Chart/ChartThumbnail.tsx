@@ -7,14 +7,15 @@ import { Thumbnail, ThumbnailProps } from '#/src/components/Thumbnail';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { CustomDimension } from '#/src/types/CustomDimension';
 
-interface AdAccountThumbnail
+interface AdAccountThumbnailProps
   extends DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement> {
   src: string;
   size?: UiSize;
+  thumbnailSize?: UiSize;
 }
 
 export const ChartThumbnail: React.FC<
-  AdAccountThumbnail & ThumbnailProps & { breakdowns: (Breakdown | CustomDimension)[] }
+  AdAccountThumbnailProps & ThumbnailProps & { breakdowns: (Breakdown | CustomDimension)[] }
 > = ({
   loading,
   size,
@@ -47,16 +48,18 @@ export const ChartThumbnail: React.FC<
   );
 };
 
-const AdAccountThumbnail: React.FC<AdAccountThumbnail> = ({
+const AdAccountThumbnail: React.FC<AdAccountThumbnailProps> = ({
   src,
   size = 'lg',
   className,
+  thumbnailSize,
   ...rest
 }) => (
   <div
     {...rest}
     className={classNames(
       'flex justify-center items-center bg-gray-100/50 cursor-pointer rounded',
+      thumbnailSize === 'xs' && 'bg-transparent',
       className
     )}
   >

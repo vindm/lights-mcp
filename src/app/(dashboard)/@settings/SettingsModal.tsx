@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDownIcon } from '@heroicons/react/20/solid';
+import { Bars3Icon, ChevronDownIcon } from '@heroicons/react/20/solid';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
@@ -113,6 +113,7 @@ const ModalMenu = (props: ModalMenuProps) => {
                 type='button'
                 className='p-1 text-gray-700 lg:hidden gap-x-2'
                 disableExtraIconPadding
+                icon={Bars3Icon}
               >
                 <span>Settings - {header}</span>
                 <ChevronDownIcon className='h-4 w-4' aria-hidden='true' />
@@ -120,7 +121,10 @@ const ModalMenu = (props: ModalMenuProps) => {
             </div>
 
             {mobileSidebar ? (
-              <MobileSidebar from={from} overlayClassName='mt-4 bg-gray-500/10 mx-2 md:mx-20'>
+              <MobileSidebar
+                from={from}
+                overlayClassName='mt-4 bg-gray-500/10 mx-2 sm:mx-[calc((100%_/_12)_+_16px)]'
+              >
                 {mobileSidebar}
               </MobileSidebar>
             ) : null}

@@ -8,7 +8,10 @@ import { useTableDataFields } from '#/src/components/visualizations/AdBreakdownT
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useExcludeData } from '#/src/components/visualizations/useExcludeData';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { VisualizationFocusedSource } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import {
+  VisualizationFocusedAxesState,
+  VisualizationFocusedSource
+} from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Table } from './Table';
@@ -36,6 +39,9 @@ export interface AdBreakdownTableProps {
   isExport?: boolean;
   focusedKey?: string;
   setFocusedKey?: (item: any) => void;
+  focusedAxes?: VisualizationFocusedAxesState;
+  disableUI?: boolean;
+  isWidget?: boolean;
 }
 
 export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {

@@ -50,7 +50,9 @@ export const LineChartBody = memo(
       ...rest
     } = props;
 
-    const finalFocusedKey = (seriesKeys && buildDataAxisKey(tooltipData, seriesKeys)) || focusedKey;
+    const finalFocusedKey = disableScales
+      ? null
+      : (seriesKeys && buildDataAxisKey(tooltipData, seriesKeys)) || focusedKey;
 
     const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 

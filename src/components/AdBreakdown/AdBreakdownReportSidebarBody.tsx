@@ -17,7 +17,6 @@ import {
 } from '#/src/types/AdBreakdownModel';
 import { QueryResultItem } from '#/src/types/AdBreakdownResult';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';
