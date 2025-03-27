@@ -13,7 +13,7 @@ export const LineChartMeasurementSelect: React.FC<{
   setSelectedColumns: ChartProps['setSelectedColumns'];
 }> = (props) => {
   const { selectedColumns, setSelectedColumns, options, disabled } = props;
-  const selectedOption = options?.find((it) => it.value === selectedColumns[0]);
+  const selectedOption = options?.find((it) => it.value === selectedColumns?.[0]);
 
   const handleMeasurementChange = useCallback(
     (menuKey?: MenuKey) => {
@@ -27,7 +27,7 @@ export const LineChartMeasurementSelect: React.FC<{
   );
 
   const [selectedKey, onAction] = useImmediateItemState<MenuKey>(
-    selectedColumns[0],
+    selectedColumns?.[0],
     handleMeasurementChange
   );
 
@@ -40,6 +40,7 @@ export const LineChartMeasurementSelect: React.FC<{
       options={options}
       label={<DropdownLabel label={selectedOption?.label} />}
       onAction={onAction}
+      weight={'outline'}
     />
   ) : (
     <MetricsTagsPlaceholder count={1} />

@@ -1,12 +1,7 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import { Key } from 'react-aria-components';
 import { Select } from '#/packages/ui';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AxisAssignment,
-  TimeBucket
-} from '#/src/types/AdBreakdownModel';
+import { TimeBucket } from '#/src/types/AdBreakdownModel';
 
 const timeBucketOptions = [
   {
@@ -38,7 +33,7 @@ export const TimeBucketSelect: React.FC<{
     }
   }, [value]);
 
-  const handleChange = (timeBucket: Key) => {
+  const handleChange = (timeBucket: Key | Key[]) => {
     setTimeBucket(timeBucket as TimeBucket);
     startTransition(() => onChange(timeBucket as TimeBucket));
   };
