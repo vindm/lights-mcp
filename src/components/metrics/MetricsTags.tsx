@@ -14,8 +14,8 @@ import {
 import { Button, MenuKey, Tooltip, classNames } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
+import { MetricLabel } from '#/src/components/metrics/MetricLabel';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { MetricLabel } from '#/src/components/metrics/MetricsList';
 
 import styles from './styles.module.css';
 
@@ -211,6 +211,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
             id={`metric-tag-tooltip-${item?.value}`}
             place={'bottom'}
             positionStrategy={'fixed'}
+            className='!max-w-[240px]'
           >
             {metricData ? <MetricCard {...metricData} /> : null}
           </Tooltip>

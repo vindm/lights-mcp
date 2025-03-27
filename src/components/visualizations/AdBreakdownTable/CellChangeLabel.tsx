@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { ChangeLabel } from '#/src/components/metrics/MetricsList';
+import { ChangeLabel } from '#/src/components/metrics/ChangeLabel';
 
 export const CellChangeLabel = memo((props) => {
   const { field, datum, rest } = props;

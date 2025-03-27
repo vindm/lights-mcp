@@ -3,13 +3,10 @@ import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useM
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
-import {
-  MetricsList,
-  MetricsListItem,
-  MetricsListItemProps
-} from '#/src/components/metrics/MetricsList';
+import { MetricsList } from '#/src/components/metrics/MetricsList';
+import { MetricsListItemProps } from '#/src/components/metrics/types';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { buildDataAxisKey } from '#/src/components/visualizations/utils';
+import { MetricsListItem } from '../../metrics/MetricsListItem';
 
 export const GallerySnippetInfo = (props) => {
   const {
@@ -100,6 +97,7 @@ export const GallerySnippetInfo = (props) => {
 const ListItem = (props: MetricsListItemProps) => (
   <MetricsListItem
     {...props}
+    disableMetricLabelIcon={true}
     className={classNames(props.className, '[&>div>div]:text-gray-600 [&>div]:gap-1')}
   />
 );

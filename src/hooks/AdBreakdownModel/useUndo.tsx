@@ -1,4 +1,5 @@
 import isEqual from 'lodash.isequal';
+import { usePathname } from 'next/navigation';
 import { Dispatch, SetStateAction, useCallback, useEffect, useState } from 'react';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
@@ -11,6 +12,7 @@ export const useUndo = ({
   value: AdBreakdownSpecs;
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
 }) => {
+  const pathname = usePathname();
   const [history, setHistory] = useState<AdBreakdownSpecs[]>([]);
 
   const undoAvailable = history.length >= 2;
@@ -37,14 +39,16 @@ export const useUndo = ({
   }, [undo]);
 
   useEffect(() => {
-    setHistory((prev) => {
-      if (!isEqual(prev[prev.length - 1], value)) {
-        const newHistory = [...prev, value].slice(-MAX_HISTORY_LENGTH);
-        return newHistory;
-      }
-      return prev;
-    });
-  }, [value]);
+    if (pathname.startsWith('/report')) {
+      setHistory((prev) => {
+        if (!isEqual(prev[prev.length - 1], value)) {
+          const newHistory = [...prev, value].slice(-MAX_HISTORY_LENGTH);
+          return newHistory;
+        }
+        return prev;
+      });
+    }
+  }, [value, pathname]);
 
   return { undo, undoAvailable };
 };

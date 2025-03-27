@@ -1,8 +1,8 @@
 import React, { memo } from 'react';
-import { ModelField } from '#/packages/model-field/types/ModelField';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
-import { ChangeLabel, MetricLabel } from '#/src/components/metrics/MetricsList';
+import { ChangeLabel } from '#/src/components/metrics/ChangeLabel';
+import { MetricLabel } from '#/src/components/metrics/MetricLabel';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale } from '#/src/components/visualizations/utils';
 

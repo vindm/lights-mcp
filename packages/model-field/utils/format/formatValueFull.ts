@@ -48,5 +48,12 @@ export function formatValueFull(
     return numeral(',.2~f')(numericValue);
   }
 
+  if (format === FieldRenderFormat.SUPERADS_SCORE) {
+    if (isNaN(numericValue)) {
+      return 'None';
+    }
+    return numeral(',.0~f')(numericValue);
+  }
+
   return value?.toString();
 }

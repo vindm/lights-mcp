@@ -9,7 +9,8 @@ export enum FieldRenderFormat {
   MONEY = 'MONEY',
   BOOLEAN = 'BOOLEAN',
   NUMBER = 'NUMBER',
-  FLOAT = 'FLOAT'
+  FLOAT = 'FLOAT',
+  SUPERADS_SCORE = 'SUPERADS_SCORE'
 }
 
 export enum FieldGoalDirection {
@@ -37,7 +38,7 @@ export enum ModelFieldType {
 }
 
 export interface ModelField {
-  propertyName: Breakdown;
+  propertyName: string | Breakdown;
   name: string;
   groupName?: ModelFieldGroupName;
   description?: string;

@@ -94,7 +94,6 @@ export const AdBreakdownFilterCondition: React.FC<{
             buttonProps={operatorControlButtonProps}
             {...field}
             onChange={(value) => {
-              console.log(value, field.value);
               if (
                 [STRING_COMPARISON.IN, STRING_COMPARISON.NOT_IN].includes(value) !==
                 [STRING_COMPARISON.IN, STRING_COMPARISON.NOT_IN].includes(field.value)

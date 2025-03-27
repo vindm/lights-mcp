@@ -1,6 +1,11 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import { FieldRenderFormat, ModelField, isCompareDimension } from '#/packages/model-field';
+import {
+  FieldRenderFormat,
+  ModelField,
+  isCompareDimension,
+  isSuperadsMetric
+} from '#/packages/model-field';
 import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -95,6 +100,7 @@ export const useTableColumns = (props) => {
 
     return dataFields
       .map((it: ModelField, i: number) => {
+        it.renderFormat = isSuperadsMetric(it) ? FieldRenderFormat.SUPERADS_SCORE : it.renderFormat;
         const id = it.propertyName;
         const size = columnSizes[i];
         const meta = {
