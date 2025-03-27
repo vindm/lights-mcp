@@ -42,7 +42,11 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
             selectionMode={selectionMode}
             className={
               selectionMode === 'multiple' || selectionMode === 'group-multiple'
-                ? classNames(buttonProps?.className, 'group/checkbox')
+                ? classNames(
+                    buttonProps?.className,
+                    'group/checkbox',
+                    item.tooltip && 'group-hover/menu-item:pr-6 transition-all'
+                  )
                 : buttonProps?.className
             }
             icon={
@@ -138,6 +142,7 @@ export const MenuItemButton: React.FC<
           : '',
         disabled &&
           'text-gray-400 hover:text-gray-400 hover:bg-transparent group-hover/menu-item:bg-transparent group-hover/menu-item:text-gray-400',
+        disabled && selected && 'group-hover/menu-item:bg-neutral-100',
         className
       )}
       {...rest}

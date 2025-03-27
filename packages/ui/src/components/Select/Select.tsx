@@ -12,6 +12,7 @@ import React, {
 import type { SelectOption } from './types';
 import { useSelectItems } from './useSelectItems';
 import { classNames } from '../../utils';
+import { Button } from '../Button';
 import {
   Dropdown,
   DropdownMenu,
@@ -177,24 +178,38 @@ export const Select: React.FC<
         />
       ) : null}
 
-      <DropdownMenu
-        truncate={truncate}
-        style={dropdownMenuStyle}
-        className={classNames('max-h-[auto]', dropdownMenuClassName)}
-        emptyList={emptyList}
-        selectionMode={multiple ? 'multiple' : 'single'}
-        selectedKeys={selectedKeys}
-        disabledKeys={disabledKeys}
-        hiddenKeys={filteredKeys}
-        withCheckMark={false}
-        items={items}
-        MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-        onAction={onChange}
-        onSelectionChange={onSelectionChange}
-        sortFn={sort}
-      />
-      {loadMore ? <div ref={endRef} style={{ height: '10px' }} /> : null}
-      {optionsFooter}
+      <div className='max-h-[35vh] overflow-y-scroll'>
+        <DropdownMenu
+          truncate={truncate}
+          style={dropdownMenuStyle}
+          className={classNames('max-h-[auto]', dropdownMenuClassName)}
+          emptyList={emptyList}
+          selectionMode={multiple ? 'multiple' : 'single'}
+          selectedKeys={selectedKeys}
+          disabledKeys={disabledKeys}
+          hiddenKeys={filteredKeys}
+          withCheckMark={false}
+          items={items}
+          MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+          onAction={onChange}
+          onSelectionChange={onSelectionChange}
+          sortFn={sort}
+        />
+        {loadMore ? <div ref={endRef} className='h-[150px] w-full mt-[-150px]' /> : null}
+        {optionsFooter}
+      </div>
+
+      <div className='bg-white px-4 py-2'>
+        <Button
+          size='md'
+          color='white'
+          weight='outline'
+          wFull
+          onClick={() => handleOpenChange(false)}
+        >
+          Close
+        </Button>
+      </div>
     </Dropdown>
   );
 });

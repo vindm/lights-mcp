@@ -102,7 +102,7 @@ export const AutoCompleteStringValueControl: React.FC<
     },
     pagination: {
       pageNumber: 0,
-      pageSize: 20
+      pageSize: 100
     }
   });
 
@@ -193,7 +193,7 @@ export const AutoCompleteStringValueControl: React.FC<
       loadMore={fetchNextPage}
       optionsFooter={
         isFetching ? (
-          <div className='pb-4 w-full'>
+          <div className='pb-2 pt-1 w-full'>
             <Spinner />
           </div>
         ) : undefined
