@@ -1,8 +1,11 @@
+import { Cog6ToothIcon, SparklesIcon } from '@heroicons/react/20/solid';
+import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Platform, PlatformDeclaration } from '#/packages/ads-account/constants/Platform';
 import { ModelFieldGroupName } from '#/packages/model-field';
 import {
   AvatarStack,
+  Button,
   Icon,
   MenuSectionHeader,
   MenuSectionHeaderProps,
@@ -21,6 +24,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
 > = (props) => {
   const { platform, platforms, usedPlatforms, onOpenChange, ...menuSectionHeaderComponentProps } =
     props;
+  const navigate = useRouter();
 
   const isMultiplePlatformsUsed = usedPlatforms?.length > 1;
 
@@ -67,30 +71,40 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
     <MenuSectionHeader
       {...menuSectionHeaderComponentProps}
       group={'Comparison groups'}
-      // actionsPre={
-      //   <Button
-      //     size={'xs'}
-      //     color={'white'}
-      //     weight={'ghost'}
-      //     className={'p-1 text-gray-500 hover:text-gray-800 relative z-10'}
-      //     iconProps={{ className: '' }}
-      //     tip={{
-      //       content: 'Edit custom groupings',
-      //       positionStrategy: 'fixed',
-      //       place: 'bottom'
-      //     }}
-      //     justify={'between'}
-      //     onClick={() => {
-      //       navigate.push('/settings/custom-dimensions?from=popup');
-      //       onOpenChange(false);
-      //     }}
-      //     icon={Cog6ToothIcon}
-      //     disableExtraIconPadding
-      //   />
-      // }
+      actionsPre={
+        <Button
+          size={'xs'}
+          color={'white'}
+          weight={'ghost'}
+          className={'p-1 text-gray-500 hover:text-gray-800 relative z-10'}
+          iconProps={{ className: '' }}
+          tip={{
+            content: 'Edit custom groupings',
+            positionStrategy: 'fixed',
+            place: 'bottom'
+          }}
+          justify={'between'}
+          onClick={() => {
+            navigate.push('/settings/custom-dimensions?from=popup');
+            onOpenChange?.(false);
+          }}
+          icon={Cog6ToothIcon}
+          disableExtraIconPadding
+        />
+      }
     />
   ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
-    <MenuSectionHeader {...menuSectionHeaderComponentProps} group={`Creative breakdown`} />
+    <MenuSectionHeader
+      {...menuSectionHeaderComponentProps}
+      group={
+        <div className='flex items-center gap-x-2'>
+          <span>Creative breakdown</span>
+          <div className='text-gray-500 text-[11px] bg-neutral-200 rounded-full py-0 px-2 flex items-center gap-x-1 justify-center'>
+            <SparklesIcon className='w-3 h-3 inline' /> AI
+          </div>
+        </div>
+      }
+    />
   ) : (
     <MenuSectionHeader
       {...menuSectionHeaderComponentProps}

@@ -177,6 +177,7 @@ export const AutoCompleteStringValueControl: React.FC<
       dropdownMenuClassName='max-w-[400px]'
       multiple={isMultiple}
       withSearch
+      withClose
       searchPlaceholder={`Search value`}
       options={options}
       placeholder={'Select value'}
