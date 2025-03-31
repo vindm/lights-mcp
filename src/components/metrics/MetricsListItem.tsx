@@ -85,6 +85,7 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
               <ChangeLabel
                 diff={diff}
                 indicator={'icon'}
+                previousPeriodValue={item.compareValue}
                 className={'metricsList__item-value ml-2 min-w-[46px] text-right justify-end'}
               />
             </Skeleton>

@@ -30,7 +30,7 @@ export default function AuthenticationLayoutV2(props: AuthenticationLayoutProps)
         )}
       >
         {withIllustrations && (
-          <div className='relative hidden md:flex flex-col sm:w-[55%] items-end justify-start min-h-screen p-8 lg:p-16'>
+          <div className='relative hidden md:flex flex-col md:w-1/2 xl:w-[55%] items-end justify-start min-h-screen p-8 lg:p-16'>
             <div className='flex-col justify-center items-start space-y-8 w-full max-w-[652px]'>
               <LogoImg width={36} />
             </div>
@@ -38,7 +38,7 @@ export default function AuthenticationLayoutV2(props: AuthenticationLayoutProps)
             <div className='flex justify-center items-start flex-grow flex-col max-w-[652px] w-full'>
               <div className='flex flex-col gap-16'>
                 <h3 className='text-gray-800 text-4xl font-semibold leading-10'>
-                  {leftBlockTitle ?? 'Join 4,000+ teams using Superads to win in paid social!'}
+                  {leftBlockTitle ?? 'Join 4,000+ teams using Superads to win in paid social!'}
                 </h3>
 
                 <TestimonialCard
@@ -57,7 +57,7 @@ export default function AuthenticationLayoutV2(props: AuthenticationLayoutProps)
             </div>
           </div>
         )}
-        <div className='w-full bg-white min-h-screen md:w-[45%] flex items-center'>
+        <div className='w-full bg-white min-h-screen md:w-1/2 xl:w-[45%] flex items-center'>
           <div className='max-w-[660px] w-full'>
             <div
               className={

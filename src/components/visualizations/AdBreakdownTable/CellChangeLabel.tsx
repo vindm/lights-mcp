@@ -17,6 +17,7 @@ export const CellChangeLabel = memo((props) => {
   return (
     <ChangeLabel
       diff={diff}
+      previousPeriodValue={datum.previousPeriod?.[field.propertyName]}
       shouldBePositive={shouldBePositive}
       indicator={'icon'}
       className={'truncate flex items-center max-w-full shrink-1'}
