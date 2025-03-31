@@ -4,6 +4,7 @@ import { Bars3Icon, ChevronDownIcon } from '@heroicons/react/20/solid';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
+import { isValidRelativePath } from '#/packages/authentication/utils/isValidRelativePath';
 import { Button, Modal, classNames, firstLetterUp, useScrollDirection } from '#/packages/ui';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
@@ -24,6 +25,11 @@ export default function SettingsModal({ children }: { children: React.ReactNode 
 
   const handleClose = () => {
     const from = searchParams.get('from');
+
+    if (!isValidRelativePath(from)) {
+      replace('/');
+      return;
+    }
 
     if (from !== 'popup') {
       replace(from || '/');
