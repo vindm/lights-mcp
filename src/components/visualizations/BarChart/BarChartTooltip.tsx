@@ -213,6 +213,7 @@ const Summary = React.memo((props) => {
           value={diffFromCompare}
           format={FieldRenderFormat.PERCENTAGE}
           shouldBePositive={!field?.name.startsWith('cost')}
+          previousPeriodValue={diffFromCompare}
         />
       ) : null}
       {typeof diffFromAverage === 'number' ? (

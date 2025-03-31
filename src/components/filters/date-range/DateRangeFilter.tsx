@@ -65,7 +65,14 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           customLast={intermediateState?.customLast}
         />
       }
-      onOpenChange={(isOpen) => (isOpen ? state.open() : state.close())}
+      onOpenChange={(isOpen) => {
+        if (isOpen) {
+          state.open();
+        } else {
+          resetChanges();
+          state.close();
+        }
+      }}
     >
       {state.isOpen ? (
         <div>
