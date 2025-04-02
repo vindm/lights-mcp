@@ -5,7 +5,7 @@ import { Menu as BaseMenu, MenuProps as BaseMenuProps } from 'react-aria-compone
 import { UseMenuSearch } from './MenuSearch/useMenuSearch';
 import { MenuSection, MenuSectionProps } from './MenuSection';
 import { MenuSeparator, MenuSeparatorPlaceholder } from './MenuSeparator';
-import { IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
+import { IMenuItem, IMenuItemsGroup, MenuItems, MenuKey, MenuSelectionMode } from './types';
 import { buildMenuItemGroups } from './utils';
 import { classNames } from '../../utils/classNames';
 
@@ -68,7 +68,17 @@ export const Menu: React.FC<MenuProps> = (props) => {
             (item) =>
               item !== MenuSeparatorPlaceholder &&
               Array.from(hiddenKeys || []).includes(item.id as MenuKey)
-          )
+          ),
+        minHeight:
+          Math.min(
+            group.items.filter(
+              (item) =>
+                hiddenKeys && !Array.from(hiddenKeys)?.includes((item as IMenuItem).id as MenuKey)
+            ).length,
+            3
+          ) *
+            32 +
+          40
       };
     });
   }, [items, initialGroups, hiddenKeys]);
@@ -221,6 +231,7 @@ export const Menu: React.FC<MenuProps> = (props) => {
                       i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-3' : 'pb-2') : ''
                     )}
                     sortFn={group.static ? undefined : sortFn}
+                    minHeight={group.minHeight}
                   />
                 </React.Fragment>
               );
