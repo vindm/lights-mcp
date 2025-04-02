@@ -57,7 +57,8 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     expanded,
     setExpanded,
     MenuSectionHeaderComponent = MenuSectionHeader,
-    sortFn
+    sortFn,
+    minHeight
   } = props;
 
   const isHidden = items.every(
@@ -117,7 +118,14 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
         expanded ? 'pb-1' : '',
         className
       )}
-      style={scrollable && collapsible ? { scrollbarGutter: 'stable' } : null}
+      style={
+        scrollable && collapsible
+          ? {
+              scrollbarGutter: 'stable',
+              minHeight: !expanded ? undefined : minHeight
+            }
+          : {}
+      }
       dependencies={[limit, hiddenKeys, items, limited]}
     >
       {collapsible && !hiddenKeys?.length && !first && expanded && !scrollable ? (
