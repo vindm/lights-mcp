@@ -64,7 +64,7 @@ export const LineChartTooltip = (props) => {
 
   const items = useMemo(() => {
     const prevValue = tooltipData?.prev?.y;
-    const positive = !yKey.startsWith('cost')
+    const positive = !yKey?.startsWith('cost')
       ? tooltipData?.y > prevValue
       : tooltipData?.y < prevValue;
 
@@ -149,7 +149,7 @@ const Summary: React.FC<{
           label={`Change`}
           value={summary[SummaryField.FROM_COMPARE]}
           format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={!field?.name.startsWith('cost')}
+          shouldBePositive={!field?.name?.startsWith('cost')}
         />
       ) : null}
       {typeof summary?.[SummaryField.FROM_PREV_FRAME] === 'number' ? (
@@ -157,7 +157,7 @@ const Summary: React.FC<{
           label={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}
           value={summary[SummaryField.FROM_PREV_FRAME]}
           format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={!field?.name.startsWith('cost')}
+          shouldBePositive={!field?.name?.startsWith('cost')}
         />
       ) : null}
 
