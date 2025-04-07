@@ -24,12 +24,15 @@ export const DeleteDataSourceModal: React.FC<{
 
   return (
     <Modal show={true} onClose={onClose} title={'Disconnect data source'}>
-      <p>
+      <p className='text-sm'>
         Are you sure you want to disconnect{' '}
         <span className={'font-medium'}>{adsAccount.adsAccountName}</span> data source?
       </p>
 
       <div className='flex justify-end mt-8 gap-2'>
+        <Button size='md' color='default' type='button' onClick={onClose}>
+          Cancel
+        </Button>
         <Button
           size='md'
           color='destructive'
@@ -37,9 +40,6 @@ export const DeleteDataSourceModal: React.FC<{
           onClick={() => handleDisconnect()}
         >
           {syncAdAccount.isPending ? 'Disconnecting...' : 'Disconnect'}
-        </Button>
-        <Button size='md' color='default' type='button' onClick={onClose}>
-          Cancel
         </Button>
       </div>
     </Modal>

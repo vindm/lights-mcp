@@ -1,11 +1,11 @@
-import { EllipsisHorizontalIcon, SignalIcon } from '@heroicons/react/20/solid';
+import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { useFlag } from '@unleash/nextjs';
 import React from 'react';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { Dropdown, DropdownMenu, Icon, Skeleton, classNames } from '#/packages/ui';
 import { useTriggerAdAccountsJobMutation } from '#/packages/workspace/queries/useTriggerAdAccountsJobMutation';
-import { DataSourceConnectedAt } from '#/src/components/DataSources/DataSourceConnectedAt';
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
@@ -16,9 +16,10 @@ export const DataSourcesListItem: React.FC<{
   adAccount?: AdsAccount;
   importResult?: AdsAccount['importResult'];
   onDisconnect?: () => void;
+  onFullSync?: (adAccount: AdsAccount) => void;
 }> = (props) => {
-  const { adAccount, importResult, onDisconnect } = props;
-
+  const { adAccount, importResult, onDisconnect, onFullSync } = props;
+  const { subscription } = useSubscription();
   const isAdmin = useFlag('superads.is-admin');
 
   const triggerJob = useTriggerAdAccountsJobMutation();
@@ -36,9 +37,20 @@ export const DataSourcesListItem: React.FC<{
           }
         }
       : null,
+    subscription?.paid
+      ? {
+          id: 'full-sync',
+          label: 'Full history sync',
+          onClick: () => {
+            if (adAccount) {
+              onFullSync?.(adAccount);
+            }
+          }
+        }
+      : null,
     {
       id: 'disconnect',
-      label: 'Disconnect',
+      label: 'Disconnect account',
       onClick: onDisconnect
     }
   ].filter(Boolean);

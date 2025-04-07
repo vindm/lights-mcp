@@ -26,10 +26,11 @@ type DataSourcesGroupProps = {
   onConnect: (type: Platform) => void;
   onDisconnect: (account: AdsAccount) => void;
   isLoading: boolean;
+  onFullSync: (account: AdsAccount) => void;
 };
 
 export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
-  const { index, type, group, onConnect, onDisconnect, isLoading } = props;
+  const { index, type, group, onConnect, onDisconnect, isLoading, onFullSync } = props;
 
   const [expanded, setExpanded] = useState(true);
   const workAdAccountImportQuery = useAdAccountsImportStatusQuery();
@@ -220,6 +221,7 @@ export const DataSourcesGroup: React.FC<DataSourcesGroupProps> = (props) => {
                 workAdAccountImportQuery.data?.find((acc) => adAccount.id === acc.id)?.importResult
               }
               onDisconnect={() => onDisconnect(adAccount)}
+              onFullSync={onFullSync}
             />
           ))}
         </AnimatePresence>

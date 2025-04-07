@@ -9,6 +9,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { DataSourcesGroup } from './DataSourcesGroup';
+import { FullSyncModal } from './FullSyncModal';
 import { useDataSourcesSync } from './useDataSourcesSync';
 
 type GroupedAccounts = {
@@ -33,6 +34,7 @@ export const DataSourcesList = () => {
     [connectedAccounts]
   );
   const [deleteModal, setDeleteModal] = useState<AdsAccount | null>(null);
+  const [fullSyncModal, setFullSyncModal] = useState<AdsAccount | null>(null);
   const { adModals, setAdModal, adCredsMap, connect, fetchedAdAccounts } = useAdAccountConnect({
     source: 'data-sources'
   });
@@ -42,6 +44,10 @@ export const DataSourcesList = () => {
     <div className={'flex flex-col gap-y-2'}>
       {deleteModal ? (
         <DeleteDataSourceModal adsAccount={deleteModal} onClose={() => setDeleteModal(null)} />
+      ) : null}
+
+      {fullSyncModal ? (
+        <FullSyncModal adsAccount={fullSyncModal} onClose={() => setFullSyncModal(null)} />
       ) : null}
 
       <AdsAccountConnectModals
@@ -65,6 +71,7 @@ export const DataSourcesList = () => {
               isLoading={isLoading}
               onConnect={connect}
               onDisconnect={setDeleteModal}
+              onFullSync={setFullSyncModal}
             />
           ))}
         </div>
