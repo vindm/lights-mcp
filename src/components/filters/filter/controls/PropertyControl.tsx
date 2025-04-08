@@ -110,7 +110,7 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
     >
       <DropdownMenuSearchField
         value={filter}
-        onChange={(e) => onFilterChange(e.target.value)}
+        onChange={(e) => onFilterChange(e?.target?.value)}
         autoFocus={false}
       />
       <DropdownMenu
