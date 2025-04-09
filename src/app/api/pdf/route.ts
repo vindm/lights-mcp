@@ -20,18 +20,14 @@ export async function GET(request: NextRequest) {
     );
 
     if (!response.ok) {
-      return new NextResponse('Failed to fetch PDF', { status: response.status });
+      return new NextResponse('Failed to generate PDF', { status: response.status });
     }
 
-    const pdfBuffer = await response.arrayBuffer();
-    const filename =
-      response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/["']/g, '') ||
-      'superads-report.pdf';
+    const data = await response.json();
 
-    return new NextResponse(pdfBuffer, {
+    return new NextResponse(JSON.stringify(data), {
       headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Type': 'application/json',
         'Cache-Control': 'no-store, no-cache, must-revalidate'
       }
     });

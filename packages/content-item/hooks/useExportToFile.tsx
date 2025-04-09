@@ -102,7 +102,15 @@ const openPdfAndTrackFocus = (pdfPublicKey: string) =>
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     const timestamp = Date.now();
-    window.open(`/api/pdf?publicKey=${pdfPublicKey}&timestamp=${timestamp}`, '_self');
+    fetch(`/api/pdf?publicKey=${pdfPublicKey}&timestamp=${timestamp}`)
+      .then((response) => response.json())
+      .then(({ url }) => {
+        window.open(url, '_self');
+      })
+      .catch((error) => {
+        cleanup();
+        reject(error);
+      });
   });
 
 export const useExportToFile = ({
