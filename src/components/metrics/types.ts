@@ -36,5 +36,6 @@ export enum SuperadsMetrics {
   HOOK_SCORE = 'hookScore',
   HOLD_SCORE = 'holdScore',
   CONVERSION_SCORE = 'conversionScore',
-  CLICK_SCORE = 'clickScore'
+  CLICK_SCORE = 'clickScore',
+  ENGAGEMENT_SCORE = 'engagementScore'
 }
