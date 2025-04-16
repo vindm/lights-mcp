@@ -11,7 +11,7 @@ type GoogleAdsCustomerDetails = {
   descriptiveName: string;
   status: string;
   currencyCode: string;
-
+  loginAccountId: string;
   error?: string;
 };
 
@@ -38,6 +38,7 @@ const ConnectCallbackPage = () => {
       return response.json();
     },
     onSuccess: (data) => {
+      // console.log('data', data);
       if (data.success) {
         window.opener?.postMessage(
           {
@@ -49,6 +50,7 @@ const ConnectCallbackPage = () => {
               ?.filter((account) => !account.error)
               ?.map((account) => ({
                 accountId: account.id,
+                loginAccountId: account.loginAccountId,
                 type: Platform.GOOGLE_ADS,
                 refreshToken: data.refreshToken,
                 accessToken: data.accessToken ?? '',

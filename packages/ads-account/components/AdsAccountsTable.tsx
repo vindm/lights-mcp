@@ -24,7 +24,7 @@ export interface AdsAccountsTableProps {
 }
 
 const formatGoogleAdsAccountId = (accountId: string) => {
-  return accountId.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+  return accountId?.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
 };
 
 export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({

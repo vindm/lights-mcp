@@ -42,6 +42,7 @@ export const AdsAccountConnectModals: React.FC<AdModalProps> = ({
         name: adAccount.name,
         currency: adAccount.currency,
         accountId: adAccount.accountId,
+        loginAccountId: adAccount.loginAccountId,
         accessToken: adAccount.accessToken,
         refreshToken: adAccount.refreshToken
       }));

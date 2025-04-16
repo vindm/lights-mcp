@@ -49,8 +49,8 @@ export function ConnectAdAccountsModal(props: ConnectAdAccountsModalProps) {
         {!isLoading && !adAccounts?.length ? (
           <div className={'space-y-6'}>
             <Alert>
-              Sorry, we couldn't find any advertisement accounts associated with your account or you
-              already connected all the accounts.
+              Sorry, we couldn't find any eligible advertisement accounts associated with your
+              account or you already connected all the accounts.
             </Alert>
             <div className={'flex justify-end'}>
               <Button
