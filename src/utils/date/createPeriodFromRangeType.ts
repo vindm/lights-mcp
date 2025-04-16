@@ -92,17 +92,8 @@ export const createPeriodFromRangeType = (
               : 'now'
       };
 
-      const target =
-        config.target === 'now'
-          ? yesterday
-          : config.target === 'week'
-            ? lastWeek
-            : config.target === 'month'
-              ? lastMonth
-              : null;
-
-      const datePeriod = target && {
-        start: target
+      const datePeriod = {
+        start: now
           .subtract({
             ...(opts?.customLast?.unit === CUSTOM_LAST_UNIT.WEEK
               ? { weeks: config.n }
@@ -110,9 +101,8 @@ export const createPeriodFromRangeType = (
                 ? { months: config.n }
                 : { days: config.n })
           })
-          .add({ days: 1 })
           .toString(),
-        end: target.toString()
+        end: now.toString()
       };
 
       return datePeriod;
