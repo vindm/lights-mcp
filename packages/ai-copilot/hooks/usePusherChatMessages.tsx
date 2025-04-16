@@ -11,6 +11,7 @@ export const usePusherChatMessages = (props: {
   setChatState: Dispatch<SetStateAction<IChatState>>;
   onChatTitleUpdate: (chatId: string, title: string) => void;
   onActionsApply: (message: IChatMessage, actions: IChatAction[]) => void;
+  onActionRequest: (requestId: string, data: any) => void;
 }) => {
   const {
     chatId,
@@ -19,7 +20,8 @@ export const usePusherChatMessages = (props: {
     setSuggestions,
     setChatState,
     onChatTitleUpdate,
-    onActionsApply
+    onActionsApply,
+    onActionRequest
   } = props;
 
   // Add ref for message deltas
@@ -30,13 +32,7 @@ export const usePusherChatMessages = (props: {
     const immediateActionMessages: IChatMessage[] = [];
 
     const processedMessages = data.messages.map((message: any) => {
-      const processedMessage = message.tool_calls
-        ? {
-            ...message,
-            tool_calls: undefined,
-            actions: message.tool_calls
-          }
-        : message;
+      const processedMessage = { ...message };
 
       if (processedMessage.actions) {
         immediateActionMessages.push(processedMessage);
@@ -114,6 +110,10 @@ export const usePusherChatMessages = (props: {
     onChatTitleUpdate(chatId, title);
   };
 
+  const handleActionRequest = (data: any) => {
+    onActionRequest(data.request_id, data.data);
+  };
+
   useEffect(() => {
     if (!chatId) {
       return;
@@ -128,6 +128,7 @@ export const usePusherChatMessages = (props: {
     channel.bind('chatwdata_state', handleChatStateUpdated);
     channel.bind('chatwdata_hints', handleSuggestions);
     channel.bind('chatwdata_message_update', handleMessageUpdate);
+    channel.bind('chatwdata_action_request', handleActionRequest);
     channel.bind('chatwdata_title_update', (data: any) =>
       handleChatTitleUpdate(chatId, data.title)
     );
@@ -139,6 +140,7 @@ export const usePusherChatMessages = (props: {
       channel.unbind('chatwdata_hints', handleSuggestions);
       channel.unbind('chatwdata_state', handleChatStateUpdated);
       channel.unbind('chatwdata_message_update', handleMessageUpdate);
+      channel.unbind('chatwdata_action_request', handleActionRequest);
       channel.unbind('chatwdata_title_update', handleChatTitleUpdate);
       pusher.unsubscribe(channelName);
     };

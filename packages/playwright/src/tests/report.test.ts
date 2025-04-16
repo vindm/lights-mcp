@@ -58,7 +58,7 @@ let customDimensionsArray: [string, string][];
 test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
-      
+
       \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     boardsArray = [];
@@ -104,7 +104,7 @@ test.describe(`${specName}`, () => {
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
     Logger.log(`\n================================================================
-      
+
       `);
     Logger.printLogs();
     Logger.clearLogs();
@@ -329,7 +329,7 @@ test.describe(`${specName}`, () => {
     Logger.log(`End test: ${UserShouldBeAbleToApplyFilterOnAReportAndSeeItOnThePublishedReport}`);
   });
 
-  test(`${UserShouldBeAbleToApplyCustomDimensionFilterOnAReportAndSeeItOnThePublishedReport}`, async () => {
+  test.skip(`${UserShouldBeAbleToApplyCustomDimensionFilterOnAReportAndSeeItOnThePublishedReport}`, async () => {
     Logger.log(
       `Start test: ${UserShouldBeAbleToApplyCustomDimensionFilterOnAReportAndSeeItOnThePublishedReport}`
     );

@@ -109,6 +109,10 @@ export class ReportsPage extends BasePage {
     return `//li/a[text()="${pageName}"]`;
   }
 
+  async getReportLocatorByName(reportName: string) {
+    return `//div[@data-userflow-id='sidebar-reports-list']//span[text()="${reportName}"]/parent::div/parent::div[1]`;
+  }
+
   async getSubboardLocatorByName(subboardName: string) {
     return `(//div//*[text()="${subboardName}"])[last()]`;
   }

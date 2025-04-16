@@ -150,6 +150,15 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(1000);
   }
 
+  async clickOnReportByName(reportName: string) {
+    Logger.log(`Click on report with name ${reportName}`);
+    const reportToClick = this.page.locator(
+      await this.reportsPage.getReportLocatorByName(reportName)
+    );
+    await reportToClick.click();
+    await BaseSteps.waitForMiliseconds(1000);
+  }
+
   async createReportInBoard(boardName: string, reportName: string, reportDescription: string) {
     Logger.log(`Create report with name "${reportName}" and description '${reportDescription}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

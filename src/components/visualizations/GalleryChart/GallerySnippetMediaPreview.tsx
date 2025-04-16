@@ -74,6 +74,7 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
         fill
         onClick={openMedia ? () => openMedia?.(item) : undefined}
         galleryCardsOrientation={galleryCardsOrientation}
+        data-testid={`gallery-snippet-media-preview`}
       />
       {size === 'xs' || isAccBreakdown ? null : (
         <div className={'absolute z-10 bottom-3 left-3 pointer-events-none flex gap-2'}>

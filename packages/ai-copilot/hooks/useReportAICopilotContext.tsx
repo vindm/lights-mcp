@@ -1,5 +1,5 @@
 import { QueriesObserver, QueryObserver, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
@@ -77,17 +77,20 @@ export const useReportAICopilotContext = (props: {
 
   const tableData = queryClient.getQueryData<AdBreakdownResult>(tableQueryKey)?.result;
 
-  const tableSummaryKey = useMemo(
-    () => [
+  const createSummaryKey = useCallback(
+    (isPublic?: boolean) => [
       'summary',
       model?.id,
       tableQueryKey[2],
-      tableQueryKey[3],
-      contentItem?.specs.config.filters
+      isPublic,
+      contentItem?.specs?.config?.filters
     ],
-    [model?.id, tableQueryKey, contentItem?.specs.config.filters]
+    [model?.id, tableQueryKey, contentItem?.specs?.config?.filters]
   );
-  const tableSummary = queryClient.getQueryData<Summary>(tableSummaryKey);
+
+  const tableSummary = [false, true, undefined]
+    .map((isPublic) => queryClient.getQueryData<Summary>(createSummaryKey(isPublic)))
+    .find(Boolean);
 
   const tablePaginationKey = useMemo(
     () => [
@@ -106,7 +109,6 @@ export const useReportAICopilotContext = (props: {
       { queryKey: getContentItemQueryKey(model?.id) },
       { queryKey: visQueryKey },
       { queryKey: tableQueryKey },
-      { queryKey: tableSummaryKey },
       { queryKey: tablePaginationKey }
     ]);
 
@@ -116,7 +118,7 @@ export const useReportAICopilotContext = (props: {
     });
 
     return () => unsubscribe();
-  }, [queryClient, model?.id, visQueryKey, tableQueryKey, tableSummaryKey, tablePaginationKey]);
+  }, [queryClient, model?.id, visQueryKey, tableQueryKey, tablePaginationKey]);
 
   const report =
     (contentItem &&
