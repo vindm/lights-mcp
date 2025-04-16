@@ -5,6 +5,7 @@ export interface WorkspaceAdAccountRequest {
   id?: string;
   type: AdsAccount['type'];
   accountId: string;
+  loginAccountId?: string;
   name: string;
   currency: string;
   accessToken: string;
