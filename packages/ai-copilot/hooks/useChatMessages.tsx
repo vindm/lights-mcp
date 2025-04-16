@@ -254,12 +254,14 @@ export const useChatMessages = () => {
       );
     } else {
       // Send the actions to the backend
-      sendHasAppliedActions({ messageId: message.id, hasAppliedActions: true });
-      setMessages((prevMessages) =>
-        prevMessages.map((msg) =>
-          msg.id === message.id ? { ...msg, hasAppliedActions: true } : msg
-        )
-      );
+      if (message.id) {
+        sendHasAppliedActions({ messageId: message.id, hasAppliedActions: true });
+        setMessages((prevMessages) =>
+          prevMessages.map((msg) =>
+            msg.id === message.id ? { ...msg, hasAppliedActions: true } : msg
+          )
+        );
+      }
     }
   };
 
@@ -385,6 +387,7 @@ export const useChatMessages = () => {
 
   const pendingMessageRef = useRef<typeof messages | null>(null);
   const pendingMessageTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const pendingReportDataRef = useRef<string | null>(null);
 
   const sendMessageMutation = useMutation({
     onMutate: (newMessages: typeof messages) => {
@@ -443,6 +446,32 @@ export const useChatMessages = () => {
     }
   });
 
+  const { mutate: sendFrontendResponse } = useMutation<
+    any,
+    Error,
+    { requestId: string; data: any }
+  >({
+    mutationFn: ({ requestId, data }) => {
+      return backendHttpClient.post(`/adgen/frontend_response/${requestId}`, data);
+    },
+    onSuccess: () => {
+      console.log('Frontend response sent successfully');
+    },
+    onError: (error) => {
+      console.error('Error sending frontend response:', error);
+      toast.error('Failed to send response to AI copilot');
+    }
+  });
+
+  const onActionRequest = (requestId: string, data: any) => {
+    if (data.type === 'edit') {
+      handleActionsApply(data.message, data.message.actions!);
+      setTimeout(() => {
+        pendingReportDataRef.current = requestId;
+      }, 1000);
+    }
+  };
+
   // Effect to handle delayed message sending
   useEffect(() => {
     if (
@@ -465,6 +494,21 @@ export const useChatMessages = () => {
       setChatState((prevState) => ({ ...prevState, streamedMessage: undefined }));
       sendMessageMutation.mutate(messages);
     }
+
+    if (pendingReportDataRef.current && copilotType === CopilotType.REPORT && !reportIsLoading) {
+      sendFrontendResponse({
+        requestId: pendingReportDataRef.current,
+        data: {
+          model: report,
+          visualization_answer: visualizationData,
+          table_answer: tableData,
+          table_summary: tableSummary,
+          table_pagination: tablePagination,
+          ads_accounts: adsAccounts
+        }
+      });
+      pendingReportDataRef.current = null;
+    }
   }, [ad?.isLoading, reportIsLoading, copilotType, sendMessageMutation]);
 
   usePusherChatMessages({
@@ -474,7 +518,8 @@ export const useChatMessages = () => {
     setSuggestions,
     setChatState,
     onActionsApply: handleActionsApply,
-    onChatTitleUpdate: handleChatTitleUpdate
+    onChatTitleUpdate: handleChatTitleUpdate,
+    onActionRequest: onActionRequest
   });
 
   return {

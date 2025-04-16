@@ -112,7 +112,7 @@ test.describe(`${specName}`, () => {
     Logger.log(`Start test: ${UserShouldBeAbleToUseAdAnalysisAICopilotSuggestions}`);
 
     // Open Report
-    await reportsSteps.clickOnUIElement('Top ads');
+    await reportsSteps.clickOnReportByName('Top ads');
 
     // Click on ad thumbnail to open ad modal
     await reportsSteps.clickOnAdThumbnail();
