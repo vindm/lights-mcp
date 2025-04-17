@@ -38,7 +38,6 @@ const ConnectCallbackPage = () => {
       return response.json();
     },
     onSuccess: (data) => {
-      // console.log('data', data);
       if (data.success) {
         window.opener?.postMessage(
           {
