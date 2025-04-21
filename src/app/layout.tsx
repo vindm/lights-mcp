@@ -1,11 +1,12 @@
 import { getFrontendFlags } from '@unleash/nextjs';
 import type { Metadata } from 'next';
 import React from 'react';
+import { Theme } from '#/packages/ui/src/types/theme';
+import { getThemeFromCookies } from '#/packages/ui/src/utils/getThemeFromCookies';
 import { getUserId, getUserSid } from '#/src/api/session/user';
 import { getSessionWorkspaceId } from '#/src/api/session/workspace';
 import Providers from '#/src/app/providers';
 import '../styles/globals.css';
-import { getSessionSubscription } from '#/src/api/session/subscription';
 
 export const metadata: Metadata = {
   title: 'Superads',
@@ -29,9 +30,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   const flagsConfig = {
-    bootstrap: frontendFlags?.toggles,
+    bootstrap: frontendFlags?.toggles || [],
     context: unleashContext
   };
+
+  const theme = getThemeFromCookies();
 
   return (
     <html lang='en'>
@@ -42,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           data-tolt='pk_y2pxRyXFjEecqYhBtCjWpzGS'
         ></script>
       </head>
-      <body>
+      <body className={theme === Theme.DARK ? 'dark' : theme === Theme.LIGHT ? 'light' : ''}>
         <link rel='apple-touch-icon' sizes='180x180' href='/apple-touch-icon.png' />
         <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32x32.png' />
         <link rel='icon' type='image/png' sizes='16x16' href='/favicon-16x16.png' />

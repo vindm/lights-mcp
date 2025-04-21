@@ -18,6 +18,7 @@ import {
   hashToId,
   useDropdownMenu
 } from '#/packages/ui';
+import { useTheme } from '#/packages/ui/src/hooks/useTheme';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -36,6 +37,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { data } = useWorkspacesQuery({});
 
   const [workspace, setWorkspace, isLoading] = useWorkspace();
+
+  const { themeSwitchMenu } = useTheme();
 
   const menuItems = useMemo<IMenuItem[]>(
     () =>
@@ -100,6 +103,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               className: 'font-normal'
             }
           },
+          themeSwitchMenu,
           {
             id: 'sign-out',
             icon: (
@@ -116,7 +120,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         ]
       }
     ],
-    [groups]
+    [groups, themeSwitchMenu]
   );
 
   return (

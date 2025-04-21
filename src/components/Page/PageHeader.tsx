@@ -27,6 +27,7 @@ export const PageHeader: React.FC<{
               icon={Bars3Icon}
               color={'secondary'}
               weight={'ghost'}
+              data-testid='toggle-sidebar-button'
             />
           )}
           {props.breadcrumbs}
