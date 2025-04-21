@@ -360,7 +360,7 @@ export const Suggestions = memo<{
                     autoFocus={true}
                     size={'md'}
                     data-test-id={'ask-ai-dimension-input'}
-                    placeholder={'E.g. Group by emoji usage in copy'}
+                    placeholder={'E.g. Group by emoji used in body'}
                     value={message}
                     onChange={(e) => {
                       setMessage(e.target.value as TextAreaProps['value']);
