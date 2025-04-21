@@ -130,10 +130,11 @@ export const FirstTD: React.FC<
               alt={`${buildDataAxisKey(data, breakdowns)} group's thumbnail`}
               width={isSubRow ? 36 : 48}
               height={isSubRow ? 36 : 48}
-              className={classNames(
-                isSubRow ? 'w-9 h-9' : 'w-12 h-12',
-                'ml-3 mr-3 my-2 rounded select-none shrink-0'
-              )}
+              className={'ml-3 mr-3 my-2 rounded select-none shrink-0 aspect-square w-auto h-auto'}
+              style={{
+                width: isSubRow ? 36 : 48,
+                height: isSubRow ? 36 : 48
+              }}
               breakdowns={breakdowns}
               loading={Boolean(showPlaceholder)}
               onClick={handleThumbnailClick}

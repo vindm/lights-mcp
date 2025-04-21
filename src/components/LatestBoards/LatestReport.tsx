@@ -41,7 +41,7 @@ export const LatestReport: React.FC<
     <LatestContentListItem
       key={id}
       id={id}
-      name={name.trim() || UNTITLED_REPORT}
+      name={name?.trim() || UNTITLED_REPORT}
       description={finalDescription}
       updatedAt={updatedAt}
       createdAt={createdAt}

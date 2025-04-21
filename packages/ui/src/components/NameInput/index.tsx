@@ -79,7 +79,7 @@ export const NameInput = forwardRef<HTMLInputElement, NameInputProps>(
           onChange={handleChange}
           autoComplete={'off'}
           // @ts-expect-error - autoFill is not a valid prop
-          autoFill={'off'}
+          autofill={'off'}
           {...rest}
           style={
             { ...(rest.style || {}), outline: 'none', boxShadow: 'none' } as React.CSSProperties

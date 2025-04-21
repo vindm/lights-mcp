@@ -15,7 +15,7 @@ interface AdAccountThumbnailProps
 }
 
 export const ChartThumbnail: React.FC<
-  AdAccountThumbnailProps & ThumbnailProps & { breakdowns: (Breakdown | CustomDimension)[] }
+  AdAccountThumbnailProps & ThumbnailProps & { breakdowns?: (Breakdown | CustomDimension)[] }
 > = ({
   loading,
   size,
@@ -24,6 +24,7 @@ export const ChartThumbnail: React.FC<
   Loader,
   lowSrc,
   breakdowns: initialBreakdowns,
+  thumbnailSize,
   ...rest
 }) => {
   const { breakdowns: contextBreakdowns } = useContext(ChartContext);
@@ -34,7 +35,7 @@ export const ChartThumbnail: React.FC<
   return brekdownNames?.every((breakdown) =>
     [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(breakdown)
   ) ? (
-    <AdAccountThumbnail {...rest} size={size} />
+    <AdAccountThumbnail {...rest} thumbnailSize={thumbnailSize} size={size} />
   ) : (
     <Thumbnail
       {...rest}

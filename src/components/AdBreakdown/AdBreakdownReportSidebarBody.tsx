@@ -125,6 +125,7 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
           />
           {subModel.modelData.config.dynamicFilters?.map((filter, index) => (
             <ValuedAdBreakdownFilter
+              key={filter.toString() + index}
               size={'sm'}
               index={index}
               disabled
