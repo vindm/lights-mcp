@@ -29,7 +29,7 @@ import { TextInputProps } from '../TextInput';
 export interface SelectProps extends Omit<DropdownProps, 'children' | 'label'> {
   multiple?: boolean;
   withSearch?: boolean;
-  withClose?: boolean;
+  applyFn?: () => void;
   label?:
     | React.ReactNode
     | ((selectedProperties: IMenuItem[], state: { open: boolean }) => React.ReactNode);
@@ -60,7 +60,7 @@ export const Select: React.FC<
     hiddenKeys,
     multiple,
     withSearch,
-    withClose = false,
+    applyFn,
     placeholder,
     optionsFooter,
     disabledKeys: initialDisabledKeys,
@@ -201,16 +201,19 @@ export const Select: React.FC<
         {optionsFooter}
       </div>
 
-      {withClose ? (
+      {applyFn ? (
         <div className='bg-white px-4 py-2'>
           <Button
+            data-testid='select-apply-button'
             size='md'
-            color='white'
-            weight='outline'
+            color='primary'
             wFull
-            onClick={() => handleOpenChange(false)}
+            onClick={() => {
+              applyFn?.();
+              handleOpenChange(false);
+            }}
           >
-            Close
+            Apply
           </Button>
         </div>
       ) : null}

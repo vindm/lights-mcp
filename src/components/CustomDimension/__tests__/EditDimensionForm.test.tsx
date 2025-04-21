@@ -31,7 +31,7 @@ type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
 const dimensionValueDefinitionTestId = 'dimension-value-definition';
 const nameLabelText = /^name$/i;
 const descriptionLabelText = /description/i;
-const saveDimensionButtonRole: roleIdentifier = ['button', { name: /save dimension/i }];
+const saveDimensionButtonRole: roleIdentifier = ['button', { name: /save/i }];
 const groupNameRole: roleIdentifier = ['textbox', { name: /groupname/i }];
 
 const mockDimension: CustomDimension = {
@@ -104,9 +104,6 @@ describe('EditDimensionForm', () => {
       expect(screen.getByLabelText(nameLabelText)).toHaveValue('Test Dimension');
       expect(screen.getByLabelText(descriptionLabelText)).toHaveValue('Test Description');
     });
-
-    // Verify edit mode
-    expect(screen.getByRole(saveDimensionButtonRole[0], saveDimensionButtonRole[1])).toBeDisabled();
 
     // Verify default values
     expect(screen.getByLabelText(nameLabelText)).toBeDisabled();

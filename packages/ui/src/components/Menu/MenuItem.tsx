@@ -18,7 +18,7 @@ export interface MenuItemProps {
   className?: string;
 }
 
-export const MenuItem: React.FC<MenuItemProps> = (props) => {
+export const MenuItem: React.FC<MenuItemProps> = memo((props) => {
   const { item, hidden, selectionMode, size, className, withCheckMark } = props;
   const { id, disabled, icon, buttonProps, ...rest } = item;
 
@@ -49,20 +49,8 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
                   )
                 : buttonProps?.className
             }
-            icon={
-              withCheckMark || selectionMode === 'multiple' ? (
-                <Checkbox
-                  className={'fade-in'}
-                  color={'primary'}
-                  id={`check-${id}`}
-                  isSelected={isSelected}
-                  isDisabled={isDisabled || disabled}
-                  size={'sm'}
-                />
-              ) : (
-                icon
-              )
-            }
+            withCheckMark={withCheckMark || selectionMode === 'multiple'}
+            icon={icon}
           >
             <MenuItemLabel item={item} />
           </MenuItemButton>
@@ -71,9 +59,9 @@ export const MenuItem: React.FC<MenuItemProps> = (props) => {
       )}
     </MenuItemContainer>
   );
-};
+});
 
-export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
+export const MenuButtonItem: React.FC<MenuItemProps> = memo((props) => {
   const { item, hidden, selectionMode, className, size } = props;
   const { id, current, disabled, buttonProps, ...rest } = item;
 
@@ -106,7 +94,7 @@ export const MenuButtonItem: React.FC<MenuItemProps> = (props) => {
       )}
     </MenuItemContainer>
   );
-};
+});
 
 export const MenuItemButton: React.FC<
   ButtonProps & {
@@ -115,7 +103,16 @@ export const MenuItemButton: React.FC<
     selectionMode?: MenuSelectionMode;
   }
 > = memo((props) => {
-  const { selected, disabled, selectionMode, className, size = 'sm', ...rest } = props;
+  const {
+    selected,
+    disabled,
+    selectionMode,
+    className,
+    size = 'sm',
+    withCheckMark,
+    icon,
+    ...rest
+  } = props;
 
   return (
     <Button
@@ -145,12 +142,26 @@ export const MenuItemButton: React.FC<
         disabled && selected && 'group-hover/menu-item:bg-neutral-100',
         className
       )}
+      icon={
+        withCheckMark ? (
+          <Checkbox
+            className={'fade-in'}
+            color={'primary'}
+            id={`check-${rest.id}`}
+            isSelected={selected}
+            isDisabled={disabled}
+            size={'sm'}
+          />
+        ) : (
+          icon
+        )
+      }
       {...rest}
     />
   );
 });
 
-export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (props) => {
+export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = memo((props) => {
   const { item, hidden, selectionMode, className, ...rest } = props;
 
   return (
@@ -169,9 +180,9 @@ export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (p
       {...rest}
     />
   );
-};
+});
 
-export const MenuItemLabel: React.FC<MenuItemProps> = memo((props) => {
+export const MenuItemLabel: React.FC<MenuItemProps> = (props) => {
   const { item } = props;
 
   return (
@@ -185,4 +196,4 @@ export const MenuItemLabel: React.FC<MenuItemProps> = memo((props) => {
       {item.extra}
     </div>
   );
-});
+};

@@ -1,19 +1,17 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import React, { memo, useMemo } from 'react';
-import { ModelField } from '#/packages/model-field';
-import { classNames } from '#/packages/ui';
+import { Skeleton, classNames } from '#/packages/ui';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
 
 export const FirstTH = memo<
   THProps & {
-    field?: ModelField;
     isFirst: boolean;
     sticky: boolean;
     left?: number;
   }
 >((props) => {
-  const { left = 0, field, isFirst, sticky, ...rest } = props;
+  const { left = 0, isFirst, sticky, ...rest } = props;
 
   const id = rest?.header?.column.id;
   const { attributes, isDragging, listeners, setNodeRef, transform } = useSortable({
@@ -52,7 +50,7 @@ export const FirstTH = memo<
       ref={setNodeRef}
     >
       <div className={'flex flex-1 h-full items-center cursor-grab'} {...attributes} {...listeners}>
-        {props.children}
+        {props.showHeaderPlaceholder ? <Skeleton width={'75%'} size={'2xs'} /> : props.children}
       </div>
     </TH>
   );

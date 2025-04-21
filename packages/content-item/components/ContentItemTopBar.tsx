@@ -1,4 +1,3 @@
-import { SparklesIcon } from '@heroicons/react/16/solid';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useContext } from 'react';
 import { ActionsMenu } from '#/packages/content-item/components/ActionsMenu';
@@ -12,6 +11,7 @@ import {
   Spinner,
   useComponentInitialized
 } from '#/packages/ui';
+import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
 import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
 
 export const ContentItemTopBar = (props) => {
@@ -54,7 +54,7 @@ export const ContentItemTopBar = (props) => {
               size='md'
               onClick={() => toggleChat(true)}
               className={'hidden sm:flex'}
-              icon={SparklesIcon}
+              icon={AISparkIcon}
               data-userflow-id={'ask-ai'}
               data-test-id={'report-ask-ai'}
             >

@@ -25,7 +25,6 @@ export const ReportFilters: React.FC<{
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(
     modelData.config.adsAccountIds
   );
-
   const {
     state,
     dateRange,
@@ -91,6 +90,7 @@ export const ReportFilters: React.FC<{
         loading={loading || isModelFieldsLoading}
         convertToCurrency={state.convertToCurrency}
         adsAccounts={model.adsAccounts}
+        columns={model.modelData.columns}
         adsAccountIds={state.adsAccountIds}
         onChange={handleBreakdownChange}
       />

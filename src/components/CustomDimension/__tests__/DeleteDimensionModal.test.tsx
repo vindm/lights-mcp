@@ -26,7 +26,7 @@ describe('DeleteDimensionModal', () => {
 
     render(<DeleteDimensionModal item={mockItem} onClose={mockOnClose} />);
 
-    expect(screen.getByText('Delete custom dimension')).toBeInTheDocument();
+    expect(screen.getByText('Delete custom group')).toBeInTheDocument();
     expect(
       screen.getByText(`Are you sure you want to delete ${mockItem.name} dimension?`)
     ).toBeInTheDocument();

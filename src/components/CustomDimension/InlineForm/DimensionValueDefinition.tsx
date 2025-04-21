@@ -1,5 +1,5 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { TrashIcon } from '@heroicons/react/24/outline';
+import { DocumentDuplicateIcon, TrashIcon } from '@heroicons/react/24/outline';
 import React, { useCallback } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
@@ -20,6 +20,8 @@ import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { DimensionRuleSpec } from '#/src/types/CustomDimension';
 import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
+import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { getExcelColumnLetter } from '#/src/utils/excelColumnLetters';
 
 const valueErrors = {
   required: 'Please type in a value',
@@ -39,6 +41,7 @@ export function DimensionValueDefinition(props: {
   setValue;
   adAccountIds;
   contentItemId;
+  onDuplicate;
 }) {
   const {
     control,
@@ -52,7 +55,8 @@ export function DimensionValueDefinition(props: {
     watch,
     currency,
     adAccountIds,
-    contentItemId
+    contentItemId,
+    onDuplicate
   } = props;
 
   const {
@@ -90,8 +94,11 @@ export function DimensionValueDefinition(props: {
     {
       config: {
         adsAccountIds: adAccountIds,
-        timeRangeType: 'CUSTOM_LAST',
-        customLast: { n: 3, unit: CUSTOM_LAST_UNIT.MONTH },
+        timeRangeType: modelData?.config?.timeRangeType || TIME_RANGE_TYPE.CUSTOM_LAST,
+        customLast: modelData?.config?.customLast || { n: 3, unit: CUSTOM_LAST_UNIT.MONTH },
+        customSince: modelData?.config?.customSince || null,
+        period: modelData?.config?.period || null,
+        filters: modelData?.config?.filters || [],
         sort: [{ propertyName: 'countAdId', direction: 'DESC' }],
         dynamicFilters: watchedExpression?.rules?.map((rule) => ({
           operator: rule.operator,
@@ -116,15 +123,13 @@ export function DimensionValueDefinition(props: {
       data-testid='dimension-value-definition'
       className={'flex flex-wrap md:flex-nowrap gap-3 items-start border-b pb-2'}
     >
-      <div className={'flex items-start gap-3'}>
+      <label htmlFor={`expressions.${index}.groupName`} className={'flex items-start gap-3'}>
         <div
           className={
             'flex aspect-square w-6 h-6 my-0.5 justify-center items-center text-center leading-6 align-middle rounded-full bg-neutral-100 text-gray-600'
           }
         >
-          <span className={'text-xs font-medium'}>
-            {String.fromCharCode(index + 97).toUpperCase()}
-          </span>
+          <span className={'text-xs font-medium'}>{getExcelColumnLetter(index)}</span>
         </div>
         <FormField
           id={'groupName'}
@@ -147,7 +152,7 @@ export function DimensionValueDefinition(props: {
             })}
           />
         </FormField>
-      </div>
+      </label>
 
       <span className={'text-xs w-full sm:w-9 leading-7'}>where</span>
 
@@ -181,17 +186,17 @@ export function DimensionValueDefinition(props: {
                       render={({ field }) => {
                         return (
                           <DimensionValueRuleFilters
-                            weight={'outline'}
+                            weight={!field.value?.conditions?.length ? 'ghost' : 'outline'}
                             color={'white'}
                             size={'sm'}
                             disabled={!adAccountIds?.length}
                             placeholder={'Add rule'}
-                            tip={!adAccountIds?.length && 'Please select a channel'}
                             containerClassName={
-                              field.value?.conditions?.length ? 'min-w-[200px] max-w-[400px]' : ''
+                              field.value?.conditions?.length ? 'min-w-[150px] max-w-[400px]' : ''
                             }
                             buttonProps={{
-                              className: 'flex flex-1 font-medium truncate'
+                              className: 'flex flex-1 font-medium truncate',
+                              'data-testid': 'add-breakdown-value-rule'
                             }}
                             currency={currency}
                             adAccountIds={adAccountIds}
@@ -215,6 +220,7 @@ export function DimensionValueDefinition(props: {
                 size={'sm'}
                 placeholder={'Add rule'}
                 tip={'Please select a channel'}
+                data-testid='add-extra-breakdown-value-rule'
                 buttonProps={{
                   className: classNames(
                     'flex flex-1 font-medium truncate [&>div]:transition-all'
@@ -229,7 +235,7 @@ export function DimensionValueDefinition(props: {
         </FormField>
       </div>
 
-      <div className={'flex items-center gap-4 shrink-0'}>
+      <div className={'flex items-center gap-4 shrink-0 ml-2'}>
         {isLoading ? (
           <Spinner size={'sm'} />
         ) : (
@@ -244,7 +250,7 @@ export function DimensionValueDefinition(props: {
             weight={'solid'}
             size={'xs'}
             buttonClassName={classNames(
-              'flex items-center justify-center overflow-hidden hover:!opacity-100',
+              'flex items-center justify-center overflow-hidden opacity-80 hover:!opacity-100',
               'p-1'
             )}
           >
@@ -252,8 +258,16 @@ export function DimensionValueDefinition(props: {
               selectedKeys={[]}
               items={[
                 {
+                  id: 'duplicate',
+                  label: 'Duplicate',
+                  icon: DocumentDuplicateIcon,
+                  onPress: () => {
+                    onDuplicate(index);
+                  }
+                },
+                {
                   id: 'remove',
-                  label: 'Remove group',
+                  label: 'Remove',
                   icon: TrashIcon,
                   onPress: () => {
                     remove(index);

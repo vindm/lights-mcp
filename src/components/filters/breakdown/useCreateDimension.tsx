@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { firstLetterUp } from '#/packages/ui';
+import { buildCustomDimensionPropertyName } from '#/src/components/CustomDimension/InlineForm/utils';
 import { CustomDimension } from '#/src/types/CustomDimension';
 import {
   useCreateCustomBreakdownMutation,
@@ -28,7 +28,7 @@ export const useCreateDimension = (props: {
 
       await onSubmit?.(form);
 
-      const nextPropertyName = `custom${firstLetterUp(form.name?.toLowerCase() || '')}`;
+      const nextPropertyName = buildCustomDimensionPropertyName(form.name);
       const existed = customBreakdowns?.find((custom) => custom.propertyName === nextPropertyName);
 
       if (existed) {

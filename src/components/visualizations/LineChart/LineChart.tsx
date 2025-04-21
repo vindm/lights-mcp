@@ -107,6 +107,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
       comparePeriod={comparePeriod}
       compareTo={compareTo}
       breakdowns={loadedBreakdowns}
+      columns={visualization.columns}
       chartContainerRef={chartViewportRef}
       chartViewportRef={chartViewportRef}
       layoutMode={layoutMode}

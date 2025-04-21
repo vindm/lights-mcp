@@ -1,6 +1,7 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
+import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
@@ -20,7 +21,8 @@ import {
   MenuSectionHeader,
   MenuSectionHeaderProps,
   Switch,
-  useDropdownMenu
+  useDropdownMenu,
+  useLocalStorage
 } from '#/packages/ui';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { NavButton } from '../NavButton';
@@ -37,7 +39,48 @@ export const AdAccountSelect = React.forwardRef<
   const [workspace] = useWorkspace();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
+
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
+
+  const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
+    LATEST_SELECTED_ADS_ACCOUNT_ID,
+    null
+  );
+
+  const handleChange = useCallback(
+    (adsAccountIds: Key[]) => {
+      adsAccountIds = Array.from(adsAccountIds) as string[];
+      onChange(adsAccountIds as string[]);
+      setLatestSelectedAdsAccountId(adsAccountIds[0] as string);
+
+      analytics.track('ad-accounts.use', {
+        isMultiple: adsAccountIds.length > 1,
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status,
+        isMeta: adsAccountIds.some(
+          (adsAccountId) =>
+            adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.META
+        ),
+        isTikTok: adsAccountIds.some(
+          (adsAccountId) =>
+            adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.TIKTOK
+        ),
+        isLinkedIn: adsAccountIds.some(
+          (adsAccountId) =>
+            adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.LINKEDIN
+        ),
+        isGoogle: adsAccountIds.some(
+          (adsAccountId) =>
+            adsAccounts?.find((adsAccount) => adsAccount.id === adsAccountId)?.type ===
+            Platform.GOOGLE_ADS
+        )
+      });
+    },
+    [subscription, analytics, adsAccounts, onChange, setLatestSelectedAdsAccountId]
+  );
 
   const withMultipleSelection = subscription?.flags.multiAccount;
 
@@ -83,7 +126,7 @@ export const AdAccountSelect = React.forwardRef<
   } = useDropdownMenu({
     options: accountOptions,
     value: rest.value,
-    onChange
+    onChange: handleChange
   });
 
   const disabledKeys = useMemo(() => {

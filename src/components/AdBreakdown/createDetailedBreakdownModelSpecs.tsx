@@ -1,7 +1,7 @@
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
@@ -43,9 +43,13 @@ export const createDetailedBreakdownModelSpecs = (
   const dimensionFields = getDimensionFields(modelFields);
 
   const currentSelectedVisualization = modelData.config.selectedVisualization;
-  const currentBreakdowns = modelData.config.breakdowns;
+  const breakdowns = modelData.config.breakdowns;
   const nextBreakdown = (adsAccounts && AD_ID_BY_PLATFORM[adsAccounts[0]?.type]) || Breakdown.AD_ID;
   const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
+
+  const currentBreakdowns = breakdowns.map(
+    (br) => modelData.columns.find((c) => c.customBreakdown && c.propertyName === br) || br
+  );
 
   const nextBreakdowns = [
     // nextBreakdown,
@@ -65,6 +69,7 @@ export const createDetailedBreakdownModelSpecs = (
 
     return (
       !currentBreakdowns.includes(col.propertyName as Breakdown) &&
+      !col.customBreakdown &&
       field?.visible &&
       [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
     );
@@ -91,7 +96,7 @@ export const createDetailedBreakdownModelSpecs = (
                         value: [data[breakdown]]
                       }
                     ]
-                  : breakdown.expressions.find(
+                  : breakdown?.customBreakdown?.find(
                       // @fixme
                       (exp) => exp.groupName === data[breakdown.propertyName]
                     )?.rules[0].conditions || []

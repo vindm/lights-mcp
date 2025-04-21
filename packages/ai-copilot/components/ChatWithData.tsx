@@ -1,39 +1,37 @@
-import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect, useRef } from 'react';
 import { ChatEmpty } from '#/packages/ai-copilot/components/ChatEmpty';
 import { ChatInputForm } from '#/packages/ai-copilot/components/ChatInputForm';
 import { ChatMessage } from '#/packages/ai-copilot/components/ChatMessage';
-import { ChatPromptsButton } from '#/packages/ai-copilot/components/ChatPromptsButton';
-import { Suggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
+import { ISuggestion, Suggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { MessageDisplay } from '#/packages/ai-copilot/components/MessageDisplay';
-import { useChatMessages } from '#/packages/ai-copilot/hooks/useChatMessages';
+import { ChatMessagesState } from '#/packages/ai-copilot/hooks/useChatMessages';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import { useScrollToLastReadMessage } from '#/packages/ai-copilot/hooks/useScrollToLastReadMessage';
 import { IChatMessageRole } from '#/packages/ai-copilot/types';
-import {
-  Badge,
-  SidebarCloseButton,
-  SidebarHeader,
-  SidebarHeading,
-  classNames
-} from '#/packages/ui';
+import { Badge, SidebarHeader, SidebarHeading, classNames } from '#/packages/ui';
 import { ChatHeader } from './ChatHeader';
+
+export const borderClass = 'border-neutral-100';
+
+export enum AICopilotReportFlows {
+  CUSTOM_DIMENSION = 'CUSTOM_DIMENSION'
+}
 
 interface ChatWithDataWidgetProps {
   onClose?: () => void;
   className?: string;
 }
 
-export const borderClass = 'border-neutral-100';
-
-export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
-  const { model, ad } = useChatWithDataContext();
-  const reportId = model?.id;
-  const adId = ad?.id;
-  const isAdmin = useFlag('superads.is-admin');
-
+export function ChatWithDataWidget(
+  props: ChatWithDataWidgetProps &
+    ChatMessagesState & {
+      flow?: { id: AICopilotReportFlows };
+      getInitialSuggestions?: () => ISuggestion[];
+    }
+) {
   const {
+    flow,
     messages,
     suggestions,
     chatState,
@@ -49,8 +47,13 @@ export function ChatWithDataWidget({ onClose }: ChatWithDataWidgetProps) {
     startNewChat,
     selectChat,
     isLoadingChat,
-    regenerateResponse
-  } = useChatMessages();
+    regenerateResponse,
+    onClose
+  } = props;
+
+  const { model, ad } = useChatWithDataContext();
+  const reportId = model?.id;
+  const adId = ad?.id;
 
   const reportIdRef = useRef(reportId);
   useEffect(() => {

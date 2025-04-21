@@ -1,7 +1,7 @@
 import { CalendarDate } from '@internationalized/date';
 import type { Dispatch, SetStateAction } from 'react';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { setAdsAccountId } from '#/src/hooks/AdBreakdownModel/api/setAdsAccountId';
 import { setBreakdown } from '#/src/hooks/AdBreakdownModel/api/setBreakdown';
 import { setChartType } from '#/src/hooks/AdBreakdownModel/api/setChartType';
@@ -99,11 +99,14 @@ export function createModel(
 
     setBreakdown(
       breakdown: Breakdown | Breakdown[],
-      opts: { allowedColumns: AdBreakdownSpecsColumn['propertyName'][] }
+      opts: {
+        allowedColumns?: AdBreakdownSpecsColumn['propertyName'][];
+        modelFieldsMap?: ModelFieldsMap;
+      }
     ) {
       exec(resetModelPagination, resetModelSelectedRows, resetModelSort, (modelData) =>
         setBreakdown(modelData, breakdown, {
-          modelFieldsMap,
+          modelFieldsMap: opts?.modelFieldsMap || modelFieldsMap,
           allowedColumns: opts?.allowedColumns
         })
       );

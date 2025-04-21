@@ -4,8 +4,8 @@ import { MenuSeparatorPlaceholder } from './MenuSeparator';
 import type { ButtonProps } from '../Button';
 
 export type MenuKey = Key;
-export interface IMenuItem {
-  id?: MenuKey | null;
+export interface IMenuItem<T extends MenuKey = MenuKey> {
+  id: T | null;
   group?: string;
   label?: React.ReactNode;
   extra?: React.ReactNode;

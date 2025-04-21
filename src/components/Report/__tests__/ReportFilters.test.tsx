@@ -319,6 +319,10 @@ describe('ReportFilters', () => {
     });
 
     await act(async () => {
+      await user.click(screen.getByTestId('select-apply-button'));
+    });
+
+    await act(async () => {
       await user.click(screen.getByText('Apply'));
     });
 
@@ -433,6 +437,10 @@ describe('ReportFilters', () => {
 
     await act(async () => {
       await user.click(screen.getByRole('button', { name: 'Superside' }));
+    });
+
+    await act(async () => {
+      await user.click(screen.getByTestId('select-apply-button'));
     });
 
     await act(async () => {

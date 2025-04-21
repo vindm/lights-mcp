@@ -19,14 +19,7 @@ export const DimensionValueRuleFilters = forwardRef<
     onChange: (value?: AdBreakdownSpecsFilter & { adAccountIds?: AdsAccount['id'][] }) => void;
   }
 >((props, ref) => {
-  const {
-    adAccountIds,
-    disabled,
-    value,
-    onChange,
-    placeholder = 'Select filters',
-    ...rest
-  } = props;
+  const { adAccountIds, disabled, value, onChange, placeholder = 'Add filters', ...rest } = props;
   const appliedFilters = value?.conditions?.length || 0;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -69,8 +62,8 @@ export const DimensionValueRuleFilters = forwardRef<
   return (
     <Dropdown
       size={'sm'}
-      color={'tertiary'}
-      weight={'outline'}
+      color={'white'}
+      weight={appliedFilters === 0 ? 'ghost' : 'outline'}
       width={'[32rem]'}
       placement={'bottom start'}
       withChevron={Boolean(rules?.length)}
@@ -113,6 +106,7 @@ export const DimensionValueRuleFilters = forwardRef<
       {...rest}
       buttonProps={{
         ...rest.buttonProps,
+        noBorder: false,
         truncate: false,
         isStatic: disabled
       }}

@@ -1,6 +1,6 @@
 import React from 'react';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { MetricLabel } from '#/src/components/metrics/MetricLabel';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 

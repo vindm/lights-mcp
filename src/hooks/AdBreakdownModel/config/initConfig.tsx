@@ -25,14 +25,14 @@ export const initConfig = (
   if (
     modelFieldsMap &&
     (!config.breakdowns.length ||
-      config.breakdowns.some(
-        (breakdown) =>
-          typeof breakdown !== 'string' ||
-          !modelFieldsMap.has(breakdown) ||
-          !(
-            modelFieldsMap.get(breakdown)?.visible ||
-            [Breakdown.CREATIVE_ID, Breakdown.AD_ID].includes(breakdown)
-          )
+      config.breakdowns.some((breakdown) =>
+        value.columns.some((col) => col.propertyName === breakdown && col.customBreakdown)
+          ? false
+          : !modelFieldsMap.has(breakdown) ||
+            !(
+              modelFieldsMap.get(breakdown)?.visible ||
+              [Breakdown.CREATIVE_ID, Breakdown.AD_ID].includes(breakdown)
+            )
       ))
   ) {
     const firstVisibleDimension = (Array.from(modelFieldsMap) as [Breakdown, ModelField][]).find(

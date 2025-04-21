@@ -1,10 +1,11 @@
-import React, { forwardRef, useCallback, useMemo, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import {
+  MenuKey,
   Select,
   SelectProps,
   Spinner,
@@ -24,7 +25,6 @@ import {
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsFilter
 } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
 
@@ -48,7 +48,7 @@ export const AutoCompleteStringValueControl: React.FC<
     propertyName,
     publicMode,
     reportId,
-    onOpenChange,
+    onOpenChange: initialOnOpenChange,
     operator,
     value,
     onChange,
@@ -93,7 +93,9 @@ export const AutoCompleteStringValueControl: React.FC<
       ...(modelData
         ? {
             period: modelData?.config.period || null,
-            timeRangeType: modelData?.config.timeRangeType
+            timeRangeType: modelData?.config.timeRangeType,
+            customLast: modelData?.config.customLast,
+            customSince: modelData?.config.customSince
           }
         : {
             period: null,
@@ -114,7 +116,7 @@ export const AutoCompleteStringValueControl: React.FC<
         ? getAdBreakdownResultQueryKeyByPublicKey(reportId, requestData, configHash)
         : getAdBreakdownResultQueryKey(reportId, requestData, configHash)
       : // Only applies to calls that are called without reportId, usually happening
-        // inside custom dimension form
+        // inside custom group form
         getAdBreakdownResultQueryKey('ANSWER', requestData, configHash);
   }, [reportId, publicMode, requestData]);
 
@@ -162,6 +164,28 @@ export const AutoCompleteStringValueControl: React.FC<
     );
   }, [data, propertyName, adsAccounts]);
 
+  const [intermediateValue, setIntermediateValue] = useState<MenuKey | MenuKey[] | undefined>(
+    value
+  );
+
+  useEffect(() => {
+    setIntermediateValue(value);
+  }, [value]);
+
+  const applyFn = useCallback(() => {
+    if (intermediateValue) {
+      onChange?.(intermediateValue);
+    }
+  }, [onChange, intermediateValue]);
+
+  const onOpenChange = useCallback(
+    (open: boolean) => {
+      initialOnOpenChange?.(open);
+      setIntermediateValue(value);
+    },
+    [initialOnOpenChange, value]
+  );
+
   return (
     <Select
       buttonProps={{
@@ -177,18 +201,22 @@ export const AutoCompleteStringValueControl: React.FC<
       dropdownMenuClassName='max-w-[400px]'
       multiple={isMultiple}
       withSearch
-      withClose
+      applyFn={applyFn}
       searchPlaceholder={`Search value`}
       options={options}
       placeholder={'Select value'}
       onOpenChange={(open) => {
         onOpenChange?.(open);
       }}
-      onChange={!isMultiple ? onChange : undefined}
+      onChange={!isMultiple ? setIntermediateValue : undefined}
       onSelectionChange={(value) => {
-        onChange?.([...value]);
+        setIntermediateValue?.([...value]);
       }}
-      value={value?.length === 1 && value?.[0] === '' ? undefined : value}
+      value={
+        intermediateValue?.length === 1 && intermediateValue?.[0] === ''
+          ? undefined
+          : intermediateValue
+      }
       onFilterChange={debounceFilterOnChange}
       emptyList={isLoading ? '' : 'No results found'}
       loadMore={fetchNextPage}

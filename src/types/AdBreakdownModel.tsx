@@ -2,6 +2,7 @@ import { CalendarDate } from '@internationalized/date';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import {
   LOGICAL_OPERATOR,
   NUMERIC_COMPARISON,
@@ -20,7 +21,7 @@ export interface InitialAdBreakdownSpecsConfig {
 interface AdBreakdownSpecsConfig {
   workspaceId?: string;
   adsAccountIds?: string[];
-  breakdowns: (Breakdown | CustomDimension)[];
+  breakdowns: Breakdown[];
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
   comparePeriod: AdBreakdownSpecsPeriod | null | undefined;
@@ -101,6 +102,7 @@ export interface AdBreakdownSpecsColumn {
   timeBucket?: TimeBucket | null;
   axisAssignment?: AxisAssignment;
   fromTableColumns?: boolean;
+  customBreakdown?: CustomDimension['expressions'] | null;
 }
 
 export enum TimeBucket {
@@ -161,7 +163,10 @@ export interface AdBreakdownModelSetters {
 
   setBreakdown(
     breakdown: string | Breakdown | (Breakdown | Partial<CustomDimension>)[],
-    opts?: { allowedColumns?: AdBreakdownSpecsColumn['propertyName'][] }
+    opts?: {
+      allowedColumns?: AdBreakdownSpecsColumn['propertyName'][];
+      modelFieldsMap?: ModelFieldsMap;
+    }
   ): void;
 
   setSorting(sort: AdBreakdownSpecsSort[]): void;

@@ -336,6 +336,7 @@ const SeriesTick = memo(
         ) : null}
 
         <g
+          data-testid={'bar-chart-axis-bottom-tick-info'}
           transformOrigin={isVertical ? `${0} ${labelY}` : ''}
           className={classNames(
             isVertical ? '-rotate-[45deg] bars-group-trigger' : '',

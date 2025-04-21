@@ -1,8 +1,6 @@
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useContext, useMemo } from 'react';
-import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createYScale } from '#/src/components/visualizations/Chart/scale/createYScale';
@@ -69,7 +67,7 @@ export const LineChartLayout = (
     setFocusedAxisKey
   } = props;
 
-  const { breakdowns, disableScales, adsAccountIds, setDisableToolTip, compareDateRange } =
+  const { breakdowns, disableScales, setDisableToolTip, compareDateRange } =
     useContext(ChartContext);
 
   const loadedKeys = useMemo(
@@ -77,22 +75,11 @@ export const LineChartLayout = (
     [loadedData, breakdowns]
   );
 
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-
   const xKey = xAxisColumns?.[0];
   const yKey = selectedColumns?.[0];
   const seriesKeys = useMemo(
-    () =>
-      modelFieldsMap
-        ? seriesAxisColumns?.filter(
-            (key) =>
-              modelFieldsMap.has(key) &&
-              [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-                (modelFieldsMap.get(key) as ModelField).fieldType
-              )
-          )
-        : breakdowns,
-    [breakdowns, seriesAxisColumns, modelFieldsMap]
+    () => seriesAxisColumns?.filter((key) => breakdowns.includes(key)) || breakdowns,
+    [breakdowns, seriesAxisColumns]
   );
 
   const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
@@ -149,8 +136,8 @@ export const LineChartLayout = (
       width > 600 && breakdownAxisOrientation === 'vertical' ? 'line-chart-sidebar-width' : '',
     parseStorage: useCallback((val: number) => (val ? width * val : val), [width]),
     formatStorage: useCallback((val: number) => (val ? val / width : val), [width]),
-    onStart: useCallback(() => setDisableToolTip(true), []),
-    onEnd: useCallback(() => setDisableToolTip(false), [])
+    onStart: useCallback(() => setDisableToolTip(true), [setDisableToolTip]),
+    onEnd: useCallback(() => setDisableToolTip(false), [setDisableToolTip])
   });
 
   const margin = useMemo(
@@ -162,7 +149,7 @@ export const LineChartLayout = (
         ? 0
         : (breakdownAxisOrientation === 'vertical' && staticSidebarWidth) || 0
     }),
-    [staticSidebarWidth, breakdownAxisOrientation]
+    [staticSidebarWidth, breakdownAxisOrientation, disableScales]
   );
 
   const offset = useMemo(
@@ -190,6 +177,7 @@ export const LineChartLayout = (
           ? 101
           : 93
         : 65;
+
   const dynamicHeight = height - footerHeight;
 
   const xMax = bodyWidth;

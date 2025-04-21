@@ -4,13 +4,15 @@ import {
   FieldRenderFormat,
   ModelField,
   ModelFieldGroupName,
-  ModelFieldType
+  ModelFieldType,
+  isSuperadsMetric
 } from '#/packages/model-field';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { buildPlaceholderDataFields } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
 
@@ -25,21 +27,34 @@ export const useTableDataFields = (props: { model: AdBreakdownModel }) => {
 
   const allFields = useMemo<ModelField[]>(() => {
     const breakdownNames = getBreakdownsPropertyNames(breakdowns);
-    const columns: AdBreakdownSpecsColumn['propertyName'][] = modelColumns
-      .filter(
-        (column) =>
-          ![
-            ...excludedDimensions,
-            breakdowns.includes(Breakdown.ASSET_TYPE) ? null : Breakdown.ASSET_TYPE
-          ].includes(column.propertyName)
-      )
-      .map((column) => column.propertyName);
+    const measurements = modelColumns
+      .filter((col) => !breakdownNames.includes(col.propertyName))
+      .map((col) => col.propertyName);
+
+    const columns: AdBreakdownSpecsColumn['propertyName'][] = [
+      ...breakdowns,
+      ...measurements
+    ].filter(
+      (key) =>
+        ![
+          ...excludedDimensions,
+          breakdowns.includes(Breakdown.ASSET_TYPE) ? null : Breakdown.ASSET_TYPE
+        ].includes(key)
+    );
 
     const dataFields =
       modelFieldsMap &&
-      ([...breakdowns, ...columns.filter((propertyName) => !breakdownNames.includes(propertyName))]
-        .map((k) => (typeof k === 'string' ? modelFieldsMap.get(k) : k))
-        .filter(Boolean) as ModelField[]);
+      (
+        columns
+          .map(
+            (key) =>
+              modelColumns.find((c) => c.customBreakdown && c.propertyName === key) ||
+              modelFieldsMap.get(key)
+          )
+          .filter(Boolean) as (ModelField | CustomDimension)[]
+      ).map((k) =>
+        isSuperadsMetric(k) ? { ...k, renderFormat: FieldRenderFormat.SUPERADS_SCORE } : k
+      );
 
     if (breakdowns.length === 0) {
       dataFields?.unshift({
@@ -54,7 +69,9 @@ export const useTableDataFields = (props: { model: AdBreakdownModel }) => {
       } as ModelField);
     }
 
-    return dataFields?.length ? dataFields : (buildPlaceholderDataFields(columns) as ModelField[]);
+    return modelFieldsMap && dataFields?.length
+      ? dataFields
+      : (buildPlaceholderDataFields(columns) as ModelField[]);
   }, [modelColumns, modelFieldsMap, breakdowns]);
 
   return allFields;

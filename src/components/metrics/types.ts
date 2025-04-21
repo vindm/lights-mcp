@@ -1,7 +1,7 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 
 export interface MetricsListProps {
   items: { key: Breakdown; value: any }[];

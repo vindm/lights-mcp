@@ -151,7 +151,7 @@ describe('AdAccountSelect', () => {
     });
 
     await waitFor(() => {
-      expect(onChange).toHaveBeenCalledWith(['1'], []);
+      expect(onChange).toHaveBeenCalledWith(['1']);
     });
   });
 
@@ -193,7 +193,7 @@ describe('AdAccountSelect', () => {
     );
 
     await waitFor(() => {
-      expect(onChange).toHaveBeenCalledWith(['1', '2'], ['1']);
+      expect(onChange).toHaveBeenCalledWith(['1', '2']);
     });
   });
 

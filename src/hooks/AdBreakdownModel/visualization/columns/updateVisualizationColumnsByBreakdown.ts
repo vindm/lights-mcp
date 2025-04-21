@@ -1,6 +1,6 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldType } from '#/packages/model-field/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 import {
@@ -10,14 +10,16 @@ import {
 } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { CustomBreakdown, CustomDimension } from '#/src/types/CustomDimension';
 
 export const updateVisualizationColumnsByBreakdown = (
   visualizationType: ChartType,
-  breakdown: Breakdown | Breakdown[],
+  breakdown: Breakdown | (Breakdown | CustomDimension | CustomBreakdown)[],
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap
 ) => {
   const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
+  const customBreakdownColumns = columns.filter((c) => c.customBreakdown);
 
   columns = columns.filter((column) => {
     const field = modelFieldsMap?.get(column.propertyName);
@@ -34,12 +36,60 @@ export const updateVisualizationColumnsByBreakdown = (
   });
 
   visualizationsConfig[visualizationType] &&
-    breakdowns.forEach((breakdown) =>
-      appendColumn(
-        columns,
-        createColumn(breakdown, visualizationsConfig[visualizationType]?.breakdownAxis)
-      )
-    );
+    breakdowns.forEach((breakdown) => {
+      const customCol = customBreakdownColumns.find(
+        (c) =>
+          c.propertyName === (typeof breakdown !== 'string' ? breakdown.propertyName : breakdown)
+      );
+
+      if (typeof breakdown !== 'string' && customCol) {
+        // update existing custom breakdown
+        if (columns.indexOf(customCol) > -1) {
+          columns[columns.indexOf(customCol)] = {
+            ...columns[columns.indexOf(customCol)],
+            name: breakdown.name,
+            customBreakdown:
+              breakdown.id || modelFieldsMap?.has(breakdown.propertyName)
+                ? null
+                : breakdown.expressions || [],
+            axisAssignment: visualizationsConfig[visualizationType]?.breakdownAxis
+          };
+        } else {
+          columns.push(
+            createColumn(
+              breakdown.id || modelFieldsMap?.has(breakdown.propertyName)
+                ? (breakdown.propertyName as Breakdown)
+                : {
+                    ...customCol,
+                    name: breakdown.name,
+                    customBreakdown: breakdown.expressions
+                  },
+              visualizationsConfig[visualizationType]?.breakdownAxis
+            ) as AdBreakdownSpecsColumn
+          );
+        }
+      } else if (typeof breakdown !== 'string' && breakdown?.expressions) {
+        // create new custom breakdown
+        appendColumn(
+          columns,
+          createColumn(
+            breakdown.id
+              ? breakdown.propertyName
+              : {
+                  name: breakdown.name,
+                  propertyName: breakdown.propertyName,
+                  customBreakdown: breakdown.expressions
+                },
+            visualizationsConfig[visualizationType]?.breakdownAxis
+          )
+        );
+      } else {
+        appendColumn(
+          columns,
+          createColumn(breakdown, visualizationsConfig[visualizationType]?.breakdownAxis)
+        );
+      }
+    });
 
   if (
     shouldIncludeThumbnail(breakdowns, modelFieldsMap) &&

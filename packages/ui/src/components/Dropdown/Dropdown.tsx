@@ -97,10 +97,11 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
   const { actions, contentClassName, toggleIconProps } = useActions({
     actions: initialActions,
     withToggle: !disabled && !isStatic && withChevron,
-    toggleIconVisible: isOpen,
+    toggleIconVisible: isOpen || buttonProps?.isActive,
     toggleIconProps: buttonProps?.toggleIconProps,
     onEdit,
     onReset,
+    editProps,
     resetProps
   });
 
@@ -164,8 +165,12 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
           />
         </Popover>
       </TriggerComponent>
-      {isStatic || disabled ? null : (
-        <Actions actions={actions} isOpen={isOpen} withChevron={withChevron} />
+      {isStatic || disabled || !actions?.length ? null : (
+        <Actions
+          actions={actions}
+          isOpen={isOpen || buttonProps?.isActive}
+          withChevron={withChevron}
+        />
       )}
     </div>
   );

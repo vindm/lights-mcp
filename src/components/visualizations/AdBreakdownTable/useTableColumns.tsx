@@ -1,19 +1,12 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { useMemo } from 'react';
-import {
-  FieldRenderFormat,
-  ModelField,
-  isCompareDimension,
-  isSuperadsMetric
-} from '#/packages/model-field';
+import { FieldRenderFormat, ModelField } from '#/packages/model-field';
 import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
-import { firstLetterUp } from '#/packages/ui';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { CellChangeLabel } from '#/src/components/visualizations/AdBreakdownTable/CellChangeLabel';
 import { useTableColumnSelection } from '#/src/components/visualizations/AdBreakdownTable/useTableColumnSelection';
@@ -93,39 +86,34 @@ export const useTableColumns = (props) => {
       )) ||
     '';
 
-  const { data: customBreakdowns } = useCustomBreakdownQuery();
-
   const columns = useMemo(() => {
     const isAnyCompareExpanded = Object.values(compareMetrics).includes(true);
 
     return dataFields
       .map((it: ModelField, i: number) => {
-        it.renderFormat = isSuperadsMetric(it) ? FieldRenderFormat.SUPERADS_SCORE : it.renderFormat;
         const id = it.propertyName;
         const size = columnSizes[i];
         const meta = {
           label: it.name,
           field: it
         };
-        const header = getGroupingLabel(it)?.split(' ').map(firstLetterUp).join(' ');
+        const header = getGroupingLabel(it);
         const column = { id, size, meta, header };
 
         if (tableBreakdowns?.includes(id)) {
-          const compareBreakdown =
-            isCompareDimension(it) &&
-            customBreakdowns?.find((breakdown) => breakdown.propertyName === id);
-
           return columnHelper.accessor(id, {
             ...column,
             meta: meta,
-            header:
-              compareBreakdown?.expressions?.map((e) => e.groupName).join(' vs. ') || column.header,
-            cell: (info) =>
-              normalizeBreakdownTitle({
-                data: info.row.original,
-                adsAccounts,
-                keys: [id]
-              }) || 'None'
+            header: column.header,
+            cell: (info) => {
+              return (
+                normalizeBreakdownTitle({
+                  data: info.row.original,
+                  adsAccounts,
+                  keys: [id]
+                }) || 'None'
+              );
+            }
           });
         }
 
@@ -272,7 +260,6 @@ export const useTableColumns = (props) => {
   }, [
     dataFields,
     currency,
-    breakdowns,
     adsAccounts,
     dateRangeLabel,
     columnSizes,
@@ -286,7 +273,7 @@ export const useTableColumns = (props) => {
     setCompareMetrics,
     handleMeasurementSelection,
     columnColorScale,
-    customBreakdowns
+    tableBreakdowns
   ]);
 
   return columns;

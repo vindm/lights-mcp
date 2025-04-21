@@ -1,5 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { clearSort, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const setAdsAccountId = (

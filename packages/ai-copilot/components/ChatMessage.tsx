@@ -6,7 +6,6 @@ import {
   HandThumbUpIcon,
   Square2StackIcon
 } from '@heroicons/react/24/outline';
-import { SparklesIcon } from '@heroicons/react/24/solid';
 import { motion } from 'framer-motion';
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -15,6 +14,7 @@ import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
 import { IChatMessage, IChatMessageRole } from '#/packages/ai-copilot/types';
 import { getLabel } from '#/packages/ai-copilot/utils';
 import { Button, Checkbox, classNames, useCopyToClipboard } from '#/packages/ui';
+import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
 
 interface MessageProps {
   message: IChatMessage;
@@ -126,7 +126,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
         })}
       >
         {message?.role === IChatMessageRole.ASSISTANT ? (
-          <SparklesIcon
+          <AISparkIcon
             className={classNames(
               'size-5 shrink-0',
               loading ? 'text-primary-600 animate-pulse' : 'text-dark-400'

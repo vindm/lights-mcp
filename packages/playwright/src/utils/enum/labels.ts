@@ -1,9 +1,9 @@
 export const labels = {
   CardInformation: 'Card information',
   CardholderName: 'Cardholder name',
-  CreateCustomDimension: 'Create custom dimension',
+  CreateCustomDimension: 'Create custom group',
   CreateYourWorkspace: 'Create your workspace',
-  CustomDimensions: 'Custom dimensions',
+  CustomDimensions: 'Custom groups',
   DataSources: 'Data sources',
   Facebook: 'Facebook',
   Home: 'Home',

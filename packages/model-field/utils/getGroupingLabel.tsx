@@ -10,15 +10,12 @@ export const getGroupingLabel = (
   if (
     [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME].includes(field?.propertyName as Breakdown)
   ) {
-    return 'account name';
+    return 'Account name';
   }
 
   if (field && isCompareDimension(field) && opts?.customBreakdowns) {
     return (
-      opts.customBreakdowns
-        ?.find((dim) => dim.propertyName === field.propertyName)
-        ?.expressions.map((expression) => expression.groupName)
-        .join(' vs. ') ||
+      opts.customBreakdowns?.find((dim) => dim.propertyName === field.propertyName)?.name ||
       field.name ||
       field.propertyName
     );
@@ -28,5 +25,5 @@ export const getGroupingLabel = (
     return field.name || field.propertyName;
   }
 
-  return 'ad group';
+  return 'Ad group';
 };

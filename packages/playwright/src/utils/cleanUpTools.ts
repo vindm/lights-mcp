@@ -18,7 +18,9 @@ export async function cleanUpCustomDimensions(
   customDimensionsArray: [string, string][]
 ) {
   Logger.log(`Starting cleanup process`);
-  await page.goto(config.previewURL);
+  if (config.previewURL !== page.url()) {
+    await page.goto(config.previewURL);
+  }
   await loginSteps.shouldHaveLabel(labels.Home);
   await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   await BaseSteps.waitForMiliseconds(1000);
@@ -62,7 +64,9 @@ export async function cleanUpBoards(
   boardsArray: string[]
 ) {
   Logger.log(`Starting boards cleanup process`);
-  await page.goto(config.previewURL);
+  if (config.previewURL !== page.url()) {
+    await page.goto(config.previewURL);
+  }
   await loginSteps.shouldHaveLabel(labels.Home);
   await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   await BaseSteps.waitForMiliseconds(1000);
@@ -87,7 +91,9 @@ export async function cleanUpUntitledBoards(
   reportsSteps: ReportsSteps
 ) {
   Logger.log(`Starting untitled boards cleanup process`);
-  await page.goto(config.previewURL);
+  if (config.previewURL !== page.url()) {
+    await page.goto(config.previewURL);
+  }
   await loginSteps.shouldHaveLabel(labels.Home);
   await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   await BaseSteps.waitForMiliseconds(1000);

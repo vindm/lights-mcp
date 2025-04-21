@@ -11,7 +11,7 @@
     "test": "jest",
     "test:w": "jest --watch --maxWorkers=25%",
     "test:ci": "jest --coverage --ci --reporters=default --reporters=jest-junit --watchAll=false --maxWorkers=50%",
-    "test:e2e": "cd packages/playwright && yarn test",
+    "test:e2e": "cd packages/playwright && yarn && yarn playwright install && yarn test",
     "prepare": "husky install",
     "storybook": "storybook dev -p 6006 -c .storybook ",
     "build-storybook": "storybook build",

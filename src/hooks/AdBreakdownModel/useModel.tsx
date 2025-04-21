@@ -79,16 +79,22 @@ export const useModel = (props: {
 
       if (
         !value?.config?.breakdowns?.length ||
-        value?.config?.breakdowns?.some(
-          (breakdown) =>
-            !dimensionFields.some(
-              (field) =>
-                field.propertyName === breakdown &&
-                (field.visible ||
-                  [Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(field.propertyName))
-            ) &&
-            !getCustomDimensionFields(modelFields).some((field) => field.propertyName === breakdown)
-        )
+        value?.config?.breakdowns?.some((breakdown) => {
+          const isDimension = dimensionFields.some(
+            (field) =>
+              field.propertyName === breakdown &&
+              (field.visible ||
+                [Breakdown.AD_ID, Breakdown.CREATIVE_ID].includes(field.propertyName))
+          );
+          const isCustomDimension = getCustomDimensionFields(modelFields).some(
+            (field) => field.propertyName === breakdown
+          );
+          const isCustomBreakdown = value.columns.some(
+            (column) => column.propertyName === breakdown && column.customBreakdown
+          );
+
+          return !isDimension && !isCustomDimension && !isCustomBreakdown;
+        })
       ) {
         const breakdown =
           dimensionFields.find((it) =>

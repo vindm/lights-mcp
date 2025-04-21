@@ -10,7 +10,7 @@ function DimensionsPage() {
   return (
     <div data-testid='custom-dimensions-page'>
       <PageHeader
-        title={'Custom dimensions'}
+        title={'Custom groups'}
         subtitle={'Break down your naming conventions into attributes'}
         actions={CreateCustomDimensionButton}
         disableToggleSidebar

@@ -45,7 +45,7 @@ export const LatestBoard: React.FC<
       <LatestContentListItem
         key={id}
         id={id}
-        name={name || UNTITLED_BOARD}
+        name={name.trim() || UNTITLED_BOARD}
         description={<CollectionDescription description={description} children={children} />}
         updatedAt={updatedAt}
         createdAt={createdAt}

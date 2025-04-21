@@ -26,7 +26,7 @@ export const DimensionValueRuleFilters = forwardRef<
     adAccountIds,
     disabled,
     value,
-    placeholder = 'Select filters',
+    placeholder = 'Add filters',
     currency,
     onChange,
     onReset,
@@ -48,7 +48,6 @@ export const DimensionValueRuleFilters = forwardRef<
     watch,
     control,
     addCondition,
-    setValue,
     resetField,
     removeCondition,
     applyChanges,
@@ -80,8 +79,20 @@ export const DimensionValueRuleFilters = forwardRef<
   const tip = useMemo(
     () =>
       appliedFilters === 0
-        ? null
-        : { content: <FilterTip>{selectedLabel}</FilterTip>, positionStrategy: 'fixed' },
+        ? {
+            title: 'Rules',
+            content: [
+              'Define grouping rules by applying specific filters.',
+              'Ads that match any of these rules will be grouped together under the specified group name.'
+            ],
+            positionStrategy: 'fixed',
+            place: 'bottom'
+          }
+        : {
+            content: <FilterTip>{selectedLabel}</FilterTip>,
+            positionStrategy: 'fixed',
+            place: 'bottom'
+          },
     [selectedLabel, appliedFilters]
   );
 
@@ -97,7 +108,7 @@ export const DimensionValueRuleFilters = forwardRef<
       color={'tertiary'}
       weight={'outline'}
       placement={'bottom start'}
-      withChevron={appliedFilters > 0}
+      withChevron={false}
       onReset={
         appliedFilters > 0
           ? () => {
@@ -120,14 +131,7 @@ export const DimensionValueRuleFilters = forwardRef<
       icon={appliedFilters === 0 ? PlusIcon : null}
       label={
         appliedFilters === 0 ? (
-          <span
-            className={classNames(
-              'truncate text-gray-600 group-hover/dropdown:text-dark-950',
-              isOpen ? 'text-white' : ''
-            )}
-          >
-            {placeholder}
-          </span>
+          <span className={classNames('truncate ', isOpen ? 'text-white' : '')}>{placeholder}</span>
         ) : (
           <span className={'truncate'}>{selectedLabel}</span>
         )
@@ -172,7 +176,12 @@ export const DimensionValueRuleFilters = forwardRef<
           </Button>
           <div className={'flex gap-x-2 items-center'}>
             <div className={'flex flex-col items-end gap-y-2'}>
-              <Button color='primary' onClick={() => applyChanges()} isLoading={isSubmitting}>
+              <Button
+                data-testid={'submit-breakdown-filter-form'}
+                color='primary'
+                onClick={() => applyChanges()}
+                isLoading={isSubmitting}
+              >
                 Apply
               </Button>
               {!isValid && isSubmitted ? (

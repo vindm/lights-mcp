@@ -94,7 +94,7 @@ const ExtractionValueTip = () => {
       <p>
         You can utilize parameters such as <FormulaText>#adName</FormulaText>,{' '}
         <FormulaText>#adsetName</FormulaText>, <FormulaText>#campaignName</FormulaText>, and all
-        custom dimensions you have defined.
+        custom groups you have defined.
       </p>
       <br />
       <p>

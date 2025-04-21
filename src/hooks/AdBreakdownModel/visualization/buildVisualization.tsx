@@ -67,10 +67,19 @@ export const buildVisualization = (
     }
   );
 
-  if (breakdowns) {
+  if (breakdowns && modelFieldsMap) {
+    const customBreakdownColumns = columns.filter((c) => c.customBreakdown);
+    const breakdownWithColumns = (breakdowns || []).map((br) => {
+      const custom = customBreakdownColumns.find((cbr) => cbr.propertyName === br);
+
+      return custom
+        ? { ...custom, expressions: custom.customBreakdown, customBreakdown: null }
+        : br;
+    });
+
     columns = updateVisualizationColumnsByBreakdown(
       visualizationType,
-      breakdowns,
+      breakdownWithColumns,
       columns,
       modelFieldsMap
     );

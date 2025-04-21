@@ -107,6 +107,7 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
         <SidebarHeading>
           <AdBreakdownTitle
             breakdowns={modelData.config.breakdowns}
+            columns={modelData.columns}
             adsAccounts={model.adsAccounts}
             data={data}
           />
@@ -145,6 +146,8 @@ export const BaseAdBreakdownReportSidebarBody = forwardRef<
             convertToCurrency={subModel.modelData.config.convertToCurrency}
             adsAccounts={model.adsAccounts}
             adsAccountIds={subModel.modelData.config.adsAccountIds}
+            contentItemId={id}
+            columns={subModel.modelData.columns}
             onChange={handleBreakdownChange}
           />
         </div>

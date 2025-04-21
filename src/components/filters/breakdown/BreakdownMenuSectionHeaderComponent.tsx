@@ -1,4 +1,4 @@
-import { Cog6ToothIcon, SparklesIcon } from '@heroicons/react/20/solid';
+import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Platform, PlatformDeclaration } from '#/packages/ads-account/constants/Platform';
@@ -11,6 +11,7 @@ import {
   MenuSectionHeaderProps,
   classNames
 } from '#/packages/ui';
+import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
 
 export type BreakdownMenuSectionHeaderComponentProps = MenuSectionHeaderProps & {
   platform?: PlatformDeclaration;
@@ -70,7 +71,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
   ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
     <MenuSectionHeader
       {...menuSectionHeaderComponentProps}
-      group={'Comparison groups'}
+      group={'Custom groups'}
       actionsPre={
         <Button
           size={'xs'}
@@ -79,7 +80,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
           className={'p-1 text-gray-500 hover:text-gray-800 relative z-10'}
           iconProps={{ className: '' }}
           tip={{
-            content: 'Edit custom groupings',
+            content: 'Edit custom groups',
             positionStrategy: 'fixed',
             place: 'bottom'
           }}
@@ -100,7 +101,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
         <div className='flex items-center gap-x-2'>
           <span>Creative breakdown</span>
           <div className='text-gray-500 text-[11px] bg-neutral-200 rounded-full py-0 px-2 flex items-center gap-x-1 justify-center'>
-            <SparklesIcon className='w-3 h-3 inline' /> AI
+            <AISparkIcon className='w-3 h-3 inline' /> AI
           </div>
         </div>
       }

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { buildVisualizationConfig } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationConfig';
@@ -174,7 +174,7 @@ export const useChartSettingsModel = (props: {
         }
       }));
     },
-    [handleVisualizationConfigChange]
+    [handleVisualizationConfigChange, handleAxisGroupConfigKeysChange]
   );
 
   return useMemo<AdBreakdownChartSettingsModel>(
@@ -185,12 +185,6 @@ export const useChartSettingsModel = (props: {
       handleAxisSettingsChange: handleAxisGroupConfigChange,
       handleVisualizationConfigChange
     }),
-    [
-      config,
-      selectedVisualization,
-      axesSettings,
-      handleAxisGroupConfigChange,
-      handleVisualizationConfigChange
-    ]
+    [config, axesSettings, vizConfig, handleAxisGroupConfigChange, handleVisualizationConfigChange]
   );
 };

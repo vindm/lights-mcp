@@ -1,19 +1,20 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { LOGICAL_OPERATOR } from '#/src/components/filters/filter/enums';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 
 export enum CustomDimensionType {
   EXTRACT_EXPRESSION = 'EXTRACT_EXPRESSION',
-  GROUP_EXPRESSION = 'GROUP_EXPRESSION'
+  GROUP_EXPRESSION = 'GROUP_EXPRESSION',
+  SIMPLIFIED_EXPRESSION = 'SIMPLIFIED_EXPRESSION'
 }
 
 export type CustomDimension = Pick<
   ModelField,
   | 'name'
   | 'groupName'
-  | 'propertyName'
   | 'description'
   | 'fieldType'
   | 'renderFormat'
@@ -22,11 +23,14 @@ export type CustomDimension = Pick<
   | 'visible'
 > & {
   id: string;
-  workspaceId: Workspace['id'];
+  propertyName: Breakdown;
+  workspaceId?: Workspace['id'];
 } & {
-  breakdownType: CustomDimensionType.GROUP_EXPRESSION;
+  breakdownType: CustomDimensionType;
   expressions: DimensionFilterExpression[];
 };
+
+export type CustomBreakdown = Pick<CustomDimension, 'name' | 'propertyName' | 'expressions'>;
 
 export type DimensionSqlExpression = {
   id?: string;

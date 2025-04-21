@@ -126,7 +126,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
             }
           : {}
       }
-      dependencies={[limit, hiddenKeys, items, limited]}
+      dependencies={[limit, hiddenKeys, visibleItems, items, limited]}
     >
       {collapsible && !hiddenKeys?.length && !first && expanded && !scrollable ? (
         <MenuSeparator />

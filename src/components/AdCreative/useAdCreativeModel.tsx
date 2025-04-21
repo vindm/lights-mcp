@@ -19,8 +19,12 @@ const createAdCreativeModelSpecs = (
   adsAccounts: AdsAccount[],
   adBreakdownData: any,
   modelData: AdBreakdownSpecs
-): AdBreakdownSpecs =>
-  structuredClone({
+): AdBreakdownSpecs => {
+  const currentBreakdowns = modelData.config.breakdowns.map(
+    (br) => modelData.columns.find((c) => c.customBreakdown && c.propertyName === br) || br
+  );
+
+  return structuredClone({
     ...modelData,
     config: {
       ...modelData.config,
@@ -32,7 +36,7 @@ const createAdCreativeModelSpecs = (
       ],
       breakdowns: [AD_ID_BY_PLATFORM[adsAccounts?.[0]?.type] || Breakdown.AD_ID],
       selectedVisualization: ChartType.PREVIEW,
-      dynamicFilters: modelData.config.breakdowns
+      dynamicFilters: currentBreakdowns
         ?.map((breakdown) => ({
           operator: LOGICAL_OPERATOR.AND,
           conditions:
@@ -44,7 +48,7 @@ const createAdCreativeModelSpecs = (
                     value: [adBreakdownData[breakdown]]
                   }
                 ]
-              : breakdown.expressions.find(
+              : breakdown.customBreakdown.find(
                   (exp) => exp.groupName === adBreakdownData[breakdown.propertyName]
                 )?.rules[0].conditions || []
         }))
@@ -68,6 +72,7 @@ const createAdCreativeModelSpecs = (
       Breakdown.SHARES
     ].map((key) => createBaseColumn(key)) as AdBreakdownSpecsColumn[]
   });
+};
 
 export const useAdCreativeModel = (props: {
   id: ContentItem['id'];

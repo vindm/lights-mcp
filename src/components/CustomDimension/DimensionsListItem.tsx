@@ -83,7 +83,7 @@ export const CustomDimensionsListItem: React.FC<{
 
           <div className={'flex md:basis-1/4 px-3 truncate'}>
             {expanded ? (
-              <span className={'text-sm text-gray-500'}>Channels</span>
+              <span className={'text-sm text-gray-500'}>Ad accounts</span>
             ) : (
               <DimensionsListItemChannels adAccountIds={adAccountIds} />
             )}
@@ -91,7 +91,7 @@ export const CustomDimensionsListItem: React.FC<{
 
           <div className={'flex flex-1 gap-x-8 truncate px-3 justify-between items-center'}>
             {expanded ? (
-              <span className={'text-sm text-gray-500 truncate'}>Filters</span>
+              <span className={'text-sm text-gray-500 truncate'}>Conditions</span>
             ) : (
               <p className={'text-sm text-gray-500 truncate'}>{item.description}</p>
             )}

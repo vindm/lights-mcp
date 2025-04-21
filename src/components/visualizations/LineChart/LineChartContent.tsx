@@ -1,6 +1,6 @@
 import { TickFormatter } from '@visx/axis';
 import { ScaleTime } from 'd3-scale';
-import React, { useCallback, useContext } from 'react';
+import React, { forwardRef, useCallback, useContext } from 'react';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartAxisHeader } from '#/src/components/visualizations/Chart/ChartAxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -22,7 +22,7 @@ import {
 } from '#/src/types/AdBreakdownChartSettingsModel';
 import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 
-export const LineChartContent = React.forwardRef(
+export const LineChartContent = forwardRef(
   (
     props: Pick<ChartProps, 'id' | 'width' | 'height' | 'openMedia' | 'openData' | 'onExclude'> &
       Pick<
@@ -341,7 +341,6 @@ export const LineChartContent = React.forwardRef(
             colorScale={colorScale}
             focusedKey={focusedSeriesAxisKey}
             setFocusedKey={setFocusedSeriesAxisKey}
-            breakdowns={breakdowns}
             countByBreakdown={countByBreakdown}
             includeThumbnail={Boolean(includeThumbnail && seriesAxisSettings.thumbnails)}
             isResizing={isSidebarResizing}

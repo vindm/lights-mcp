@@ -1,7 +1,8 @@
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import { ArrowsPointingOutIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { useMemo } from 'react';
 import { ButtonProps, classNames } from '#/packages/ui';
+import { MaximizeIcon } from '#/packages/ui/src/icons/MaximizeIcon';
+import { MinimizeIcon } from '#/packages/ui/src/icons/MinimizeIcon';
 
 export type ButtonAction = ButtonProps & {
   active?: boolean;
@@ -14,8 +15,8 @@ export type UseActionsProps = {
   toggleIconProps?: ButtonProps['iconProps'];
   toggleIconVisible?: boolean;
 
-  id: string;
-  label: string;
+  id?: string;
+  label?: string;
   onEdit?: () => void;
   onReset?: () => void;
   editProps?: Partial<ButtonProps>;
@@ -25,7 +26,6 @@ export type UseActionsProps = {
 export const useActions = (props: UseActionsProps) => {
   const {
     withToggle,
-    toggleIconVisible,
     toggleIconProps,
     actions,
 
@@ -40,18 +40,6 @@ export const useActions = (props: UseActionsProps) => {
   const finalActions = useMemo<ButtonAction[]>(
     () =>
       [
-        onEdit
-          ? {
-              id: 'edit',
-              showOnHover: true,
-              tip: ['Edit', label].filter(Boolean).join(' '),
-              'data-testid': ['edit', id].filter(Boolean).join('-'),
-              icon: ArrowsPointingOutIcon,
-              ...editProps,
-              iconProps: { className: 'w-3 h-3 m-0.5', strokeWidth: 2 },
-              onClick: () => onEdit()
-            }
-          : null,
         onReset
           ? {
               id: 'reset',
@@ -60,6 +48,17 @@ export const useActions = (props: UseActionsProps) => {
               icon: XMarkIcon,
               ...resetProps,
               onClick: () => onReset()
+            }
+          : null,
+        onEdit
+          ? {
+              id: 'edit',
+              tip: [editProps?.active ? 'Minimize' : 'Expand', label].filter(Boolean).join(' '),
+              'data-testid': ['edit', id].filter(Boolean).join('-'),
+              icon: editProps?.active ? MinimizeIcon : MaximizeIcon,
+              ...editProps,
+              hasBorder: true,
+              onClick: () => onEdit()
             }
           : null,
         ...(actions || [])
@@ -74,40 +73,18 @@ export const useActions = (props: UseActionsProps) => {
   const hiddenCount = finalActions.length - visibleActions.length;
 
   const contentClassName = withToggle
-    ? classNames(
-        '[&>div:first-child>span.truncate]:sm:w-[calc(100%)] [&>div:first-child>span.truncate]:transition-all',
-        [
-          '[&>div:first-child>span]:sm:w-[calc(100%-20px)]',
-          '[&>div:first-child>span]:sm:w-[calc(100%-40px)]',
-          '[&>div:first-child>span]:sm:w-[calc(100%-60px)]'
-        ][visibleCount - 2],
-        [
-          '[&>div:first-child>span]:sm:group-hover/dropdown:w-[calc(100%-20px)]',
-          '[&>div:first-child>span]:sm:group-hover/dropdown:w-[calc(100%-40px)]',
-          '[&>div:first-child>span]:sm:group-hover/dropdown:w-[calc(100%-60px)]'
-        ][hiddenCount - 1]
-      )
+    ? classNames(['pr-7', 'pr-11', 'pr-16'][visibleCount - 1])
     : classNames(
-        ['', 'mr-6', 'mr-11'][finalActions?.length || 0],
+        ['', 'mr-6', 'pr-[52px]'][finalActions?.length || 0],
         ['', 'sm:mr-5', 'sm:mr-10'][hiddenCount]
       );
 
   const finalToggleIconProps = useMemo(() => {
     return {
       ...toggleIconProps,
-      className: classNames(
-        toggleIconProps?.className,
-        '-mr-1',
-        ['ml-2', 'ml-2', 'ml-7', 'ml-12'][finalActions?.length || 0],
-        ['sm:ml-2', 'sm:ml-2', 'sm:ml-7', 'sm:ml-12'][hiddenCount],
-        finalActions?.length
-          ? toggleIconVisible
-            ? 'opacity-100 group-hover/breakdown-item:opacity-0'
-            : 'opacity-0'
-          : ''
-      )
+      className: classNames(toggleIconProps?.className, '-mr-1')
     };
-  }, [toggleIconProps, finalActions, toggleIconVisible]);
+  }, [toggleIconProps]);
 
   return {
     actions: finalActions,

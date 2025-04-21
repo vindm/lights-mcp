@@ -1,20 +1,23 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 
 export const groupVisualizationColumnKeysByFormat = (props: {
-  keys?: string[];
+  columns?: AdBreakdownSpecsColumn[];
   modelFieldsMap?: ModelFieldsMap;
 }): {
   groupId: string;
   keys: string[];
   firstKey: string;
 }[] => {
-  const { keys, modelFieldsMap } = props;
+  const { columns, modelFieldsMap } = props;
 
   const order = new Set();
 
-  const keyGroupsByFormat = (keys || []).reduce<Record<string, string[]>>((acc, key) => {
-    const field = modelFieldsMap?.get(key);
+  const keyGroupsByFormat = (columns || []).reduce<Record<string, string[]>>((acc, col) => {
+    const field = col?.customBreakdown
+      ? { renderFormat: FieldRenderFormat.STRING, ...col }
+      : modelFieldsMap?.get(col.propertyName);
 
     let groupId: string = field?.renderFormat || '';
 
@@ -27,7 +30,7 @@ export const groupVisualizationColumnKeysByFormat = (props: {
     return groupId
       ? {
           ...acc,
-          [groupId]: [...(acc[groupId] || []), key]
+          [groupId]: [...(acc[groupId] || []), col?.propertyName]
         }
       : acc;
   }, {});

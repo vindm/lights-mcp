@@ -1,5 +1,5 @@
 export const customDimensionNames = {
   AiAnalyzedDimensions: 'Creative breakdown',
-  Custom: 'Comparison groups',
+  Custom: 'Custom groups',
   Meta: 'Ad attributes'
 };

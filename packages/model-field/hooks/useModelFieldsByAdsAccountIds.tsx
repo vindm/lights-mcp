@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsQuery } from '#/packages/model-field/queries/useModelFieldsQuery';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 
-export type ModelFieldsMap = Map<ModelField['propertyName'], ModelField>;
 export const useModelFieldsByAdsAccountIds = (
   adsAccountIds?: AdsAccount['id'][]
 ): {

@@ -1,5 +1,5 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { tablesConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { InitModelContext } from '#/src/hooks/AdBreakdownModel/initModelSpecs';
 import {
@@ -13,6 +13,7 @@ import {
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { CustomBreakdown, CustomDimension } from '#/src/types/CustomDimension';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
@@ -26,10 +27,26 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitMode
   let columns = (specs.columns || decl.defaultColumns)
     .map((field) => createBaseColumn(field || ''))
     .filter(
-      (column) => column && (!modelFieldsMap || modelFieldsMap.has(column.propertyName))
+      (column) =>
+        column &&
+        (column.customBreakdown || !modelFieldsMap || modelFieldsMap.has(column.propertyName))
     ) as AdBreakdownSpecsColumn[];
 
-  columns = updateSpecsColumnsByBreakdown(breakdowns, columns, modelFieldsMap);
+  const customBreakdownColumns = (specs.columns || decl.defaultColumns).filter(
+    (c) => c.customBreakdown
+  );
+
+  columns = updateSpecsColumnsByBreakdown(
+    (breakdowns || []).map((br) => {
+      const custom = customBreakdownColumns.find((cbr) => cbr.propertyName === br);
+
+      return custom
+        ? { ...custom, expressions: custom.customBreakdown, customBreakdwon: null }
+        : br;
+    }),
+    columns,
+    modelFieldsMap
+  );
 
   decl.requiredColumns
     ?.map((column) => createBaseColumn(column))
@@ -47,7 +64,7 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitMode
 };
 
 export const updateSpecsColumnsByBreakdown = (
-  breakdown: Breakdown | Breakdown[],
+  breakdown: (Breakdown | CustomBreakdown | CustomDimension)[],
   columns: AdBreakdownSpecsColumn[],
   modelFieldsMap?: ModelFieldsMap,
   withThumbnail = true
@@ -57,12 +74,66 @@ export const updateSpecsColumnsByBreakdown = (
   }
 
   const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
+  const customBreakdownColumns = columns.filter((c) => c.customBreakdown);
 
-  columns = columns.filter((column) => !clearColumns.includes(column.propertyName));
+  columns = columns.filter(
+    (column) =>
+      !breakdowns
+        .map((br) => (typeof br === 'string' ? br : br.propertyName) as Breakdown)
+        .includes(column.propertyName as Breakdown) &&
+      !clearColumns.includes(column.propertyName) &&
+      !customBreakdownColumns.some((c) => c.propertyName === column.propertyName)
+  );
 
   if (breakdowns.length) {
     breakdowns.forEach((breakdown) => {
-      appendColumn(columns, createBaseColumn(breakdown));
+      const customCol =
+        typeof breakdown !== 'string' &&
+        customBreakdownColumns.find((c) => c.propertyName === breakdown.propertyName);
+
+      if (customCol) {
+        // update existing custom breakdown
+        if (columns.indexOf(customCol) > -1) {
+          columns[columns.indexOf(customCol)] = breakdown.id
+            ? createBaseColumn(breakdown.propertyName)
+            : {
+                ...customCol,
+                customBreakdown: modelFieldsMap?.has(breakdown.propertyName)
+                  ? null
+                  : breakdown.expressions || [],
+                name: breakdown.name
+              };
+        } else {
+          columns.push(
+            createBaseColumn(
+              modelFieldsMap?.has(breakdown.propertyName)
+                ? breakdown.propertyName
+                : {
+                    ...customCol,
+                    customBreakdown: breakdown.expressions,
+                    name: breakdown.name
+                  }
+            ) as AdBreakdownSpecsColumn
+          );
+        }
+      } else if (typeof breakdown !== 'string' && breakdown?.expressions) {
+        // create new custom breakdown
+        appendColumn(
+          columns,
+          createBaseColumn(
+            breakdown.id
+              ? // create new custom group
+                breakdown.propertyName
+              : {
+                  name: breakdown.name,
+                  propertyName: breakdown.propertyName,
+                  customBreakdown: breakdown.expressions
+                }
+          )
+        );
+      } else {
+        appendColumn(columns, createBaseColumn(breakdown));
+      }
     });
 
     if (withThumbnail && shouldIncludeThumbnail(breakdowns, modelFieldsMap)) {

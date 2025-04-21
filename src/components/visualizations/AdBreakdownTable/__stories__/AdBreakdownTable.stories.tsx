@@ -1,11 +1,14 @@
 import type { Meta, StoryFn, StoryObj } from '@storybook/react';
 import { HttpResponse, http } from 'msw';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Workspace } from '#/packages/workspace/types/Workspace';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
 import { mockAdBreakdownResultQueryRes } from '#/src/utils/test-utils/mocks/mockAdBreakdownResultQueryRes';
 import { mockContentItem } from '#/src/utils/test-utils/mocks/mockContentItemQueryRes';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
 import { mockGetModelFieldsQueryRes } from '#/src/utils/test-utils/mocks/mockGetModelFieldsQueryRes';
+import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
 import { useSelectedColumns } from '../../useSelectedColumnsState';
 import { useTableData } from '../../useVisualizationData/useTableData';
 import { AdBreakdownTable } from '../AdBreakdownTable';
@@ -26,6 +29,9 @@ const meta = {
         }),
         http.post('/api/content-item/:id/answer', () => {
           return HttpResponse.json(mockAdBreakdownResultQueryRes);
+        }),
+        http.get('/api/workspace/:id', () => {
+          return HttpResponse.json(mockWorkspaceData);
         })
       ]
     }
@@ -46,6 +52,14 @@ type Story = StoryObj<typeof AdBreakdownTable>;
 
 const Template: StoryFn<typeof AdBreakdownTable> = (args) => {
   const specs = mock.adBreakdownSpecs();
+  const [, setWorkspace] = useWorkspace();
+
+  useEffect(() => {
+    setWorkspace({
+      id: mockWorkspaceData.id,
+      name: mockWorkspaceData.name
+    } as Workspace);
+  }, []);
 
   const model = useAdBreakdownModel(
     '123',

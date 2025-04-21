@@ -1,13 +1,7 @@
 import { CalendarDate } from '@internationalized/date';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { getVisualizationColumns, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
-import { setVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/setVisualizationColumns';
-import {
-  AdBreakdownSpecs,
-  AdBreakdownSpecsPeriod,
-  AxisAssignment,
-  TimeBucket
-} from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecs, AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
