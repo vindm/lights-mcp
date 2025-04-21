@@ -1,8 +1,14 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import {
+  Controller,
+  FieldValues,
+  Path,
+  UseFormReturn,
+  useFieldArray,
+  useForm
+} from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelFieldGroupName } from '#/packages/model-field';
 import { Button, DropdownButton, FormField, NameInput } from '#/packages/ui';
@@ -77,17 +83,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     );
   }, [initialValue, defaultFilterExpression]);
 
-  const {
-    trigger,
-    register,
-    resetField,
-    control,
-    setValue,
-    reset,
-    watch,
-    formState: { errors, isValid, isSubmitting },
-    handleSubmit
-  } = useForm<Partial<CustomDimension>>({
+  const form = useForm<Partial<CustomDimension>>({
     values: value,
     defaultValues: {
       name: (columns?.some((c) => c.propertyName === value?.propertyName) && value?.name) || '',
@@ -99,6 +95,19 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
         : [defaultFilterExpression, defaultFilterExpression]
     }
   });
+
+  const {
+    trigger,
+    register,
+    resetField,
+    control,
+    setValue,
+    watch,
+    formState: { errors, isValid, isSubmitting },
+    handleSubmit
+  } = form;
+
+  const reset = useReset(form);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -127,7 +136,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
         }
         reset(dimension);
       } else {
-        reset(prev.current || {});
+        reset(prev.current || {}, {});
         prev.current = null;
       }
     },
@@ -328,3 +337,14 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     </>
   );
 });
+
+export const useReset = <T extends FieldValues>(form: UseFormReturn<T>) => {
+  const { getValues, setValue } = form;
+  const fields = Object.keys(getValues());
+
+  return (newValues: Partial<T> = {}) =>
+    fields.forEach((field) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      setValue(field as Path<T>, (newValues[field as keyof T] as any) ?? '');
+    });
+};
