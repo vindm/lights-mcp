@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { buildVisualizationAxisGroups } from '#/src/hooks/AdBreakdownModel/visualization/config/buildVisualizationAxisGroups';
 import {
@@ -12,18 +12,6 @@ import {
   AxisAssignmentGroup
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-
-const getKeys = (
-  keys?: string[],
-  modelFieldsMap?: ModelFieldsMap,
-  usedKeys: null | string[] = [],
-  defaultValue?: string[]
-): string[] => {
-  const filtered = keys?.filter((key) => !modelFieldsMap || modelFieldsMap?.has(key));
-  const finalKeys = filtered?.length ? filtered : defaultValue;
-
-  return finalKeys?.filter((key) => !usedKeys?.includes(key)) || [];
-};
 
 export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   axis?: AxisAssignment;
@@ -73,6 +61,7 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
   );
 
   const groupedKeys: Partial<T[AxisAssignmentGroup]>[] = [...selectedAxes, ...notSelectedAxes];
+  const customBreakdowns = columns.filter((c) => c.customBreakdown);
 
   let index = 0;
   const nextAxesConfig = groupedKeys.reduce<T>(
@@ -86,7 +75,15 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
               .filter(Boolean)
           : [];
 
-      const keys: string[] = getKeys(axisGroup.keys, modelFieldsMap, usedKeys);
+      let keys: string[] =
+        axisGroup.keys?.filter(
+          (key) =>
+            customBreakdowns.some((br) => br.propertyName === key) ||
+            !modelFieldsMap ||
+            modelFieldsMap?.has(key)
+        ) || [];
+      const finalKeys = keys.length ? keys : undefined;
+      keys = finalKeys?.filter((key) => !usedKeys?.includes(key)) || [];
 
       if (!keys.length && (index >= sidesCount || (min || 0) > 0)) {
         return acc;

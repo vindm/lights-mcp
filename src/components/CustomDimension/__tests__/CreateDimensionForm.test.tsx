@@ -31,9 +31,9 @@ const dimensionValueDefinitionTestId = 'dimension-value-definition';
 const dimensionValueExtractionTestId = 'dimension-value-extraction';
 const nameLabelText = /^name$/i;
 const descriptionLabelText = /description/i;
-const defineDimensionValuesRole: roleIdentifier = ['button', { name: /define dimension values/i }];
+const defineDimensionValuesRole: roleIdentifier = ['button', { name: /define group conditions/i }];
 const addValueRole: roleIdentifier = ['button', { name: /add value/i }];
-const createDimensionButtonRole: roleIdentifier = ['button', { name: /create dimension/i }];
+const createDimensionButtonRole: roleIdentifier = ['button', { name: /create/i }];
 
 describe('CreateDimensionForm', () => {
   const mockCreateCustomBreakdown = jest.fn();
@@ -107,10 +107,6 @@ describe('CreateDimensionForm', () => {
       screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1])
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1])
-    ).toBeDisabled();
-
     // Default value should be set to 'definition mode'
     expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(1);
     expect(screen.queryAllByTestId(dimensionValueExtractionTestId).length).toBe(0);
@@ -126,16 +122,14 @@ describe('CreateDimensionForm', () => {
     });
 
     await waitFor(() => {
+      expect(screen.getByRole('button', { name: /define group conditions/i })).toBeInTheDocument();
       expect(
-        screen.getByRole('menuitemradio', { name: /define dimension values/i })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole('menuitemradio', { name: /extract dimension values/i })
+        screen.getByRole('button', { name: /extract from naming convention/i })
       ).toBeInTheDocument();
     });
   });
 
-  it('should change from define dimension values to extract dimension values when user choose option', async () => {
+  it('should change from define group conditions to extract from naming convention when user choose option', async () => {
     const { user } = render(<CreateDimensionForm dimensions={[]} />);
 
     await act(async () => {
@@ -145,17 +139,15 @@ describe('CreateDimensionForm', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('menuitemradio', { name: /define dimension values/i })).toBeChecked();
-      expect(
-        screen.getByRole('menuitemradio', { name: /extract dimension values/i })
-      ).not.toBeChecked();
+      expect(screen.getByRole('button', { name: /define group conditions/i })).toBeVisible();
+      expect(screen.getByRole('button', { name: /extract from naming convention/i })).toBeVisible();
     });
 
     expect(screen.getAllByTestId(dimensionValueDefinitionTestId).length).toBe(1);
     expect(screen.queryAllByTestId(dimensionValueExtractionTestId).length).toBe(0);
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+      await user.click(screen.getByRole('button', { name: /extract from naming convention/i }));
     });
 
     await waitFor(() => {
@@ -184,7 +176,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+      await user.click(screen.getByRole('button', { name: /extract from naming convention/i }));
     });
 
     await act(async () => {
@@ -220,7 +212,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+      await user.click(screen.getByRole('button', { name: /extract from naming convention/i }));
     });
 
     await act(async () => {
@@ -302,7 +294,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+      await user.click(screen.getByRole('button', { name: /extract from naming convention/i }));
     });
 
     await act(async () => {
@@ -348,7 +340,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('button', { name: /select filters/i }));
+      await user.click(screen.getByRole('button', { name: /Add filters/i }));
     });
 
     await waitFor(() => {
@@ -366,16 +358,21 @@ describe('CreateDimensionForm', () => {
     await act(async () => {
       await user.click(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' }));
     });
-    await act(async () => {
-      await user.click(screen.getByTestId('select-filter-value-dropdown'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' })).toBeChecked();
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('button', { name: /^Apply$/i }));
+      await user.click(screen.getByTestId('select-apply-button'));
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /^apply$/i }));
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /create dimension/i })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: /create/i })).not.toBeDisabled();
     });
 
     await act(async () => {
@@ -433,7 +430,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+      await user.click(screen.getByRole('button', { name: /extract from naming convention/i }));
     });
 
     await act(async () => {
@@ -444,7 +441,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('button', { name: /select filters/i }));
+      await user.click(screen.getByRole('button', { name: /add filters/i }));
     });
 
     await waitFor(() => {
@@ -463,8 +460,12 @@ describe('CreateDimensionForm', () => {
       await user.click(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' }));
     });
 
+    await waitFor(() => {
+      expect(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' })).toBeChecked();
+    });
+
     await act(async () => {
-      await user.click(screen.getByTestId('select-filter-value-dropdown'));
+      await user.click(screen.getByTestId('select-apply-button'));
     });
 
     await act(async () => {
@@ -472,13 +473,13 @@ describe('CreateDimensionForm', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /create dimension/i })).not.toBeDisabled();
+      const createButton = screen.getByRole('button', { name: /create/i });
+      expect(createButton).not.toBeDisabled();
+      expect(createButton).toBeEnabled();
     });
 
     await act(async () => {
-      await user.click(
-        screen.getByRole(createDimensionButtonRole[0], createDimensionButtonRole[1])
-      );
+      await user.click(screen.getByRole('button', { name: /create/i }));
     });
 
     await waitFor(() => {
@@ -501,9 +502,13 @@ describe('CreateDimensionForm', () => {
       });
     });
 
-    await waitFor(() => expect(mockOnSuccess).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(mockOnSuccess).toHaveBeenCalled();
+    });
 
-    await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.create'));
+    await waitFor(() => {
+      expect(mockTrack).toHaveBeenCalledWith('customMetric.create');
+    });
   }, 10000);
 
   it('should call the onSubmit and onSuccess functions when the user submits the form withou filters - Extract dimension values', async () => {
@@ -524,7 +529,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByRole('menuitemradio', { name: /extract dimension values/i }));
+      await user.click(screen.getByRole('button', { name: /extract from naming convention/i }));
     });
 
     await act(async () => {
@@ -535,7 +540,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /create dimension/i })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: /create/i })).not.toBeDisabled();
     });
 
     await act(async () => {

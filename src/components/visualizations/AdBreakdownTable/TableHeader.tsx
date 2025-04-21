@@ -38,6 +38,7 @@ export const TableHeader: React.FC<
     <thead
       {...rest}
       ref={ref}
+      data-testid={`table-header`}
       className={'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
     >
       {headerGroups.map((headerGroup, headerGroupIndex) => (
@@ -81,7 +82,6 @@ export const TableHeader: React.FC<
                   isFirst={headerIndex === 0}
                   sticky={!disableUI && headerIndex === 0}
                   left={left}
-                  field={meta.field}
                   expanded={meta.expanded}
                   setExpanded={meta.setExpanded}
                 >

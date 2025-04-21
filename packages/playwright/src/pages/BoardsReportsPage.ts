@@ -15,6 +15,16 @@ export class ReportsPage extends BasePage {
   public publishedPageURLLocator = '//h4/../button/span/..';
   public datepickerDropdownLocator = '[data-testid="date-picker-dropdown"]';
   public groupByDropdownLocator = '[data-testid="select-breakdown-dropdown"]';
+  public breakdownListLocator = '[data-testid="breakdowns-list"]';
+  public groupBySecondaryDropdownLocator = '[data-testid="select-secondary-breakdown-dropdown"]';
+  public groupByCustomDropdownLocator = '[data-testid="create-breakdown-button"]';
+  public customBreakdownFormLocator = '[data-testid="create-breakdown-form"]';
+  public customBreakdownNameFieldLocator = '[data-testid="breakdown-name-field"]';
+  public customBreakdownAddRuleLocator = '[data-testid="add-breakdown-value-rule"]';
+  public customBreakdownFiltersForm = '[data-testid="adbreakdown-filter-form"]';
+  public submitBreakdownFiltersForm = '[data-testid="submit-breakdown-filter-form"]';
+  public submitBreakdownForm = '[data-testid="submit-breakdown-form"]';
+  public saveBreakdownForm = '[data-testid="save-breakdown-form"]';
   public reachPipeLocator = '[data-group-key="reach"]';
   public clicksPipeLocator = '[data-group-key="clicks"]';
   public spendPipeLocator = '[data-group-key="spend"]';
@@ -38,6 +48,7 @@ export class ReportsPage extends BasePage {
   public modalLabelName = '[data-testid="label"]';
   public untitledBoardLocator = '[aria-label="Untitled board"]';
   public contentItemActionsMenuButtonLocator = '[data-testid="content-item-actions-menu"]';
+  public minimizeBreakdownFormLocator = '[data-testid="minimize-breakdown-form"]';
 
   public renameContentItemLocator = '[data-testid="rename-content-item"]';
   public duplicateContentItemLocator = '[data-testid="duplicate-content-item"]';

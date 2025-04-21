@@ -21,7 +21,7 @@ export const useUpdateDimension = (props: {
 
       await updateCustomBreakdown.mutateAsync(form, {
         onSuccess: async (result) => {
-          analytics.track('report.dimension.edit');
+          analytics.track('report.dimension.custom.edit');
 
           await onSuccess?.(result);
         }

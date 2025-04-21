@@ -11,9 +11,9 @@ export const CreateCustomDimensionButton = () => {
   return (
     <DialogTrigger onOpenChange={setAddModal} isOpen={addModal}>
       <Button color={'primary'} icon={PlusIcon}>
-        Add dimension
+        Add group
       </Button>
-      <Modal size={'2xl'} title={'Create custom dimension'}>
+      <Modal size={'2xl'} title={'Create custom group'}>
         <CreateDimensionForm
           onSuccess={() => {
             setAddModal(false);

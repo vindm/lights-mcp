@@ -1,24 +1,18 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import React, { useEffect, useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
+import { CopilotChat } from '#/packages/ai-copilot/components/CopilotChat';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { CopilotType } from '#/packages/ai-copilot/types';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import type { ModelField } from '#/packages/model-field/types/ModelField';
-import { MenuKey, classNames } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { useAdMetrics } from '#/src/components/AdCreativeInsights/useAdMetrics';
-import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import type { AdBreakdownModel, AdBreakdownSpecsSort } from '#/src/types/AdBreakdownModel';
+import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 import { AdCreativeAssetType } from '#/src/types/AdCreative';
-import { Result } from './Result';
-import { useAdsCreativesForSuggestions } from './useAdsCreativesForSuggestions';
-import { useOptimizationMetrics } from './useOptimizationMetrics';
 
 export const AdCreativeSuggestions: React.FC<{
   ad?: AdCreative;
+  idAttr: string;
   asset?: AdCreativeAsset;
   model: AdBreakdownModel;
   adsAccount?: AdsAccount;
@@ -63,7 +57,7 @@ export const AdCreativeSuggestions: React.FC<{
   return (
     <div className={classNames('flex flex-col flex-1 h-full')}>
       <CopilotTypeProvider copilotType={CopilotType.AD}>
-        <ChatWithDataWidget />
+        <CopilotChat />
       </CopilotTypeProvider>
     </div>
   );

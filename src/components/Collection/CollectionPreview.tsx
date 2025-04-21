@@ -38,7 +38,7 @@ export const CollectionPreview: React.FC<
   return (
     <div
       className={classNames(
-        `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[93px] `,
+        `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[113.55px] `,
         styles.contentItem__preview,
         className,
         'bg-white'

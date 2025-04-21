@@ -1,4 +1,5 @@
 import { AdBreakdownSpecsColumn, AxisAssignment } from '#/src/types/AdBreakdownModel';
+import { CustomDimensionType } from '#/src/types/CustomDimension';
 
 export const createColumn = (
   field?: Partial<AdBreakdownSpecsColumn> | AdBreakdownSpecsColumn['propertyName'],
@@ -46,7 +47,8 @@ export const createBaseColumn = (
     propertyName: field.propertyName ?? '',
     name: field.name ?? null,
     timeBucket: field.timeBucket ?? null,
-    aggregationType: field.aggregationType ?? null
+    aggregationType: field.aggregationType ?? null,
+    customBreakdown: field.customBreakdown ?? field.expressions ?? null
   } as AdBreakdownSpecsColumn;
 };
 
@@ -65,7 +67,8 @@ export const createSeriesAxisColumn = (
     timeBucket: baseColumn.timeBucket ?? null,
     axisAssignment: AxisAssignment.SERIES,
     fromTableColumns: true,
-    aggregationType: baseColumn.aggregationType ?? null
+    aggregationType: baseColumn.aggregationType ?? null,
+    customBreakdown: baseColumn.customBreakdown ?? baseColumn.expressions ?? null
   };
 };
 
@@ -84,7 +87,8 @@ export const createXAxisColumn = (
     timeBucket: baseColumn.timeBucket ?? null,
     axisAssignment: AxisAssignment.X,
     fromTableColumns: true,
-    aggregationType: baseColumn.aggregationType ?? null
+    aggregationType: baseColumn.aggregationType ?? null,
+    customBreakdown: baseColumn.customBreakdown ?? baseColumn.expressions ?? null
   };
 };
 
@@ -103,7 +107,8 @@ export const createYAxisColumn = (
     timeBucket: baseColumn.timeBucket ?? null,
     axisAssignment: AxisAssignment.Y,
     fromTableColumns: true,
-    aggregationType: baseColumn.aggregationType ?? null
+    aggregationType: baseColumn.aggregationType ?? null,
+    customBreakdown: baseColumn.customBreakdown ?? baseColumn.expressions ?? null
   };
 };
 

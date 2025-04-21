@@ -10,11 +10,9 @@ import {
   isChannelDimension,
   isCustomDimension
 } from '#/packages/model-field';
-import {
-  ModelFieldsMap,
-  useModelFieldsByAdsAccountIds
-} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { useLocalStorage } from '#/packages/ui';
@@ -104,7 +102,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         )
       });
     },
-    [model.setAdsAccountId, model.adsAccounts, subscription]
+    [subscription, analytics, model, setLatestSelectedAdsAccountId]
   );
 
   const handleDateRangeChange = useCallback(
@@ -138,7 +136,10 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   );
 
   const handleBreakdownChange = useCallback(
-    (breakdown: (Breakdown | Partial<CustomDimension>)[]) => {
+    (
+      breakdown: (Breakdown | Partial<CustomDimension>)[],
+      opts?: { modelFieldsMap?: ModelFieldsMap }
+    ) => {
       const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
 
       if (
@@ -163,13 +164,15 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         subscriptionType: subscription?.type,
         subscriptionStatus: subscription?.status,
         isMultipleUsed: changedBreakdowns.length > 0 && breakdowns.length > 1,
-        isCustomUsed: changedBreakdowns.some(
-          (breakdown) =>
-            typeof breakdown === 'string' &&
-            modelFieldsMap?.has(breakdown) &&
-            isCustomDimension(modelFieldsMap.get(breakdown) as ModelField)
+        isCustomUsed: changedBreakdowns.some((breakdown) =>
+          typeof breakdown === 'string'
+            ? modelFieldsMap?.has(breakdown) &&
+              isCustomDimension(modelFieldsMap.get(breakdown) as ModelField)
+            : Boolean(breakdown.id)
         ),
-        isCompareUsed: changedBreakdowns.some((breakdown) => typeof breakdown !== 'string'),
+        isCompareUsed: changedBreakdowns.some(
+          (breakdown) => typeof breakdown !== 'string' && !breakdown?.id
+        ),
         isAIUsed: changedBreakdowns.some(
           (breakdown) =>
             typeof breakdown === 'string' &&
@@ -185,7 +188,9 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         type:
           changedBreakdowns.length === 1
             ? typeof changedBreakdowns[0] !== 'string'
-              ? 'custom'
+              ? changedBreakdowns[0].id
+                ? 'custom'
+                : 'compare'
               : modelFieldsMap?.has(changedBreakdowns[0]) &&
                   isCustomDimension(modelFieldsMap.get(changedBreakdowns[0]) as ModelField)
                 ? 'custom'
@@ -199,9 +204,17 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
             : ''
       });
 
-      model.setBreakdown(breakdowns);
+      model.setBreakdown(breakdowns, opts);
     },
-    [analytics, model, paywallTrigger, subscription, modelFieldsMap]
+    [
+      analytics,
+      model,
+      paywallTrigger,
+      subscription?.type,
+      subscription?.status,
+      subscription?.flags?.aiDimension,
+      modelFieldsMap
+    ]
   );
 
   const handleValuedFiltersChange = useCallback(

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   Checkbox as BasicCheckbox,
   CheckboxProps as BasicCheckboxProps
@@ -20,7 +20,7 @@ export type CheckboxProps = BasicCheckboxProps & {
   children?: string | React.ReactNode;
 };
 
-export const Checkbox: React.FC<CheckboxProps> = (props) => {
+export const Checkbox: React.FC<CheckboxProps> = memo((props) => {
   const {
     wrapperClassName,
     tickClassName,
@@ -95,4 +95,4 @@ export const Checkbox: React.FC<CheckboxProps> = (props) => {
       ) : null}
     </>
   );
-};
+});

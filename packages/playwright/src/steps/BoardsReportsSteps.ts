@@ -17,6 +17,16 @@ import { screenshotsPath } from '../utils/enum/screenshotsPath';
 import { Logger } from '../utils/logger';
 const pixelmatch = (await import('pixelmatch')).default;
 
+export interface CustomBreakdown {
+  name?: string;
+  groups: {
+    name: string;
+    operator: 'contains' | 'not contains';
+    value?: string;
+    matched?: number;
+  }[];
+}
+
 export class ReportsSteps extends BaseSteps {
   private reportsPage: ReportsPage;
 
@@ -254,7 +264,7 @@ export class ReportsSteps extends BaseSteps {
     await reportInBoard.click();
     await BaseSteps.waitForMiliseconds(1000);
     await this.page.click(this.reportsPage.contentItemActionsMenuButtonLocator, { force: true });
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.page.click(this.reportsPage.duplicateContentItemLocator);
     await BaseSteps.waitForMiliseconds(2000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -355,6 +365,341 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
   }
 
+  async createCustomPrimaryBreakdown(dimension: CustomBreakdown) {
+    Logger.log(`Starting creating custom breakdown`);
+
+    const title = 'Custom groups';
+
+    const dropdown = this.page.locator(this.reportsPage.groupByDropdownLocator);
+    const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
+
+    Logger.log(`Opening breakdown creating form`);
+    await dropdown.click();
+    await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).click();
+
+    Logger.log(`Checking that dropdown label is changed`);
+    await expect(dropdown).toHaveAccessibleName(`Group by: ${title}`);
+
+    await expect(form).toBeVisible();
+    await this.fillCustomBreakdownForm(dimension);
+
+    Logger.log(`Submitting form`);
+    await form.locator(this.reportsPage.submitBreakdownForm).click();
+    await expect(form).toBeHidden();
+
+    dimension.name = dimension.groups.map((gr) => gr.name).join(' vs. ');
+
+    Logger.log(`Checking that dropdown label is changed`);
+    await expect(dropdown).toHaveAccessibleName(`Group by: ${dimension.name}`);
+
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.animatePulse, false);
+
+    Logger.log(`Checking table columns updated`);
+    await this.checkTableColumns([
+      dimension,
+      { name: 'Amount Spent' },
+      { name: 'Clicks' },
+      { name: 'Reach' }
+    ]);
+
+    Logger.log(`Checking bar chart columns updated`);
+    await this.checkBarChartColumns([dimension]);
+
+    Logger.log(`Finished creating custom breakdown: ${dimension.name}`);
+  }
+
+  async editCustomPrimaryBreakdown(dimension: CustomBreakdown) {
+    Logger.log(`Starting updating custom breakdown: ${dimension.name}`);
+
+    const dropdown = this.page.locator(this.reportsPage.groupByDropdownLocator);
+    const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
+
+    Logger.log(`Opening breakdown editing form`);
+    // await dropdown.locator('+ div').getByTestId('create-breakdown-button').click();
+    await dropdown.click();
+    await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).click();
+
+    await expect(form).toBeVisible();
+
+    await this.fillCustomBreakdownForm(dimension);
+
+    Logger.log(`Submitting form`);
+    await form.locator(this.reportsPage.submitBreakdownForm).click();
+    await expect(form).toBeHidden();
+
+    Logger.log(`Checking that dropdown label is changed`);
+    await expect(dropdown).toHaveAccessibleName(`Group by: ${dimension.name}`);
+
+    Logger.log(`Checking table columns updated`);
+    await this.checkTableColumns([
+      dimension,
+      { name: 'Amount Spent' },
+      { name: 'Clicks' },
+      { name: 'Reach' }
+    ]);
+
+    Logger.log(`Checking bar chart columns updated`);
+    await this.checkBarChartColumns([dimension]);
+
+    Logger.log(`Finished updating custom breakdown: ${dimension.name}`);
+  }
+
+  async saveCustomBreakdownAsDimension(dimension: CustomBreakdown) {
+    Logger.log(`Starting saving custom breakdown aas dimension: ${dimension.name}`);
+
+    const dropdown = this.page.locator(this.reportsPage.groupByDropdownLocator);
+    const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
+
+    Logger.log(`Opening breakdown editing form`);
+    // await dropdown.locator('+ div').getByTestId('edit-breakdown').click();
+    await dropdown.click();
+    await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).click();
+
+    await expect(form).toBeVisible();
+
+    await this.fillCustomBreakdownForm(dimension);
+    await this.saveCustomPrimaryDimension();
+    await this.page.locator(this.reportsPage.minimizeBreakdownFormLocator).click();
+
+    Logger.log(`Checking that dropdown label is changed`);
+    await expect(dropdown).toHaveAccessibleName(`Group by: ${dimension.name}`);
+
+    await this.checkTableColumns([
+      dimension,
+      { name: 'Amount Spent' },
+      { name: 'Clicks' },
+      { name: 'Reach' }
+    ]);
+
+    await this.checkBarChartColumns([dimension]);
+
+    if (dimension.name) {
+      Logger.log(`Checking saved breakdown appeares in breakdown menu`);
+
+      await dropdown.click();
+      await expect(
+        this.page.locator(await this.reportsPage.getOptionLocator(dimension.name))
+      ).toBeChecked();
+      await dropdown.click({ force: true });
+    }
+
+    Logger.log(`Finished saving custom breakdown aas dimension: ${dimension.name}`);
+  }
+
+  async createCustomSecondaryBreakdown(
+    dimension: CustomBreakdown,
+    primaryDimension: CustomBreakdown
+  ) {
+    Logger.log(`Starting creating custom breakdown`);
+
+    const title = 'Custom groups';
+    const dropdown = this.page.locator(this.reportsPage.groupBySecondaryDropdownLocator);
+    const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
+    const breakdownsList = this.page.locator(this.reportsPage.breakdownListLocator);
+    const firstTag = breakdownsList.getByRole('option').nth(0);
+
+    // await expect(form).toBeVisible();
+
+    Logger.log(`Opening breakdown creating form`);
+    await dropdown.click();
+    await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).nth(1).click();
+
+    Logger.log(`Checking that new tag appeared`);
+    await expect(firstTag).toHaveAttribute('data-key', 'custom');
+    await expect(firstTag).toHaveAccessibleName(title);
+
+    await expect(form).toBeVisible();
+    await expect(form.locator(this.reportsPage.customBreakdownNameFieldLocator)).toBeVisible();
+    await expect(form.locator(this.reportsPage.customBreakdownNameFieldLocator)).toHaveValue('');
+    await expect(form.locator(this.reportsPage.customBreakdownNameFieldLocator)).toHaveAttribute(
+      'placeholder',
+      title
+    );
+
+    await this.fillCustomBreakdownForm(dimension);
+
+    Logger.log(`Submitting form`);
+    await form.locator(this.reportsPage.submitBreakdownForm).click();
+    await expect(form).toBeHidden();
+
+    dimension.name = dimension.groups.map((gr) => gr.name).join(' vs. ');
+
+    Logger.log(`Checking that tag label is changed`);
+    await expect(firstTag).toHaveAccessibleName(dimension.name);
+
+    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.animatePulse, false);
+
+    Logger.log(`Checking table columns updated`);
+    await this.checkTableColumns([
+      {
+        name: primaryDimension.name
+      },
+      { name: dimension.name },
+      { name: 'Amount Spent' },
+      { name: 'Clicks' },
+      { name: 'Reach' }
+    ]);
+
+    Logger.log(`Finished creating custom breakdown: ${dimension.name}`);
+  }
+
+  async saveCustomPrimaryDimension() {
+    Logger.log(`Saving dimension`);
+
+    const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
+
+    await form.locator(this.reportsPage.saveBreakdownForm).click();
+
+    await expect(this.page.getByTestId('custom-dimension-form')).toBeVisible();
+
+    Logger.log(`Submiting custom group form`);
+    await this.page
+      .getByTestId('custom-dimension-form')
+      .getByRole('button', { name: buttons.CreateDimension })
+      .click();
+
+    await expect(this.page.getByTestId('custom-dimension-form')).toBeHidden({ timeout: 30000 });
+
+    Logger.log(`Dimension created`);
+  }
+
+  async fillCustomBreakdownForm(breakdown: {
+    name?: CustomBreakdown['name'];
+    groups?: CustomBreakdown['groups'];
+  }) {
+    Logger.log(`Editing custom breakdown form`);
+
+    const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
+
+    // Check that the form contains the proper placeholder for the breakdown name input
+    const dimensionTitleInput = form.locator(this.reportsPage.customBreakdownNameFieldLocator);
+    await expect(dimensionTitleInput).toBeVisible();
+    // await expect(dimensionTitleInput).toHaveAttribute('placeholder', breakdown.name || 'Custom groups');
+
+    // Fill breakdown name
+    if (breakdown.name) {
+      Logger.log(`Filling breakdown name: ${breakdown.name}`);
+      await dimensionTitleInput.fill(breakdown.name);
+      await expect(dimensionTitleInput).toHaveValue(breakdown.name);
+    }
+
+    // Fill group names for each expression
+    if (breakdown.groups) {
+      for (let i = 0; i < breakdown.groups.length; i++) {
+        const groupNameInput = form
+          .getByTestId(`breakdown-group-${i + 1}`)
+          .locator(`label[for="expressions.${i}.groupName"]`);
+
+        Logger.log(`Filling breakdown group-${i} name: ${breakdown.groups?.[i].name}`);
+
+        await groupNameInput.click();
+        await groupNameInput.fill(breakdown.groups?.[i].name);
+      }
+
+      // Check if the dimension title input placeholder has been updated to match the group names
+      // const updatedTitle = breakdown.groups.map((gr) => gr.name).join(' vs. ') || '';
+      // await expect(dimensionTitleInput).toHaveAttribute('placeholder', updatedTitle);
+
+      // Check if the dimension title input placeholder has been updated to match the group names
+      for (const group of breakdown.groups) {
+        const index = breakdown.groups.indexOf(group);
+
+        Logger.log(`Filling breakdown group-${index} filters: ${group}`);
+
+        const row = form.getByTestId(`breakdown-group-${index + 1}`);
+
+        await row.locator(this.reportsPage.customBreakdownAddRuleLocator).click();
+
+        const filtersForm = await this.page.locator(this.reportsPage.customBreakdownFiltersForm);
+
+        await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator).click();
+
+        const itemLocator = await this.reportsPage.getDropdownItemLocatorByName(group.operator);
+        await this.forceClickOnXPATHLocator(itemLocator);
+
+        await expect(filtersForm.locator(this.reportsPage.filterValueInputFieldLocator)).toHaveRole(
+          'textbox'
+        );
+
+        await filtersForm.locator(this.reportsPage.filterValueInputFieldLocator).click();
+        await filtersForm
+          .locator(this.reportsPage.filterValueInputFieldLocator)
+          .fill(group.value || breakdown.groups[0].name);
+
+        // submit filters
+        await filtersForm.locator(this.reportsPage.submitBreakdownFiltersForm).click();
+
+        // check filter applied
+        await expect(
+          row.getByRole('button', {
+            name: `Ad name ${group.operator} ${group.value || breakdown.groups[0].name}`
+          })
+        ).toBeVisible();
+
+        // check matched count
+        // await expect(row.getByText(`${group.matched} ads`)).toBeVisible();
+      }
+    }
+  }
+
+  async checkTableColumns(
+    columns: (CustomBreakdown | { name: string; groups?: { name: string; matched?: number }[] })[]
+  ) {
+    Logger.log(`Checking that dropdown label is changed`);
+
+    for (const column of columns) {
+      const columnIndex = columns.indexOf(column);
+
+      await expect(
+        this.page.getByTestId('table-header').getByRole('cell').nth(columnIndex)
+      ).toHaveAccessibleName(`${column.name}`);
+
+      for (const group of column.groups || []) {
+        const rowIndex = (column.groups || []).indexOf(group);
+        const rowsLocator = this.page.getByTestId('table-row').nth(rowIndex);
+
+        if (group.matched) {
+          await expect(rowsLocator.locator('> td').nth(0)).toHaveAccessibleName(
+            `${group.name} ${group.matched} ads`
+          );
+        } else {
+          await expect(rowsLocator.locator('> td').nth(0)).toHaveAccessibleName(`${group.name}`);
+        }
+      }
+    }
+  }
+
+  async checkBarChartColumns(
+    columns: (CustomBreakdown | { name: string; groups?: { name: string; matched?: number }[] })[]
+  ) {
+    Logger.log(`Checking bar chart columns updated`);
+    for (const column of columns) {
+      for (const group of column.groups || []) {
+        const index = (column.groups || []).indexOf(group);
+
+        const groupLocator = this.page.getByTestId('bar-chart-groups').locator('> g').nth(index);
+        await expect(groupLocator).toHaveAttribute('data-group-index', String(index));
+        await expect(groupLocator).toHaveAttribute('data-group-key', group.name);
+
+        const groupTriggersLocator = this.page
+          .getByTestId('bar-chart-axis-bottom-tick-info')
+          .nth(index);
+
+        await expect(groupTriggersLocator.locator('> text').nth(0)).toHaveAttribute(
+          'data-title',
+          group.name
+        );
+
+        if (group.matched) {
+          await expect(groupTriggersLocator.locator('> text').nth(1)).toHaveAttribute(
+            'data-title',
+            `${group.matched} ads`
+          );
+        }
+      }
+    }
+  }
+
   async addFilter(filterType: string, filterCondition: string, filterValue: string) {
     Logger.log(
       `Adding filter with type '${filterType}', condition '${filterCondition}', and value '${filterValue}'`
@@ -392,6 +737,7 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Filter value locator: ${filterValueLocator}`);
     await this.forceClickOnXPATHLocator(filterValueLocator);
     await BaseSteps.waitForMiliseconds(1000);
+    await this.page.locator(this.basePage.applyFilterValueButtonLocator).click();
     await this.page.evaluate(() => {
       const elements = document.querySelectorAll('[data-userflow-id="dropdown-close"]');
       elements[elements.length - 1]?.click();

@@ -75,23 +75,8 @@ export function DimensionValueDefinition(props) {
         />
       </FormField>
 
-      <FormField
-        label='Rules'
-        id={'rules'}
-        helpText={<DefinitionRulesTip />}
-        action={
-          <AddRuleButton
-            onClick={() => {
-              append({
-                adAccountIds: rules[rules.length - 1]?.adsAccountIds || [
-                  workspace?.adsAccount?.[0]?.id
-                ]
-              });
-            }}
-          />
-        }
-      >
-        <div>
+      <FormField label='Rules' id={'rules'} helpText={<DefinitionRulesTip />}>
+        <div className={'flex flex-col gap-y-2'}>
           {fields.map((it, ruleIndex) => {
             return (
               <FormField
@@ -114,6 +99,15 @@ export function DimensionValueDefinition(props) {
               </FormField>
             );
           })}
+          <AddRuleButton
+            onClick={() => {
+              append({
+                adAccountIds: rules[rules.length - 1]?.adsAccountIds || [
+                  workspace?.adsAccount?.[0]?.id
+                ]
+              });
+            }}
+          />
         </div>
       </FormField>
     </DimensionValueContainer>
@@ -123,7 +117,7 @@ export function DimensionValueDefinition(props) {
 const DefinitionValueTip = () => (
   <div className={'space-y-1'}>
     <span className={'font-medium'}>Dimension Value</span>
-    <p>Enter a unique value for this dimension.</p>
+    <p>Enter a unique value for this group.</p>
     <p>All ads matching any of the defined rules will be grouped under this value.</p>
   </div>
 );

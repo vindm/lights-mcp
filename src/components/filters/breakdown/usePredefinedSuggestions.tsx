@@ -1,0 +1,116 @@
+import { UseQueryOptions, useQueries } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { format } from 'date-fns';
+import { useEffect, useState } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown, ModelField } from '#/packages/model-field';
+import { firstLetterUp } from '#/packages/ui';
+import httpClient from '#/src/api/backendHttpClient';
+import {
+  NAMING_CONVENTION_TAGS,
+  NAMING_CONVENTION_TAG_LABELS
+} from '#/src/app/adgen/adNamingTags/enums';
+import {
+  CustomDimension,
+  CustomDimensionType,
+  DimensionFilterExpression
+} from '#/src/types/CustomDimension';
+
+type Suggestion = {
+  name: string;
+  description: string;
+  expressions: DimensionFilterExpression[];
+  renderFormat: ModelField['renderFormat'];
+};
+type TQueries = UseQueryOptions<
+  Suggestion,
+  AxiosError,
+  Suggestion,
+  [string, NAMING_CONVENTION_TAGS, AdsAccount['id'][], string]
+>[];
+
+export const processNamingTagsResult = (
+  suggestedDimensionsData: Suggestion,
+  { tag, adAccountIds }: { tag: string | NAMING_CONVENTION_TAGS; adAccountIds: AdsAccount['id'][] }
+): Partial<CustomDimension> | null =>
+  suggestedDimensionsData
+    ? {
+        ...suggestedDimensionsData,
+        name: suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag],
+        propertyName:
+          `customAi${firstLetterUp((suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag]).toLowerCase())}`.replace(
+            /[^a-z0-9]/g,
+            ''
+          ) as Breakdown,
+        breakdownType: CustomDimensionType.GROUP_EXPRESSION,
+        expressions: suggestedDimensionsData?.expressions.map((expression) => ({
+          ...expression,
+          rules: expression.rules.map((rule) => ({
+            ...rule,
+            adAccountIds
+          }))
+        }))
+      }
+    : null;
+
+export const getNamingTagsQueryKey = (
+  tag: string,
+  adsAccountIds: AdsAccount['id'][]
+): [string, string, AdsAccount['id'][], string] => [
+  'suggestions',
+  tag,
+  adsAccountIds,
+  format(new Date(), 'yyyy-MM-dd')
+];
+
+export const getNamingTagsQueryUrl = () => `/adgen/generate-dimension`;
+
+const MAX_CONCURRENT = 4;
+
+export const usePredefinedSuggestions = (props: {
+  adsAccountIds: AdsAccount['id'][];
+  tags: string[];
+  enabled?: boolean;
+}) => {
+  const { adsAccountIds, tags, enabled = true } = props;
+
+  const [enabledIndexes, setEnabledIndexes] = useState<number[]>([]);
+
+  const dimensionsQueries = useQueries<TQueries>({
+    queries: tags.map((tag, index) => ({
+      queryKey: getNamingTagsQueryKey(tag, adsAccountIds),
+      queryFn: ({ queryKey }) =>
+        httpClient
+          .post(getNamingTagsQueryUrl(), {
+            prompt: queryKey[1],
+            accountIds: queryKey[2]
+          })
+          .then((res) =>
+            processNamingTagsResult(res, {
+              tag: queryKey[1],
+              adAccountIds: queryKey[2]
+            })
+          ),
+      enabled: enabled && enabledIndexes.includes(index),
+      refetchOnMount: false,
+      refetchOnWindowFocus: false
+    }))
+  });
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const loadingCount = dimensionsQueries.filter((q) => q.isLoading).length;
+
+    // Add new queries if below MAX_CONCURRENT
+    if (loadingCount < MAX_CONCURRENT) {
+      const nextIndex = dimensionsQueries.findIndex((_, index) => !enabledIndexes.includes(index));
+
+      if (nextIndex !== -1) {
+        setEnabledIndexes((prev) => [...prev, nextIndex]);
+      }
+    }
+  }, [dimensionsQueries, enabledIndexes, enabled]);
+
+  return dimensionsQueries;
+};

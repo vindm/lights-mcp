@@ -10,7 +10,7 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
+import { CopilotChat } from '#/packages/ai-copilot/components/CopilotChat';
 import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { CopilotType } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
@@ -166,6 +166,7 @@ export default function PageLayout(props: PageLayoutProps) {
       toggleChat: setChatOpen,
       isChatOpen: chatOpen,
       init: (opts: any) => {
+        // eslint-disable-next-line no-console
         console.log('init', opts);
       }
     }),
@@ -297,7 +298,7 @@ export default function PageLayout(props: PageLayoutProps) {
               style={{ width: `${rightSidebarWidth}px` }}
             >
               <CopilotTypeProvider copilotType={CopilotType.REPORT}>
-                <ChatWithDataWidget onClose={() => setChatOpen(false)} />
+                <CopilotChat onClose={() => setChatOpen(false)} />
               </CopilotTypeProvider>
               <ResizeHandler
                 ref={rightSidebarHandlerRef}

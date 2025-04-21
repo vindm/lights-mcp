@@ -85,6 +85,6 @@ describe('CustomDimensionsList', () => {
       await user.click(screen.getAllByText('Duplicate')[0]);
     });
     expect(screen.getByTestId('create-form')).toBeInTheDocument();
-    expect(screen.getByText('Create custom dimension')).toBeInTheDocument();
+    expect(screen.getByText('Create custom group')).toBeInTheDocument();
   });
 });

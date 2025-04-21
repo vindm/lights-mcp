@@ -47,6 +47,8 @@ export class BasePage {
   public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
   public selectVizualizationDropdownLocator = '[data-testid="change-chart-style-button"]';
 
+  public applyFilterValueButtonLocator = '[data-testid="select-apply-button"]';
+
   // facebook login modal
   public facebookLoginEmailLocator = 'input#email';
   public facebookLoginPasswordLocator = 'input#pass';

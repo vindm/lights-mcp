@@ -16,13 +16,6 @@ export type DropdownButtonProps = ButtonProps & {
   ToggleIcon?: React.FC<any>;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
-  isEdit?: boolean;
-  editTip?: string;
-  editTestId?: string;
-  onEdit?: () => void;
-  resetTip?: string;
-  resetTestId?: string;
-  onReset?: () => void;
   'data-tooltip-id'?: string;
   'data-tooltip-content'?: string;
   'data-userflow-id'?: string;
@@ -36,6 +29,7 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       color,
       withChevron,
       isOpen,
+      isActive = isOpen,
       isStatic,
       isDisabled,
       children,
@@ -44,13 +38,6 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       iconProps,
       toggleIconProps,
       contentClassName,
-      isEdit,
-      editTip = 'Edit grouping',
-      resetTip = 'Reset grouping',
-      resetTestId = 'reset-button', //remove-filter-button
-      editTestId = 'edit-button', //remove-filter-button
-      onEdit,
-      onReset,
       ...rest
     } = props;
 
@@ -75,16 +62,18 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
         className: classNames(
           iconProps?.className,
           'transition-all',
-          {
-            'text-gray-500 group-hover/dropdown:text-gray-600 group-hover/button:text-gray-600 group-focus-within:text-primary-700':
-              color === 'white'
-          },
-          {
-            'text-gray-400': isOpen && color === 'white'
-          }
+          !isActive
+            ? {
+                'text-gray-500 group-hover/dropdown:text-gray-600 group-hover/button:text-gray-600 group-focus-within:text-primary-700':
+                  color === 'white'
+              }
+            : {
+                'text-gray-400 group-hover/dropdown:text-gray-400 group-hover/button:text-gray-400':
+                  color === 'white'
+              }
         )
       }),
-      [iconProps, color, isOpen]
+      [iconProps, color, isActive]
     );
 
     return (
@@ -92,7 +81,7 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
         ref={ref}
         size={size}
         color={color}
-        isActive={Boolean(isOpen)}
+        isActive={Boolean(isOpen || isActive)}
         isStatic={Boolean(isStatic)}
         isDisabled={Boolean(isDisabled)}
         iconProps={finalIconProps}
@@ -114,7 +103,9 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
                   'shrink-0 transition ',
                   isOpen
                     ? { 'text-gray-100': color !== 'neutral' }
-                    : 'text-gray-500 group-hover/dropdown:text-secondary-950',
+                    : isActive
+                      ? 'text-gray-400 group-hover/dropdown:text-gray-200'
+                      : 'text-gray-500 group-hover/dropdown:text-secondary-950',
                   'h-4 w-4 ml-2.5',
                   toggleIconProps?.className
                 )}

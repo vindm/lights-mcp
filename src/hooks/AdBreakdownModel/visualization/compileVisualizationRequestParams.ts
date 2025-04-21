@@ -10,8 +10,29 @@ export const compileVisualizationRequestParams = (
   const columns = getVisualizationColumns(modelData) || [];
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
+  const customBreakdowns = modelData.config?.breakdowns?.filter(
+    (br) => br && typeof br !== 'string'
+  );
+  const finalColumns = columns
+    ?.map((col) => {
+      const customBreakdown = customBreakdowns?.find((br) => br.propertyName === col.propertyName);
+
+      if (customBreakdown) {
+        return {
+          ...col,
+          customBreakdown: customBreakdown.expressions.map((expr) => ({
+            groupName: expr.groupName,
+            rules: expr.rules.map((rule) => rule.conditions).flat()
+          }))
+        };
+      }
+
+      return col;
+    })
+    .sort((a, b) => (a.propertyName > b.propertyName ? 1 : -1));
+
   return {
-    fields: [...columns].sort((a, b) => (a.propertyName > b.propertyName ? 1 : -1)),
+    fields: finalColumns,
     config: {
       adsAccountIds: config?.adsAccountIds,
       filters: [...(config?.dynamicFilters || [])].filter(Boolean),

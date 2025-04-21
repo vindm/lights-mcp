@@ -19,5 +19,5 @@ export const UNTITLED_REPORT = 'Untitled report';
 export const contentItemName = (item?: Pick<ContentItem, 'name' | 'isFolder' | 'type'> | null) => {
   const isBoard = isFolderContentItem(item);
 
-  return item?.name || (isBoard ? UNTITLED_BOARD : UNTITLED_REPORT);
+  return item?.name?.trim() || (isBoard ? UNTITLED_BOARD : UNTITLED_REPORT);
 };

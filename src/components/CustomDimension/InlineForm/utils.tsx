@@ -1,8 +1,15 @@
+import { firstLetterUp } from '#/packages/ui';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const buildCompareDimensionName = (dimension: Partial<CustomDimension>): string =>
-  dimension.expressions?.map((field) => field.groupName).join(' vs. ') || '';
+  dimension.expressions
+    ?.map((field) => field.groupName)
+    .join(' vs. ')
+    .replaceAll(`'`, '') || '';
+
+export const buildCustomDimensionPropertyName = (name?: string) =>
+  name ? `custom${firstLetterUp(name?.toLowerCase() || '').replace(/[^a-z0-9]/g, '')}` : '';
 
 export const buildCompareDimensionDescription = (dimension: Partial<CustomDimension>): string =>
   'Compare ' + buildCompareDimensionName(dimension);

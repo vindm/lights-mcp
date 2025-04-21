@@ -11,12 +11,14 @@ export const addVisualizationColumns = (
   newAxisColumns: (AdBreakdownSpecsColumn | string)[],
   axis: AxisAssignment
 ): AdBreakdownSpecsColumn[] => {
-  const visualizationColumns = getVisualizationColumns(modelData);
+  const visualizationColumns = modelData.visualization?.columns;
 
-  const updatedColumns = [
-    ...(visualizationColumns?.filter((column) => column.axisAssignment !== axis) || []),
-    ...(newAxisColumns.map((field) => createColumn(field, axis)) as AdBreakdownSpecsColumn[])
-  ].filter(Boolean);
+  const existingColumns =
+    visualizationColumns?.filter((column) => column.axisAssignment !== axis) || [];
 
-  return updatedColumns;
+  const finalNewColumns = newAxisColumns.map((field) =>
+    typeof field === 'string' ? createColumn(field, axis) : field
+  ) as AdBreakdownSpecsColumn[];
+
+  return [...existingColumns, ...finalNewColumns].filter(Boolean);
 };

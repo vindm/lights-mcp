@@ -1,11 +1,15 @@
-import { QueriesObserver, QueryObserver, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { QueriesObserver, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+
 import { ContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
+import backendHttpClient from '#/src/api/backendHttpClient';
 import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
@@ -131,7 +135,10 @@ export const useReportAICopilotContext = (props: {
         parentDescription: parentContentItem?.description,
         modelData: {
           ...model?.modelData,
-          config: { ...model.modelData.config, breakdown: model.modelData.config.breakdowns[0] }
+          config: {
+            ...model.modelData.config,
+            breakdown: getBreakdownsPropertyNames(model.modelData.config.breakdowns)[0]
+          }
         },
         adsAccounts: model?.adsAccounts
       }) ||
@@ -146,6 +153,56 @@ export const useReportAICopilotContext = (props: {
     visualizationData
   );
 
+  const pendingReportDataRef = useRef<string | null>(null);
+
+  const { mutate: sendFrontendResponse } = useMutation<
+    any,
+    Error,
+    { requestId: string; data: any }
+  >({
+    mutationFn: ({ requestId, data }) => {
+      return backendHttpClient.post(`/adgen/frontend_response/${requestId}`, data);
+    },
+    onSuccess: () => {
+      /* eslint no-console: "off" */
+      console.log('Frontend response sent successfully');
+    },
+    onError: (error) => {
+      console.error('Error sending frontend response:', error);
+      toast.error('Failed to send response to AI copilot');
+    }
+  });
+
+  const onDelayedMessage = useCallback(() => {
+    if (pendingReportDataRef.current && !reportIsLoading) {
+      sendFrontendResponse({
+        requestId: pendingReportDataRef.current,
+        data: {
+          model: report,
+          visualization_answer: visualizationData,
+          table_answer: tableData,
+          table_summary: tableSummary,
+          table_pagination: tablePagination,
+          ads_accounts: adsAccounts
+        }
+      });
+      pendingReportDataRef.current = null;
+    }
+  }, [
+    sendFrontendResponse,
+    reportIsLoading,
+    report,
+    visualizationData,
+    tableData,
+    tableSummary,
+    tablePagination,
+    adsAccounts
+  ]);
+
+  const onPendingUpdate = useCallback((requestId) => {
+    pendingReportDataRef.current = requestId;
+  }, []);
+
   return {
     adsAccounts,
     modelFields,
@@ -154,6 +211,8 @@ export const useReportAICopilotContext = (props: {
     tableData,
     tableSummary,
     tablePagination,
-    visualizationData: visualizationData || [{}]
+    visualizationData: visualizationData || [{}],
+    onDelayedMessage,
+    onPendingUpdate
   };
 };

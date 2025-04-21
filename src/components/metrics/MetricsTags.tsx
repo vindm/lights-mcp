@@ -1,9 +1,8 @@
 'use client';
 
 import { XMarkIcon } from '@heroicons/react/20/solid';
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback } from 'react';
 import {
-  DropPosition,
   Key,
   ListBox,
   ListBoxItem,
@@ -11,8 +10,7 @@ import {
   ListBoxProps,
   useDragAndDrop
 } from 'react-aria-components';
-import { Button, MenuKey, Tooltip, classNames } from '#/packages/ui';
-import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
+import { Button, Tooltip, classNames, useChips } from '#/packages/ui';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricLabel } from '#/src/components/metrics/MetricLabel';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -35,69 +33,6 @@ export type MeasurementTagsProps = Pick<
   onChange: (value: Array<string>) => void;
 };
 
-export const useChips = (props) => {
-  const { value: initialValue, options, onChange: initialOnChange } = props;
-
-  const [value, onChange] = useImmediateItemState<Key[]>(initialValue, initialOnChange);
-
-  const valueAsSet = useMemo(() => new Set<MenuKey>(value || []), [value]);
-  const valueAsArray = useMemo(
-    () =>
-      ((value && Array.from(value)) || [])
-        .map((v) => {
-          const option = options.find((it) => (typeof it === 'string' ? it === v : it.value === v));
-
-          return option ? { ...option, id: option.value } : null;
-        })
-        .filter(Boolean),
-    [value, options]
-  );
-
-  const onRemove = useCallback(
-    (key: string) => {
-      valueAsSet.delete(key as string);
-      onChange(Array.from(valueAsSet));
-    },
-    [valueAsSet, onChange]
-  );
-
-  const onReorder = useCallback(
-    (target: Key, drag: Set<Key>, direction: DropPosition) => {
-      const newValue = Array.from(valueAsSet);
-      const targetIndex = newValue?.findIndex((item) => item === target);
-      const dragIndex = newValue?.findIndex((item) => item === [...drag][0]);
-
-      if (targetIndex === -1 || dragIndex === -1 || targetIndex === dragIndex) {
-        return;
-      }
-
-      const [draggedItem] = newValue.splice(dragIndex, 1);
-
-      let newIndex = targetIndex;
-
-      if (direction === 'before') {
-        newIndex = targetIndex - (dragIndex < targetIndex ? 1 : 0);
-      } else if (direction === 'after') {
-        newIndex = targetIndex + (dragIndex > targetIndex ? 1 : 0);
-      }
-
-      newValue.splice(newIndex, 0, draggedItem);
-
-      onChange(newValue);
-    },
-    [valueAsSet, onChange]
-  );
-
-  return {
-    value,
-    valueAsSet,
-    valueAsArray,
-    onChange,
-    onReorder,
-    onRemove
-  };
-};
-
 export const MetricsTags = memo((props: MeasurementTagsProps) => {
   const {
     value: initialValue,
@@ -114,7 +49,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
   const { value, valueAsArray, onChange, onReorder, onRemove } = useChips({
     value: initialValue,
     options,
-    onChange: useCallback((value) => props.onChange(Array.from(value)), [props.onChange])
+    onChange: props.onChange
   });
 
   const { dragAndDropHooks } = useDragAndDrop({

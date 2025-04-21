@@ -1,5 +1,5 @@
 import { setHours, setMinutes, setSeconds } from 'date-fns';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Data, Datum } from '#/src/components/visualizations/LineChart/types';

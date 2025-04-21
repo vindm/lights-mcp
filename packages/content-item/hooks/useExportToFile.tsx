@@ -5,21 +5,17 @@ import { toast } from 'react-toastify';
 import * as XLSX from 'xlsx';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
-import {
-  ModelFieldsMap,
-  useModelFieldsByAdsAccounts
-} from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { normalizeResponse } from '#/packages/model-field/utils/normalizeResponse';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import httpClient from '#/src/api/backendHttpClient';
-import { useReportModel } from '#/src/components/Report/Report';
 import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryUrl } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownResult, QueryResultItem } from '#/src/types/AdBreakdownResult';
 import { ChartType } from '#/src/types/ChartType';
 import { sanitizeFilename } from '#/src/utils/sanitizeFilename';
@@ -37,12 +33,18 @@ const transformData = (
   data: QueryResultItem,
   metadata: ModelFieldsMap | undefined,
   exclude = new Set(),
-  breakdown?: Breakdown | null
+  breakdowns?: Breakdown[] | null
 ) =>
   data.map((item: { [s: string]: unknown } | ArrayLike<unknown>) => {
     const filteredEntries = Object.entries(item)
       .filter(([key]) => !exclude.has(key))
-      .sort(([keyA], [keyB]) => (keyA === breakdown ? -1 : keyB === breakdown ? 1 : 0));
+      .sort(([keyA], [keyB]) =>
+        breakdowns?.includes(keyA as Breakdown)
+          ? -1
+          : breakdowns?.includes(keyB as Breakdown)
+            ? 1
+            : 0
+      );
 
     const transformed = Object.fromEntries(
       filteredEntries.map(([key, value]) => [metadata?.get(key)?.name || key, value])
@@ -59,7 +61,7 @@ const createBlobAndDownload = (data: BlobPart, type: string, extension: string) 
 const fetchData = async (
   queryKey: AdBreakdownResultQueryKey,
   adsAccounts?: AdsAccount[],
-  model?: AdBreakdownModel
+  breakdowns?: Breakdown[]
 ) => {
   const response = await httpClient.post<AdBreakdownResult>(
     getAdBreakdownResultQueryUrl(queryKey[1], ChartType.TABLE),
@@ -68,7 +70,7 @@ const fetchData = async (
   if (response?.status === 'NOT_SET') throw new Error('Report is not ready');
   return normalizeResponse(response, {
     adsAccounts,
-    breakdowns: model?.modelData?.config.breakdowns
+    breakdowns
   }).result;
 };
 
@@ -118,19 +120,28 @@ export const useExportToFile = ({
   published,
   publicKey
 }: Pick<ContentItem, 'id' | 'published' | 'publicKey'>) => {
-  const { contentItemsMap } = useContentItems();
-  const contentItem = contentItemsMap.get(id);
-  const { subscription } = useSubscription();
   const analytics = useAnalytics();
+  const { subscription } = useSubscription();
+  const { contentItemsMap } = useContentItems();
+
   const { paywallTrigger } = useContentItemsActionsContext();
   const publishReport = usePublishReportMutation(id, true);
   const unpublishReport = useUnpublishReportMutation(id);
-  const model = useReportModel({ id, block: contentItem?.specs });
-  const adsAccounts = useModelAdsAccounts(model.id);
-  const { modelFieldsMap } = useModelFieldsByAdsAccounts(model.adsAccounts);
+
+  const contentItem = contentItemsMap.get(id);
+  const breakdowns = contentItem?.specs?.config?.breakdowns;
+  const adsAccounts = useModelAdsAccounts(id);
+
+  const { modelFieldsMap } = useModelFieldsByAdsAccounts(
+    useModelAdsAccounts(id, contentItem?.specs?.config?.adsAccountIds)
+  );
+
   const queryKey = useAdBreakdownQueryKey({
     id,
-    specs: { ...model.modelData, pagination: { ...model.modelData.pagination, pageSize: 10000 } },
+    specs: {
+      ...contentItem?.specs,
+      pagination: { pageNumber: 0, pageSize: 10000 }
+    },
     selectedChart: ChartType.TABLE
   });
 
@@ -151,16 +162,9 @@ export const useExportToFile = ({
 
     toast.promise(
       (async () => {
-        await fetchData(queryKey, adsAccounts, model).then((data) => {
+        await fetchData(queryKey, adsAccounts, breakdowns).then((data) => {
           createBlobAndDownload(
-            unparse(
-              transformData(
-                data,
-                modelFieldsMap,
-                EXCLUDED_KEYS,
-                model?.modelData?.config?.breakdown
-              )
-            ),
+            unparse(transformData(data, modelFieldsMap, EXCLUDED_KEYS, breakdowns)),
             'text/csv;charset=utf-8;',
             'csv'
           );
@@ -175,11 +179,12 @@ export const useExportToFile = ({
   }, [
     subscription?.paid,
     subscription?.type,
+    subscription?.status,
+    breakdowns,
     paywallTrigger,
     analytics,
     queryKey,
     adsAccounts,
-    model,
     modelFieldsMap
   ]);
 
@@ -200,9 +205,9 @@ export const useExportToFile = ({
 
     toast.promise(
       (async () => {
-        await fetchData(queryKey, adsAccounts, model).then((data) => {
+        await fetchData(queryKey, adsAccounts, breakdowns).then((data) => {
           const worksheet = XLSX.utils.json_to_sheet(
-            transformData(data, modelFieldsMap, EXCLUDED_KEYS, model?.modelData?.config?.breakdown)
+            transformData(data, modelFieldsMap, EXCLUDED_KEYS, breakdowns)
           );
           const workbook = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
@@ -225,8 +230,8 @@ export const useExportToFile = ({
     paywallTrigger,
     analytics,
     queryKey,
+    breakdowns,
     adsAccounts,
-    model,
     modelFieldsMap
   ]);
 

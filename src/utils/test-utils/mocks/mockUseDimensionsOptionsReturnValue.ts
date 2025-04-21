@@ -106,27 +106,27 @@ export const mockUseDimensionsOptionsReturnValue = [
     value: 'customAudience type',
     label: 'Audience Type',
     tooltip: '',
-    group: 'Custom dimensions'
+    group: 'Custom groups'
   },
   {
     id: 'customGeo',
     value: 'customGeo',
     label: 'Geo',
     tooltip: '',
-    group: 'Custom dimensions'
+    group: 'Custom groups'
   },
   {
     id: 'customAi',
     value: 'customAi',
     label: 'AI',
     tooltip: '',
-    group: 'Custom dimensions'
+    group: 'Custom groups'
   },
   {
     id: 'customAi campaign',
     value: 'customAi campaign',
     label: 'AI Campaign',
     tooltip: '',
-    group: 'Custom dimensions'
+    group: 'Custom groups'
   }
 ];

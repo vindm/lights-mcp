@@ -1,6 +1,6 @@
-import { SparklesIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ButtonGroup } from '#/packages/ui';
+import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
 import { AdCreativeInsightType } from '#/src/components/AdCreative/enums';
 
 const VIEWS = [AdCreativeInsightType.INSIGHTS, AdCreativeInsightType.SUGGESTIONS];
@@ -11,7 +11,7 @@ const VIEWS_DECL = {
   },
   [AdCreativeInsightType.SUGGESTIONS]: {
     label: 'Ask AI',
-    Icon: SparklesIcon,
+    Icon: AISparkIcon,
     testId: 'ad-creative-insights-switcher-ask-ai'
   }
 };

@@ -1,39 +1,46 @@
 import { useFlag } from '@unleash/nextjs';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { Key, useDragAndDrop } from 'react-aria-components';
+import { useDragAndDrop } from 'react-aria-components';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { Skeleton, classNames } from '#/packages/ui';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { IMenuItem, Skeleton, classNames, useChips } from '#/packages/ui';
+import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/adgen/adNamingTags/enums';
+import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/src/components/CustomDimension/InlineForm/constants';
 import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { BreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSelect';
 import { BreakdownsListBox } from '#/src/components/filters/breakdown/BreakdownsListBox';
 import { DimensionForm } from '#/src/components/filters/breakdown/DimensionForm';
 import { useCustomDimensionBuilder } from '#/src/components/filters/breakdown/useCustomDimensionBuilder';
-import { useChips } from '#/src/components/metrics/MetricsTags';
+import { useGeneratedSuggestionsQuery } from '#/src/components/filters/breakdown/useGeneratedSuggestions';
+import { usePredefinedSuggestions } from '#/src/components/filters/breakdown/usePredefinedSuggestions';
 import styles from '#/src/components/metrics/styles.module.css';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { CustomDimension } from '#/src/types/CustomDimension';
+import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { CustomDimension, CustomDimensionType } from '#/src/types/CustomDimension';
 
 const breakdownButtonProps = {
-  'data-userflow-id': 'group-by',
-  'data-testid': 'select-breakdown-dropdown'
+  'data-userflow-id': 'group-by'
 };
 
 const DEFAULT_EXCLUDE = ['currency'];
+
+type BreakdownMenuItem = IMenuItem<Breakdown> & { canEdit?: boolean };
 
 export const BreakdownControl: React.FC<{
   contentItemId: string;
   value?: (Breakdown | Partial<CustomDimension>)[];
   adsAccounts: AdBreakdownModel['adsAccounts'];
   adsAccountIds: AdsAccount['id'][];
+  columns: AdBreakdownSpecsColumn[];
   convertToCurrency?: string;
   exclude?: Breakdown[];
   withAdId?: boolean;
   loading?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
+  className?: string;
   onChange: (
     breakdowns: (Breakdown | Partial<CustomDimension>)[],
     context?: {
@@ -53,11 +60,141 @@ export const BreakdownControl: React.FC<{
     convertToCurrency,
     contentItemId,
     readOnly = false,
+    columns,
     className
   } = props;
 
-  const { data: customBreakdowns, isLoading: isCustomBreakdownsLoading } =
+  const { data: customDimensions, isLoading: isCustomDimensionsLoading } =
     useCustomBreakdownQuery();
+
+  const customBreakdowns = useMemo(
+    () => columns.filter((column) => column.customBreakdown),
+    [columns]
+  );
+
+  const dimensionsOptions = useDimensionsOptions({
+    adsAccounts,
+    withAdId,
+    exclude
+  });
+
+  const {
+    value,
+    onChange: onChangeChips,
+    onReorder,
+    onRemove
+  } = useChips<Breakdown>({
+    options: dimensionsOptions,
+    value: initialValue as Breakdown[],
+    onChange: initialOnChange
+  });
+
+  const valueAsArray = useMemo<IMenuItem<Breakdown>[]>(
+    () =>
+      ((value && Array.from(value)) || [])
+        .map((v) => {
+          const option = dimensionsOptions.find((it) => it.id === v);
+          const customBreakdownColumn = customBreakdowns?.find((c) => c.propertyName === v);
+
+          return customBreakdownColumn
+            ? { id: v, value: v, label: customBreakdownColumn.name, canEdit: true }
+            : option
+              ? { ...option, id: v }
+              : null;
+        })
+        .filter(Boolean) as IMenuItem<Breakdown>[],
+    [value, customBreakdowns, dimensionsOptions]
+  );
+
+  const handleFormSubmit = useCallback(
+    (
+      dimension: Partial<CustomDimension>,
+      opts?: { index?: number; prev?: Breakdown; modelFieldsMap?: ModelFieldsMap }
+    ) => {
+      let nextValue;
+      const prev = (opts?.prev || dimension?.propertyName) as Breakdown;
+
+      if (prev && value?.includes(prev)) {
+        nextValue = value.map((v) => (v === prev ? dimension : (v as Breakdown)));
+      } else {
+        nextValue =
+          opts?.index === 0
+            ? [dimension, ...((value || []).slice(1) as Breakdown[])]
+            : [...((value || []) as Breakdown[]), dimension];
+      }
+
+      initialOnChange(nextValue, {
+        modelFieldsMap: opts?.modelFieldsMap
+      });
+    },
+    [initialOnChange, value]
+  );
+
+  const {
+    editing,
+    primaryCustomBreakdown,
+    primaryEditingBreakdown,
+    secondaryEditingBreakdown,
+    editingDimensionIdx,
+    handleClose,
+    handleRemove,
+    handleEditPrimaryBreakdown,
+    handleEditSecondaryBreakdown,
+    handleCreatePrimaryCustomBreakdown,
+    handleCreateSecondaryCustomBreakdown,
+    handleSaveCustomDimension,
+    handleApplyCustomBreakdown,
+    handleFullFormSubmit
+  } = useCustomDimensionBuilder({
+    value: valueAsArray,
+    customBreakdowns,
+    customDimensions,
+    adsAccountIds,
+    onRemove,
+    onChange: handleFormSubmit
+  });
+
+  const onChange = useCallback(
+    (props) => {
+      onChangeChips(props);
+      handleClose();
+    },
+    [handleClose, onChangeChips]
+  );
+
+  const breakdownListBoxItems = useMemo<BreakdownMenuItem[]>(
+    () =>
+      [
+        ...(valueAsArray?.slice(1) || []),
+        secondaryEditingBreakdown &&
+          !secondaryEditingBreakdown.id &&
+          !value?.includes(secondaryEditingBreakdown.propertyName as Breakdown) &&
+          ({
+            id: secondaryEditingBreakdown.propertyName || 'custom',
+            label: secondaryEditingBreakdown.name || 'Custom groups',
+            canEdit: true
+          } as IMenuItem<Breakdown>)
+      ].filter(Boolean) as BreakdownMenuItem[],
+    [value, valueAsArray, secondaryEditingBreakdown]
+  );
+
+  const selectedKeys = useMemo<Breakdown[]>(
+    () =>
+      [breakdownListBoxItems?.[editingDimensionIdx - 1]]
+        .filter(Boolean)
+        .map((v) => v.id) as Breakdown[],
+    [breakdownListBoxItems, editingDimensionIdx]
+  );
+
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: (keys) =>
+      [...keys].map((key) => {
+        return { 'text/plain': key as string };
+      }),
+    onReorder(e) {
+      onReorder(e.target.key as Breakdown, e.keys as Set<Breakdown>, e.target.dropPosition);
+    }
+  });
 
   const withAISuggestions = useFlag('report.breakdown.create.aiSuggestions');
 
@@ -67,137 +204,25 @@ export const BreakdownControl: React.FC<{
     return () => clearTimeout(timeOut);
   }, []);
 
-  const dimensionsOptions = useDimensionsOptions({
-    adsAccounts,
-    withAdId,
-    exclude
+  const [suggestionsWasShown, setSuggestionsWasShown] = useState(false);
+
+  const finalWithSuggestions = ready && withAISuggestions;
+
+  const generatedTagIdeas = useGeneratedSuggestionsQuery({
+    adsAccountIds
   });
-
-  const [dimensionByKey] = useState(
-    () =>
-      new Map<string, Breakdown | Partial<CustomDimension> | undefined>(
-        initialValue?.map((val) => [typeof val === 'string' ? val : val.propertyName, val])
-      )
-  );
-
-  const {
-    value: keys,
-    valueAsArray,
-    onChange,
-    onReorder,
-    onRemove
-  } = useChips({
-    options: dimensionsOptions,
-    value: useMemo(
-      () => initialValue?.map((val) => (typeof val === 'string' ? val : val.propertyName)),
-      [initialValue]
-    ),
-    onChange: useCallback(
-      (value: Set<Key>) => {
-        initialOnChange(
-          Array.from(value).map((key) => {
-            return key as Breakdown;
-          })
-        );
-      },
-      [initialOnChange]
-    )
-  });
-
-  const value = useMemo(() => {
-    return (
-      keys ||
-      ((keys?.map((key) => dimensionByKey.get(key as string)) || []).filter(Boolean) as (
-        | Breakdown
-        | Partial<CustomDimension>
-      )[])
+  const predefinedTagIdeas: string[] = useMemo(() => {
+    return PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
+      (tag) =>
+        !columns.some(
+          (col) => col.propertyName === tag || col.name === NAMING_CONVENTION_TAG_LABELS[tag]
+        )
     );
-  }, [keys, dimensionByKey]);
-
-  const handleDimensionUpdate = useCallback(
-    (dimension: Partial<CustomDimension>) => {
-      if (dimension.id) {
-        const nextValue = value.map((v) =>
-          (
-            typeof v === 'string'
-              ? v === dimension.propertyName
-              : v.propertyName === dimension.propertyName
-          )
-            ? dimension
-            : v
-        );
-        initialOnChange(nextValue);
-      }
-    },
-    [initialOnChange, value]
-  );
-
-  const {
-    customDimension,
-    customDimensionFormShown,
-    setCustomDimension,
-    setCustomDimensionFormShown,
-    handleAdd,
-    handleCreate,
-    handleUpdate
-  } = useCustomDimensionBuilder({
+  }, [columns]);
+  usePredefinedSuggestions({
     adsAccountIds,
-    value,
-    onChange: handleDimensionUpdate
-  });
-
-  const onEdit = useCallback(
-    (value: Partial<CustomDimension>) => {
-      const item = customBreakdowns?.find((dimension) => dimension.propertyName === value) || null;
-
-      if (customDimension?.propertyName === value && customDimensionFormShown) {
-        setCustomDimensionFormShown(false);
-      } else {
-        setCustomDimension(item);
-        setCustomDimensionFormShown(true);
-      }
-    },
-    [
-      customBreakdowns,
-      customDimension,
-      customDimensionFormShown,
-      setCustomDimension,
-      setCustomDimensionFormShown
-    ]
-  );
-
-  const secondaryBreakdowns = useMemo(
-    () =>
-      [
-        ...(valueAsArray?.slice(1) || []),
-        customDimension &&
-          !customDimension.id && {
-            value: customDimension.propertyName || 'custom',
-            label: customDimension.name || 'Custom groups',
-            canEdit: true
-          }
-      ]
-        .filter(Boolean)
-        .map((it) => ({
-          ...it,
-          canEdit:
-            it.canEdit || customBreakdowns?.some((breakdown) => breakdown.propertyName === it.value)
-        }))
-        .map((it) => ({
-          ...it,
-          onClick: it.canEdit ? () => onEdit(it.value) : undefined
-        })),
-    [valueAsArray, customDimension, customBreakdowns, onEdit]
-  );
-
-  const { dragAndDropHooks } = useDragAndDrop({
-    getItems: (keys) =>
-      [...keys].map((key) => {
-        return { 'text/plain': key as string };
-      }),
-    onReorder(e) {
-      onReorder(e.target.key, e.keys, e.target.dropPosition);
-    }
+    tags: [...predefinedTagIdeas, ...(generatedTagIdeas.data || [])],
+    enabled: ready && withAISuggestions
   });
 
   return (
@@ -211,35 +236,35 @@ export const BreakdownControl: React.FC<{
             value={value}
             prefix={'Group by:'}
             options={dimensionsOptions}
+            customBreakdown={primaryCustomBreakdown}
             selectionMode={'single'}
+            isEdit={editingDimensionIdx === 0}
             isStatic={Boolean(disabled)}
             adsAccounts={adsAccounts}
-            onChange={onChange}
-            onAddDimension={handleAdd}
             buttonProps={breakdownButtonProps}
+            onChange={onChange}
+            onEdit={primaryCustomBreakdown ? handleEditPrimaryBreakdown : undefined}
+            onCreateBreakdown={handleCreatePrimaryCustomBreakdown}
           />
         )}
 
-        {loading || isCustomBreakdownsLoading ? (
-          <div className={'flex gap-2 flex-wrap items-center'}>
-            {new Array(secondaryBreakdowns.length || 3).fill('').map((v, i) => (
-              <Skeleton key={i} size={'sm'} width={'96px'} />
-            ))}
-          </div>
+        {loading || (breakdownListBoxItems.length && isCustomDimensionsLoading) ? (
+          breakdownListBoxItems?.length ? (
+            <div className={'flex gap-2 flex-wrap items-center'}>
+              {new Array(breakdownListBoxItems.length || 0).fill('').map((v, i) => (
+                <Skeleton key={i} size={'sm'} width={'96px'} />
+              ))}
+            </div>
+          ) : null
         ) : (
           <BreakdownsListBox
             aria-label='Secondary breakdowns'
-            items={secondaryBreakdowns as { value: string; label: string }[]}
+            items={breakdownListBoxItems}
             dragAndDropHooks={dragAndDropHooks}
-            selectedKeys={[
-              customDimensionFormShown &&
-                customDimension &&
-                (customDimension?.propertyName || 'custom')
-            ].filter(Boolean)}
+            selectedKeys={selectedKeys}
             readOnly={readOnly}
-            onEdit={onEdit}
-            onRemove={onRemove}
-            operator={<span className={'text-xs font-medium text-gray-500'}> and </span>}
+            onEdit={handleEditSecondaryBreakdown}
+            onRemove={handleRemove}
           />
         )}
 
@@ -252,33 +277,40 @@ export const BreakdownControl: React.FC<{
             weight={'ghost'}
             value={value}
             options={dimensionsOptions}
-            selectionMode={'multiple'}
-            isStatic={Boolean(disabled)}
+            customBreakdown={secondaryEditingBreakdown}
             adsAccounts={adsAccounts}
-            onChange={onChange}
-            onAddDimension={handleAdd}
+            selectionMode={'multiple'}
             buttonProps={breakdownButtonProps}
+            isStatic={Boolean(disabled)}
+            onChange={onChange}
+            onCreateBreakdown={handleCreateSecondaryCustomBreakdown}
           />
         )}
       </div>
 
       <AnimatePresence>
-        {customDimensionFormShown && customDimension ? (
-          <DimensionForm
-            key={customDimension.name}
-            customDimension={customDimension}
-            contentItemId={contentItemId}
-            adsAccountIds={adsAccountIds}
-            convertToCurrency={convertToCurrency}
-            withSuggestions={ready && withAISuggestions}
-            onCreateSubmit={handleCreate}
-            onUpdateSubmit={handleUpdate}
-            onChange={(value) => {
-              setCustomDimensionFormShown(false);
-              setCustomDimension(value);
-            }}
-            onClose={() => setCustomDimensionFormShown(false)}
-          />
+        {editing ? (
+          <motion.div
+            className={'overflow-hidden'}
+            initial={{ height: 0, opacity: 0 }}
+            exit={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+          >
+            <DimensionForm
+              columns={columns}
+              customDimension={editing}
+              contentItemId={contentItemId}
+              adsAccountIds={adsAccountIds}
+              convertToCurrency={convertToCurrency}
+              withSuggestions={finalWithSuggestions}
+              onClose={handleClose}
+              onCustomBreakdownSubmit={handleApplyCustomBreakdown}
+              onCustomDimensionSubmit={handleSaveCustomDimension}
+              onDimensionSubmit={handleFullFormSubmit}
+              suggestionsWasShown={suggestionsWasShown}
+              setSuggestionsWasShown={setSuggestionsWasShown}
+            />
+          </motion.div>
         ) : null}
       </AnimatePresence>
     </div>

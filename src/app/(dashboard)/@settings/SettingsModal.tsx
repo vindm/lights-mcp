@@ -93,9 +93,9 @@ const ModalMenu = (props: ModalMenuProps) => {
     >
       <aside
         data-test-id={'modal-sidebar'}
-        className='hidden lg:block z-10 w-full max-w-[202px] bg-secondary-100 py-4'
+        className='hidden lg:block z-10 w-full max-w-[172px] bg-secondary-100 py-4'
       >
-        <div className='hidden lg:flex grow flex-col  gap-y-3 rounded-tl-lg lg:fixed '>
+        <div className='hidden lg:flex grow flex-col gap-y-3 rounded-tl-lg lg:fixed '>
           <SettingsSidebarMenu />
         </div>
       </aside>

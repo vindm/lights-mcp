@@ -2,7 +2,7 @@ import { Page } from 'playwright/test';
 import { test } from './BaseTest';
 import { ReportsPage } from '../pages/BoardsReportsPage';
 import { BaseSteps } from '../steps/BaseSteps';
-import { ReportsSteps } from '../steps/BoardsReportsSteps';
+import { CustomBreakdown, ReportsSteps } from '../steps/BoardsReportsSteps';
 import { CustomDimensionsSteps } from '../steps/CustomDimensionsSteps';
 import { LoginSteps } from '../steps/LoginSteps';
 import { SettingsAndMembersSteps } from '../steps/SettingsAndMembersSteps';
@@ -40,8 +40,9 @@ const UserShouldBeAbleToCreateUntitledReportAndChangeAdAccount =
   'User should be able to create Untitled Report and change ad account';
 const UserShouldBeAbleToApplyFilterOnAReportAndSeeItOnThePublishedReport =
   'User should be able to apply filter on a report and see it on the published report';
+const UserShouldBeAbleToUseCustomBreakdowns = 'User should be able to use custom breakdowns';
 const UserShouldBeAbleToApplyCustomDimensionFilterOnAReportAndSeeItOnThePublishedReport =
-  'User should be able to apply custom dimension filter on a report and see it on the published report';
+  'User should be able to apply custom group filter on a report and see it on the published report';
 const UserShouldBeAbleToRemoveFilterFromAReportAndDoNotSeeItOnThePublishedReport =
   'User should be able to remove filter from a report and do not see it on the published report';
 
@@ -74,7 +75,11 @@ test.describe(`${specName}`, () => {
     customDimensionsSteps = new CustomDimensionsSteps(page);
     settingsAndMembersSteps = new SettingsAndMembersSteps(page);
     reportsTestUser = await BaseSteps.createUser('reportsTestUser');
-    await page.goto(config.previewURL);
+
+    if (config.previewURL !== page.url()) {
+      await page.goto(config.previewURL);
+    }
+
     isTestingUrl = await loginSteps.checkIfTestingUrl();
     await loginSteps.fillLoginForm(reportsTestUser.userEmail, reportsTestUser.userPassword);
     await loginSteps.clickOnSignInButton();
@@ -167,6 +172,7 @@ test.describe(`${specName}`, () => {
       reportsTestUser.boardName,
       reportsTestUser.reportName
     );
+
     await reportsSteps.checkIfReportIsDisplayedInTable(`${reportsTestUser.reportName} (1)`);
     await reportsSteps.duplicateReportInBoardFromMainActionButton(
       reportsTestUser.boardName,
@@ -495,5 +501,77 @@ test.describe(`${specName}`, () => {
     Logger.log(
       `End test: ${UserShouldBeAbleToRemoveFilterFromAReportAndDoNotSeeItOnThePublishedReport}`
     );
+  });
+
+  test(UserShouldBeAbleToUseCustomBreakdowns, async () => {
+    Logger.log(`Start test: ${UserShouldBeAbleToUseCustomBreakdowns}`);
+
+    await reportsSteps.createBoard(
+      reportsTestUser.boardName,
+      reportsTestUser.boardDescription,
+      boardsArray
+    );
+    await reportsSteps.itemShouldBeDisplayedInTable(reportsTestUser.boardName);
+    await reportsSteps.createReportInBoard(
+      reportsTestUser.boardName,
+      reportsTestUser.reportName,
+      reportsTestUser.reportDescription
+    );
+    await reportsSteps.selectVizualizationModeForReport(graphMode.Bar);
+    await reportsSteps.selectAdAccountForReport(
+      addAccounts.CategoryMeta,
+      addAccounts.SupersideBySuperside
+    );
+    await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
+    await reportsSteps.selectDateRange(
+      dateRange.Sunday_October_6_2024,
+      dateRange.Saturday_October_12_2024
+    );
+    await reportsSteps.verifyPipesCount({
+      [reportPipes.reach]: 10,
+      [reportPipes.clicks]: 10,
+      [reportPipes.spend]: 10
+    });
+
+    let primaryDimension: CustomBreakdown = {
+      groups: [
+        { name: 'a', operator: 'contains', value: 'a', matched: 310 },
+        { name: 'b', operator: 'not contains', value: 'a', matched: 48 }
+      ]
+    };
+
+    await reportsSteps.createCustomPrimaryBreakdown(primaryDimension);
+
+    primaryDimension = {
+      ...primaryDimension,
+      name: 'Updated breakdown name'
+    };
+
+    await reportsSteps.editCustomPrimaryBreakdown(primaryDimension);
+
+    primaryDimension = {
+      ...primaryDimension,
+      name: 'Saved dimension name',
+      groups: primaryDimension.groups.map((gr) => ({
+        ...gr,
+        name: `${gr.name} updated`
+      }))
+    };
+
+    customDimensionsArray.push([primaryDimension.name as string, '']);
+
+    await reportsSteps.saveCustomBreakdownAsDimension(primaryDimension);
+
+    await reportsSteps.createCustomSecondaryBreakdown(
+      {
+        groups: [
+          { name: 'c', operator: 'contains', value: 'c', matched: 251 },
+          { name: 'd', operator: 'not contains', value: 'c', matched: 59 }
+        ]
+      },
+      primaryDimension
+    );
+
+    Logger.log(`End test: ${UserShouldBeAbleToUseCustomBreakdowns}`);
   });
 });

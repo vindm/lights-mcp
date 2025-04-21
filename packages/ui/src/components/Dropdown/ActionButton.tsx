@@ -5,20 +5,10 @@ type ActionButtonProps = ButtonAction &
   ButtonProps & {
     isOpen?: boolean;
     showOnHover?: boolean;
-    withChevron?: boolean;
   };
 
 export const ActionButton: React.FC<ActionButtonProps> = (props) => {
-  const {
-    icon,
-    iconProps = {},
-    isOpen,
-    withChevron,
-    className,
-    active,
-    showOnHover,
-    ...rest
-  } = props;
+  const { icon, iconProps = {}, isOpen, className, active, showOnHover, ...rest } = props;
 
   return (
     <Button
@@ -27,7 +17,9 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       weight={'ghost'}
       {...rest}
       tip={
-        typeof rest.tip === 'string' ? { content: rest.tip, positionStrategy: 'fixed' } : rest.tip
+        typeof rest.tip === 'string'
+          ? { content: rest.tip, positionStrategy: 'fixed', place: 'bottom' }
+          : rest.tip
       }
       isActive={active}
       noBorder
@@ -36,12 +28,9 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
         isOpen
           ? 'text-gray-400 hover:text-white hover:bg-dark-950'
           : 'text-gray-500 group-hover:text-gray-600 group-hover:hover:text-secondary-950 hover:bg-neutral-400 hover:text-secondary-950',
-        withChevron && isOpen && 'opacity-0 pointer-events-none',
-        withChevron && !isOpen && 'opacity-100',
-        showOnHover &&
-          !active &&
-          'sm:opacity-0 sm:p-0 sm:w-0 sm:group-hover:opacity-100 sm:group-hover:p-0.5 sm:group-hover:w-5',
-        active && 'text-black bg-black/10',
+
+        active && 'text-white bg-primary-900',
+        showOnHover && 'opacity-0 group-hover:opacity-100',
         className
       )}
       icon={icon}
@@ -60,9 +49,21 @@ export const Actions = ({
   withChevron: boolean;
 }) => {
   return (
-    <div className={'flex items-center absolute right-1 top-[4px] -translate-x-px gap-0.5'}>
+    <div
+      className={classNames('shrink-0 flex items-start absolute right-px pl-1 top-px bottom-px')}
+    >
       {actions?.map((action) => (
-        <ActionButton key={action.id} {...action} isOpen={isOpen} withChevron={withChevron} />
+        <div
+          key={action.id}
+          className={classNames(
+            'flex justify-center items-center shrink-0 h-full relative transition-all',
+            'h-full pr-1',
+            action.hasBorder ? 'border-l pl-1' : '',
+            isOpen ? 'border-l-gray-600' : 'border-l-gray-300'
+          )}
+        >
+          <ActionButton {...action} clickArea isOpen={isOpen} withChevron={withChevron} />
+        </div>
       ))}
     </div>
   );

@@ -1,5 +1,4 @@
 import { format } from 'date-fns';
-import { getTableColumns } from '#/src/hooks/AdBreakdownModel/utils';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const compileColumnsRequestParams = (
@@ -7,10 +6,28 @@ export const compileColumnsRequestParams = (
 ): DynamicAdBreakdownSpecs => {
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
 
-  const columns = getTableColumns(modelData);
+  const columns = modelData.columns;
+  const customBreakdowns = modelData.config?.breakdowns?.filter(
+    (br) => br && typeof br !== 'string'
+  );
+  const finalColumns = columns?.map((col) => {
+    const customBreakdown = customBreakdowns?.find((br) => br.propertyName === col.propertyName);
+
+    if (customBreakdown) {
+      return {
+        ...col,
+        customBreakdown: customBreakdown.expressions.map((expr) => ({
+          groupName: expr.groupName,
+          rules: expr.rules.map((rule) => rule.conditions).flat()
+        }))
+      };
+    }
+
+    return col;
+  });
 
   return {
-    fields: columns || [],
+    fields: finalColumns || [],
     config: {
       adsAccountIds: modelData.config?.adsAccountIds,
       filters: modelData.config?.dynamicFilters || [],

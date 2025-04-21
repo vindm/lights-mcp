@@ -34,7 +34,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     customDimensionsArray?: [string, string][]
   ) {
     if (!dimensionName.startsWith('Dup')) {
-      Logger.log(`Add custom dimension with
+      Logger.log(`Add custom group with
         \tname '${dimensionName}'
         \tdescription '${dimensionDescription}'
         \tdimension type 'Define'
@@ -128,7 +128,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionFilterValue: string,
     customDimensionsArray?: string[]
   ) {
-    Logger.log(`Add custom dimension with
+    Logger.log(`Add custom group with
       \tname '${dimensionName}'
       \tdescription '${dimensionDescription}'
       \tdimension type 'Extract'
@@ -201,7 +201,7 @@ export class CustomDimensionsSteps extends BaseSteps {
   }
 
   async deleteCustomDimension(customDimensionName: string) {
-    Logger.log(`Deleting custom dimension with name '${customDimensionName}'`);
+    Logger.log(`Deleting custom group with name '${customDimensionName}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
 
     const customDimensionRow = this.page.locator(
@@ -228,7 +228,7 @@ export class CustomDimensionsSteps extends BaseSteps {
 
   async customDimensionShouldBeDisplayedInTable(customDimensionName: string, displayed = true) {
     Logger.log(
-      `Checking if custom dimension with name '${customDimensionName}' should be displayed in table: ${displayed}`
+      `Checking if custom group with name '${customDimensionName}' should be displayed in table: ${displayed}`
     );
     // await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     try {
@@ -240,7 +240,7 @@ export class CustomDimensionsSteps extends BaseSteps {
       );
     } catch (error) {
       throw new Error(
-        `${error}\n\tExpected custom dimension with name '${customDimensionName}' to be ${displayed ? 'visible' : 'hidden'}`
+        `${error}\n\tExpected custom group with name '${customDimensionName}' to be ${displayed ? 'visible' : 'hidden'}`
       );
     }
   }
@@ -251,7 +251,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     displayed = true
   ) {
     Logger.log(
-      `Checking if custom dimension with name '${customDimensionName}' is displayed in table: ${displayed}`
+      `Checking if custom group with name '${customDimensionName}' is displayed in table: ${displayed}`
     );
     // await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     let isVisible = false;
@@ -266,7 +266,9 @@ export class CustomDimensionsSteps extends BaseSteps {
           )
         );
 
-        isVisible = isRowVisible === displayed && isDescriptionVisible === displayed;
+        isVisible =
+          isRowVisible === displayed &&
+          (!customDimentionDescription || isDescriptionVisible === displayed);
         return isVisible;
       });
     } catch (error) {
@@ -287,7 +289,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     dimensionFilterValue: string,
     customDimensionsArray?: [string, string][]
   ) {
-    Logger.log(`Duplicate custom dimension with
+    Logger.log(`Duplicate custom group with
       \tname '${dimensionName}'
       \twith new data:
       \tname '${duplicatedDimensionName}'

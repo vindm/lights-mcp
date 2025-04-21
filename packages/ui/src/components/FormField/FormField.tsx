@@ -29,9 +29,7 @@ export const FormField: React.FC<FormFieldProps> = ({ Header = FormFieldHeader, 
     {props.errors?.filter(Boolean).length ? (
       <div className={'flex flex-col gap-y-1'}>
         {props.errors.filter(Boolean).map((msg, i) => (
-          <FormFieldError key={i} className='text-sm text-red-600'>
-            {msg}
-          </FormFieldError>
+          <FormFieldError key={i}>{msg}</FormFieldError>
         ))}
       </div>
     ) : null}
@@ -55,7 +53,7 @@ const FormFieldError: React.FC<FormFieldErrorProps> = (props) => (
     role='alert'
     slot='errorMessage'
     {...props}
-    className={classNames(props.className, 'text-sm text-red-600')}
+    className={classNames(props.className, 'text-xs text-red-600')}
   />
 );
 

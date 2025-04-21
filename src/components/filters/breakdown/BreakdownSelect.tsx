@@ -2,7 +2,6 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { CubeIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import React, { memo, useCallback, useMemo } from 'react';
-import { Key } from 'react-aria-components';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
@@ -10,36 +9,37 @@ import {
   Dropdown,
   DropdownMenu,
   DropdownMenuLabel,
-  DropdownMenuProps,
   DropdownMenuSearchField,
   DropdownProps,
   IMenuItem,
-  MenuKey,
   MenuSearchEmptyResult,
   MenuSelectionMode,
   classNames,
   useDropdownMenu
 } from '#/packages/ui';
+import { MaximizeIcon } from '#/packages/ui/src/icons/MaximizeIcon';
 import { useSectionHeaders } from '#/src/components/filters/breakdown/useSectionHeaders';
+import { CustomBreakdown } from '#/src/types/CustomDimension';
 
 export const BreakdownSelect = memo(
   (
     props: Omit<DropdownProps, 'options' | 'children' | 'value'> & {
       index?: number;
       value?: Breakdown[];
-      options: IMenuItem[];
+      options: IMenuItem<Breakdown>[];
       adsAccounts?: AdsAccount[];
       selectionMode?: MenuSelectionMode;
       maxSelectedPropertiesToShow?: number;
-      disabledKeys?: MenuKey[];
+      disabledKeys?: Breakdown[];
       withAdId?: boolean;
       exclude?: string[];
       prefix?: string;
       isEdit?: boolean;
+      customBreakdown?: Partial<CustomBreakdown>;
       onEdit?: () => void;
       onReset?: () => void;
-      onChange: DropdownMenuProps['onAction'];
-      onAddDimension?: () => void;
+      onChange: (value: Breakdown[]) => void;
+      onCreateBreakdown?: (customBreakdown: CustomBreakdown) => void;
       onClose?: () => void;
     }
   ) => {
@@ -47,23 +47,22 @@ export const BreakdownSelect = memo(
       adsAccounts,
       maxSelectedPropertiesToShow = 3,
       value: allBreakdowns,
-      options: initialOptions,
+      options: finalOptions,
+      customBreakdown,
       index = -1,
       prefix,
       selectionMode = 'single',
       onChange,
-      onAddDimension,
+      onCreateBreakdown,
       isEdit,
       onEdit,
       onReset,
       ...rest
     } = props;
 
-    const withCreate = useFlag('report.breakdown.create.builder');
+    const withCreate = useFlag('report.breakdown.create.builder') && Boolean(onCreateBreakdown);
 
     const hasValue = typeof allBreakdowns?.[index] !== 'undefined';
-
-    const finalOptions = initialOptions;
 
     const {
       open,
@@ -79,15 +78,15 @@ export const BreakdownSelect = memo(
       onFilterChange,
       sort
     } = useDropdownMenu({
-      value: hasValue ? allBreakdowns?.[index] : allBreakdowns,
+      value:
+        index === 0 && customBreakdown ? [] : hasValue ? allBreakdowns?.[index] : allBreakdowns,
       options: finalOptions,
       withMultiple: selectionMode === 'multiple',
-      disabledKeys: useMemo(() => allBreakdowns?.slice(0, 1), [allBreakdowns]),
       onChange
     });
 
     const onAction = useCallback(
-      (breakdown: Key | Key[] | null) => {
+      (breakdown: Breakdown | Breakdown[] | null) => {
         Array.isArray(breakdown) && (breakdown = breakdown[0]);
         let nextValue;
 
@@ -100,11 +99,12 @@ export const BreakdownSelect = memo(
             )
           );
         } else {
-          nextValue = allBreakdowns?.includes(breakdown)
-            ? (allBreakdowns || []).filter((v) => v !== breakdown)
-            : Array.from(
-                new Set([...(allBreakdowns || []), breakdown].filter(Boolean) as Breakdown[])
-              );
+          nextValue =
+            breakdown && allBreakdowns?.includes(breakdown)
+              ? (allBreakdowns || []).filter((v) => v !== breakdown)
+              : Array.from(
+                  new Set([...(allBreakdowns || []), breakdown].filter(Boolean) as Breakdown[])
+                );
         }
 
         setValue?.(nextValue);
@@ -140,7 +140,10 @@ export const BreakdownSelect = memo(
       onOpenChange
     });
 
-    const placeholder = 'Add breakdown';
+    const placeholder =
+      index === 0 && customBreakdown
+        ? customBreakdown.propertyName || 'Custom groups'
+        : 'Add breakdown';
 
     return (
       <Dropdown
@@ -154,12 +157,14 @@ export const BreakdownSelect = memo(
         onOpenChange={onOpenChange}
         icon={hasValue ? CubeIcon : PlusIcon}
         label={
-          hasValue ? (
+          hasValue || customBreakdown?.name ? (
             <DropdownMenuLabel
               prefix={prefix}
-              selectedProperties={selectedProperties}
+              selectedProperties={
+                customBreakdown?.name ? [{ label: customBreakdown?.name }] : selectedProperties
+              }
               placeholder={placeholder}
-              open={open}
+              open={open || isEdit}
               max={maxSelectedPropertiesToShow}
               multiple={selectionMode === 'multiple'}
             />
@@ -169,7 +174,14 @@ export const BreakdownSelect = memo(
         }
         actionsId={'dimension'}
         actionsLabel={'group'}
-        editProps={{ active: isEdit }}
+        editProps={
+          onEditAction
+            ? {
+                active: isEdit,
+                'data-testid': index === 0 ? 'edit-breakdown' : 'edit-secondary-breakdown'
+              }
+            : null
+        }
         onEdit={onEditAction}
         onReset={onResetAction}
         {...rest}
@@ -181,18 +193,17 @@ export const BreakdownSelect = memo(
           )
         }}
         buttonProps={{
+          isActive: isEdit || open,
           'data-userflow-id': 'group-by-popover',
           flex: true,
-          ...rest.buttonProps,
-          className: classNames(
-            isEdit && !open
-              ? 'bg-neutral-50'
-              : 'group-hover/dropdown:bg-neutral-200 group-hover/dropdown:border-neutral-200',
-            isEdit && 'pointer-events-none',
-            rest.buttonProps?.className
-          )
+          'data-testid':
+            index === 0 ? 'select-breakdown-dropdown' : 'select-secondary-breakdown-dropdown',
+          ...rest.buttonProps
+          // className: classNames(isEdit && 'pointer-events-none', rest.buttonProps?.className)
         }}
-        data-test-id={'select-breakdown-dropdown'}
+        data-test-id={
+          index === 0 ? 'select-breakdown-dropdown' : 'select-secondary-breakdown-dropdown'
+        }
       >
         <DropdownMenuSearchField
           autoFocus={open}
@@ -204,18 +215,26 @@ export const BreakdownSelect = memo(
         {withCreate ? (
           <div className={'mx-2 mt-3 gap-2 flex flex-grow flex-col'}>
             <Button
-              className={'w-full'}
+              data-testid={'create-breakdown-button'}
+              className={classNames(
+                'w-full text-left text-sm text-gray-800 group-hover/button:text-black font-normal justify-between',
+                customBreakdown ? 'bg-neutral-100 border-neutral-100' : ''
+              )}
               size={'sm'}
               color={'white'}
               weight={'ghost'}
-              icon={PlusIcon}
-              iconProps={{ className: 'text-gray-500 group-hover/button:text-gray-600' }}
+              isActive={Boolean(customBreakdown)}
               onClick={() => {
-                onAddDimension?.();
+                onCreateBreakdown?.({
+                  ...customBreakdown,
+                  expressions: customBreakdown?.expressions || customBreakdown?.customBreakdown,
+                  customBreakdown: undefined
+                });
                 onOpenChange(false);
               }}
             >
-              Compare custom groups
+              {customBreakdown?.name || 'Compare custom groups'}
+              <MaximizeIcon className={'w-4 h-4 text-gray-500 group-hover/button:text-gray-600'} />
             </Button>
             <hr className={'h-px mx-2 bg-gray-100'} />
           </div>

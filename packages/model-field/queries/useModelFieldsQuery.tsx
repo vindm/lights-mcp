@@ -1,9 +1,9 @@
 import { UseQueryResult, keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import httpClient from '#/src/api/backendHttpClient';
 
 export type ModelFieldsQueryKey = [string, AdsAccount['id'][] | undefined];

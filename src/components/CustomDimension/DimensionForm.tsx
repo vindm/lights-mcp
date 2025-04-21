@@ -1,7 +1,7 @@
 import { ExclamationCircleIcon, PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller, FieldValues, useFieldArray, useForm } from 'react-hook-form';
-import { Button, FormField, Select, TextInput } from '#/packages/ui';
+import { Button, ButtonGroup, FormField, Select, TextInput } from '#/packages/ui';
 import { LOGICAL_OPERATOR } from '#/src/components/filters/filter/enums';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
@@ -56,7 +56,7 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors, isSubmitting, isDirty }
+    formState: { errors, isSubmitting }
   } = useForm<Partial<CustomDimension>>({
     values: value,
     defaultValues: {
@@ -82,7 +82,8 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
 
   return (
     <form
-      key='custom-breakdown'
+      key={'custom-breakdown'}
+      data-testid='custom-dimension-form'
       className={'flex flex-col gap-y-4 mt-2'}
       onSubmit={handleSubmit(onSubmit)}
     >
@@ -128,32 +129,36 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
           name='breakdownType'
           control={control}
           render={({ field }) => (
-            <Select
-              color={'neutral'}
-              buttonProps={{ noBorder: true }}
-              options={[
-                { label: 'Define dimension values', value: CustomDimensionType.GROUP_EXPRESSION },
-                { label: 'Extract dimension values', value: CustomDimensionType.EXTRACT_EXPRESSION }
-              ]}
-              value={field.value}
-              onChange={(value) => {
-                field.onChange(value);
-                setValue('expressions', [
-                  getDefaultExpression(value as CustomDimensionType) as DimensionFilterExpression
-                ]);
-              }}
-            />
+            <>
+              {field.value && (
+                <ButtonGroup
+                  color={'primary'}
+                  weight={'outline'}
+                  options={[
+                    {
+                      label: 'Define group conditions',
+
+                      id: CustomDimensionType.GROUP_EXPRESSION
+                    },
+                    {
+                      label: 'Extract from naming convention',
+                      id: CustomDimensionType.EXTRACT_EXPRESSION
+                    }
+                  ]}
+                  value={field.value}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    setValue('expressions', [
+                      getDefaultExpression(
+                        value as CustomDimensionType
+                      ) as DimensionFilterExpression
+                    ]);
+                  }}
+                />
+              )}
+            </>
           )}
         />
-
-        <Button
-          color={'tertiary'}
-          icon={PlusIcon}
-          onClick={() => append(getDefaultExpression())}
-          className={'pr-4 pl-3'}
-        >
-          Add value
-        </Button>
       </div>
 
       <div className={'flex flex-col gap-y-4'}>
@@ -198,19 +203,16 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
         })}
       </div>
 
-      {fields.length > 2 ? (
-        <Button
-          color={'neutral'}
-          size='lg'
-          weight='outline'
-          wFull
-          className={'bg-gray-50 text-gray-600'}
-          onClick={() => append(getDefaultExpression())}
-          icon={PlusIcon}
-        >
-          Add value
-        </Button>
-      ) : null}
+      <Button
+        color={'white'}
+        size='md'
+        weight='ghost'
+        wFull
+        onClick={() => append(getDefaultExpression())}
+        icon={PlusIcon}
+      >
+        Add value
+      </Button>
 
       <div className={'flex justify-end mt-0'}>
         <Button
@@ -221,10 +223,10 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
           color='primary'
           isLoading={isSubmitting}
           className={'mt-2'}
-          isDisabled={!isDirty}
+          data-testid={'custom-dimension-submit-form-button'}
         >
-          {mode === 'create' && (isSubmitting ? 'Creating...' : 'Create dimension')}
-          {mode === 'edit' && (isSubmitting ? 'Saving...' : 'Save dimension')}
+          {mode === 'create' && (isSubmitting ? 'Creating...' : 'Create')}
+          {mode === 'edit' && (isSubmitting ? 'Saving...' : 'Save')}
         </Button>
       </div>
     </form>

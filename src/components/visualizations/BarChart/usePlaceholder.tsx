@@ -27,19 +27,17 @@ const getPlaceholderData = (count: number, xKeys: Breakdown[], keys: string[]) =
   }
   return new Array(count)
     .fill('')
-    .map((_, i) =>
-      xKeys.map((xKey) => ({
-        [xKey]: 'placeholder' + i + xKey,
-        ...keys.reduce((acc, key, j) => {
-          return {
-            ...acc,
-            [key]: Math.max(
-              (count * (i + j + 1)) / (j % 2 ? 2 : 1) / (i % 2 ? 2 : 3) - (i + j) + 1,
-              0.1
-            )
-          };
-        }, {})
-      }))
-    )
+    .map((_, i) => ({
+      ...xKeys.reduce((acc, xKey) => ({ ...acc, [xKey]: 'placeholder' + i + xKey }), {}),
+      ...keys.reduce((acc, key, j) => {
+        return {
+          ...acc,
+          [key]: Math.max(
+            (count * (i + j + 1)) / (j % 2 ? 2 : 1) / (i % 2 ? 2 : 3) - (i + j) + 1,
+            0.1
+          )
+        };
+      }, {})
+    }))
     .flat();
 };

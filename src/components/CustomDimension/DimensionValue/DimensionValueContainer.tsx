@@ -12,12 +12,12 @@ export const DimensionValueContainer: React.FC<
     if (referenceValue && referenceValue === id) {
       ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
-  }, []);
+  }, [id, referenceValue]);
 
   return (
     <div
       ref={ref}
-      className='flex flex-col gap-y-4 bg-gray-50 border rounded p-4 group'
+      className='flex flex-col gap-y-4 bg-neutral-50 border border-neutral-50 rounded p-4 group'
       {...rest}
     />
   );

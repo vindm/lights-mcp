@@ -54,7 +54,7 @@ export const Upgrade = () => {
           advantages={[
             'Connect your Facebook, TikTok, and LinkedIn accounts',
             'AI Copilot (chat with your data)',
-            'Create custom dimensions',
+            'Create custom groups',
             `Create up to ${REPORTS_LIMIT} reports`,
             'Unlimited team members'
           ]}

@@ -161,7 +161,7 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
               }
             />
           ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
-            <MenuSectionHeader {...menuSectionHeaderComponentProps} group={'Comparison groups'} />
+            <MenuSectionHeader {...menuSectionHeaderComponentProps} group={'Custom groups'} />
           ) : (
             <MenuSectionHeader
               {...menuSectionHeaderComponentProps}

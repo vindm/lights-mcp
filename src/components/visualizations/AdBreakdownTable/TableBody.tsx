@@ -55,7 +55,11 @@ export const TableBody: React.FC<
       {rows.map((row, rowIndex) => {
         return (
           <React.Fragment key={row.id}>
-            <tr className={'group/row flex w-fit'}>
+            <tr
+              className={'group/row flex w-fit'}
+              data-testid={'table-row'}
+              data-group-index={row.id}
+            >
               {row.getVisibleCells().map((cell, cellIndex, cells) => {
                 const data = cell.row.original;
                 const loading = cells[0].getValue() === 'LOADING';

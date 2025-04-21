@@ -1,6 +1,6 @@
 import { ModelFieldType, isDimension } from '#/packages/model-field';
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { VisualizationConfig, visualizationsConfig } from '#/src/config/visualizationsConfig';
 import { updateSpecsColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/columns/initColumns';
 import { clearSort, resetPagination } from '#/src/hooks/AdBreakdownModel/utils';
@@ -9,6 +9,7 @@ import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visual
 import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
 import { updateVisualizationColumnsByBreakdown } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumnsByBreakdown';
 import { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
+import { CustomBreakdown, CustomDimension } from '#/src/types/CustomDimension';
 
 export const setBreakdown = (
   modelData: AdBreakdownSpecs,
@@ -19,10 +20,28 @@ export const setBreakdown = (
   }
 ) => {
   const { allowedColumns, modelFieldsMap } = context || {};
-  const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
+  const breakdowns: (Breakdown | CustomBreakdown | CustomDimension)[] = Array.isArray(breakdown)
+    ? breakdown
+    : [breakdown].filter(Boolean);
+
+  const customBreakdownColumns = modelData.columns.filter(
+    (col) => col.customBreakdown && !modelFieldsMap?.has(col.propertyName)
+  );
+
+  const breakdownsWithCustom = breakdowns.map((br) => {
+    const custom = customBreakdownColumns.find((col) => col.propertyName === br);
+
+    return custom
+      ? ({
+          name: custom.name,
+          propertyName: custom.propertyName,
+          expressions: custom.customBreakdown
+        } as CustomBreakdown)
+      : br;
+  });
 
   const nextColumns = updateSpecsColumnsByBreakdown(
-    breakdowns,
+    breakdownsWithCustom,
     modelData.columns.filter(
       (column) =>
         modelFieldsMap?.get(column.propertyName)?.fieldType !== ModelFieldType.DIMENSION &&
@@ -35,26 +54,48 @@ export const setBreakdown = (
     modelData.config.selectedVisualization
   ] as VisualizationConfig;
 
+  const customVisualizationBreakdownColumns = getVisualizationAxisColumns(
+    modelData.visualization?.columns || [],
+    visualizationConfig?.breakdownAxis
+  )
+    .filter((column) => column.customBreakdown)
+    .filter((column) => !modelFieldsMap?.has(column.propertyName));
+
+  const vizColumns = getVisualizationAxisColumns(
+    modelData.visualization?.columns || [],
+    visualizationConfig?.breakdownAxis
+  ).filter(
+    (column) => !column.customBreakdown && !isDimension(modelFieldsMap?.get(column.propertyName))
+  );
+
+  const breakdownColumns = breakdowns.map(
+    (breakdown) =>
+      (typeof breakdown === 'string' &&
+        createColumn(
+          customVisualizationBreakdownColumns.find((col) => col.propertyName === breakdown),
+          visualizationConfig?.breakdownAxis
+        )) ||
+      (createColumn(
+        typeof breakdown === 'string'
+          ? breakdown
+          : breakdown?.id
+            ? breakdown.propertyName
+            : breakdown,
+        visualizationConfig?.breakdownAxis
+      ) as AdBreakdownSpecsColumn)
+  );
+
   const nextVisualization = updateVisualizationColumns({
     modelData,
     modelFieldsMap,
     visualizationType: modelData.config.selectedVisualization,
     axis: visualizationConfig?.breakdownAxis,
-    axisColumns: [
-      ...breakdowns.map(
-        (breakdown) =>
-          createColumn(breakdown, visualizationConfig?.breakdownAxis) as AdBreakdownSpecsColumn
-      ),
-      ...getVisualizationAxisColumns(
-        modelData.visualization?.columns || [],
-        visualizationConfig?.breakdownAxis
-      ).filter((column) => !isDimension(modelFieldsMap?.get(column.propertyName)))
-    ]
+    axisColumns: [...breakdownColumns, ...vizColumns]
   });
 
   nextVisualization.columns = updateVisualizationColumnsByBreakdown(
     modelData.config.selectedVisualization,
-    breakdowns,
+    breakdownsWithCustom,
     nextVisualization.columns,
     modelFieldsMap
   );
@@ -64,7 +105,9 @@ export const setBreakdown = (
     pagination: resetPagination(modelData.pagination),
     config: {
       ...modelData.config,
-      breakdowns,
+      breakdowns: breakdowns.map((breakdown) =>
+        typeof breakdown === 'string' ? breakdown : breakdown.propertyName
+      ),
       selectedRows: undefined,
       sort: clearSort(modelData.config, true)
     },

@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { classNames, firstLetterUp } from '#/packages/ui';
+import { classNames } from '#/packages/ui';
 import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const ChartAxisHeaderLabel: React.FC<{
@@ -27,8 +27,8 @@ export const ChartAxisHeaderLabel: React.FC<{
       style={style}
     >
       {typeof children === 'string' ? (
-        <span className={'text-gray-600 text-[10px] font-normal whitespace-nowrap'}>
-          {children.split(' ').map(firstLetterUp).join(' ')}
+        <span className={'text-gray-600 text-[10px] font-normal whitespace-nowrap truncate'}>
+          {children}
         </span>
       ) : (
         children

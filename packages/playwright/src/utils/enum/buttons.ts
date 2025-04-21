@@ -2,7 +2,7 @@ export const buttons = {
   // A
   Apply: 'Apply',
   AcceptInvite: 'Accept invite',
-  AddDimension: 'Add dimension',
+  AddDimension: 'Add group',
   AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
   AddAccount: 'Add',
@@ -22,11 +22,11 @@ export const buttons = {
   CopyLink: 'Copy link',
   Create: 'Create',
   CreateAccount: 'Sign up with email',
-  CreateDimension: 'Create dimension',
+  CreateDimension: 'Create',
   CreateOne: 'Create one',
   CreateReport: 'Create report',
   CreateWorkspace: 'Create workspace',
-  CustomDimensions: 'Custom dimensions',
+  CustomDimensions: 'Custom groups',
   // D
   DataSources: 'Data sources',
   Delete: 'Delete',
@@ -77,7 +77,7 @@ export const buttons = {
   Select: 'Select',
   ShareReport: 'Share report',
   ShowMore: 'Show more',
-  SelectFilters: 'Select filters',
+  SelectFilters: 'Add filters',
   SelectValue: 'Select value',
   Subscription: 'Subscription',
   // T

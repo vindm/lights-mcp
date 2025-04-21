@@ -14,7 +14,7 @@ import {
   ModelFieldType
 } from '#/packages/model-field/types/ModelField';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
-import { type IMenuItem, firstLetterUp } from '#/packages/ui';
+import { type IMenuItem } from '#/packages/ui';
 import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 
 export const getDimensionGroupName = (groupName: string, adsAccountType: Platform) => {
@@ -55,11 +55,11 @@ export const useDimensionsOptions = (props: {
             : null,
           withAdId && adsAccountType ? AD_ID_BY_PLATFORM[adsAccountType] || Breakdown.AD_ID : null
         ].filter(Boolean),
-      [modelFieldsMap, adsAccounts, withAdId, adsAccountType, excludeTypes, excludeGroups]
+      [modelFieldsMap, adsAccounts, withAdId, adsAccountType]
     )
   });
 
-  const dimensionOptions = useMemo<IMenuItem[]>(
+  const dimensionOptions = useMemo<IMenuItem<Breakdown>[]>(
     () =>
       Object.values(dimensionsByGroups || {})
         .flat()
@@ -67,9 +67,9 @@ export const useDimensionsOptions = (props: {
         .filter(Boolean)
         .map((field) => {
           return {
-            id: field.propertyName,
-            value: field.propertyName,
-            label: firstLetterUp(getGroupingLabel(field, { customBreakdowns })),
+            id: field.propertyName as Breakdown,
+            value: field.propertyName as Breakdown,
+            label: getGroupingLabel(field, { customBreakdowns }),
             group: field.groupName,
             tooltip:
               field.description ||

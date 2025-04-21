@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { forwardRef, memo, useContext, useEffect, useRef } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { ResizeHandler, classNames } from '#/packages/ui';
 import { ChartAxisHeaderLabel } from '#/src/components/visualizations/Chart/ChartAxisHeaderLabel';
+import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartSeriesVerticalAxisTick } from '#/src/components/visualizations/LineChart/LineChartSeriesVerticalAxis/LineChartSeriesVerticalAxisTick';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
@@ -30,15 +31,13 @@ export const LineChartSeriesVerticalAxis: React.FC<
     setFocusedKey(focusedKey?: string | null): void;
     onHandlerMouseDown(e: React.SyntheticEvent): void;
   }
-> = React.memo(
-  React.forwardRef((props, ref) => {
+> = memo(
+  forwardRef((props, ref) => {
     const {
       data,
       keys,
-      top = 0,
       width,
       height,
-      breakdowns,
       includeThumbnail,
       showPlaceholder,
       countByBreakdown,
@@ -49,20 +48,29 @@ export const LineChartSeriesVerticalAxis: React.FC<
       openData,
       openMedia,
       onExclude,
-      onHandlerMouseDown,
-      id,
-      adsAccountIds,
-      disableToolTip
+      onHandlerMouseDown
     } = props;
+
+    const { id, adsAccountIds, breakdowns, columns, disableToolTip } = useContext(ChartContext);
 
     const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
     const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const breakdownFields =
-      breakdowns && modelFieldsMap && breakdowns.map((breakdown) => modelFieldsMap?.get(breakdown));
-    const label =
-      breakdownFields &&
-      breakdownFields.map((breakdownField) => getGroupingLabel(breakdownField)).join(' | ');
+      modelFieldsMap &&
+      breakdowns?.map(
+        (breakdown) =>
+          modelFieldsMap?.get(breakdown) ||
+          columns.find((c) => c.propertyName === breakdown && c.customBreakdown)
+      );
+
+    const label = breakdownFields
+      ?.map((breakdownField) =>
+        getGroupingLabel(breakdownField, {
+          customBreakdowns: columns.filter((c) => c.customBreakdown)
+        })
+      )
+      .join(' | ');
 
     const contentRef = useRef<HTMLDivElement>(null);
 
@@ -103,7 +111,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
           }
         });
       }
-    }, [focusedKey, disableToolTip]);
+    }, [focusedKey, disableToolTip, showPlaceholder]);
 
     return (
       <div

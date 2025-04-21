@@ -1,3 +1,4 @@
+export * from './useChips';
 export * from './useComponentInitialized';
 export * from './useCopyToClipboard';
 export * from './useCurrentTime';

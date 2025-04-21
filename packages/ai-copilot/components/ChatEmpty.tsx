@@ -1,7 +1,7 @@
-import { SparklesIcon } from '@heroicons/react/24/solid';
 import { motion } from 'framer-motion';
 import React from 'react';
 import { ChatSuggestions, ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
+import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
 
 export const ChatEmpty = (props: {
   onSuggestionSelect: (command: string) => void;
@@ -19,7 +19,7 @@ export const ChatEmpty = (props: {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <SparklesIcon className={'w-12 h-12 text-dark-400'} />
+          <AISparkIcon className={'w-12 h-12 text-dark-400'} />
           <h2 className={'text-center text-[16px] font-normal text-dark-800'}>
             Chat with your data and ask for more insights
           </h2>

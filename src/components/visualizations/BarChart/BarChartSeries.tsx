@@ -1,6 +1,6 @@
 import { Group } from '@visx/group';
 import { AnimatePresence } from 'framer-motion';
-import React, { memo, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { BarChartLine } from '#/src/components/visualizations/BarChart/BarChartLine';
 import { BarChartSeriesGroup } from '#/src/components/visualizations/BarChart/BarChartSeriesGroup';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
@@ -53,7 +53,7 @@ export const BarChartSeries: React.FC<{
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      <Group left={left} top={top} className={'group/chart'}>
+      <Group left={left} top={top} className={'group/chart'} data-testid={`bar-chart-groups`}>
         <AnimatePresence>
           {keys.map((barGroupKey) => {
             return (

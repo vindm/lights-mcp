@@ -1,4 +1,4 @@
-import { ModelFieldsMap } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { setDateRange } from '#/src/hooks/AdBreakdownModel/api/setDateRange';
 import { AdBreakdownSpecs, TimeBucket } from '#/src/types/AdBreakdownModel';
 import { getRangeTypeByTimeBucket } from '#/src/utils/date/getTimeBucketByRangeType';

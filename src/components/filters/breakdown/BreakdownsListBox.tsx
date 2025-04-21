@@ -1,107 +1,80 @@
-import { ArrowsPointingInIcon, ArrowsPointingOutIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { CubeIcon } from '@heroicons/react/24/outline';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { memo } from 'react';
-import { ListBox, ListBoxItem } from 'react-aria-components';
-import { Button, Tooltip, classNames } from '#/packages/ui';
-import { ActionButton } from '#/packages/ui/src/components/Dropdown/ActionButton';
+import React, { memo, useCallback, useMemo } from 'react';
+import { ListBox, ListBoxItem, ListBoxProps } from 'react-aria-components';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { Button, IMenuItem, Tooltip, classNames } from '#/packages/ui';
+import { Actions } from '#/packages/ui/src/components/Dropdown/ActionButton';
+import { useActions } from '#/packages/ui/src/components/Dropdown/useActions';
 import { getCustomBreakdownMutationQueryKey } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import styles from '#/src/components/metrics/styles.module.css';
 
-export const BreakdownsListBox = memo((props) => {
-  const { readOnly, onRemove, onEdit, selectedKeys, operator = null, ...rest } = props;
-
+export const BreakdownsListBox: React.FC<
+  ListBoxProps<IMenuItem<Breakdown>> & {
+    readOnly?: boolean;
+    selectedKeys?: Breakdown[];
+    items?: IMenuItem<Breakdown>[];
+    onRemove: (value: Breakdown) => void;
+    onEdit: (value: Breakdown) => void;
+  }
+> = memo((props) => {
+  const { readOnly, onRemove, onEdit, selectedKeys, ...rest } = props;
   const qc = useQueryClient();
+
+  const handleEdit = useCallback(
+    (id) => {
+      return onEdit(id, props.items?.findIndex((item) => item.id === id) + 1);
+    },
+    [props.items, onEdit]
+  );
 
   return (
     <>
       <ListBox
         {...rest}
+        data-testid='breakdowns-list'
         selectionMode={'single'}
         aria-label='Groups tags'
         className={'max-w-full contents'}
         layout='grid'
-        dependencies={[styles, onRemove, onEdit, selectedKeys, rest.items]}
+        dependencies={[onRemove, onEdit, selectedKeys]}
       >
         {(item) => {
-          const selected = selectedKeys?.includes(item.value);
           const isMutating = qc.isMutating({
             mutationKey: getCustomBreakdownMutationQueryKey(),
-            predicate: (mutation) => mutation.state.variables?.propertyName === item.value
+            predicate: (mutation) => mutation.state.variables?.propertyName === item.id
           });
+
+          const selected = item.id && selectedKeys?.includes(item.id);
 
           return (
             <ListBoxItem
-              key={item.value}
-              id={item.value as string}
-              textValue={item.label}
+              id={item.id as string}
+              textValue={typeof item.label === 'string' ? item.label : item.id}
               className={classNames(
                 styles.listBoxItem,
-                'group/list-box-item outline-0 focus-visible:outline-none flex items-center gap-2 m-0'
+                'group/list-box-item outline-0 focus-visible:outline-none flex shrink-0 items-center gap-2 m-0 relative'
               )}
             >
-              <Button
-                size={'sm'}
-                component={'div'}
-                color='white'
-                weight='outline'
-                isActive={selected}
+              <BreakdownsListBoxItem
+                multiple={props.items?.length > 1}
+                index={props.items?.indexOf(item) + 1}
+                item={item}
+                readOnly={readOnly}
+                selected={selected}
                 isLoading={isMutating}
-                className={rest.items?.length > 1 && item.value !== 'custom' ? 'cursor-grab' : ''}
-                icon={CubeIcon}
-                iconProps={{
-                  className: classNames(
-                    'text-gray-500 group-hover/button:text-gray-600',
-                    selected ? 'text-gray-400 group-hover/button:text-gray-400' : ''
-                  )
-                }}
-                onClick={item.onClick}
-              >
-                <div
-                  className={'flex items-center'}
-                  data-tooltip-id={`group-tag-tooltip-${item.value}`}
-                >
-                  {item.label}
-                </div>
-                {readOnly || item.canRemove === false || !(onRemove || item.onRemove) ? null : (
-                  <ActionButton
-                    slot={'close'}
-                    tip={{ content: 'Remove breakdown', place: 'bottom' }}
-                    isOpen={selected}
-                    className={'relative z-0 -ml-0.5 -mr-1.5 -my-0.5 p-0.5'}
-                    icon={XMarkIcon}
-                    onClick={() => (onRemove || item.onRemove)?.(item.value)}
-                  />
-                )}
-                {readOnly || item.canEdit === false || !(onEdit || item.onEdit) ? null : (
-                  <div
-                    className={classNames(
-                      'border-l shrink-0 flex items-center justify-center ml-0 -mr-2 -my-0.5 pl-0.5 transition-all',
-                      selected ? 'border-l-gray-600' : 'border-l-gray-300'
-                    )}
-                  >
-                    <ActionButton
-                      tip={{ content: selected ? 'Collapse' : 'Expand', place: 'bottom' }}
-                      isOpen={selected}
-                      className={classNames('relative z-0 p-1')}
-                      icon={selected ? ArrowsPointingInIcon : ArrowsPointingOutIcon}
-                      iconProps={{ className: 'w-3 h-3' }}
-                      onClick={() => {
-                        (onEdit || item.onEdit)?.(item.value);
-                      }}
-                    />
-                  </div>
-                )}
-              </Button>
+                onRemove={onRemove}
+                onEdit={handleEdit}
+              />
             </ListBoxItem>
           );
         }}
       </ListBox>
-      {props.items.map((item) =>
+      {props.items?.map((item) =>
         item ? (
           <Tooltip
-            key={item?.value}
-            id={`group-tag-tooltip-${item?.value}`}
+            key={item?.id}
+            id={`group-tag-tooltip-${item?.id}`}
             place={'top'}
             positionStrategy={'fixed'}
           >
@@ -112,3 +85,53 @@ export const BreakdownsListBox = memo((props) => {
     </>
   );
 });
+
+export const BreakdownsListBoxItem = (props) => {
+  const { item, index, readOnly, onRemove, onEdit, selected, isLoading, multiple } = props;
+
+  const hasRemove = !readOnly && item.canRemove !== false && (onRemove || item.onRemove);
+  const hasEdit = !readOnly && item.canEdit && (onEdit || item.onEdit);
+
+  const { actions, contentClassName } = useActions({
+    onEdit: useMemo(() => {
+      return hasEdit ? () => onEdit(index) : undefined;
+    }, [hasEdit, onEdit, index]),
+    onReset: useMemo(() => {
+      return hasRemove ? () => onRemove(item.id) : undefined;
+    }, [hasRemove, onRemove, item.id]),
+    editProps: useMemo(() => ({ active: selected }), [selected])
+  });
+
+  return (
+    <>
+      <Button
+        size={'sm'}
+        component={'div'}
+        color='white'
+        weight='outline'
+        isActive={selected}
+        isLoading={isLoading}
+        className={classNames(
+          multiple && item.id !== 'custom' ? 'cursor-grab' : '',
+          'sm:max-w-[360px] max-w-[90vw]'
+        )}
+        icon={CubeIcon}
+        iconProps={{
+          className: classNames(
+            'text-gray-500 group-hover/button:text-gray-600',
+            selected ? 'text-gray-400 group-hover/button:text-gray-400' : ''
+          )
+        }}
+        onClick={hasEdit ? () => onEdit(index) : undefined}
+      >
+        <div
+          className={classNames('truncate', contentClassName)}
+          data-tooltip-id={`group-tag-tooltip-${item.id}`}
+        >
+          {item.label}
+        </div>
+      </Button>
+      {actions.length ? <Actions actions={actions} isOpen={selected} /> : null}
+    </>
+  );
+};

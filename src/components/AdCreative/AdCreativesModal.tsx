@@ -24,6 +24,7 @@ export const AdCreativesModal: React.FC<{
         adBreakdownData ? (
           <AdBreakdownTitle
             data={adBreakdownData}
+            columns={modelData.columns}
             breakdowns={modelData.config.breakdowns}
             adsAccounts={model.adsAccounts}
           />
