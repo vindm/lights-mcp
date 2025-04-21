@@ -75,12 +75,17 @@ export const Suggestions = memo<{
   const q = useQuery({
     queryKey: getNamingTagsQueryKey(customPrompt || '', adsAccountIds),
     queryFn: ({ queryKey }) =>
-      httpClient.get(getNamingTagsQueryUrl(queryKey[1], queryKey[2])).then((res) =>
-        processNamingTagsResult(res, {
-          tag: queryKey[1],
-          adAccountIds: queryKey[2]
+      httpClient
+        .post(getNamingTagsQueryUrl(), {
+          prompt: queryKey[1],
+          accountIds: queryKey[2]
         })
-      ) as Promise<CustomDimension>,
+        .then((res) =>
+          processNamingTagsResult(res, {
+            tag: queryKey[1],
+            adAccountIds: queryKey[2]
+          })
+        ) as Promise<CustomDimension>,
     enabled: Boolean(customPrompt)
   });
 
@@ -355,7 +360,7 @@ export const Suggestions = memo<{
                     autoFocus={true}
                     size={'md'}
                     data-test-id={'ask-ai-dimension-input'}
-                    placeholder={'E.g. Top 3 most mentioned influencers'}
+                    placeholder={'E.g. Group by emoji usage in copy'}
                     value={message}
                     onChange={(e) => {
                       setMessage(e.target.value as TextAreaProps['value']);
