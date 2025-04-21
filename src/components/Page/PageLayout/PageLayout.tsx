@@ -149,13 +149,13 @@ export default function PageLayout(props: PageLayoutProps) {
         document.body.classList.add('has-sidebar');
         sidebarOpenBeforeChatOpenRef.current = !isHiddenSidebar;
         if (!isHiddenSidebar) {
-          toggleSidebar();
+          toggleSidebar({ temporary: true });
         }
       } else if (chatOpen && !isOpen) {
         analytics.track('ai-copilot.closed');
         document.body.classList.remove('has-sidebar');
         if (sidebarOpenBeforeChatOpenRef.current && isHiddenSidebar) {
-          toggleSidebar();
+          toggleSidebar({ temporary: true });
         }
       }
     },
