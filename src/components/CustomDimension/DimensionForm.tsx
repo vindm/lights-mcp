@@ -171,9 +171,11 @@ export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
                 control={control}
                 errors={errors}
                 setValue={setValue}
-                invalidNames={(watchExpressions as DimensionFilterExpression[])
-                  .filter((item, i) => i !== index)
-                  .map((item) => item.groupName?.toLowerCase().trim())}
+                invalidNames={
+                  (watchExpressions as DimensionFilterExpression[])
+                    ?.filter((item, i) => i !== index)
+                    .map((item) => item.groupName?.toLowerCase().trim()) || []
+                }
                 referenceValue={referenceValue}
                 register={register}
                 resetField={resetField}

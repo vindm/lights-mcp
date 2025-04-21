@@ -242,7 +242,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                   contentItemId={contentItemId}
                   invalidNames={
                     (watchExpressions as DimensionFilterExpression[])
-                      ?.filter((item, i) => i !== index)
+                      ?.filter?.((item, i) => i !== index)
                       .map((item) => item.groupName?.toLowerCase().trim()) || []
                   }
                   referenceValue={referenceValue}
