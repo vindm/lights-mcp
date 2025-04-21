@@ -174,7 +174,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
             value={filter}
             placeholder={'Search workspace...'}
             aria-label={'Search workspace'}
-            onChange={(e) => onFilterChange(e.target.value)}
+            onChange={(e) => onFilterChange(e?.target?.value)}
           />
         )}
         <Menu
