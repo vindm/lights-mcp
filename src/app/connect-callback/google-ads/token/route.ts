@@ -85,7 +85,9 @@ async function fetchCustomerDetails(
           SELECT
             customer.id,
             customer.descriptive_name,
-            customer.currency_code
+            customer.currency_code,
+            customer.manager,
+            customer.status
           FROM customer
           WHERE customer.id = '${customerId}'
         `
@@ -99,12 +101,13 @@ async function fetchCustomerDetails(
     return [];
   }
 
-  return data.results
-    .map((result: any) => ({
-      ...result.customer,
-      loginAccountId: customerId
-    }))
-    .filter((resource) => resource.descriptiveName);
+  const filteredResults = data.results
+    .map((result: any) => ({ ...result.customer, loginAccountId: customerId }))
+    .filter((resource: any) => resource.descriptiveName && !resource.manager);
+
+  // console.log('[CUSTOMER]', filteredResults);
+
+  return filteredResults;
 }
 
 async function fetchCustomerClients(
@@ -141,12 +144,16 @@ async function fetchCustomerClients(
     return [];
   }
 
-  return data.results
+  const filteredResults = data.results
     .map((result: any) => ({
       ...result.customerClient,
       loginAccountId: customerId
     }))
     .filter((account: any) => !account.manager);
+
+  // console.log('[CLIENTS]', filteredResults);
+
+  return filteredResults;
 }
 
 export async function POST(request: NextRequest) {
