@@ -89,7 +89,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
       name: (columns?.some((c) => c.propertyName === value?.propertyName) && value?.name) || '',
       propertyName: value?.propertyName || '',
       description: value?.description || '',
-      breakdownType: value?.breakdownType || CustomDimensionType.GROUP_EXPRESSION,
+      breakdownType: value?.breakdownType || CustomDimensionType.SIMPLIFIED_EXPRESSION,
       expressions: value?.expressions?.length
         ? value.expressions
         : [defaultFilterExpression, defaultFilterExpression]

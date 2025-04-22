@@ -42,7 +42,7 @@ export const processNamingTagsResult = (
             /[^a-z0-9]/g,
             ''
           ) as Breakdown,
-        breakdownType: CustomDimensionType.GROUP_EXPRESSION,
+        breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
         expressions: suggestedDimensionsData?.expressions.map((expression) => ({
           ...expression,
           rules: expression.rules.map((rule) => ({

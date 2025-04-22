@@ -41,7 +41,7 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitMode
       const custom = customBreakdownColumns.find((cbr) => cbr.propertyName === br);
 
       return custom
-        ? { ...custom, expressions: custom.customBreakdown, customBreakdwon: null }
+        ? { ...custom, expressions: custom.customBreakdown, customBreakdown: null }
         : br;
     }),
     columns,

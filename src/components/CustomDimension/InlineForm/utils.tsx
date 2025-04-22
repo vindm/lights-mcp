@@ -36,7 +36,7 @@ export const replaceDimensionEqualsWithIn = (
 ): Partial<CustomDimension> | undefined =>
   dimension && {
     ...dimension,
-    expressions: dimension.expressions?.map((expr) => ({
+    expressions: dimension.expressions?.filter(Boolean).map((expr) => ({
       ...expr,
       rules: expr.rules
         ? expr.rules.map((rule) => ({

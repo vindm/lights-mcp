@@ -122,15 +122,7 @@ export const useCustomDimensionBuilder = (props: {
 
       if (!breakdown || value?.propertyName !== breakdown.propertyName) {
         setBreakdown((prev) => {
-          return (
-            value ||
-            prev || {
-              name: '',
-              propertyName: '',
-              description: '',
-              expressions: []
-            }
-          );
+          return value || prev || {};
         });
       }
       if (editingDimensionIdx !== idx) {
@@ -234,7 +226,12 @@ export const useCustomDimensionBuilder = (props: {
           propertyName: (form.propertyName as Breakdown) || buildCustomDimensionPropertyName(name),
           name: !form.name || form.name?.includes(' vs. ') ? name : form.name,
           description: buildCompareDimensionDescription(form),
-          breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION
+          breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
+          expressions:
+            form.expressions?.map((exp) => ({
+              ...exp,
+              type: CustomDimensionType.SIMPLIFIED_EXPRESSION
+            })) || []
         },
         { index: editingDimensionIdx }
       );
