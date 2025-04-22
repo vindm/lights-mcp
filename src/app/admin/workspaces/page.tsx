@@ -2,7 +2,7 @@
 
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { useSearchParams } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
@@ -20,7 +20,7 @@ import Navigate from '#/src/components/Navigate';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export default function AdminWorkspaces() {
-  const { data, isLoading } = useAllWorkspacesQuery();
+  const { data, isLoading, isError } = useAllWorkspacesQuery();
   const [workspace, setWorkspace] = useWorkspace();
   const [userSub, setUserSub] = useState<string>();
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
@@ -94,6 +94,10 @@ export default function AdminWorkspaces() {
       }
     }
   }, [searchParamUuid, data, isLoading]);
+
+  if (isError) {
+    return notFound();
+  }
 
   if (redirecting) {
     return <Navigate to='/' />;

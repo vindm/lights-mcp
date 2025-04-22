@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { InstagramEmbed } from 'react-social-media-embed';
 import { AdCreativeUnknownAsset } from '#/src/types/AdCreative';
 import { NavButton } from '../NavButton';
 import { AdBlockerUnknownCreative } from './AdBlockerUnknownCreative';
@@ -12,8 +14,15 @@ export const AdCreativeUnknown: React.FC<{
 
   const isLinkedIn = asset?.permalinkUrl?.includes('linkedin.com/');
   const isYouTube = asset?.permalinkUrl?.includes('youtube.com/');
+  const isInstagram = asset?.permalinkUrl?.includes('instagram.com/');
   const videoIdMatch = asset?.permalinkUrl?.match(/v=([^&]+)/);
   const videoId = videoIdMatch ? videoIdMatch[1] : null;
+
+  useEffect(() => {
+    if (isInstagram && asset?.permalinkUrl) {
+      onLoad();
+    }
+  }, [isInstagram, asset?.permalinkUrl, onLoad]);
 
   const embedUrl =
     isYouTube && videoId
@@ -46,6 +55,14 @@ export const AdCreativeUnknown: React.FC<{
         width={'100%'}
         className={isLinkedIn ? 'min-h-[500px]' : 'min-h-[315px]'}
       />
+    );
+  }
+
+  if (isInstagram && asset?.permalinkUrl) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <InstagramEmbed url={asset?.permalinkUrl} width={'100%'} placeholderDisabled />
+      </div>
     );
   }
 
