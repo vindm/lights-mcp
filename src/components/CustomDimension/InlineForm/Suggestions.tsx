@@ -34,10 +34,6 @@ export const Suggestions = memo<{
   const pageSize = 4;
   const [page, setPage] = useState<number>(1);
   const [pageTransitioning, setPageTransitioning] = useState<boolean>(false);
-
-  const generatedTagIdeas = useGeneratedSuggestionsQuery({
-    adsAccountIds
-  });
   const predefinedTagIdeas: string[] = useMemo(() => {
     return PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
       (tag) =>
@@ -47,9 +43,16 @@ export const Suggestions = memo<{
     );
   }, [columns]);
 
+  const generatedTagIdeas = useGeneratedSuggestionsQuery({
+    adsAccountIds,
+    enabled: wasShown
+  });
+
   const dimensionsQueries = usePredefinedSuggestions({
     adsAccountIds,
-    tags: [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])].filter(Boolean)
+    tags: [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])]
+      .filter(Boolean)
+      .slice(0, pageSize * (page + 2))
   });
 
   const readyItems = dimensionsQueries.filter((q) => !q.isError && (q.isLoading || q.data));

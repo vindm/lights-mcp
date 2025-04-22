@@ -32,8 +32,8 @@ type TQueries = UseQueryOptions<
 export const processNamingTagsResult = (
   suggestedDimensionsData: Suggestion,
   { tag, adAccountIds }: { tag: string | NAMING_CONVENTION_TAGS; adAccountIds: AdsAccount['id'][] }
-): Partial<CustomDimension> | null =>
-  suggestedDimensionsData
+): Partial<CustomDimension> | null => {
+  return suggestedDimensionsData
     ? {
         ...suggestedDimensionsData,
         name: suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag],
@@ -52,6 +52,7 @@ export const processNamingTagsResult = (
         }))
       }
     : null;
+};
 
 export const getNamingTagsQueryKey = (
   tag: string,
@@ -71,8 +72,9 @@ export const usePredefinedSuggestions = (props: {
   adsAccountIds: AdsAccount['id'][];
   tags: string[];
   enabled?: boolean;
+  chunkSize?: number;
 }) => {
-  const { adsAccountIds, tags, enabled = true } = props;
+  const { adsAccountIds, tags, enabled = true, chunkSize = MAX_CONCURRENT } = props;
 
   const [enabledIndexes, setEnabledIndexes] = useState<number[]>([]);
 
@@ -103,14 +105,14 @@ export const usePredefinedSuggestions = (props: {
     const loadingCount = dimensionsQueries.filter((q) => q.isLoading).length;
 
     // Add new queries if below MAX_CONCURRENT
-    if (loadingCount < MAX_CONCURRENT) {
+    if (loadingCount < chunkSize) {
       const nextIndex = dimensionsQueries.findIndex((_, index) => !enabledIndexes.includes(index));
 
       if (nextIndex !== -1) {
         setEnabledIndexes((prev) => [...prev, nextIndex]);
       }
     }
-  }, [dimensionsQueries, enabledIndexes, enabled]);
+  }, [dimensionsQueries, enabledIndexes, enabled, chunkSize]);
 
   return dimensionsQueries;
 };

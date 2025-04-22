@@ -87,7 +87,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     values: value,
     defaultValues: {
       name: (columns?.some((c) => c.propertyName === value?.propertyName) && value?.name) || '',
-      groupName: value?.groupName || ModelFieldGroupName.COMPARE_DIMENSION,
+      propertyName: value?.propertyName || '',
       description: value?.description || '',
       breakdownType: value?.breakdownType || CustomDimensionType.GROUP_EXPRESSION,
       expressions: value?.expressions?.length
@@ -157,6 +157,9 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
         className={'flex flex-col pb-0.5'}
         onSubmit={handleSubmit(onSubmit)}
       >
+        <input type='hidden' {...register(`description`)} />
+        <input type='hidden' {...register(`propertyName`)} />
+        <input type='hidden' {...register(`breakdownType`)} />
         <div className={'px-2 flex gap-2 justify-between items-center shrink-0'}>
           <FormField
             className={'flex flex-1 my-3'}
@@ -213,7 +216,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
               columns={columns}
               adsAccountIds={adAccountIds}
               onSelect={handleSuggestionSelected}
-              selected={watchAll?.propertyName}
+              selected={watchAll?.propertyName || value?.propertyName}
               wasShown={suggestionsWasShown}
               setWasShown={setSuggestionsWasShown}
             />
@@ -340,11 +343,10 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
 
 export const useReset = <T extends FieldValues>(form: UseFormReturn<T>) => {
   const { getValues, setValue } = form;
-  const fields = Object.keys(getValues());
 
   return (newValues: Partial<T> = {}) =>
-    fields.forEach((field) => {
+    Object.keys({ ...getValues(), ...(newValues || {}) }).forEach((field) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      setValue(field as Path<T>, (newValues[field as keyof T] as any) ?? undefined);
+      setValue(field as Path<T>, ((newValues || {})[field as keyof T] as any) ?? undefined);
     });
 };

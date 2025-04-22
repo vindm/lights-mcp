@@ -14,11 +14,10 @@ import { BreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSel
 import { BreakdownsListBox } from '#/src/components/filters/breakdown/BreakdownsListBox';
 import { DimensionForm } from '#/src/components/filters/breakdown/DimensionForm';
 import { useCustomDimensionBuilder } from '#/src/components/filters/breakdown/useCustomDimensionBuilder';
-import { useGeneratedSuggestionsQuery } from '#/src/components/filters/breakdown/useGeneratedSuggestions';
 import { usePredefinedSuggestions } from '#/src/components/filters/breakdown/usePredefinedSuggestions';
 import styles from '#/src/components/metrics/styles.module.css';
 import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { CustomDimension, CustomDimensionType } from '#/src/types/CustomDimension';
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 const breakdownButtonProps = {
   'data-userflow-id': 'group-by'
@@ -208,9 +207,6 @@ export const BreakdownControl: React.FC<{
 
   const finalWithSuggestions = ready && withAISuggestions;
 
-  const generatedTagIdeas = useGeneratedSuggestionsQuery({
-    adsAccountIds
-  });
   const predefinedTagIdeas: string[] = useMemo(() => {
     return PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
       (tag) =>
@@ -221,7 +217,8 @@ export const BreakdownControl: React.FC<{
   }, [columns]);
   usePredefinedSuggestions({
     adsAccountIds,
-    tags: [...predefinedTagIdeas, ...(generatedTagIdeas.data || [])],
+    tags: [...predefinedTagIdeas],
+    chunkSize: 1,
     enabled: ready && withAISuggestions
   });
 
