@@ -285,33 +285,34 @@ export const BreakdownControl: React.FC<{
         )}
       </div>
 
-      <AnimatePresence>
-        {editing ? (
-          <motion.div
-            layout
-            key={editing.propertyName || 'custom'}
-            className={'overflow-hidden'}
-            initial={{ height: 0, opacity: 0 }}
-            exit={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-          >
-            <DimensionForm
-              columns={columns}
-              customDimension={editing}
-              contentItemId={contentItemId}
-              adsAccountIds={adsAccountIds}
-              convertToCurrency={convertToCurrency}
-              withSuggestions={finalWithSuggestions}
-              onClose={handleClose}
-              onCustomBreakdownSubmit={handleApplyCustomBreakdown}
-              onCustomDimensionSubmit={handleSaveCustomDimension}
-              onDimensionSubmit={handleFullFormSubmit}
-              suggestionsWasShown={suggestionsWasShown}
-              setSuggestionsWasShown={setSuggestionsWasShown}
-            />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <div>
+        <AnimatePresence>
+          {editing ? (
+            <motion.div
+              key={editing.propertyName || 'custom'}
+              className={'overflow-hidden'}
+              initial={{ height: 0, opacity: 0 }}
+              exit={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+            >
+              <DimensionForm
+                columns={columns}
+                customDimension={editing}
+                contentItemId={contentItemId}
+                adsAccountIds={adsAccountIds}
+                convertToCurrency={convertToCurrency}
+                withSuggestions={finalWithSuggestions}
+                onClose={handleClose}
+                onCustomBreakdownSubmit={handleApplyCustomBreakdown}
+                onCustomDimensionSubmit={handleSaveCustomDimension}
+                onDimensionSubmit={handleFullFormSubmit}
+                suggestionsWasShown={suggestionsWasShown}
+                setSuggestionsWasShown={setSuggestionsWasShown}
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
     </div>
   );
 });

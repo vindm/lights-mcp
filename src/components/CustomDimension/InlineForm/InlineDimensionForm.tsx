@@ -1,6 +1,7 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
+import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Controller,
   FieldValues,
@@ -9,9 +10,12 @@ import {
   useFieldArray,
   useForm
 } from 'react-hook-form';
+import { mergeRefs } from 'react-merge-refs';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Button, DropdownButton, FormField, NameInput } from '#/packages/ui';
+import { useAnimatedText } from '#/packages/ui/src/hooks/useTypingText/useAnimatedText';
 import { MinimizeIcon } from '#/packages/ui/src/icons/MinimizeIcon';
+import backendHttpClient from '#/src/api/backendHttpClient';
 import { DimensionValueDefinition } from '#/src/components/CustomDimension/InlineForm/DimensionValueDefinition';
 import { SaveDimensionButton } from '#/src/components/CustomDimension/InlineForm/SaveDimensionButton';
 import { Suggestions } from '#/src/components/CustomDimension/InlineForm/Suggestions';
@@ -142,6 +146,67 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     [reset, value]
   );
 
+  const enabled =
+    !watchAll.name &&
+    Boolean(
+      watchExpressions?.filter((expr) => expr.groupName && expr.rules?.[0]?.conditions?.length > 0)
+        .length
+    );
+
+  const infoQuery = useQuery({
+    queryKey: [
+      'info',
+      {
+        expressions: watchExpressions
+          ?.filter((expr) => expr.groupName && expr.rules?.[0]?.conditions?.length > 0)
+          .map((expr) => ({
+            ...expr
+          }))
+      }
+    ],
+    queryFn: ({ queryKey }) => backendHttpClient.post('/adgen/describe-dimension', queryKey[1]),
+    enabled
+  });
+
+  const promiseRef = useRef<Promise<any>>(null);
+  const resolveRef = useRef<((data: any) => void) | null>(null);
+
+  const finalOnSubmit = (values) => {
+    if (infoQuery.isLoading && enabled) {
+      promiseRef.current = new Promise((resolve) => {
+        resolveRef.current = resolve;
+      });
+
+      return promiseRef.current.then((data) => {
+        return onSubmit({
+          ...values,
+          name: values.name || data?.name
+        });
+      });
+    }
+
+    return onSubmit({
+      ...values,
+      name: values.name || infoQuery.data?.name
+    });
+  };
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { animatedText: placeholder } = useAnimatedText({
+    value: enabled ? infoQuery.data?.name : 'Custom groups',
+    transition: enabled && !isSubmitting
+  });
+
+  useEffect(() => {
+    if (!infoQuery.isLoading && enabled) {
+      setTimeout(() => {
+        resolveRef.current?.(infoQuery.data);
+        resolveRef.current = null;
+        promiseRef.current = null;
+      }, 300);
+    }
+  }, [infoQuery.isLoading, infoQuery.data, enabled, isSubmitting]);
+
   return (
     <>
       <SaveDimensionButton
@@ -154,7 +219,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
       <form
         data-testid='create-breakdown-form'
         className={'flex flex-col pb-0.5'}
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(finalOnSubmit)}
       >
         <input type='hidden' {...register(`description`)} />
         <input type='hidden' {...register(`propertyName`)} />
@@ -173,7 +238,9 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                     if (!value) return true;
 
                     const isNew = !prev.current?.name;
-                    const isNameTaken = columns?.some((c) => c.name === value);
+                    const isNameTaken = columns?.some(
+                      (c) => c.name === value && c.propertyName !== watchAll.propertyName
+                    );
 
                     if (isNew) {
                       return !isNameTaken;
@@ -186,8 +253,9 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
               render={({ field }) => (
                 <NameInput
                   {...field}
+                  ref={mergeRefs([inputRef, field?.ref])}
                   data-testid={`breakdown-name-field`}
-                  placeholder={'Custom groups'}
+                  placeholder={placeholder}
                   className={'text-sm placeholder-gray-700'}
                   containerClassName={'flex-1'}
                   buttonProps={{ className: '-right-2' }}
@@ -318,7 +386,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                 color={'primary'}
                 isLoading={isSubmitting}
                 data-testid={'submit-breakdown-form'}
-                isDisabled={!isDirty}
+                isDisabled={!isDirty || isSubmitting}
                 tip={{
                   content: value?.id
                     ? 'Save custom breakdown'

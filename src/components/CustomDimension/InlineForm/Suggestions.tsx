@@ -186,7 +186,7 @@ export const Suggestions = memo<{
                         weight={'ghost'}
                         noBorder
                         className={classNames(
-                          'max-w-full whitespace-nowrap truncate px-3 py-1.5  rounded-full transition-all align-middle',
+                          'max-w-full whitespace-nowrap truncate px-3 py-1.5 pr-4 rounded-full transition-all align-middle',
                           finalSelected === q.data?.propertyName
                             ? 'bg-secondary-400 border-secondary-800 text-dark-950'
                             : 'bg-black/5 hover:bg-black/10 text-secondary-950 hover:text-dark-950'
@@ -252,7 +252,7 @@ export const Suggestions = memo<{
                   weight={'inline'}
                   noBorder
                   className={classNames(
-                    'truncate px-3 py-[5px]  rounded-full transition-all align-middle shrink-0',
+                    'truncate px-3 py-[5px] pr-4 rounded-full transition-all align-middle shrink-0',
                     isCustomSelected
                       ? 'bg-secondary-400 border-secondary-400 text-dark-950'
                       : 'hover:bg-black/10 text-secondary-900 hover:text-dark-950'
@@ -266,10 +266,14 @@ export const Suggestions = memo<{
                   iconProps={{
                     className: classNames('text-gray-600', pageTransitioning ? 'animate-spin' : '')
                   }}
-                  tip={{
-                    content: 'Refresh suggestions',
-                    positionStrategy: 'fixed'
-                  }}
+                  tip={
+                    pageTransitioning
+                      ? null
+                      : {
+                          content: 'Refresh suggestions',
+                          positionStrategy: 'fixed'
+                        }
+                  }
                 >
                   {
                     <span
@@ -278,7 +282,7 @@ export const Suggestions = memo<{
                         pageTransitioning ? 'opacity-0' : 'opacity-100'
                       )}
                     >
-                      Refresh
+                      Show more
                     </span>
                   }
                 </Button>
@@ -315,7 +319,7 @@ export const Suggestions = memo<{
                   weight={'inline'}
                   noBorder
                   className={classNames(
-                    'truncate px-3 py-[5px]  rounded-full transition-all align-middle shrink-0',
+                    'truncate px-3 py-[5px] pr-4 rounded-full transition-all align-middle shrink-0',
                     isCustomSelected
                       ? 'bg-secondary-400 border-secondary-400 text-dark-950'
                       : 'hover:bg-black/10 text-secondary-900 hover:text-dark-950'
@@ -327,10 +331,14 @@ export const Suggestions = memo<{
                   }}
                   icon={PlusIcon}
                   iconProps={{ className: 'text-gray-600' }}
-                  tip={{
-                    content: 'Prompt AI to generate custom groups',
-                    positionStrategy: 'fixed'
-                  }}
+                  tip={
+                    pageTransitioning
+                      ? null
+                      : {
+                          content: 'Prompt AI to generate custom groups',
+                          positionStrategy: 'fixed'
+                        }
+                  }
                 >
                   <span className={'truncate'}>{'Use custom prompt'}</span>
                 </Button>
