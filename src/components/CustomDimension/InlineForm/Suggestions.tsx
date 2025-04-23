@@ -50,7 +50,10 @@ export const Suggestions = memo<{
 
   const dimensionsQueries = usePredefinedSuggestions({
     adsAccountIds,
-    tags: [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])]
+    tags: [
+      ...(predefinedTagIdeas || []),
+      ...(generatedTagIdeas.data || []).map((it) => [it.name, it.description].join(': '))
+    ]
       .filter(Boolean)
       .slice(0, pageSize * (page + 2))
   });
