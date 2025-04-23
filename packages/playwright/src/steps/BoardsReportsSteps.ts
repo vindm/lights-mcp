@@ -459,7 +459,6 @@ export class ReportsSteps extends BaseSteps {
 
     await this.fillCustomBreakdownForm(dimension);
     await this.saveCustomPrimaryDimension();
-    await this.page.locator(this.reportsPage.minimizeBreakdownFormLocator).click();
 
     Logger.log(`Checking that dropdown label is changed`);
     await expect(dropdown).toHaveAccessibleName(`Group by: ${dimension.name}`);
