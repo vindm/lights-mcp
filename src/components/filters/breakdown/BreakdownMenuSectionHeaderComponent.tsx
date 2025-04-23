@@ -58,12 +58,12 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
                   />
                 ))}
             </AvatarStack>
-            <span>Channel breakdown</span>
+            <span>Channel breakdowns</span>
           </div>
         ) : (
           <div className={'flex items-center gap-x-2 sticky top-0'}>
             <Icon icon={platform?.element} iconProps={{ className: 'w-3.5 h-3.5 mx-0.5' }} />
-            <span>Channel breakdown</span>
+            <span>Channel breakdowns</span>
           </div>
         )
       }
@@ -99,7 +99,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
       {...menuSectionHeaderComponentProps}
       group={
         <div className='flex items-center gap-x-2'>
-          <span>Creative breakdown</span>
+          <span>Creative breakdowns</span>
           <div className='text-gray-500 text-[11px] bg-neutral-200 rounded-full py-0 px-2 flex items-center gap-x-1 justify-center'>
             <AISparkIcon className='w-3 h-3 inline' /> AI
           </div>

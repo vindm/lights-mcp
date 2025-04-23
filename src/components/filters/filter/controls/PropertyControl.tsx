@@ -156,7 +156,7 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
                   ) : (
                     <img src={platform?.logo} className={'w-3.5 h-3.5'} />
                   )}
-                  <span>Channel breakdown</span>
+                  <span>Channel breakdowns</span>
                 </div>
               }
             />
