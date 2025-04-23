@@ -7,6 +7,7 @@ import React from 'react';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Button, Skeleton, Tooltip } from '#/packages/ui';
+import { TRIAL_DAYS } from '../constants/subscription-info';
 import { useShyCheckout } from '../hooks/useShyCheckout';
 import { useSubscription } from '../hooks/useSubscription';
 import { SubscriberStatus } from '../types/Checkout';
@@ -79,10 +80,8 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
         >
           {subscription?.status === SubscriberStatus.CANCELLED
             ? 'Upgrade now'
-            : 'Start 30-day free trial'}
+            : `Start ${TRIAL_DAYS}-day free trial`}
         </Button>
-
-        <span className={'text-xs text-dark-900'}>with a free 1-month trial</span>
       </div>
     </>
   );

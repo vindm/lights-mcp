@@ -24,7 +24,11 @@ export const useImmediateItemState = <T extends any | undefined>(
     [debouncedOnChange]
   );
 
-  useEffect(() => setSelected(initialState), [initialState]);
+  useEffect(() => {
+    if (initialState !== selected) {
+      setSelected(initialState);
+    }
+  }, [initialState, selected]);
 
   return [selected, handleChange];
 };

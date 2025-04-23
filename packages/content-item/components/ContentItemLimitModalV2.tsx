@@ -1,5 +1,5 @@
 import { useAnalytics } from '#/packages/analytics';
-import { PAYWALL_DATA } from '#/packages/subscription/constants/subscription-info';
+import { PAYWALL_DATA, TRIAL_DAYS } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE, SubscriberStatus } from '#/packages/subscription/types/Checkout';
 import { Image, Modal, ModalCloseButton } from '#/packages/ui';
@@ -63,7 +63,7 @@ export const ContentItemLimitModalV2: React.FC<{
           <h1 className='text-2xl font-medium text-gray-900'>Try Superads Professional for free</h1>
           <p className='mt-8 max-md:hidden'>
             {(paywallType && PAYWALL_DATA?.[paywallType]?.subtitle) ||
-              `Unlock all Superads features and supercharge your creative and marketing teams${subscription?.status === SubscriberStatus.CANCELLED ? '.' : ', free for 30 days.'}`}
+              `Unlock all Superads features and supercharge your creative and marketing teams${subscription?.status === SubscriberStatus.CANCELLED ? '.' : `, free for ${TRIAL_DAYS} days.`}`}
           </p>
 
           <div className='flex flex-col gap-4 mt-6 mb-10'>
@@ -105,7 +105,7 @@ export const ContentItemLimitModalV2: React.FC<{
           >
             {subscription?.status === SubscriberStatus.CANCELLED
               ? 'Upgrade now'
-              : 'Start 30-day free trial'}
+              : `Start ${TRIAL_DAYS}-day free trial`}
           </NavButton>
 
           <NavButton

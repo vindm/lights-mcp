@@ -4,7 +4,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { Alert, Button } from '#/packages/ui';
 import { ExclamationPhosphorIcon } from '#/packages/ui/src/icons/ExclamationPhosphorIcon';
-import { REPORTS_LIMIT } from '../constants/subscription-info';
+import { REPORTS_LIMIT, TRIAL_DAYS } from '../constants/subscription-info';
 import { useSubscription } from '../hooks/useSubscription';
 import { PAYWALL_TYPE, SubscriberStatus } from '../types/Checkout';
 
@@ -39,7 +39,7 @@ export const UpgradeAlert: React.FC = () => {
         >
           {subscription.status === SubscriberStatus.CANCELLED
             ? 'Upgrade now'
-            : 'Start 30-day free trial'}
+            : `Start ${TRIAL_DAYS}-day free trial`}
         </Button>
       </div>
     </Alert>

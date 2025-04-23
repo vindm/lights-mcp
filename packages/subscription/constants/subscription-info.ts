@@ -41,11 +41,17 @@ export const PROFESSIONAL_PRICE_SCALE: {
   { percentage: 100, value: 3750000, price: 2999 }
 ];
 
-export const REPORTS_LIMIT = 10;
+export const REPORTS_LIMIT = 3;
+export const DAYS_IN_DATE_RANGE_LIMIT = 30;
+export const BREAKDOWN_LIMIT = 1;
+export const TRIAL_DAYS = 30;
 
 export const PAYWALL_DATA = {
   [PAYWALL_TYPE.TWO_MONTHS_LIMIT]: {
+    subtitle: `Upgrade to view data beyond ${DAYS_IN_DATE_RANGE_LIMIT} days and unlock all Superads premium features to enhance your creative and marketing performance.`
+  },
+  [PAYWALL_TYPE.MULTIPLE_DIMENSIONS]: {
     subtitle:
-      'Upgrade to view data beyond 60 days and unlock all Superads premium features to enhance your creative and marketing performance.'
+      'Upgrade to utilize secondary dimensions in your reports and unlock all Superads premium features to enhance your creative and marketing performance.'
   }
 } as Record<PAYWALL_TYPE, { subtitle: string }>;
