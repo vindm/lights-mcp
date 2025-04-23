@@ -1,4 +1,7 @@
 import { useCallback, useMemo } from 'react';
+import { useAnalytics } from '#/packages/analytics';
+import { isSuperadsMetric } from '#/packages/model-field';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
 import {
   AdBreakdownModel,
@@ -18,6 +21,8 @@ export type UseSelectedColumnsState = [
 export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelectedColumnsState => {
   const { model } = props;
   const { modelData } = model;
+  const analytics = useAnalytics();
+  const { subscription } = useSubscription();
 
   const selectedColumns = useMemo(
     () =>
@@ -31,18 +36,33 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
 
   const setSelectedColumns = useCallback(
     (
-      selectedColumns:
+      _selectedColumns:
         | (AdBreakdownSpecsColumn | string)[]
         | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
     ) => {
+      const deletedColumns = selectedColumns.filter(
+        (column) => !_selectedColumns?.includes(column)
+      );
+      const addedColumns = _selectedColumns.filter((column) => !selectedColumns?.includes(column));
+
+      const metrics = [...deletedColumns, ...addedColumns];
+
+      analytics.track('metrics.use', {
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status,
+        type: deletedColumns.length > 0 ? 'delete' : 'add',
+        metrics,
+        superadsScore: metrics.some((metric) => isSuperadsMetric({ propertyName: metric }))
+      });
+
       model.setVisualizationColumns(
-        typeof selectedColumns === 'function'
-          ? (prev) => selectedColumns(prev.map((c) => c.propertyName))
-          : selectedColumns,
+        typeof _selectedColumns === 'function'
+          ? (prev) => _selectedColumns(prev.map((c) => c.propertyName))
+          : _selectedColumns,
         AxisAssignment.Y
       );
     },
-    [model.setVisualizationColumns]
+    [model.setVisualizationColumns, selectedColumns]
   );
 
   return [selectedColumns, setSelectedColumns];
