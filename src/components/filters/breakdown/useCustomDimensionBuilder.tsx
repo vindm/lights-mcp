@@ -46,6 +46,9 @@ const useCustomDimensionFormSubmit = (props) => {
           )
         });
         analytics.track('customMetric.update');
+        analytics.track('report.custom-breakdown.save.submit', {
+          type: 'update'
+        });
       } else {
         res = await createCustomBreakdown.mutateAsync(form as CustomDimension);
 
@@ -57,6 +60,9 @@ const useCustomDimensionFormSubmit = (props) => {
           )?.map
         });
         analytics.track('customMetric.create');
+        analytics.track('report.custom-breakdown.save.submit', {
+          type: 'create'
+        });
       }
 
       return res;
@@ -87,6 +93,7 @@ export const useCustomDimensionBuilder = (props: {
   ) => void;
 }) => {
   const { value, adsAccountIds, customBreakdowns, customDimensions, onChange, onRemove } = props;
+  const analytics = useAnalytics();
 
   const [primaryEditingBreakdown, setPrimaryEditingBreakdown] =
     useState<Partial<CustomDimension> | null>(null);
@@ -119,6 +126,10 @@ export const useCustomDimensionBuilder = (props: {
     (idx: number, value?: Partial<CustomDimension>) => {
       const breakdown = idx === 0 ? primaryEditingBreakdown : secondaryEditingBreakdown;
       const setBreakdown = idx === 0 ? setPrimaryEditingBreakdown : setSecondaryEditingBreakdown;
+
+      analytics.track('report.custom-breakdown.add', {
+        primary: idx === 0
+      });
 
       if (!breakdown || value?.propertyName !== breakdown.propertyName) {
         setBreakdown((prev) => {
@@ -164,6 +175,10 @@ export const useCustomDimensionBuilder = (props: {
 
   const handleRemove = useCallback(
     (value: Breakdown | 'custom') => {
+      analytics.track('report.custom-breakdown.remove', {
+        propertyName: value
+      });
+
       if (
         value === 'custom' ||
         primaryEditingBreakdown?.propertyName === value ||
@@ -179,6 +194,10 @@ export const useCustomDimensionBuilder = (props: {
 
   const handleEdit = useCallback(
     (idx: number) => {
+      analytics.track('report.custom-breakdown.edit', {
+        primary: idx === 0
+      });
+
       if (editingDimensionIdx === idx) {
         handleClose();
       } else {
@@ -228,22 +247,28 @@ export const useCustomDimensionBuilder = (props: {
   const handleApplyCustomBreakdown = useCallback(
     (form: Partial<CustomDimension>) => {
       const name = buildCompareDimensionName(form);
+      const finalForm = {
+        ...form,
+        propertyName: (form.propertyName as Breakdown) || buildCustomDimensionPropertyName(name),
+        name: !form.name || form.name?.includes(' vs. ') ? name : form.name,
+        description: buildCompareDimensionDescription(form),
+        breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
+        expressions:
+          form.expressions?.map((exp) => ({
+            ...exp,
+            type: CustomDimensionType.SIMPLIFIED_EXPRESSION
+          })) || []
+      };
 
-      handleUpdate(
-        {
-          ...form,
-          propertyName: (form.propertyName as Breakdown) || buildCustomDimensionPropertyName(name),
-          name: !form.name || form.name?.includes(' vs. ') ? name : form.name,
-          description: buildCompareDimensionDescription(form),
-          breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
-          expressions:
-            form.expressions?.map((exp) => ({
-              ...exp,
-              type: CustomDimensionType.SIMPLIFIED_EXPRESSION
-            })) || []
-        },
-        { index: editingDimensionIdx }
-      );
+      analytics.track('report.custom-breakdown.submit', {
+        aiGenerated: finalForm.propertyName.startsWith('customAi'),
+        propertyName: finalForm.propertyName,
+        name: finalForm.propertyName,
+        index: editingDimensionIdx,
+        primary: editingDimensionIdx === 0
+      });
+
+      handleUpdate(finalForm, { index: editingDimensionIdx });
     },
     [handleUpdate, editingDimensionIdx]
   );

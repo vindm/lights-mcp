@@ -366,8 +366,8 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
               <Button
                 weight={'outline'}
                 color={'primary'}
-                className={!isDirty ? 'bg-transparent' : undefined}
-                isDisabled={!isDirty}
+                className={!isDirty && !watchAll?.propertyName ? 'bg-transparent' : undefined}
+                isDisabled={!isDirty && !watchAll?.propertyName}
                 data-testid={'save-breakdown-form'}
                 onClick={() => setAddModal((prev) => !prev)}
                 tip={{
@@ -386,7 +386,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                 color={'primary'}
                 isLoading={isSubmitting}
                 data-testid={'submit-breakdown-form'}
-                isDisabled={!isDirty || isSubmitting}
+                isDisabled={(!isDirty && !watchAll?.propertyName) || isSubmitting}
                 tip={{
                   content: value?.id
                     ? 'Save custom breakdown'

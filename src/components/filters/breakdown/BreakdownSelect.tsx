@@ -3,6 +3,7 @@ import { CubeIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import React, { memo, useCallback, useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useAnalytics } from '#/packages/analytics';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   Button,
@@ -61,6 +62,7 @@ export const BreakdownSelect = memo(
     } = props;
 
     const withCreate = useFlag('report.breakdown.create.builder') && Boolean(onCreateBreakdown);
+    const analytics = useAnalytics();
 
     const hasValue = typeof allBreakdowns?.[index] !== 'undefined';
 
@@ -232,6 +234,7 @@ export const BreakdownSelect = memo(
                     customBreakdown: undefined
                   }
                 );
+                analytics.track('report.custom-breakdown.create.click');
                 onOpenChange(false);
               }}
             >

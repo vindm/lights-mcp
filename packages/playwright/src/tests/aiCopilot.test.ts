@@ -78,7 +78,7 @@ test.describe(`${specName}`, () => {
 
     // Open AI Copilot
     await aiCopilotSteps.openAICopilot();
-    await aiCopilotSteps.verifyAICopilotIsOpen(180000);
+    await aiCopilotSteps.verifyAICopilotIsOpen();
 
     Logger.log(`End test: ${UserShouldBeAbleToOpenAICopilotInReport}`);
   });

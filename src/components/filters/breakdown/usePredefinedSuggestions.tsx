@@ -37,11 +37,11 @@ export const processNamingTagsResult = (
     ? {
         ...suggestedDimensionsData,
         name: suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag],
-        propertyName:
-          `customAi${firstLetterUp((suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag]).toLowerCase())}`.replace(
-            /[^a-z0-9]/g,
-            ''
-          ) as Breakdown,
+        propertyName: `customAi${firstLetterUp(
+          (suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag])
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '')
+        )}` as Breakdown,
         breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
         expressions: suggestedDimensionsData?.expressions.map((expression) => ({
           ...expression,
