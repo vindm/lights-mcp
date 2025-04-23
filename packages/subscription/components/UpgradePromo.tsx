@@ -35,10 +35,15 @@ export const UpgradePromo = () => {
           }
         />
       </div>
-      <b>Upgrade to Professional</b>
+      <b>
+        {!subscription?.flags.contentItemsCreation
+          ? 'Upgrade to Professional'
+          : 'Try Professional for free'}
+      </b>
       <span>
-        Get unlimited reports, multi-account insights, AI breakdowns, and priority support
-        {subscription?.status === SubscriberStatus.CANCELLED ? '.' : ', free for 30 days.'}
+        {!subscription?.flags.contentItemsCreation
+          ? 'Get unlimited reports, AI breakdowns, longer data history, and Pro features like comparisons, exports and more.'
+          : 'Get unlimited reports, AI-powered breakdowns, longer date ranges and full access to all Pro features.'}
       </span>
       <Button
         color={'primary'}
@@ -53,7 +58,10 @@ export const UpgradePromo = () => {
           });
         }}
       >
-        {subscription?.status === SubscriberStatus.CANCELLED ? 'Upgrade now' : 'Start free trial'}
+        {subscription?.status === SubscriberStatus.CANCELLED ||
+        !subscription?.flags.contentItemsCreation
+          ? 'Upgrade now'
+          : 'Start free trial'}
       </Button>
     </div>
   );

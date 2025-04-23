@@ -56,6 +56,8 @@ export const Upgrade = () => {
             'AI Copilot (chat with your data)',
             'Create custom breakdowns',
             `Create up to ${REPORTS_LIMIT} reports`,
+            'Publish reports to the web',
+            'Access to Superads Scores',
             'Unlimited team members'
           ]}
           actionsHeader={'Free, forever'}
@@ -69,10 +71,11 @@ export const Upgrade = () => {
             'Includes all Free features',
             'Create unlimited reports',
             'Analyze data across multiple ad accounts',
+            'Unlimited date range and date comparison',
             'AI-analyzed breakdown',
-            'Export reports',
-            'Date comparison (coming soon)',
-            'Attribution model integration (coming soon)',
+            'Export reports to PDF, CSV, XLS',
+            'Multiple breakdowns within same report',
+            'Date comparison',
             'Priority support and onboarding'
           ]}
           actionsHeader={<span>Based on ad spend:</span>}

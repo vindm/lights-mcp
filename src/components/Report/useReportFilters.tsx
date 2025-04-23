@@ -13,6 +13,7 @@ import {
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { useLocalStorage } from '#/packages/ui';
@@ -158,6 +159,21 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
       const changedBreakdowns = breakdowns.filter(
         (breakdown) => !model.modelData.config.breakdowns.includes(breakdown)
       );
+
+      if (
+        !subscription?.paid &&
+        breakdowns.length > model.modelData.config.breakdowns.length &&
+        breakdowns.length > BREAKDOWN_LIMIT
+      ) {
+        paywallTrigger(PAYWALL_TYPE.MULTIPLE_DIMENSIONS);
+
+        analytics.track('upgrade.paywall', {
+          currentSubscription: subscription?.type,
+          paywallType: PAYWALL_TYPE.MULTIPLE_DIMENSIONS
+        });
+
+        return;
+      }
 
       analytics.track('dimension.use', {
         source: 'breakdown',

@@ -1,14 +1,13 @@
 import { CalendarDate, getLocalTimeZone, parseDate, today } from '@internationalized/date';
-import { Subscriber } from '#/packages/subscription/types/Checkout';
 import {
   AdBreakdownModel,
-  AdBreakdownModelSetters,
   AdBreakdownSpecsFilter,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
 import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { DAYS_IN_DATE_RANGE_LIMIT } from '../subscription/constants/subscription-info';
 
 export type ModelAction = {
   name: string;
@@ -40,7 +39,6 @@ export function handleModelAction(
 
   switch (action.name) {
     case 'set_chart_type':
-      console.log('set_chart_type', action.chart_type);
       model.setChartType(action.chart_type as ChartType);
       break;
 
@@ -277,7 +275,7 @@ function validateDateRange(
   const todayDate = today(getLocalTimeZone());
   const daysFromToday = todayDate.compare(selectedPeriod.start); // Changed to check start date
 
-  if (daysFromToday > 60) {
+  if (daysFromToday > DAYS_IN_DATE_RANGE_LIMIT) {
     throw new SubscriptionValidationError(
       'Only data from the last 60 days is available in free plans'
     );

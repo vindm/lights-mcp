@@ -5,6 +5,5 @@ export const messages = {
   Private: 'Restricted (only people in your workspace can view)',
   NoReportsInside: 'No reports inside',
   ThereNothingYet: `Add a report to start getting insights into your creative performance.`,
-  FreePlan: `Upgrade to Professional`,
-  FreeTrial: 'with a free 1-month trial'
+  FreePlan: `Try Professional for free`
 };

@@ -17,6 +17,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
+import { REPORTS_LIMIT } from '#/packages/subscription/constants/subscription-info';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
@@ -196,7 +197,10 @@ export default function PageLayout(props: PageLayoutProps) {
       const id = match[2];
 
       if (id) {
-        setIsReportBlocked(Boolean(contentItemsMap?.get(id)?.blocked));
+        const isBlocked = Boolean(contentItemsMap?.get(id)?.blocked);
+        setIsReportBlocked(isBlocked);
+
+        toggleScroll(!isBlocked);
       }
 
       const parentPath = findParentPath(id, contentItems);
@@ -261,12 +265,12 @@ export default function PageLayout(props: PageLayoutProps) {
               >
                 <div className='flex gap-5 flex-col w-full items-center justify-center text-center px-24 py-16'>
                   <span className='text-2xl font-medium'>
-                    Unlock unlimited reports and premium features
+                    You’ve hit the limit on the free plan
                   </span>
                   <p>
-                    You’ve reached the 10-report limit on the free plan, so exceeding reports got
-                    locked. Upgrade to Professional to create and edit unlimited reports and unlock
-                    new features like AI-powered breakdowns and multi-account reporting.
+                    You’ve reached the {REPORTS_LIMIT}-report limit. Upgrade to unlock unlimited
+                    reports, AI-powered breakdowns, longer date ranges, priority support, and full
+                    access to all Pro features.
                   </p>
 
                   <NavButton
