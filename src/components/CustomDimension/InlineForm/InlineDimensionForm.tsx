@@ -193,7 +193,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
 
   const inputRef = useRef<HTMLInputElement>(null);
   const { animatedText: placeholder } = useAnimatedText({
-    value: enabled ? infoQuery.data?.name : 'Create custom breakdown',
+    value: enabled ? infoQuery.data?.name : 'Custom breakdown',
     transition: enabled && !isSubmitting
   });
 

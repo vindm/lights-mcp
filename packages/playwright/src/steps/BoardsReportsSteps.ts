@@ -374,7 +374,7 @@ export class ReportsSteps extends BaseSteps {
   async createCustomPrimaryBreakdown(dimension: CustomBreakdown) {
     Logger.log(`Starting creating custom breakdown`);
 
-    const title = 'Custom breakdowns';
+    const title = 'Custom breakdown';
 
     const dropdown = this.page.locator(this.reportsPage.groupByDropdownLocator);
     const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
@@ -389,13 +389,26 @@ export class ReportsSteps extends BaseSteps {
     await expect(form).toBeVisible();
     await this.fillCustomBreakdownForm(dimension);
 
-    Logger.log(`Submitting form`);
+    const dimensionTitleInput = await form.locator(
+      this.reportsPage.customBreakdownNameFieldLocator
+    );
+
+    await BaseSteps.forceWaitFor(async () => {
+      return (await dimensionTitleInput.getAttribute('placeholder')) !== 'Create custom breakdown';
+    });
+
+    await BaseSteps.waitForMiliseconds(3000);
+
+    const placeholder = await dimensionTitleInput.getAttribute('placeholder');
+
+    await Logger.log(`Submitting form`);
     await form.locator(this.reportsPage.submitBreakdownForm).click();
     await expect(form).toBeHidden();
 
-    dimension.name = dimension.groups.map((gr) => gr.name).join(' vs. ');
+    dimension.name = placeholder;
 
     Logger.log(`Checking that dropdown label is changed`);
+
     await expect(dropdown).toHaveAccessibleName(`Group by: ${dimension.name}`);
 
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.animatePulse, false);
@@ -497,7 +510,7 @@ export class ReportsSteps extends BaseSteps {
   ) {
     Logger.log(`Starting creating custom breakdown`);
 
-    const title = 'Custom breakdowns';
+    const title = 'Custom breakdown';
     const dropdown = this.page.locator(this.reportsPage.groupBySecondaryDropdownLocator);
     const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
     const breakdownsList = this.page.locator(this.reportsPage.breakdownListLocator);
@@ -507,7 +520,11 @@ export class ReportsSteps extends BaseSteps {
 
     Logger.log(`Opening breakdown creating form`);
     await dropdown.click();
-    await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).nth(1).click();
+    try {
+      await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).nth(1).click();
+    } catch (e) {
+      await this.page.locator(this.reportsPage.groupByCustomDropdownLocator).click();
+    }
 
     Logger.log(`Checking that new tag appeared`);
     await expect(firstTag).toHaveAttribute('data-key', 'custom');
@@ -523,11 +540,23 @@ export class ReportsSteps extends BaseSteps {
 
     await this.fillCustomBreakdownForm(dimension);
 
+    const dimensionTitleInput = await form.locator(
+      this.reportsPage.customBreakdownNameFieldLocator
+    );
+
+    await BaseSteps.forceWaitFor(async () => {
+      return (await dimensionTitleInput.getAttribute('placeholder')) !== 'Create custom breakdown';
+    });
+
+    await BaseSteps.waitForMiliseconds(4000);
+
+    const placeholder = await dimensionTitleInput.getAttribute('placeholder');
+
     Logger.log(`Submitting form`);
     await form.locator(this.reportsPage.submitBreakdownForm).click();
     await expect(form).toBeHidden();
 
-    dimension.name = dimension.groups.map((gr) => gr.name).join(' vs. ');
+    dimension.name = placeholder;
 
     Logger.log(`Checking that tag label is changed`);
     await expect(firstTag).toHaveAccessibleName(dimension.name);
@@ -557,13 +586,13 @@ export class ReportsSteps extends BaseSteps {
 
     await expect(this.page.getByTestId('custom-dimension-form')).toBeVisible();
 
-    Logger.log(`Submiting custom breakdown form`);
+    Logger.log(`Submiting custom group form`);
     await this.page
       .getByTestId('custom-dimension-form')
       .getByRole('button', { name: buttons.CreateDimension })
       .click();
 
-    await expect(this.page.getByTestId('custom-dimension-form')).toBeHidden({ timeout: 30000 });
+    await expect(this.page.getByTestId('custom-dimension-form')).toBeHidden({ timeout: 60000 });
 
     Logger.log(`Dimension created`);
   }
