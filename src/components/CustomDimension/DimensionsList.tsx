@@ -24,7 +24,7 @@ export const CustomDimensionsList: React.FC<{
         <DeleteDimensionModal item={deleteModal} onClose={() => setDeleteModal(null)} />
       )}
       {editModal && (
-        <Modal show size={'2xl'} onClose={() => setEditModal(null)} title={'Edit custom group'}>
+        <Modal show size={'2xl'} onClose={() => setEditModal(null)} title={'Edit custom breakdown'}>
           <EditDimensionForm
             value={editModal}
             dimensions={data}
@@ -38,7 +38,7 @@ export const CustomDimensionsList: React.FC<{
           show
           size={'2xl'}
           onClose={() => setDuplicateModal(null)}
-          title={'Create custom group'}
+          title={'Create custom breakdown'}
         >
           <CreateDimensionForm
             value={duplicateModal}
@@ -72,7 +72,12 @@ export const CustomDimensionsEmptyList: React.FC = () => {
   return (
     <>
       {addModal && (
-        <Modal show size={'2xl'} onClose={() => setAddModal(false)} title={'Create custom group'}>
+        <Modal
+          show
+          size={'2xl'}
+          onClose={() => setAddModal(false)}
+          title={'Create custom breakdown'}
+        >
           <CreateDimensionForm
             onSuccess={() => {
               setAddModal(false);
@@ -85,10 +90,10 @@ export const CustomDimensionsEmptyList: React.FC = () => {
           <CogIcon className={'w-7 h-7 text-secondary-500'} />
         </div>
         <h1 className={'text-gray-750 text-lg font-medium text-center my-6'}>
-          You haven't created any custom group yet
+          You haven't created any custom breakdown yet
         </h1>
         <Button size={'md'} color={'primary'} onClick={() => setAddModal(true)} icon={PlusIcon}>
-          Add custom group
+          Add custom breakdown
         </Button>
       </div>
     </>

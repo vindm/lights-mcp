@@ -43,7 +43,7 @@ export const SettingsSidebarMenu = () => {
           />
           <MenuItem
             icon={CubeIcon}
-            name='Custom groups'
+            name='Custom breakdowns'
             replace
             href={`/settings/custom-dimensions?from=${from}`}
             // badge={

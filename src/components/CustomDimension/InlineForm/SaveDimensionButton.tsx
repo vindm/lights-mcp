@@ -50,7 +50,7 @@ export const SaveDimensionButton: React.FC<
   );
 
   return (
-    <Modal size={'3xl'} title={'Create custom group'} show={isOpen} onClose={onClose}>
+    <Modal size={'3xl'} title={'Create custom breakdown'} show={isOpen} onClose={onClose}>
       <FullDimensionForm
         key={fullDimension?.propertyName}
         value={fullDimension}

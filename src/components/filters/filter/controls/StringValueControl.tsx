@@ -116,7 +116,7 @@ export const AutoCompleteStringValueControl: React.FC<
         ? getAdBreakdownResultQueryKeyByPublicKey(reportId, requestData, configHash)
         : getAdBreakdownResultQueryKey(reportId, requestData, configHash)
       : // Only applies to calls that are called without reportId, usually happening
-        // inside custom group form
+        // inside custom breakdown form
         getAdBreakdownResultQueryKey('ANSWER', requestData, configHash);
   }, [reportId, publicMode, requestData]);
 

@@ -335,7 +335,7 @@ export const Suggestions = memo<{
                     pageTransitioning
                       ? null
                       : {
-                          content: 'Prompt AI to generate custom groups',
+                          content: 'Prompt AI to generate custom breakdown',
                           positionStrategy: 'fixed'
                         }
                   }

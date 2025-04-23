@@ -38,7 +38,7 @@ export const replaceDimensionEqualsWithIn = (
     ...dimension,
     expressions: dimension.expressions?.filter(Boolean).map((expr) => ({
       ...expr,
-      rules: expr.rules
+      rules: expr?.rules
         ? expr.rules.map((rule) => ({
             ...rule,
             conditions:

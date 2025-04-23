@@ -122,7 +122,7 @@ export const updateSpecsColumnsByBreakdown = (
           columns,
           createBaseColumn(
             breakdown.id
-              ? // create new custom group
+              ? // create new custom breakdown
                 breakdown.propertyName
               : {
                   name: breakdown.name,
