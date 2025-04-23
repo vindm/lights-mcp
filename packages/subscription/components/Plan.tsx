@@ -29,8 +29,8 @@ export const Plan: React.FC<PlanProps> = ({
   return (
     <div
       className={classNames(
-        'flex flex-col items-stretch h-full py-4 lg:col-span-3',
-        highlighted && 'bg-primary-10 px-5 rounded-lg lg:col-span-4'
+        'flex flex-col items-stretch h-full py-4 lg:col-span-4',
+        highlighted && 'bg-primary-10 px-5 rounded-lg lg:col-span-6'
       )}
     >
       <div>

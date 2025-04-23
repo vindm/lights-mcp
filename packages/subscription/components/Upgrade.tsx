@@ -82,33 +82,6 @@ export const Upgrade = () => {
           actions={<UpgradeSlider />}
           highlighted
         />
-
-        <div className='h-px bg-gray-300 w-full lg:hidden mt-4' />
-
-        <Plan
-          type={SubscriptionType.AGENCY}
-          advantages={[
-            'All included',
-            'Priority in feature requests',
-            'Slack access to the Superads engineering team',
-            'Co-marketing opportunities and featured on website'
-          ]}
-          actionsHeader={'Custom price'}
-          actions={
-            subscription?.type === SubscriptionType.AGENCY ? null : (
-              <Button
-                weight={'outline'}
-                size={'lg'}
-                color={'neutral'}
-                className={'w-fit mt-4'}
-                onClick={() => upgradeToAgency()}
-                data-testid={'upgrade-contact-us-intercom'}
-              >
-                Contact us
-              </Button>
-            )
-          }
-        />
       </div>
     </>
   );
