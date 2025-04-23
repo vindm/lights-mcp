@@ -41,8 +41,8 @@ export const PROFESSIONAL_PRICE_SCALE: {
   { percentage: 100, value: 3750000, price: 2999 }
 ];
 
-export const REPORTS_LIMIT = 3;
-export const DAYS_IN_DATE_RANGE_LIMIT = 30;
+export const REPORTS_LIMIT = 10;
+export const DAYS_IN_DATE_RANGE_LIMIT = 60;
 export const BREAKDOWN_LIMIT = 1;
 export const TRIAL_DAYS = 14;
 
