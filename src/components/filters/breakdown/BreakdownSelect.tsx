@@ -144,7 +144,7 @@ export const BreakdownSelect = memo(
 
     const placeholder =
       index === 0 && customBreakdown
-        ? customBreakdown.propertyName || 'Custom breakdowns'
+        ? customBreakdown.propertyName || 'Custom breakdown'
         : 'Add breakdown';
 
     return (
@@ -238,7 +238,7 @@ export const BreakdownSelect = memo(
                 onOpenChange(false);
               }}
             >
-              {customBreakdown?.name || 'Create custom breakdown'}
+              {customBreakdown?.name || 'Custom breakdown'}
               <MaximizeIcon className={'w-4 h-4 text-gray-500 group-hover/button:text-gray-600'} />
             </Button>
             <hr className={'h-px mx-2 bg-gray-100'} />
