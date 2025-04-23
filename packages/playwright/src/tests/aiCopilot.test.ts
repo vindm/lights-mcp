@@ -61,8 +61,6 @@ test.describe(`${specName}`, () => {
 
   test.afterEach(async ({ page }) => {
     Logger.log(`Starting cleanup process in afterEach hook`);
-    await cleanUpBoards(page, loginSteps, reportsSteps, boardsArray);
-    await cleanUpUntitledBoards(page, loginSteps, reportsSteps);
     Logger.log(`Cleanup process completed in afterEach hook`);
     Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       `);
