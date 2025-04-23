@@ -170,7 +170,7 @@ export const BreakdownControl: React.FC<{
           !value?.includes(secondaryEditingBreakdown.propertyName as Breakdown) &&
           ({
             id: secondaryEditingBreakdown.propertyName || 'custom',
-            label: secondaryEditingBreakdown.name || 'Custom groups',
+            label: secondaryEditingBreakdown.name || 'Custom breakdowns',
             canEdit: true
           } as IMenuItem<Breakdown>)
       ].filter(Boolean) as BreakdownMenuItem[],

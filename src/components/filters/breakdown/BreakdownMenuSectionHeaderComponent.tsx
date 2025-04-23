@@ -1,4 +1,4 @@
-import { Cog6ToothIcon } from '@heroicons/react/24/outline';
+import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Platform, PlatformDeclaration } from '#/packages/ads-account/constants/Platform';
@@ -58,12 +58,12 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
                   />
                 ))}
             </AvatarStack>
-            <span>Ad attributes</span>
+            <span>Channel breakdown</span>
           </div>
         ) : (
           <div className={'flex items-center gap-x-2 sticky top-0'}>
             <Icon icon={platform?.element} iconProps={{ className: 'w-3.5 h-3.5 mx-0.5' }} />
-            <span>Ad attributes</span>
+            <span>Channel breakdown</span>
           </div>
         )
       }
@@ -71,7 +71,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
   ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
     <MenuSectionHeader
       {...menuSectionHeaderComponentProps}
-      group={'Custom groups'}
+      group={'Custom breakdowns'}
       actionsPre={
         <Button
           size={'xs'}
@@ -80,7 +80,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
           className={'p-1 text-gray-500 hover:text-gray-800 relative z-10'}
           iconProps={{ className: '' }}
           tip={{
-            content: 'Edit custom groups',
+            content: 'Edit custom breakdowns',
             positionStrategy: 'fixed',
             place: 'bottom'
           }}
@@ -89,7 +89,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
             navigate.push('/settings/custom-dimensions?from=popup');
             onOpenChange?.(false);
           }}
-          icon={Cog6ToothIcon}
+          icon={PencilSquareIcon}
           disableExtraIconPadding
         />
       }

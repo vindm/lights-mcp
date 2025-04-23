@@ -42,7 +42,7 @@ const UserShouldBeAbleToApplyFilterOnAReportAndSeeItOnThePublishedReport =
   'User should be able to apply filter on a report and see it on the published report';
 const UserShouldBeAbleToUseCustomBreakdowns = 'User should be able to use custom breakdowns';
 const UserShouldBeAbleToApplyCustomDimensionFilterOnAReportAndSeeItOnThePublishedReport =
-  'User should be able to apply custom group filter on a report and see it on the published report';
+  'User should be able to apply custom breakdown filter on a report and see it on the published report';
 const UserShouldBeAbleToRemoveFilterFromAReportAndDoNotSeeItOnThePublishedReport =
   'User should be able to remove filter from a report and do not see it on the published report';
 

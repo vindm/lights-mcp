@@ -40,7 +40,7 @@ export const DimensionsSelect: React.FC<{
       options={options}
       selectedKeys={selectedKeys}
       onSelectionChange={handleMeasurementsChange}
-      label={'Add group'}
+      label={'Create custom breakdown'}
       placeholder={'Search dimension...'}
       menuProps={{
         MenuSectionHeaderComponent: (menuSectionHeaderComponentProps) => {

@@ -193,7 +193,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
 
   const inputRef = useRef<HTMLInputElement>(null);
   const { animatedText: placeholder } = useAnimatedText({
-    value: enabled ? infoQuery.data?.name : 'Custom groups',
+    value: enabled ? infoQuery.data?.name : 'Create custom breakdown',
     transition: enabled && !isSubmitting
   });
 
@@ -372,7 +372,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                 onClick={() => setAddModal((prev) => !prev)}
                 tip={{
                   content:
-                    'Apply and save these custom groups as a reusable breakdown for future reports.',
+                    'Apply and save these custom breakdowns as a reusable breakdown for future reports.',
                   positionStrategy: 'fixed',
                   place: 'bottom-end'
                 }}

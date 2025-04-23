@@ -10,8 +10,8 @@ function DimensionsPage() {
   return (
     <div data-testid='custom-dimensions-page'>
       <PageHeader
-        title={'Custom groups'}
-        subtitle={'Break down your naming conventions into attributes'}
+        title={'Custom breakdowns'}
+        subtitle={'Create custom breakdowns using your naming convention'}
         actions={CreateCustomDimensionButton}
         disableToggleSidebar
       />

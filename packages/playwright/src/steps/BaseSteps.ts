@@ -676,7 +676,7 @@ export class BaseSteps {
     const reportName = `report+${randomValue}`;
     const reportDescription = `report description ${randomValue}`;
     const customDimensionName = `customDimension+${randomValue}`;
-    const customDimensionDescription = `custom group description ${randomValue}`;
+    const customDimensionDescription = `custom breakdown description ${randomValue}`;
     if (name.includes('dev')) {
       userFirstName = `${config.devFirstName}`;
       userLastName = `${config.devLastName}`;

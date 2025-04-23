@@ -7,7 +7,7 @@ export function DeleteDimensionModal(props: { item: CustomDimension; onClose: ()
   const deleteHandler = useDeleteCustomBreakdownMutation();
 
   return (
-    <Modal show onClose={props.onClose} title={'Delete custom group'}>
+    <Modal show onClose={props.onClose} title={'Delete custom breakdown'}>
       <p>Are you sure you want to delete {props.item.name} dimension?</p>
 
       <div className='flex justify-end mt-8 gap-2'>

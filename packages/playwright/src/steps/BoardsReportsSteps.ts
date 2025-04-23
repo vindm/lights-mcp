@@ -374,7 +374,7 @@ export class ReportsSteps extends BaseSteps {
   async createCustomPrimaryBreakdown(dimension: CustomBreakdown) {
     Logger.log(`Starting creating custom breakdown`);
 
-    const title = 'Custom groups';
+    const title = 'Custom breakdowns';
 
     const dropdown = this.page.locator(this.reportsPage.groupByDropdownLocator);
     const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
@@ -497,7 +497,7 @@ export class ReportsSteps extends BaseSteps {
   ) {
     Logger.log(`Starting creating custom breakdown`);
 
-    const title = 'Custom groups';
+    const title = 'Custom breakdowns';
     const dropdown = this.page.locator(this.reportsPage.groupBySecondaryDropdownLocator);
     const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
     const breakdownsList = this.page.locator(this.reportsPage.breakdownListLocator);
@@ -557,7 +557,7 @@ export class ReportsSteps extends BaseSteps {
 
     await expect(this.page.getByTestId('custom-dimension-form')).toBeVisible();
 
-    Logger.log(`Submiting custom group form`);
+    Logger.log(`Submiting custom breakdown form`);
     await this.page
       .getByTestId('custom-dimension-form')
       .getByRole('button', { name: buttons.CreateDimension })
@@ -579,7 +579,7 @@ export class ReportsSteps extends BaseSteps {
     // Check that the form contains the proper placeholder for the breakdown name input
     const dimensionTitleInput = form.locator(this.reportsPage.customBreakdownNameFieldLocator);
     await expect(dimensionTitleInput).toBeVisible();
-    // await expect(dimensionTitleInput).toHaveAttribute('placeholder', breakdown.name || 'Custom groups');
+    // await expect(dimensionTitleInput).toHaveAttribute('placeholder', breakdown.name || 'Custom breakdowns');
 
     // Fill breakdown name
     if (breakdown.name) {

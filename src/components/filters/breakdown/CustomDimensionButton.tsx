@@ -30,7 +30,7 @@ export const CustomDimensionButton = (props) => {
         className={classNames(isEdit ? ' text-gray-500' : ' text-gray-600', '')}
         iconProps={{ className: classNames('text-gray-400', '') }}
       >
-        <div className={contentClassName}>Custom groups</div>
+        <div className={contentClassName}>Custom breakdowns</div>
       </Button>
       {actions?.length ? <Actions actions={actions} /> : null}
     </div>

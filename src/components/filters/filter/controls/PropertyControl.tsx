@@ -156,12 +156,12 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
                   ) : (
                     <img src={platform?.logo} className={'w-3.5 h-3.5'} />
                   )}
-                  <span>Ad attributes</span>
+                  <span>Channel breakdown</span>
                 </div>
               }
             />
           ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.CUSTOM_DIMENSION ? (
-            <MenuSectionHeader {...menuSectionHeaderComponentProps} group={'Custom groups'} />
+            <MenuSectionHeader {...menuSectionHeaderComponentProps} group={'Custom breakdowns'} />
           ) : (
             <MenuSectionHeader
               {...menuSectionHeaderComponentProps}

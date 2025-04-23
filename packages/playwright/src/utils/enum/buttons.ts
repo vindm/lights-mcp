@@ -2,7 +2,7 @@ export const buttons = {
   // A
   Apply: 'Apply',
   AcceptInvite: 'Accept invite',
-  AddDimension: 'Add group',
+  AddDimension: 'Create custom breakdown',
   AddFilter: 'Add filter',
   AddWorkspace: 'Add workspace',
   AddAccount: 'Add',
@@ -26,7 +26,7 @@ export const buttons = {
   CreateOne: 'Create one',
   CreateReport: 'Create report',
   CreateWorkspace: 'Create workspace',
-  CustomDimensions: 'Custom groups',
+  CustomDimensions: 'Custom breakdowns',
   // D
   DataSources: 'Data sources',
   Delete: 'Delete',
