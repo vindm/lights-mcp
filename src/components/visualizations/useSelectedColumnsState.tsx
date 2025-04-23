@@ -40,10 +40,11 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
         | (AdBreakdownSpecsColumn | string)[]
         | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
     ) => {
-      const deletedColumns = selectedColumns.filter(
-        (column) => !_selectedColumns?.includes(column)
-      );
-      const addedColumns = _selectedColumns.filter((column) => !selectedColumns?.includes(column));
+      const newColumns =
+        typeof _selectedColumns === 'function' ? _selectedColumns() : _selectedColumns;
+
+      const deletedColumns = selectedColumns.filter((column) => !newColumns?.includes(column));
+      const addedColumns = newColumns?.filter((column) => !selectedColumns?.includes(column));
 
       const metrics = [...deletedColumns, ...addedColumns];
 
