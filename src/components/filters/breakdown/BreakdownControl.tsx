@@ -217,7 +217,7 @@ export const BreakdownControl: React.FC<{
   }, [columns]);
   usePredefinedSuggestions({
     adsAccountIds,
-    tags: [...predefinedTagIdeas],
+    tags: [...predefinedTagIdeas].slice(0, 4),
     chunkSize: 1,
     enabled: ready && withAISuggestions
   });
