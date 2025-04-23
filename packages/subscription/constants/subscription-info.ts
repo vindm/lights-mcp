@@ -44,7 +44,7 @@ export const PROFESSIONAL_PRICE_SCALE: {
 export const REPORTS_LIMIT = 3;
 export const DAYS_IN_DATE_RANGE_LIMIT = 30;
 export const BREAKDOWN_LIMIT = 1;
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 14;
 
 export const PAYWALL_DATA = {
   [PAYWALL_TYPE.TWO_MONTHS_LIMIT]: {
