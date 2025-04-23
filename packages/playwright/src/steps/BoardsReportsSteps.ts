@@ -213,7 +213,7 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(1500);
     await this.page.fill(this.reportsPage.report_report_NameInputFieldLocator, reportName);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.page.fill(
       this.reportsPage.report_board_DescriptionInputFieldLocator,
       reportDescription
@@ -321,10 +321,16 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Delete);
     await BaseSteps.waitForMiliseconds(1000);
-    if (
-      await this.page.locator(await this.basePage.getUiButtonLocator(buttons.Delete)).isVisible()
-    ) {
-      await this.clickOnUIButton(buttons.Delete);
+
+    const deleteButtonLocator = this.page.locator(
+      await this.basePage.getUiButtonLocator(buttons.Delete)
+    );
+    try {
+      // Optional: wait up to 3s for the element to become visible
+      await deleteButtonLocator.waitFor({ state: 'visible', timeout: 1000 });
+      this.clickOnUIButton(buttons.Delete);
+    } catch (e) {
+      console.warn('Delete button not visible or timed out');
     }
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
@@ -994,10 +1000,12 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Checking if add account dropdown should have value '${accountName}'`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
     const locator = this.reportsPage.selectAdAccountDropdownLocator;
+
     try {
-      await BaseSteps.forceWaitFor(
-        async () => (await this.page.textContent(locator)) === accountName
-      );
+      await BaseSteps.forceWaitFor(async () => {
+        const content = await this.page.textContent(locator);
+        return content === accountName;
+      });
     } catch (error) {
       throw new Error(`${error}\n\tExpected account name '${accountName}' not found in dropdown`);
     }
