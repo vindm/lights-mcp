@@ -67,7 +67,7 @@ export const BreakdownControl: React.FC<{
     useCustomBreakdownQuery();
 
   const customBreakdowns = useMemo(
-    () => columns.filter((column) => column.customBreakdown),
+    () => columns.filter((column) => Boolean(column.customBreakdown)),
     [columns]
   );
 
@@ -288,6 +288,8 @@ export const BreakdownControl: React.FC<{
       <AnimatePresence>
         {editing ? (
           <motion.div
+            layout
+            key={editing.propertyName || 'custom'}
             className={'overflow-hidden'}
             initial={{ height: 0, opacity: 0 }}
             exit={{ height: 0, opacity: 0 }}

@@ -10,7 +10,6 @@ import {
   useForm
 } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { ModelFieldGroupName } from '#/packages/model-field';
 import { Button, DropdownButton, FormField, NameInput } from '#/packages/ui';
 import { MinimizeIcon } from '#/packages/ui/src/icons/MinimizeIcon';
 import { DimensionValueDefinition } from '#/src/components/CustomDimension/InlineForm/DimensionValueDefinition';
@@ -103,7 +102,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     control,
     setValue,
     watch,
-    formState: { errors, isValid, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
     handleSubmit
   } = form;
 
@@ -238,7 +237,6 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                 <DimensionValueDefinition
                   key={field.groupName || index}
                   index={index}
-                  isDimensionValid={isValid}
                   control={control}
                   errors={errors}
                   setValue={setValue}
@@ -300,8 +298,8 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
               <Button
                 weight={'outline'}
                 color={'primary'}
-                className={!isValid ? 'bg-transparent' : undefined}
-                isDisabled={!isValid}
+                className={!isDirty ? 'bg-transparent' : undefined}
+                isDisabled={!isDirty}
                 data-testid={'save-breakdown-form'}
                 onClick={() => setAddModal((prev) => !prev)}
                 tip={{
@@ -320,6 +318,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                 color={'primary'}
                 isLoading={isSubmitting}
                 data-testid={'submit-breakdown-form'}
+                isDisabled={!isDirty}
                 tip={{
                   content: value?.id
                     ? 'Save custom breakdown'

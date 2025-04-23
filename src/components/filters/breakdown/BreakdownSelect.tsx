@@ -225,11 +225,13 @@ export const BreakdownSelect = memo(
               weight={'ghost'}
               isActive={Boolean(customBreakdown)}
               onClick={() => {
-                onCreateBreakdown?.({
-                  ...customBreakdown,
-                  expressions: customBreakdown?.expressions || customBreakdown?.customBreakdown,
-                  customBreakdown: undefined
-                });
+                onCreateBreakdown?.(
+                  customBreakdown && {
+                    ...customBreakdown,
+                    expressions: customBreakdown.expressions || customBreakdown.customBreakdown,
+                    customBreakdown: undefined
+                  }
+                );
                 onOpenChange(false);
               }}
             >

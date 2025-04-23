@@ -122,7 +122,15 @@ export const useCustomDimensionBuilder = (props: {
 
       if (!breakdown || value?.propertyName !== breakdown.propertyName) {
         setBreakdown((prev) => {
-          return value || prev || {};
+          return (
+            value ||
+            prev || {
+              name: '',
+              propertyName: '',
+              description: '',
+              expressions: []
+            }
+          );
         });
       }
       if (editingDimensionIdx !== idx) {
@@ -197,8 +205,9 @@ export const useCustomDimensionBuilder = (props: {
           prev,
           ...(ctx || {})
         });
+        handleClose();
       },
-      [value, editingDimensionIdx, primaryEditingBreakdown, onChange]
+      [value, editingDimensionIdx, primaryEditingBreakdown, onChange, handleClose]
     ),
     onUpdated: useCallback(
       (res: CustomDimension, ctx?: { modelFieldsMap: ModelFieldsMap }) => {
@@ -245,7 +254,7 @@ export const useCustomDimensionBuilder = (props: {
   const editingCustomBreakdown = useMemo(() => {
     const d = customBreakdowns?.find((b) => b.propertyName === value?.[editingDimensionIdx]?.id);
 
-    return d ? { ...d, expressions: d.customBreakdown } : null;
+    return breakdownToDimension(d);
   }, [customBreakdowns, value, editingDimensionIdx]);
 
   const editing =
@@ -256,7 +265,8 @@ export const useCustomDimensionBuilder = (props: {
       : null;
 
   const primaryCustomBreakdown =
-    primaryEditingBreakdown || customBreakdowns?.find((br) => br.propertyName === value?.[0]?.id);
+    primaryEditingBreakdown ||
+    breakdownToDimension(customBreakdowns?.find((br) => br.propertyName === value?.[0]?.id));
 
   const handleEditPrimaryBreakdown = useCallback(() => handleEdit(0), [handleEdit]);
   const handleEditSecondaryBreakdown = useCallback((idx: number) => handleEdit(idx), [handleEdit]);
@@ -287,4 +297,14 @@ export const useCustomDimensionBuilder = (props: {
     handleApplyCustomBreakdown,
     handleFullFormSubmit
   };
+};
+
+const breakdownToDimension = (d) => {
+  return d
+    ? {
+        name: d.name,
+        propertyName: d.propertyName,
+        expressions: d.customBreakdown || []
+      }
+    : null;
 };
