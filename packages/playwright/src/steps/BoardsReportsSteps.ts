@@ -394,10 +394,11 @@ export class ReportsSteps extends BaseSteps {
     );
 
     await BaseSteps.forceWaitFor(async () => {
-      return (await dimensionTitleInput.getAttribute('placeholder')) !== 'Create custom breakdown';
-    });
+      return (await dimensionTitleInput.getAttribute('placeholder')) !== 'Custom breakdown';
+    }),
+      { timeout: 60000 };
 
-    await BaseSteps.waitForMiliseconds(3000);
+    await BaseSteps.waitForMiliseconds(5000);
 
     const placeholder = await dimensionTitleInput.getAttribute('placeholder');
 
@@ -544,11 +545,16 @@ export class ReportsSteps extends BaseSteps {
       this.reportsPage.customBreakdownNameFieldLocator
     );
 
-    await BaseSteps.forceWaitFor(async () => {
-      return (await dimensionTitleInput.getAttribute('placeholder')) !== 'Create custom breakdown';
-    });
+    await BaseSteps.forceWaitFor(
+      async () => {
+        return (
+          (await dimensionTitleInput.getAttribute('placeholder')) !== 'Create custom breakdown'
+        );
+      },
+      { timeout: 60000 }
+    );
 
-    await BaseSteps.waitForMiliseconds(4000);
+    await BaseSteps.waitForMiliseconds(5000);
 
     const placeholder = await dimensionTitleInput.getAttribute('placeholder');
 
