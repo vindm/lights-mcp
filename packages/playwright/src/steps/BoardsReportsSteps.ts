@@ -547,9 +547,7 @@ export class ReportsSteps extends BaseSteps {
 
     await BaseSteps.forceWaitFor(
       async () => {
-        return (
-          (await dimensionTitleInput.getAttribute('placeholder')) !== 'Create custom breakdown'
-        );
+        return (await dimensionTitleInput.getAttribute('placeholder')) !== 'Сustom breakdown';
       },
       { timeout: 60000 }
     );
