@@ -62,7 +62,8 @@ export const ContentItemLimitModalV2: React.FC<{
         <div className='md:p-10 p-6 w-full'>
           <h1 className='text-2xl font-medium text-gray-900'>Try Superads Professional for free</h1>
           <p className='mt-8 max-md:hidden'>
-            {(paywallType && PAYWALL_DATA?.[paywallType]?.subtitle) ||
+            {(paywallType &&
+              PAYWALL_DATA(subscription?.limits.daysInDateRange || 30)?.[paywallType]?.subtitle) ||
               `Unlock all Superads features and supercharge your creative and marketing teams${subscription?.status === SubscriberStatus.CANCELLED ? '.' : `, free for ${TRIAL_DAYS} days.`}`}
           </p>
 

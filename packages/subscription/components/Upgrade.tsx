@@ -4,11 +4,10 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { Button, Modal } from '#/packages/ui';
+import { Modal } from '#/packages/ui';
 import { Plan } from './Plan';
 import { UpgradeSlider } from './UpgradeSlider';
 import { PaymentParams } from '../constants/stripe';
-import { REPORTS_LIMIT } from '../constants/subscription-info';
 import { useSubscription } from '../hooks/useSubscription';
 import { useUpgradeToAgency } from '../hooks/useUpgradeToAgency';
 import { SubscriptionType } from '../types/Checkout';
@@ -16,7 +15,7 @@ import { SubscriptionType } from '../types/Checkout';
 export const Upgrade = () => {
   const analytics = useAnalytics();
   const searchParams = useSearchParams();
-  const { upgradeToAgency, setOpenModal, openModal } = useUpgradeToAgency();
+  const { setOpenModal, openModal } = useUpgradeToAgency();
   const { subscription } = useSubscription();
 
   const paymentParam = searchParams.get('payment');
@@ -55,7 +54,7 @@ export const Upgrade = () => {
             'Connect your Facebook, TikTok, and LinkedIn accounts',
             'AI Copilot (chat with your data)',
             'Create custom breakdowns',
-            `Create up to ${REPORTS_LIMIT} reports`,
+            `Create up to ${subscription?.limits.reports} reports`,
             'Publish reports to the web',
             'Access to Superads Scores',
             'Unlimited team members'

@@ -7,7 +7,7 @@ import {
 import { ChartType } from '#/src/types/ChartType';
 import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
-import { DAYS_IN_DATE_RANGE_LIMIT } from '../subscription/constants/subscription-info';
+import { Subscription } from '../subscription/types/subscription';
 
 export type ModelAction = {
   name: string;
@@ -32,7 +32,7 @@ export class SubscriptionValidationError extends Error {
 export function handleModelAction(
   model: AdBreakdownModel,
   action: ModelAction,
-  subscription?: { paid: boolean }
+  subscription?: Subscription
 ) {
   // Check if user has paid subscription features
   const hasPaid = subscription?.paid || false;
@@ -58,7 +58,8 @@ export function handleModelAction(
         action.time_range_type as TIME_RANGE_TYPE,
         action.custom_last,
         action.custom_since,
-        hasPaid
+        hasPaid,
+        subscription?.limits.daysInDateRange
       );
 
       model.setDateRange(
@@ -264,7 +265,8 @@ function validateDateRange(
   timeRangeType: TIME_RANGE_TYPE,
   customLast?: { n: number; unit: CUSTOM_LAST_UNIT },
   customSince?: { start: string },
-  hasPaid?: boolean
+  hasPaid?: boolean,
+  daysInDateRange = 30
 ) {
   if (hasPaid) return;
 
@@ -275,9 +277,9 @@ function validateDateRange(
   const todayDate = today(getLocalTimeZone());
   const daysFromToday = todayDate.compare(selectedPeriod.start); // Changed to check start date
 
-  if (daysFromToday > DAYS_IN_DATE_RANGE_LIMIT) {
+  if (daysFromToday > daysInDateRange) {
     throw new SubscriptionValidationError(
-      'Only data from the last 60 days is available in free plans'
+      `Only data from the last ${daysInDateRange} days is available in free plans`
     );
   }
 }

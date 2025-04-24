@@ -4,7 +4,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { Alert, Button } from '#/packages/ui';
 import { ExclamationPhosphorIcon } from '#/packages/ui/src/icons/ExclamationPhosphorIcon';
-import { REPORTS_LIMIT, TRIAL_DAYS } from '../constants/subscription-info';
+import { TRIAL_DAYS } from '../constants/subscription-info';
 import { useSubscription } from '../hooks/useSubscription';
 import { PAYWALL_TYPE, SubscriberStatus } from '../types/Checkout';
 
@@ -17,8 +17,9 @@ export const UpgradeAlert: React.FC = () => {
     <Alert symbol={ExclamationPhosphorIcon}>
       <div className='w-full flex flex-col md:flex-row md:items-center gap-2'>
         <span className='leading-relaxed'>
-          You've reached the {REPORTS_LIMIT} reports limit in free plan. Upgrade to create unlimited
-          reports, get multi-account and multi-channel insights, AI breakdowns and priority support.
+          You've reached the {subscription?.limits.reports} reports limit in free plan. Upgrade to
+          create unlimited reports, get multi-account and multi-channel insights, AI breakdowns and
+          priority support.
         </span>
 
         <Button
