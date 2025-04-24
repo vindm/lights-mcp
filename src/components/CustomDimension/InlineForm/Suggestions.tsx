@@ -50,16 +50,16 @@ export const Suggestions = memo<{
 
   const dimensionsQueries = usePredefinedSuggestions({
     adsAccountIds,
-    tags: [
-      ...(predefinedTagIdeas || []),
-      ...(generatedTagIdeas.data || []).map((it) => [it.name, it.description].join(': '))
-    ]
-      .filter(Boolean)
-      .slice(0, pageSize * (page + 2))
+    tags: [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])].filter(Boolean),
+    limit: pageSize * (page + 1)
   });
 
-  const readyItems = dimensionsQueries.filter((q) => !q.isError && (q.isLoading || q.data));
+  const readyItems = dimensionsQueries.filter(
+    (q) => !q.isError && (q.isLoading || q.data || q.isPending)
+  );
   const pageItems = readyItems.slice((page - 1) * pageSize, page * pageSize);
+
+  const totalPages = Math.floor(readyItems.length / pageSize);
 
   useEffect(() => {
     if (!readyItems.length) {
@@ -120,7 +120,6 @@ export const Suggestions = memo<{
   const onInputAnimationComplete = () => {
     setIsAnimatinCompleted(true);
   };
-  const totalPages = Math.floor(readyItems.length / pageSize);
   const handleRefresh = () => {
     setPageTransitioning(true);
     setIsCustomSelected(false);

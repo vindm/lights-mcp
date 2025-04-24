@@ -72,9 +72,10 @@ export const usePredefinedSuggestions = (props: {
   adsAccountIds: AdsAccount['id'][];
   tags: string[];
   enabled?: boolean;
+  limit?: number;
   chunkSize?: number;
 }) => {
-  const { adsAccountIds, tags, enabled = true, chunkSize = MAX_CONCURRENT } = props;
+  const { adsAccountIds, tags, enabled = true, limit, chunkSize = MAX_CONCURRENT } = props;
 
   const [enabledIndexes, setEnabledIndexes] = useState<number[]>([]);
 
@@ -93,7 +94,7 @@ export const usePredefinedSuggestions = (props: {
               adAccountIds: queryKey[2]
             })
           ),
-      enabled: enabled && enabledIndexes.includes(index),
+      enabled: enabled && enabledIndexes.includes(index) && limit > index,
       refetchOnMount: false,
       refetchOnWindowFocus: false
     }))
