@@ -17,7 +17,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
-import { REPORTS_LIMIT } from '#/packages/subscription/constants/subscription-info';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
@@ -135,6 +135,7 @@ export default function PageLayout(props: PageLayoutProps) {
   );
 
   const analytics = useAnalytics();
+  const { subscription } = useSubscription();
   const [chatOpen, _setChatOpen] = useState(false);
   const sidebarOpenBeforeChatOpenRef = useRef(sidebarOpen);
   const setChatOpen = useCallback(
@@ -268,9 +269,9 @@ export default function PageLayout(props: PageLayoutProps) {
                     You’ve hit the limit on the free plan
                   </span>
                   <p>
-                    You’ve reached the {REPORTS_LIMIT}-report limit. Upgrade to unlock unlimited
-                    reports, AI-powered breakdowns, longer date ranges, priority support, and full
-                    access to all Pro features.
+                    You’ve reached the {subscription?.limits.reports}-report limit. Upgrade to
+                    unlock unlimited reports, AI-powered breakdowns, longer date ranges, priority
+                    support, and full access to all Pro features.
                   </p>
 
                   <NavButton

@@ -6,7 +6,6 @@ import { useDateRangePicker, useLocale, useRangeCalendar } from 'react-aria';
 import { useDateRangePickerState, useRangeCalendarState } from 'react-stately';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
-import { DAYS_IN_DATE_RANGE_LIMIT } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
@@ -154,7 +153,10 @@ export const useDateRangeFilterState = ({
     const diffInDays = selectedPeriod?.end.compare(selectedPeriod?.start);
 
     const isApplyRestricted =
-      diffInDays && diffInDays >= DAYS_IN_DATE_RANGE_LIMIT && !subscription?.paid;
+      diffInDays &&
+      subscription?.limits.daysInDateRange &&
+      diffInDays >= subscription?.limits.daysInDateRange &&
+      !subscription?.paid;
 
     if (isApplyRestricted) {
       paywallTrigger(PAYWALL_TYPE.TWO_MONTHS_LIMIT);

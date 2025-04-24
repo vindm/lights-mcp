@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { serverFetch } from '#/src/api/serverFetch';
 import { IUserInfo, getUseUserQueryKey, getUseUserQueryUrl } from '#/src/queries/useUserQuery';
 import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
+import { getQueryClient } from '#/src/utils/getQueryClient';
 
 export const userSidCookieName = 'connect.sid';
 export const generateUserSid = () => `${Math.floor(Math.random() * 1_000_000_000)}`;
@@ -17,6 +18,17 @@ export const getUserId = async () => {
     return res.userId;
   } catch (e) {
     return getUserSid();
+  }
+};
+
+export const getUserCreatedAt = async () => {
+  const queryClient = getQueryClient();
+
+  try {
+    const res = await getSessionUser(queryClient, { expected: true, fetchOpts: { pure: true } });
+    return res?.user.createdAt;
+  } catch (e) {
+    return null;
   }
 };
 
@@ -34,26 +46,31 @@ export async function checkUserAuth(opts?: { onError: (err: any) => any }) {
   } catch (error: any) {
     const { onError = () => redirect('/login') } = opts || {};
 
-    console.log(error);
+    console.error(error);
 
     return onError?.(error);
   }
 }
 
-export async function getSessionUser(queryClient: QueryClient, opts) {
+export async function getSessionUser(
+  queryClient: QueryClient,
+  opts?: { mandatory?: boolean; expected?: boolean; fetchOpts?: { pure?: boolean } }
+) {
   let sessionUser: IUserInfo | null;
-  const { mandatory = false } = opts || {};
+  const { mandatory = false, expected = false, fetchOpts } = opts || {};
 
   try {
     sessionUser = await queryClient.fetchQuery<IUserInfo, DefaultError, IUserInfo, string[]>({
       queryKey: getUseUserQueryKey(),
-      queryFn: () => serverFetch(getUseUserQueryUrl()),
+      queryFn: () => serverFetch(getUseUserQueryUrl(), fetchOpts),
       retry: 3
     });
   } catch (e) {
-    console.log('[ERROR] Failed to fetch server session data', e);
-    if (mandatory) {
-      throw e;
+    if (!expected) {
+      console.error('[ERROR] Failed to fetch server session data', e);
+      if (mandatory) {
+        throw e;
+      }
     }
     sessionUser = null;
   }

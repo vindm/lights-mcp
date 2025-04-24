@@ -1,3 +1,4 @@
+import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
 import { Key } from 'react-aria-components';
 import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
@@ -8,13 +9,15 @@ import {
   isRootContentItem,
   isTempContentItem
 } from '#/packages/content-item/utils/type';
-import { REPORTS_LIMIT } from '#/packages/subscription/constants/subscription-info';
+import { limitsData } from '#/packages/subscription/constants/subscription-info';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
 import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
 import { sortItemsByRoot } from '../utils/sortItemsByRoot';
 
 export const useContentItems = (props?: { enabled?: boolean }) => {
+  const legacyReportsLimit = useFlag('superads.trial.limit');
+  const limits = legacyReportsLimit ? limitsData.legacy : limitsData.current;
   const { enabled } = props || {};
 
   const workspaceId = useSessionWorkspaceId();
@@ -116,9 +119,9 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
               subscriptionData?.status
             ) &&
             isReportContentItem(item) &&
-            index >= REPORTS_LIMIT
+            index >= limits.reports
         })),
-    [loadedItems, itemsParentMap, isSubscriptionLoading, subscriptionData?.status]
+    [loadedItems, itemsParentMap, isSubscriptionLoading, subscriptionData?.status, limits.reports]
   );
 
   const contentItemsMap = useMemo(
