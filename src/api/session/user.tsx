@@ -25,7 +25,7 @@ export const getUserCreatedAt = async () => {
   const queryClient = getQueryClient();
 
   try {
-    const res = await getSessionUser(queryClient, { expected: true, fetchOpts: { pure: true } });
+    const res = await getSessionUser(queryClient, { expected: true });
     return res?.user.createdAt;
   } catch (e) {
     return null;
