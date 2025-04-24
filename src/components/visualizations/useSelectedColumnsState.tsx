@@ -24,7 +24,7 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
 
-  const selectedColumns = useMemo(
+  const currentColumns = useMemo(
     () =>
       getLimitedVisualizationColumns(
         modelData,
@@ -36,35 +36,37 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
 
   const setSelectedColumns = useCallback(
     (
-      _selectedColumns:
+      selectedColumns:
         | (AdBreakdownSpecsColumn | string)[]
         | ((columns: (AdBreakdownSpecsColumn | string)[]) => (AdBreakdownSpecsColumn | string)[])
     ) => {
-      const newColumns =
-        typeof _selectedColumns === 'function' ? _selectedColumns() : _selectedColumns;
+      const metricsUseAnalytics = (newColumns) => {
+        const deletedColumns = currentColumns?.filter((column) => !newColumns?.includes(column));
+        const addedColumns = newColumns?.filter((column) => !currentColumns?.includes(column));
 
-      const deletedColumns = selectedColumns.filter((column) => !newColumns?.includes(column));
-      const addedColumns = newColumns?.filter((column) => !selectedColumns?.includes(column));
+        const metrics = [...deletedColumns, ...addedColumns];
 
-      const metrics = [...deletedColumns, ...addedColumns];
+        analytics.track('metrics.use', {
+          subscriptionType: subscription?.type,
+          subscriptionStatus: subscription?.status,
+          type: deletedColumns.length > 0 ? 'delete' : 'add',
+          metric: metrics[0],
+          superadsScore: metrics.some((metric) => isSuperadsMetric({ propertyName: metric }))
+        });
+      };
 
-      analytics.track('metrics.use', {
-        subscriptionType: subscription?.type,
-        subscriptionStatus: subscription?.status,
-        type: deletedColumns.length > 0 ? 'delete' : 'add',
-        metrics,
-        superadsScore: metrics.some((metric) => isSuperadsMetric({ propertyName: metric }))
-      });
+      model.setVisualizationColumns((prev) => {
+        let newColumns = selectedColumns;
+        if (typeof selectedColumns === 'function') {
+          newColumns = selectedColumns(prev.map((c) => c.propertyName));
+        }
 
-      model.setVisualizationColumns(
-        typeof _selectedColumns === 'function'
-          ? (prev) => _selectedColumns(prev.map((c) => c.propertyName))
-          : _selectedColumns,
-        AxisAssignment.Y
-      );
+        metricsUseAnalytics(newColumns);
+        return newColumns;
+      }, AxisAssignment.Y);
     },
-    [model.setVisualizationColumns, selectedColumns]
+    [model, currentColumns, analytics, subscription]
   );
 
-  return [selectedColumns, setSelectedColumns];
+  return [currentColumns, setSelectedColumns];
 };
