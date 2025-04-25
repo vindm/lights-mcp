@@ -54,8 +54,12 @@ export const Suggestions = memo<{
     limit: pageSize * (page + 1)
   });
 
-  const readyItems = dimensionsQueries.filter(
-    (q) => !q.isError && (q.isLoading || q.data || q.isPending)
+  const readyItems = Array.from(
+    new Map(
+      dimensionsQueries
+        .filter((q) => !q.isError && (q.isLoading || q.data || q.isPending))
+        .map((q, i) => [q.data?.name || i, q]) // map by name
+    ).values()
   );
   const pageItems = readyItems.slice((page - 1) * pageSize, page * pageSize);
 
@@ -211,19 +215,19 @@ export const Suggestions = memo<{
                             ? { content: q?.data?.description, positionStrategy: 'fixed' }
                             : undefined
                         }
-                        isLoading={q.isLoading}
+                        // isLoading={q.isLoading}
                         icon={AISparkIcon}
                         isActive={finalSelected === q.data?.propertyName}
                         isStatic={q.isLoading}
                       >
-                        <span className={'truncate'}>{q.data?.name || 'Generating'}</span>
+                        <span className={'truncate'}>{q.data?.name || 'Generating...'}</span>
                       </Button>
                     </Skeleton>
                   </motion.li>
                 ) : null
               )}
             </div>
-            {!pageTransitioning && totalPages > 1 ? (
+            {!pageTransitioning && totalPages > 1 && pageItems.length ? (
               <motion.li
                 key={'refresh'}
                 initial={{ opacity: 0, width: 0 }}
