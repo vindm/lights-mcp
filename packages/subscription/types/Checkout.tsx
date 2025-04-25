@@ -53,5 +53,6 @@ export enum PAYWALL_TYPE {
   XLSX = 'xlsx',
   COMPARE = 'compare',
   TWO_MONTHS_LIMIT = 'two-months-limit',
-  MULTIPLE_DIMENSIONS = 'multiple-dimensions'
+  MULTIPLE_DIMENSIONS = 'multiple-dimensions',
+  AI_BREAKDOWN_SUGGESTIONS = 'ai-breakdown-suggestions'
 }

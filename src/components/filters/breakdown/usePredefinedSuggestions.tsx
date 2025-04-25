@@ -1,9 +1,10 @@
 import { UseQueryOptions, useQueries } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { format } from 'date-fns';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Breakdown, ModelField } from '#/packages/model-field';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { firstLetterUp } from '#/packages/ui';
 import httpClient from '#/src/api/backendHttpClient';
 import {
@@ -49,7 +50,8 @@ export const processNamingTagsResult = (
             ...rule,
             adAccountIds
           }))
-        }))
+        })),
+        tag
       }
     : null;
 };
@@ -75,9 +77,20 @@ export const usePredefinedSuggestions = (props: {
   limit?: number;
   chunkSize?: number;
 }) => {
-  const { adsAccountIds, tags, enabled = true, limit, chunkSize = MAX_CONCURRENT } = props;
+  const {
+    adsAccountIds,
+    tags: initialTags,
+    enabled = true,
+    limit,
+    chunkSize = MAX_CONCURRENT
+  } = props;
 
   const [enabledIndexes, setEnabledIndexes] = useState<number[]>([]);
+  const { subscription } = useSubscription();
+
+  const tags = useMemo(() => {
+    return subscription?.paid ? initialTags : initialTags.slice(0, 4);
+  }, [initialTags, subscription?.paid]);
 
   const dimensionsQueries = useQueries<TQueries>({
     queries: tags.map((tag, index) => ({

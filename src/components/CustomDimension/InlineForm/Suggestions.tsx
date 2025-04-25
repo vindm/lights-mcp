@@ -6,6 +6,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { Dispatch, SetStateAction, memo, useEffect, useMemo, useState } from 'react';
 import { TextAreaProps } from 'react-aria-components';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useAnalytics } from '#/packages/analytics';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { Button, Skeleton, TextArea, classNames } from '#/packages/ui';
 import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
 import httpClient from '#/src/api/backendHttpClient';
@@ -30,6 +34,9 @@ export const Suggestions = memo<{
   setWasShown: Dispatch<SetStateAction<boolean>>;
 }>((props) => {
   const { adsAccountIds, columns, onSelect, selected, wasShown, setWasShown } = props;
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
+  const analytics = useAnalytics();
 
   const pageSize = 4;
   const [page, setPage] = useState<number>(1);
@@ -46,7 +53,7 @@ export const Suggestions = memo<{
 
   const generatedTagIdeas = useGeneratedSuggestionsQuery({
     adsAccountIds,
-    enabled: wasShown
+    enabled: wasShown && subscription?.paid
   });
 
   const allTags = [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])].filter(
@@ -111,7 +118,18 @@ export const Suggestions = memo<{
     enabled: Boolean(customPrompt)
   });
 
-  const submitCustomPrompt = (prompt) => {
+  const submitCustomPrompt = (prompt: string) => {
+    if (!subscription?.paid) {
+      paywallTrigger(PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS);
+      analytics.track('upgrade.paywall', {
+        currentSubscription: subscription?.type,
+        paywallType: PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS,
+        aiSuggestionsEvent: 'CUSTOM_PROMPT'
+      });
+
+      return;
+    }
+
     if (prompt === customPrompt) {
       q.refetch();
     } else {
@@ -137,6 +155,17 @@ export const Suggestions = memo<{
     setIsAnimatinCompleted(true);
   };
   const handleRefresh = () => {
+    if (!subscription?.paid) {
+      paywallTrigger(PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS);
+      analytics.track('upgrade.paywall', {
+        currentSubscription: subscription?.type,
+        paywallType: PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS,
+        aiSuggestionsEvent: 'SHOW_MORE'
+      });
+
+      return;
+    }
+
     setPageTransitioning(true);
     setIsCustomSelected(false);
 
@@ -170,6 +199,23 @@ export const Suggestions = memo<{
 
     return () => clearTimeout(timeout);
   }, [page]);
+
+  const onClickSuggestion = (suggestion: CustomDimension) => {
+    if (!subscription?.paid) {
+      paywallTrigger(PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS);
+      analytics.track('upgrade.paywall', {
+        currentSubscription: subscription?.type,
+        paywallType: PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS,
+        aiSuggestionsEvent: `${suggestion?.tag}-CLICKED`
+      });
+
+      return;
+    }
+
+    if (suggestion?.expressions) {
+      return onSelect(suggestion.propertyName === selected ? null : suggestion);
+    }
+  };
 
   return readyItems.length ? (
     <motion.div
@@ -237,13 +283,7 @@ export const Suggestions = memo<{
                             finalSelected === q.data?.propertyName ? 'text-secondary-900' : ''
                           )
                         }}
-                        onClick={
-                          q.data?.expressions
-                            ? () => {
-                                onSelect(q.data?.propertyName === selected ? null : q.data);
-                              }
-                            : null
-                        }
+                        onClick={() => onClickSuggestion(q.data)}
                         tip={
                           q?.data?.description
                             ? { content: q?.data?.description, positionStrategy: 'fixed' }
@@ -261,7 +301,7 @@ export const Suggestions = memo<{
                 ) : null
               )}
             </div>
-            {!pageTransitioning && totalPages > 1 && pageItems.length ? (
+            {(!pageTransitioning && totalPages > 1 && pageItems.length) || !subscription?.paid ? (
               <motion.li
                 key={'refresh'}
                 initial={{ opacity: 0, width: 0 }}
