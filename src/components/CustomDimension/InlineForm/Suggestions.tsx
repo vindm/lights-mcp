@@ -33,6 +33,7 @@ export const Suggestions = memo<{
 
   const pageSize = 4;
   const [page, setPage] = useState<number>(1);
+  const [lastIndex, setLastIndex] = useState(pageSize); // initially show 4
   const [pageTransitioning, setPageTransitioning] = useState<boolean>(false);
   const predefinedTagIdeas: string[] = useMemo(() => {
     return PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
@@ -48,10 +49,14 @@ export const Suggestions = memo<{
     enabled: wasShown
   });
 
+  const allTags = [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])].filter(
+    Boolean
+  );
+
   const dimensionsQueries = usePredefinedSuggestions({
     adsAccountIds,
-    tags: [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])].filter(Boolean),
-    limit: pageSize * (page + 1)
+    tags: allTags,
+    limit: lastIndex
   });
 
   const readyItems = Array.from(
@@ -61,7 +66,14 @@ export const Suggestions = memo<{
         .map((q, i) => [q.data?.name || i, q]) // map by name
     ).values()
   );
-  const pageItems = readyItems.slice((page - 1) * pageSize, page * pageSize);
+  const start = readyItems.length ? (page * pageSize) % readyItems.length : 0;
+  const end = start + pageSize;
+
+  // Rotate and slice
+  const pageItems =
+    start + pageSize <= readyItems.length
+      ? readyItems.slice(start, end)
+      : [...readyItems.slice(start), ...readyItems.slice(0, end - readyItems.length)];
 
   const totalPages = Math.floor(readyItems.length / pageSize);
 
@@ -128,8 +140,30 @@ export const Suggestions = memo<{
     setPageTransitioning(true);
     setIsCustomSelected(false);
 
+    setLastIndex((prev) =>
+      Math.max(
+        prev,
+        Math.min(
+          dimensionsQueries.indexOf(pageItems[pageItems.length - 1]) + pageSize,
+          dimensionsQueries.length
+        )
+      )
+    );
     setPage((prev) => (prev % totalPages) + 1);
   };
+
+  useEffect(() => {
+    setLastIndex((prev) =>
+      Math.max(
+        prev,
+        Math.min(
+          dimensionsQueries.indexOf(pageItems[pageItems.length - 1]) + pageSize,
+          dimensionsQueries.length
+        )
+      )
+    );
+    setPage((prev) => prev % totalPages || 1);
+  }, [dimensionsQueries]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setPageTransitioning(false), 1800);
