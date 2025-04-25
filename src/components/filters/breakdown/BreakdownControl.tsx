@@ -6,6 +6,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { IMenuItem, Skeleton, classNames, useChips } from '#/packages/ui';
 import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/adgen/adNamingTags/enums';
 import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/src/components/CustomDimension/InlineForm/constants';
@@ -196,6 +197,7 @@ export const BreakdownControl: React.FC<{
   });
 
   const withAISuggestions = useFlag('report.breakdown.create.aiSuggestions');
+  const { subscription } = useSubscription();
 
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -220,7 +222,7 @@ export const BreakdownControl: React.FC<{
     tags: [...predefinedTagIdeas],
     limit: 4,
     chunkSize: 1,
-    enabled: ready && withAISuggestions
+    enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing))
   });
 
   return (
