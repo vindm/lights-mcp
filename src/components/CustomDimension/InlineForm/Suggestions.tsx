@@ -84,6 +84,8 @@ export const Suggestions = memo<{
 
   const totalPages = Math.floor(readyItems.length / pageSize);
 
+  const isPageItemsLoading = pageItems.some((q) => q.isLoading || q.isPending);
+
   useEffect(() => {
     if (!readyItems.length) {
       return;
@@ -301,10 +303,7 @@ export const Suggestions = memo<{
                 ) : null
               )}
             </div>
-            {!pageTransitioning &&
-            (totalPages > 1 || !subscription?.paid) &&
-            pageItems.length &&
-            pageItems.every((q) => !(q.isLoading || q.isPending)) ? (
+            {!pageTransitioning && (totalPages > 1 || !subscription?.paid) && pageItems.length ? (
               <motion.li
                 key={'refresh'}
                 initial={{ opacity: 0, width: 0 }}
@@ -341,10 +340,11 @@ export const Suggestions = memo<{
                       : 'hover:bg-black/10 text-secondary-900 hover:text-dark-950'
                   )}
                   isActive={isCustomSelected}
+                  isLoading={isPageItemsLoading}
                   onClick={() => {
                     handleRefresh();
                   }}
-                  isStatic={pageTransitioning}
+                  isStatic={pageTransitioning || isPageItemsLoading}
                   icon={ArrowPathIcon}
                   iconProps={{
                     className: classNames('text-gray-600', pageTransitioning ? 'animate-spin' : '')
@@ -353,7 +353,7 @@ export const Suggestions = memo<{
                     pageTransitioning
                       ? null
                       : {
-                          content: 'Refresh suggestions',
+                          content: 'Show more suggestions',
                           positionStrategy: 'fixed'
                         }
                   }
