@@ -107,6 +107,7 @@ export const usePredefinedSuggestions = (props: {
               adAccountIds: queryKey[2]
             })
           ),
+      retry: 3,
       enabled: enabled && enabledIndexes.includes(index) && limit > index,
       refetchOnMount: false,
       refetchOnWindowFocus: false
@@ -120,13 +121,13 @@ export const usePredefinedSuggestions = (props: {
 
     // Add new queries if below MAX_CONCURRENT
     if (loadingCount < chunkSize) {
-      const nextIndex = dimensionsQueries.findIndex((_, index) => !enabledIndexes.includes(index));
-
-      if (nextIndex !== -1) {
-        setEnabledIndexes((prev) => [...prev, nextIndex]);
-      }
+      setEnabledIndexes((prev) =>
+        dimensionsQueries.findIndex((_, index) => !prev.includes(index)) > -1
+          ? [...prev, dimensionsQueries.findIndex((_, index) => !prev.includes(index))]
+          : prev
+      );
     }
-  }, [dimensionsQueries, enabledIndexes, enabled, chunkSize]);
+  }, [dimensionsQueries, enabled, chunkSize]);
 
   return dimensionsQueries;
 };

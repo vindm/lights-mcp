@@ -73,7 +73,7 @@ export const Suggestions = memo<{
         .map((q, i) => [q.data?.name || i, q]) // map by name
     ).values()
   );
-  const start = readyItems.length ? (page * pageSize) % readyItems.length : 0;
+  const start = readyItems.length ? ((page - 1) * pageSize) % readyItems.length : 0;
   const end = start + pageSize;
 
   // Rotate and slice
@@ -169,29 +169,29 @@ export const Suggestions = memo<{
     setPageTransitioning(true);
     setIsCustomSelected(false);
 
-    setLastIndex((prev) =>
-      Math.max(
+    setLastIndex((prev) => {
+      return Math.max(
         prev,
         Math.min(
-          dimensionsQueries.indexOf(pageItems[pageItems.length - 1]) + pageSize,
+          dimensionsQueries.indexOf(pageItems[pageItems.length - 1]) + 1 + pageSize,
           dimensionsQueries.length
         )
-      )
-    );
+      );
+    });
     setPage((prev) => (prev % totalPages) + 1);
   };
 
   useEffect(() => {
-    setLastIndex((prev) =>
-      Math.max(
+    setLastIndex((prev) => {
+      return Math.max(
         prev,
         Math.min(
-          dimensionsQueries.indexOf(pageItems[pageItems.length - 1]) + pageSize,
+          dimensionsQueries.indexOf(pageItems[pageItems.length - 1]) + 1 + pageSize,
           dimensionsQueries.length
         )
-      )
-    );
-    setPage((prev) => prev % totalPages || 1);
+      );
+    });
+    setPage((prev) => prev % (totalPages + 1) || 1);
   }, [dimensionsQueries]);
 
   useEffect(() => {
@@ -233,7 +233,7 @@ export const Suggestions = memo<{
           <AnimatePresence initial={wasShown || pageTransitioning ? false : undefined}>
             <div key={page} className={'contents'}>
               {pageItems.map((q, i) =>
-                q.isLoading || q.data?.name ? (
+                q.isLoading || q.isPending || q.data?.name ? (
                   <motion.li
                     key={i}
                     layout
@@ -243,7 +243,7 @@ export const Suggestions = memo<{
                       width: pageTransitioning ? 'auto' : 0,
                       marginRight: pageTransitioning ? '6px' : 0,
                       transition: {
-                        delay: q?.isLoading ? 0 : i * 0.2,
+                        delay: q?.isLoading || q.isPending ? 0 : i * 0.2,
                         duration: pageTransitioning ? 0.5 : 0.75,
                         easing: 'easeIn'
                       }
@@ -292,7 +292,7 @@ export const Suggestions = memo<{
                         // isLoading={q.isLoading}
                         icon={AISparkIcon}
                         isActive={finalSelected === q.data?.propertyName}
-                        isStatic={q.isLoading}
+                        isStatic={q.isLoading || q.isPending}
                       >
                         <span className={'truncate'}>{q.data?.name || 'Generating...'}</span>
                       </Button>
@@ -301,7 +301,10 @@ export const Suggestions = memo<{
                 ) : null
               )}
             </div>
-            {(!pageTransitioning && totalPages > 1 && pageItems.length) || !subscription?.paid ? (
+            {!pageTransitioning &&
+            (totalPages > 1 || !subscription?.paid) &&
+            pageItems.length &&
+            pageItems.every((q) => !(q.isLoading || q.isPending)) ? (
               <motion.li
                 key={'refresh'}
                 initial={{ opacity: 0, width: 0 }}
