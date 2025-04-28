@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { Theme } from '#/packages/ui/src/types/theme';
 import { getThemeFromCookies } from '#/packages/ui/src/utils/getThemeFromCookies';
-import { getUserCreatedAt, getUserId, getUserSid } from '#/src/api/session/user';
-import { getSessionWorkspaceId } from '#/src/api/session/workspace';
+import { getUserId, getUserSid } from '#/src/api/session/user';
+import { getSessionWorkspaceCreatedAt, getSessionWorkspaceId } from '#/src/api/session/workspace';
 import Providers from '#/src/app/providers';
 import '../styles/globals.css';
 
@@ -19,7 +19,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const unleashContext = {
     sessionId: await getUserSid(),
     userId: await getUserId(),
-    createdAt: await getUserCreatedAt(),
+    createdAt: await getSessionWorkspaceCreatedAt(),
     ...session
   };
 

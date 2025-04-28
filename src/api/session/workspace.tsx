@@ -12,11 +12,25 @@ import {
 } from '#/packages/workspace/queries/useWorkspacesQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { serverFetch } from '#/src/api/serverFetch';
+import { getQueryClient } from '#/src/utils/getQueryClient';
 
 const workspaceIdCookieName = 'workspaceId';
 
 export async function getSessionWorkspaceId(): Promise<string | undefined> {
   return cookies().get(workspaceIdCookieName)?.value;
+}
+
+export async function getSessionWorkspaceCreatedAt(): Promise<number | undefined> {
+  const queryClient = getQueryClient();
+  const { workspace, unauthorized } = await getSessionWorkspace(queryClient, {
+    mandatory: true
+  });
+
+  if (workspace && workspace.createdAt && !unauthorized) {
+    return workspace.createdAt;
+  }
+
+  return undefined;
 }
 
 export async function getSessionWorkspace(queryClient: QueryClient, opts) {
@@ -50,7 +64,7 @@ export async function getSessionWorkspace(queryClient: QueryClient, opts) {
           serverFetch(getWorkspacesQueryUrl(), {
             onError: (response?: any) => {
               unauthorized || (unauthorized = response.status === 401);
-              console.log('workspaces data err', response);
+              console.error('workspaces data err', response);
 
               return null;
             }
@@ -59,7 +73,7 @@ export async function getSessionWorkspace(queryClient: QueryClient, opts) {
       })
     ]);
   } catch (e) {
-    console.log('[ERROR] Failed to fetch server session data', e);
+    console.error('[ERROR] Failed to fetch server session data', e);
     res = [];
 
     if (mandatory) {
