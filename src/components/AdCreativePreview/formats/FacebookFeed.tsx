@@ -1,7 +1,7 @@
 import { CheckCircleIcon } from '@heroicons/react/20/solid';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AvatarInitials, Button, Skeleton, classNames, formatURLLabel } from '#/packages/ui';
 import { type AdCreative, type AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
@@ -18,7 +18,17 @@ export const FacebookFeed: React.FC<{
   const { title, body, landingPage, cta, ctaUrl = landingPage } = (ad || {}) as AdCreative;
   const [currentAssetIndex, setCurrentAssetIndex] = useState(0);
 
-  const assets = ad?.assetType === AdCreativeAssetType.CAROUSEL ? adAssets : [adAssets?.[0]];
+  const assets = useMemo(() => {
+    if (ad?.assetType === AdCreativeAssetType.CAROUSEL) {
+      return adAssets;
+    }
+
+    return [adAssets?.[0]];
+  }, [ad?.assetType, adAssets]);
+
+  useEffect(() => {
+    setCurrentAssetIndex(0);
+  }, [assets]);
 
   return (
     <div
@@ -57,7 +67,7 @@ export const FacebookFeed: React.FC<{
 
       <div
         className={classNames(
-          'w-full aspect-square group flex justify-center items-center border-t border-b relative',
+          'w-full aspect-video group flex justify-center items-center border-t border-b relative',
           assets?.[currentAssetIndex] && width ? '' : 'blur-md'
         )}
         style={
