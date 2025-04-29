@@ -27,7 +27,7 @@ export const DataSourcesListItem: React.FC<{
   const platform = platformOptions.find((it) => it.value == adAccount?.type);
 
   const dropdown = [
-    isAdmin
+    isAdmin || subscription?.paid
       ? {
           id: 'sync',
           label: 'Sync now',
