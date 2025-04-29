@@ -6,7 +6,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon
 } from '@heroicons/react/24/solid';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
@@ -51,6 +51,8 @@ export const AdCreativesGallery = (props) => {
   const prevAd = ads?.[adIndex - 1];
   const nextAd = ads?.[adIndex + 1];
 
+  const [assetIndex, setAssetIndex] = useState<number>(0);
+
   const { adChatState, setAdChatState } = useChatWithDataContext();
   const imageHistory = useMemo(() => adChatState.adgen_urls ?? [], [adChatState.adgen_urls]);
   const currentHistoryIndex = adChatState.selected_adgen_url_index ?? -1;
@@ -68,19 +70,24 @@ export const AdCreativesGallery = (props) => {
     }));
   }, [imageHistory]);
 
+  const isNotCarouselWithMultipleAssets =
+    ad?.assetType !== AdCreativeAssetType.CAROUSEL && assets?.length > 1 && ads?.length === 1;
+
   const currentAssets: AdCreativeAsset | undefined = useMemo(() => {
-    if (currentHistoryIndex == -1 || !imageHistory[currentHistoryIndex] || !assets?.[0]) {
-      return assets;
+    const finalAssets = isNotCarouselWithMultipleAssets ? [assets?.[assetIndex]] : assets;
+
+    if (currentHistoryIndex == -1 || !imageHistory[currentHistoryIndex] || !finalAssets?.[0]) {
+      return finalAssets;
     }
 
-    return assets.map((asset) => ({
+    return finalAssets.map((asset) => ({
       ...asset,
       source:
         currentHistoryIndex >= 0 && imageHistory[currentHistoryIndex]
           ? imageHistory[currentHistoryIndex]
           : asset.source
     }));
-  }, [assets, currentHistoryIndex, imageHistory]);
+  }, [isNotCarouselWithMultipleAssets, assets, assetIndex, currentHistoryIndex, imageHistory]);
 
   const canUndo = currentHistoryIndex >= 0;
   const canRedo = currentHistoryIndex < imageHistory.length - 1;
@@ -119,6 +126,34 @@ export const AdCreativesGallery = (props) => {
     }
   });
 
+  const switchAdsOrder = useCallback(
+    (next: boolean) => {
+      if (isNotCarouselWithMultipleAssets) {
+        setAssetIndex((currentIndex) => {
+          const newIndex = next ? currentIndex + 1 : currentIndex - 1;
+          return newIndex < 0 ? assets?.length - 1 : newIndex >= assets?.length ? 0 : newIndex;
+        });
+        return;
+      }
+
+      setIsTransition(true);
+      setAdId(next ? nextAd?.adId : prevAd?.adId);
+      setAdChatState((prevState) => ({
+        ...prevState,
+        adgen_urls: [],
+        selected_adgen_url_index: -1
+      }));
+    },
+    [
+      assets?.length,
+      isNotCarouselWithMultipleAssets,
+      prevAd?.adId,
+      nextAd?.adId,
+      setAdChatState,
+      setAdId
+    ]
+  );
+
   return (
     <div className={classNames('flex flex-col sm:flex-1 bg-gray-100 relative', props.className)}>
       <div
@@ -137,18 +172,15 @@ export const AdCreativesGallery = (props) => {
             size={'lg'}
             color={'neutral'}
             weight={'ghost'}
-            className={classNames('-translate-y-2.5 p-2', prevAd && setAdId ? '' : 'hidden')}
+            className={classNames(
+              '-translate-y-2.5 p-2',
+              (prevAd && setAdId) || isNotCarouselWithMultipleAssets ? '' : 'hidden'
+            )}
             noBorder
             icon={ChevronLeftIcon}
-            isDisabled={!prevAd}
+            isDisabled={isNotCarouselWithMultipleAssets ? false : !prevAd}
             onClick={() => {
-              setIsTransition(true);
-              setAdId?.(prevAd?.adId);
-              setAdChatState((prevState) => ({
-                ...prevState,
-                adgen_urls: [],
-                selected_adgen_url_index: -1
-              }));
+              switchAdsOrder(false);
             }}
           />
         </div>
@@ -222,18 +254,15 @@ export const AdCreativesGallery = (props) => {
             size={'lg'}
             color={'neutral'}
             weight={'ghost'}
-            className={classNames('-translate-y-2.5 p-2', nextAd && setAdId ? '' : 'hidden')}
+            className={classNames(
+              '-translate-y-2.5 p-2',
+              (nextAd && setAdId) || isNotCarouselWithMultipleAssets ? '' : 'hidden'
+            )}
             noBorder
             icon={ChevronRightIcon}
-            isDisabled={!nextAd}
+            isDisabled={isNotCarouselWithMultipleAssets ? false : !nextAd}
             onClick={() => {
-              setIsTransition(true);
-              setAdId(nextAd?.adId);
-              setAdChatState((prevState) => ({
-                ...prevState,
-                adgen_urls: [],
-                selected_adgen_url_index: -1
-              }));
+              switchAdsOrder(true);
             }}
           />
         </div>
@@ -242,7 +271,7 @@ export const AdCreativesGallery = (props) => {
       {hideFormatSelector ? null : (
         <div className={'flex flex-col shrink-0 truncate sticky bottom-0'}>
           <div className={'flex gap-x-2 w-full bg-gray-100 py-3 px-6 justify-between border-t'}>
-            {AdCreativePreviewComponents[platform] ? (
+            {AdCreativePreviewComponents[platform as keyof typeof AdCreativePreviewComponents] ? (
               <Skeleton active={isAssetLoading || isAdsLoading || isTransition}>
                 <AdCreativeFormatSelector
                   format={format}
