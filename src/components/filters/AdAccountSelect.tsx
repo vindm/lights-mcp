@@ -43,7 +43,7 @@ export const AdAccountSelect = React.forwardRef<
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
   const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
-    LATEST_SELECTED_ADS_ACCOUNT_ID,
+    `${LATEST_SELECTED_ADS_ACCOUNT_ID}-${workspace?.id}`,
     null
   );
 

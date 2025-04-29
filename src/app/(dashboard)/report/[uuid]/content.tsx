@@ -15,6 +15,7 @@ import { Skeleton } from '#/packages/ui';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report, useReportModel } from '#/src/components/Report/Report';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 type PageProps = {
@@ -25,7 +26,7 @@ type PageProps = {
 
 export const DashboardReport: FC<PageProps> = (props) => {
   const uuid = props.params?.uuid;
-
+  const [workspace] = useWorkspace();
   const { data: report, isError, error } = useContentItemQuery(uuid);
 
   const updateData = useUpdateContentItemSpecsMutation(uuid);
@@ -50,7 +51,7 @@ export const DashboardReport: FC<PageProps> = (props) => {
     [analytics, report, updateData]
   );
 
-  if (isError || error) {
+  if (isError || error || report?.workspaceId !== workspace?.id) {
     return (
       <div className={'flex w-full h-full items-center justify-center'}>
         <EmptyScreen
