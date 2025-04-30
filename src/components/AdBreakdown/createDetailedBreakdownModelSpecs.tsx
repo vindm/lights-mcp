@@ -80,7 +80,9 @@ export const createDetailedBreakdownModelSpecs = (
   modelData.config = {
     ...modelData.config,
     selectedVisualization: ChartType.BAR,
-    sort: [{ propertyName: measurementColumns[0].propertyName, direction: 'DESC' }],
+    sort: measurementColumns[0]
+      ? [{ propertyName: measurementColumns[0].propertyName, direction: 'DESC' }]
+      : [],
     breakdowns: nextBreakdowns,
     dynamicFilters:
       currentBreakdowns && data

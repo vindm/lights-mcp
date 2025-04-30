@@ -221,7 +221,7 @@ export const BreakdownControl: React.FC<{
     adsAccountIds,
     tags: [...predefinedTagIdeas],
     limit: 4,
-    chunkSize: 1,
+    chunkSize: 2,
     enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing))
   });
 
