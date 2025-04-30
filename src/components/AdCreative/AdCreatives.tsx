@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { AD_CREATIVE_SUGGESTIONS_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdCreativesFilters } from '#/src/components/AdCreative/AdCreativesFilters';
 import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
@@ -26,7 +27,16 @@ export const AdCreatives: React.FC<{
 }> = (props) => {
   const { id, disabled, adsAccounts, adBreakdownData, modelData, countAdId } = props;
 
-  const [view, setView] = useState(AdCreativeInsightType.INSIGHTS);
+  const [view, setViewState] = useState(AdCreativeInsightType.INSIGHTS);
+
+  const setView = (view: AdCreativeInsightType) => {
+    if (view === AdCreativeInsightType.SUGGESTIONS && disabled) {
+      window.open(`/signup?utm_source=${AD_CREATIVE_SUGGESTIONS_SOURCE}`, '_blank');
+      return;
+    }
+
+    setViewState(view);
+  };
 
   const idAttr =
     Array.from(
