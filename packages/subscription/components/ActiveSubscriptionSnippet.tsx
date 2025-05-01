@@ -51,6 +51,10 @@ export const ActiveSubscriptionSnippet = () => {
     ? Math.round((100 * subscription?.currentAdsSpent) / subscription.subscriptionCostLimit)
     : undefined;
 
+  const notEligibleToManageSubscription = !(
+    STRIPE_MANAGE_SUBSCRIPTION_URL && subscription.subscriptionOwnerIsMe
+  );
+
   return (
     <Snippet className='p-4' data-testid={'active-subscription-snippet'}>
       <div className='flex items-center gap-2'>
@@ -161,36 +165,38 @@ export const ActiveSubscriptionSnippet = () => {
           </div>
         </div>
 
-        <div className='flex flex-col gap-2 items-center justify-start'>
-          {STRIPE_MANAGE_SUBSCRIPTION_URL && subscription.subscriptionOwnerIsMe ? (
-            <>
-              <NavButton
-                to={STRIPE_MANAGE_SUBSCRIPTION_URL}
-                target={'_blank'}
-                weight={'solid'}
-                size={'xl'}
-                color={'primary'}
-                wFull
-                data-testid={'manage-payment-method'}
-                className='justify-center'
-              >
-                Manage subscription
-              </NavButton>
-              <NavButton
-                to={STRIPE_MANAGE_SUBSCRIPTION_URL}
-                target={'_blank'}
-                size={'xl'}
-                color={'secondary'}
-                weight={'outline'}
-                wFull
-                data-testid={'see-invoices'}
-                className='justify-center'
-              >
-                See invoices
-              </NavButton>
-              <span className='text-xs text-gray-500'>You'll be redirected to Stripe.com</span>
-            </>
-          ) : null}
+        <div className='flex flex-col gap-2 items-center justify-start sm:max-w-60'>
+          <NavButton
+            to={notEligibleToManageSubscription ? undefined : STRIPE_MANAGE_SUBSCRIPTION_URL}
+            target={'_blank'}
+            weight={'solid'}
+            size={'xl'}
+            color={'primary'}
+            wFull
+            data-testid={'manage-payment-method'}
+            className='justify-center'
+            isDisabled={notEligibleToManageSubscription}
+          >
+            Manage subscription
+          </NavButton>
+          <NavButton
+            to={notEligibleToManageSubscription ? undefined : STRIPE_MANAGE_SUBSCRIPTION_URL}
+            target={'_blank'}
+            size={'xl'}
+            color={'secondary'}
+            weight={'outline'}
+            wFull
+            data-testid={'see-invoices'}
+            className='justify-center'
+            isDisabled={notEligibleToManageSubscription}
+          >
+            See invoices
+          </NavButton>
+          <span className='text-xs text-gray-500 text-center'>
+            {notEligibleToManageSubscription
+              ? 'Only the user who subscribed to Superads has access to these'
+              : "You'll be redirected to Stripe.com"}
+          </span>
         </div>
       </div>
     </Snippet>
