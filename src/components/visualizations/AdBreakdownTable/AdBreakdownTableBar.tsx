@@ -1,14 +1,15 @@
 import type { Table } from '@tanstack/table-core';
 import React, { UIEventHandler, forwardRef, useCallback, useContext, useMemo } from 'react';
 import { isDimension } from '#/packages/model-field';
-import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { Skeleton } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
-import { DimensionsSelect } from '#/src/components/visualizations/AdBreakdownTable/DimensionsSelect';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import type {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn
+} from '#/src/types/AdBreakdownModel';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { getHeaderSize } from './utils';
 
@@ -26,18 +27,14 @@ export const AdBreakdownTableBar = forwardRef<
   const { table, columns, setColumns, width, onScroll, loading } = props;
   const headerGroups = table.getHeaderGroups();
 
-  const { id, tableId, adsAccountIds } = useContext(AdBreakdownTableContext);
+  const { tableId, adsAccountIds, breakdowns } = useContext(AdBreakdownTableContext);
   const isSecondBreakdown = tableId?.startsWith('breakdown-report');
-  const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
-  const {
-    modelFields,
-    modelFieldsMap,
-    isLoading: isModelFieldsLoading
-  } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields) || [], [modelFields]);
-  const dimensionOptions = useDimensionsOptions({
-    adsAccounts
-  });
+
+  const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const measurementOptions = useMemo(
+    () => getMeasurementOptions(modelFields, breakdowns) || [],
+    [breakdowns, modelFields]
+  );
 
   const metricColumns = useMemo(
     () =>
@@ -52,17 +49,10 @@ export const AdBreakdownTableBar = forwardRef<
   );
 
   const handleMetricsChanged = useCallback(
-    (nextColumns) => {
+    (nextColumns: AdBreakdownSpecsColumn[]) => {
       setColumns([...dimensionColumns, ...nextColumns]);
     },
     [dimensionColumns]
-  );
-
-  const handleDimensionsChanged = useCallback(
-    (nextColumns) => {
-      setColumns([...nextColumns, ...metricColumns]);
-    },
-    [metricColumns]
   );
 
   return (
