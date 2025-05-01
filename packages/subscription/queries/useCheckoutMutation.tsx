@@ -2,12 +2,13 @@ declare const tolt_referral: string | undefined;
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { useSearchParams } from 'next/navigation';
 import { useAnalytics } from '#/packages/analytics';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
 import httpClient from '#/src/api/backendHttpClient';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { PaymentParams } from '../constants/stripe';
-import { CheckoutResponse, SubscriptionType } from '../types/Checkout';
+import { CheckoutResponse, PAYWALL_TYPE, SubscriptionType } from '../types/Checkout';
 
 export const useCheckoutMutation = (props: {
   onSuccess?: (checkout: CheckoutResponse) => void | Promise<void>;
@@ -15,6 +16,9 @@ export const useCheckoutMutation = (props: {
   const analytics = useAnalytics();
   const queryClient = useQueryClient();
   const [workspace] = useWorkspace();
+  const searchParams = useSearchParams();
+
+  const utm_source = searchParams.get('utm_source') || PAYWALL_TYPE.GENERAL;
 
   return useMutation<CheckoutResponse, AxiosError>({
     mutationFn: async () => {
@@ -27,8 +31,8 @@ export const useCheckoutMutation = (props: {
       return httpClient.post<CheckoutResponse>('/stripe/checkout', {
         workspaceUuid: workspace.id,
         toltReferral: tolt_referral || workspace.toltReferral,
-        successUrl: `${baseDomain}/settings/subscription?payment=${PaymentParams.SUCCESS}`,
-        cancelUrl: `${baseDomain}/settings/upgrade?payment=${PaymentParams.CANCEL}`
+        successUrl: `${baseDomain}/settings/subscription?utm_source=${utm_source}&payment=${PaymentParams.SUCCESS}`,
+        cancelUrl: `${baseDomain}/settings/upgrade?utm_source=${utm_source}&payment=${PaymentParams.CANCEL}`
       });
     },
     onSuccess: async (checkout: CheckoutResponse) => {

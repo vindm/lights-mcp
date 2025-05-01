@@ -6,18 +6,23 @@ import { useAnalytics } from '#/packages/analytics';
 import { Modal } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { PaymentParams } from '../constants/stripe';
+import { useSubscription } from '../hooks/useSubscription';
 import { SubscriptionType } from '../types/Checkout';
 
 export const PaymentStautsModal = () => {
   const analytics = useAnalytics();
   const searchParams = useSearchParams();
   const paymentParam = searchParams.get('payment');
+  const utm_source = searchParams.get('utm_source');
+  const { subscription } = useSubscription();
   const [open, setOpen] = useState(Boolean(paymentParam));
 
   useEffect(() => {
     if (paymentParam === PaymentParams.SUCCESS) {
       analytics.track(`subscription.checkout.${paymentParam}`, {
-        subscriptionType: SubscriptionType.PROFESSIONAL
+        subscriptionType: SubscriptionType.PROFESSIONAL,
+        subscriptionCost: subscription?.subscriptionCost,
+        paywallType: utm_source
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
