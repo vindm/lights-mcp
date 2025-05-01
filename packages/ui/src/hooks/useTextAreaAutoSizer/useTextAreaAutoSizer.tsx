@@ -22,7 +22,11 @@ export const useTextAreaAutoSizer = ({ value }) => {
     handleResize();
 
     if (ref.current && prevValueRef.current !== value) {
-      ref.current.scrollIntoViewIfNeeded();
+      if (ref.current.scrollIntoViewIfNeeded) {
+        ref.current.scrollIntoViewIfNeeded();
+      } else {
+        ref.current.scrollIntoView();
+      }
     }
 
     prevValueRef.current = value;
