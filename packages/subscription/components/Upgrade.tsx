@@ -19,11 +19,14 @@ export const Upgrade = () => {
   const { subscription } = useSubscription();
 
   const paymentParam = searchParams.get('payment');
+  const utm_source = searchParams.get('utm_source');
 
   useEffect(() => {
     if (paymentParam === PaymentParams.CANCEL) {
       analytics.track(`subscription.checkout.${paymentParam}`, {
-        subscriptionType: SubscriptionType.PROFESSIONAL
+        subscriptionType: SubscriptionType.PROFESSIONAL,
+        subscriptionCost: subscription?.subscriptionCost,
+        paywallType: utm_source
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
