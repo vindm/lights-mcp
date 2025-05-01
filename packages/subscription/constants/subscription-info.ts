@@ -65,3 +65,5 @@ export const limitsData = {
     daysInDateRange: 30
   }
 };
+
+export const BOOK_A_DEMO_LOWEST_ADSPENT = 25000;
