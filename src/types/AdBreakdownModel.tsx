@@ -27,7 +27,6 @@ interface AdBreakdownSpecsConfig {
   comparePeriod: AdBreakdownSpecsPeriod | null | undefined;
   compareTo?: COMPARE_RANGE_TYPE | null;
   breakdown: Breakdown | null | undefined;
-  breakdowns: Breakdown[];
   sort: AdBreakdownSpecsSort[] | null;
   filters: AdBreakdownSpecsFilter[];
   dynamicFilters?: AdBreakdownSpecsFilter[];

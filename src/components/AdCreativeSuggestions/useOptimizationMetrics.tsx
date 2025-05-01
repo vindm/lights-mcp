@@ -23,8 +23,8 @@ export const useOptimizationMetrics = (props: {
       (asset?.type === AdCreativeAssetType.VIDEO || field.groupName !== 'Video')
   );
   const measurementOptions = useMemo(
-    () => getMeasurementOptions(optimizableFields || []),
-    [getMeasurementOptions, optimizableFields]
+    () => getMeasurementOptions(optimizableFields || [], modelData.config.breakdowns),
+    [optimizableFields, modelData.config.breakdowns]
   );
 
   const parentModalSortField = modelData.config.sort?.[0]?.propertyName;

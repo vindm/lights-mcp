@@ -64,7 +64,10 @@ export const LineChartWrapper = (
   } = props;
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
+  const measurementOptions = useMemo(
+    () => getMeasurementOptions(modelFields, model.modelData.config.breakdowns),
+    [modelFields, model.modelData.config.breakdowns]
+  );
 
   const { rowColorScale, columnColorScale } = useVisualizationColorScales({
     rows: selectedRows,

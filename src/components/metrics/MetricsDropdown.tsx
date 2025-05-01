@@ -1,6 +1,7 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { PencilIcon } from '@heroicons/react/24/outline';
 import React, { memo, useCallback, useMemo } from 'react';
+import { SUPERADS_SCORE_GROUP_NAME } from '#/packages/model-field/constants/superadsScore';
 import {
   Dropdown,
   DropdownMenu,
@@ -112,7 +113,9 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
 
   const MenuSectionHeaderComponent = useCallback(
     (menuSectionHeaderComponentProps: MenuSectionHeaderProps) => {
-      const isSuperadsMetrics = menuSectionHeaderComponentProps.group === 'Superads scores metrics';
+      const isSuperadsMetrics = menuSectionHeaderComponentProps.group
+        ?.toString()
+        .includes(SUPERADS_SCORE_GROUP_NAME);
 
       return (
         <MenuSectionHeader
