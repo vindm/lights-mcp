@@ -1,5 +1,9 @@
 import { useAnalytics } from '#/packages/analytics';
-import { PAYWALL_DATA, TRIAL_DAYS } from '#/packages/subscription/constants/subscription-info';
+import {
+  BOOK_A_DEMO_LOWEST_ADSPENT,
+  PAYWALL_DATA,
+  TRIAL_DAYS
+} from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE, SubscriberStatus } from '#/packages/subscription/types/Checkout';
 import { Image, Modal, ModalCloseButton } from '#/packages/ui';
@@ -109,20 +113,23 @@ export const ContentItemLimitModalV2: React.FC<{
               : `Start ${TRIAL_DAYS}-day free trial`}
           </NavButton>
 
-          <NavButton
-            href={'https://calendly.com/andres-levinton/30min'}
-            target={'_blank'}
-            color={'secondary'}
-            weight={'outline'}
-            className={'justify-center mb-2'}
-            size={'xl'}
-            wFull
-            onClick={() => {
-              analytics.track('upgrade.paywall.book-a-demo');
-            }}
-          >
-            Book a demo
-          </NavButton>
+          {subscription?.currentAdsSpent &&
+          subscription?.currentAdsSpent > BOOK_A_DEMO_LOWEST_ADSPENT ? (
+            <NavButton
+              href={'https://calendly.com/andres-levinton/30min'}
+              target={'_blank'}
+              color={'secondary'}
+              weight={'outline'}
+              className={'justify-center mb-2'}
+              size={'xl'}
+              wFull
+              onClick={() => {
+                analytics.track('upgrade.paywall.book-a-demo');
+              }}
+            >
+              Book a demo
+            </NavButton>
+          ) : null}
         </div>
 
         <div className='md:min-w-[300px] lg:min-w-[500px] hidden md:block'>
