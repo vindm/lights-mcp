@@ -36,7 +36,7 @@ export type InlineDimensionFormProps = {
   dimensions?: CustomDimension[];
   convertToCurrency?: string;
   contentItemId?: string;
-  adAccountIds: AdsAccount['id'][];
+  adsAccounts: AdsAccount[];
   withSuggestions?: boolean;
   suggestionsWasShown?: boolean;
   setSuggestionsWasShown: (suggestionsWasShown?: boolean) => void;
@@ -52,7 +52,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     onSubmit,
     referenceValue,
     columns,
-    adAccountIds,
+    adsAccounts,
     convertToCurrency,
     contentItemId,
     withSuggestions,
@@ -63,6 +63,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
   } = props;
 
   const [addModal, setAddModal] = useState(false);
+  const adAccountIds = useMemo(() => adsAccounts.map((adsAccount) => adsAccount.id), [adsAccounts]);
 
   const defaultFilterExpression = useMemo(
     () =>
@@ -281,7 +282,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
             <Suggestions
               key={'suggestions'}
               columns={columns}
-              adsAccountIds={adAccountIds}
+              adsAccounts={adsAccounts}
               onSelect={handleSuggestionSelected}
               selected={watchAll?.propertyName || value?.propertyName}
               wasShown={suggestionsWasShown}

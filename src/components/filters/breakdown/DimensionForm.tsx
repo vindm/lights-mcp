@@ -7,7 +7,7 @@ import { CustomDimension } from '#/src/types/CustomDimension';
 type DimensionFormProps = {
   contentItemId: string;
   withSuggestions?: boolean;
-  adsAccountIds: AdsAccount['id'][];
+  adsAccounts: AdsAccount[];
   convertToCurrency?: string;
   suggestedDimensions?: Partial<CustomDimension>[];
   customDimension?: Partial<CustomDimension>;
@@ -21,7 +21,7 @@ export const DimensionForm = memo<DimensionFormProps>((props) => {
   const {
     withSuggestions,
     customDimension,
-    adsAccountIds,
+    adsAccounts,
     convertToCurrency,
     contentItemId,
     columns,
@@ -45,7 +45,7 @@ export const DimensionForm = memo<DimensionFormProps>((props) => {
       <InlineDimensionForm
         value={customDimension}
         withSuggestions={withSuggestions}
-        adAccountIds={adsAccountIds}
+        adsAccounts={adsAccounts}
         convertToCurrency={convertToCurrency}
         contentItemId={contentItemId}
         invalidNames={invalidNames}

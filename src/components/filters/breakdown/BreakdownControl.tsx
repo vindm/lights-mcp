@@ -15,7 +15,7 @@ import { BreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSel
 import { BreakdownsListBox } from '#/src/components/filters/breakdown/BreakdownsListBox';
 import { DimensionForm } from '#/src/components/filters/breakdown/DimensionForm';
 import { useCustomDimensionBuilder } from '#/src/components/filters/breakdown/useCustomDimensionBuilder';
-import { usePredefinedSuggestions } from '#/src/components/filters/breakdown/usePredefinedSuggestions';
+import { useNamingBreakdownQueries } from '#/src/components/filters/breakdown/useNamingBreakdownQueries';
 import styles from '#/src/components/metrics/styles.module.css';
 import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { CustomDimension } from '#/src/types/CustomDimension';
@@ -209,19 +209,14 @@ export const BreakdownControl: React.FC<{
 
   const finalWithSuggestions = ready && withAISuggestions;
 
-  const predefinedTagIdeas: string[] = useMemo(() => {
-    return PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
+  useNamingBreakdownQueries({
+    adsAccounts,
+    tags: PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
       (tag) =>
         !columns.some(
           (col) => col.propertyName === tag || col.name === NAMING_CONVENTION_TAG_LABELS[tag]
         )
-    );
-  }, [columns]);
-  usePredefinedSuggestions({
-    adsAccountIds,
-    tags: [...predefinedTagIdeas],
-    limit: 4,
-    chunkSize: 2,
+    ),
     enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing))
   });
 
@@ -302,7 +297,7 @@ export const BreakdownControl: React.FC<{
                 columns={columns}
                 customDimension={editing}
                 contentItemId={contentItemId}
-                adsAccountIds={adsAccountIds}
+                adsAccounts={adsAccounts}
                 convertToCurrency={convertToCurrency}
                 withSuggestions={finalWithSuggestions}
                 onClose={handleClose}
