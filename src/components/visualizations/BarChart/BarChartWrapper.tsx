@@ -55,7 +55,8 @@ export const BarChartWrapper = (
     focusedXAxisKey,
     focusedSeriesAxisKey,
     setFocusedAxisKey,
-    model
+    model,
+    disabled
   } = props;
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -104,6 +105,8 @@ export const BarChartWrapper = (
           value={selectedColumns}
           options={measurementOptions}
           onChange={setSelectedColumns}
+          disabled={disabled}
+          readOnly={disabled}
         />
       }
       currency={data?.[0]?.currency}

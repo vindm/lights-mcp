@@ -15,7 +15,6 @@ import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/fi
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import { useSimpleAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useSimpleAdBreakdownResultQuery';
 import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { QueryResultItem } from '#/src/types/AdBreakdownResult';
 import { AdCreative } from '#/src/types/AdCreative';
 import { ChartType } from '#/src/types/ChartType';
 import { CustomDimension } from '#/src/types/CustomDimension';
@@ -25,16 +24,29 @@ export const AdMetrics: React.FC<{
   ad?: AdCreative;
   model: AdBreakdownModel;
   disabled?: boolean;
-  expanded;
-  setExpanded;
-  exclude;
+  expanded: boolean;
+  setExpanded: (expanded: boolean) => void;
+  exclude: string[];
 }> = (props) => {
   const { ad, model, disabled, expanded, setExpanded, exclude } = props;
 
   const { modelData } = model;
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(modelData.config.adsAccountIds);
+  const { modelFieldsMap, modelFields } = useModelFieldsByAdsAccountIds(
+    modelData.config.adsAccountIds
+  );
+  const excludedFieldsForPublic = useMemo(() => {
+    return disabled
+      ? modelFields
+          ?.map((it) => it.propertyName)
+          .filter(
+            (it) =>
+              !model.modelData.visualization?.columns.map((col) => col.propertyName).includes(it)
+          )
+      : [];
+  }, [disabled, model.modelData.visualization?.columns, modelFields]);
+
   const measurementsByGroups = useGroupedMeasurementModelFields(modelData.config.adsAccountIds, {
-    exclude
+    exclude: [...exclude, ...(excludedFieldsForPublic || [])]
   });
 
   const isLoading = !(modelFieldsMap && ad);
@@ -46,7 +58,12 @@ export const AdMetrics: React.FC<{
       items: customSort(
         measurementsByGroups[groupName] as ModelField['groupName'][],
         null,
-        (a, b) => (modelFieldsMap.get(a)?.index - modelFieldsMap.get(b)?.index > 0 ? 1 : -1)
+        (a, b) =>
+          modelFieldsMap?.get(a as ModelFieldGroupName)?.index -
+            modelFieldsMap?.get(b as ModelFieldGroupName)?.index >
+          0
+            ? 1
+            : -1
       )
     })
   );

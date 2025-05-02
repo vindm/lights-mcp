@@ -132,6 +132,7 @@ export const BarChart = memo(
           focusedSeriesAxisKey={focusedSeriesAxisKey}
           setFocusedAxisKey={setFocusedAxisKey}
           model={model}
+          disabled={publicMode}
         />
       </ChartContextProvider>
     );

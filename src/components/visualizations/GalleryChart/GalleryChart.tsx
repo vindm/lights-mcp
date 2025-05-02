@@ -175,6 +175,7 @@ export const GalleryChart = (
             selectedColumns={selectedColumns}
             setSelectedColumns={setSelectedColumns}
             options={measurementOptions}
+            disabled={publicMode}
           />
         }
         model={model}
