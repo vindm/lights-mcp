@@ -65,7 +65,8 @@ export const Table: React.FC<TableProps> = (props) => {
     focusedKey,
     setFocusedKey,
     disableUI,
-    isWidget
+    isWidget,
+    disabled
   } = props;
 
   const { adsAccountIds, breakdowns } = useContext(AdBreakdownTableContext);
@@ -181,6 +182,7 @@ export const Table: React.FC<TableProps> = (props) => {
             table={table}
             loading={showHeaderPlaceholder}
             setBreakdown={setBreakdown}
+            disabled={disabled}
           />
         ) : null}
         <div className='relative'>

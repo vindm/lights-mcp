@@ -151,6 +151,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         focusedSeriesAxisKey={focusedSeriesAxisKey}
         setFocusedAxisKey={setFocusedAxisKey}
         model={model}
+        publicMode={publicMode}
       />
     </ChartContextProvider>
   );

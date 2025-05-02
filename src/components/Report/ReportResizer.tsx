@@ -14,8 +14,13 @@ export const ReportResizer = (props) => {
     handleHandlerPointerDown,
     setFullMode,
     setTableMode,
-    setChartMode
+    setChartMode,
+    disabled
   } = props;
+
+  if (disabled) {
+    return null;
+  }
 
   return (
     <div className={'group flex h-6 relative -bottom-3 items-center justify-center'}>

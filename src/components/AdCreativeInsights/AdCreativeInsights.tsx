@@ -1,11 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import React, { useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldGroupName } from '#/packages/model-field/types/ModelField';
 import { AdDetails } from '#/src/components/AdCreativeInsights/AdDetails';
 import { AdMetrics } from '#/src/components/AdCreativeInsights/AdMetrics';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import type { AdCreative, AdCreativeAsset } from '#/src/types/AdCreative';
 
@@ -16,6 +13,7 @@ export const AdCreativeInsights: React.FC<{
   model: AdBreakdownModel;
   disabled?: boolean;
   isLoading?: boolean;
+  idAttr: string;
 }> = (props) => {
   const { ad, idAttr, adsAccount, asset, model, disabled } = props;
 
@@ -60,7 +58,7 @@ export const AdCreativeInsights: React.FC<{
     </div>
   );
 };
-const Section = (props) => (
+const Section = (props: { title: string; children: React.ReactNode }) => (
   <section>
     <header
       className={'text-[10px] font-medium text-gray-400 mt-2 leading-6 uppercase tracking-widest'}

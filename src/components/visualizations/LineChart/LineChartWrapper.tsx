@@ -60,7 +60,8 @@ export const LineChartWrapper = (
     onExclude,
     focusedSeriesAxisKey,
     setFocusedAxisKey,
-    model
+    model,
+    publicMode
   } = props;
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -108,6 +109,7 @@ export const LineChartWrapper = (
             selectedColumns={selectedColumns}
             setSelectedColumns={setSelectedColumns}
             options={measurementOptions}
+            disabled={publicMode}
           />
           <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />
         </div>

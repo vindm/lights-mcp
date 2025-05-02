@@ -153,7 +153,7 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
         );
       })}
 
-      {readOnly ? null : (
+      {readOnly || disabled ? null : (
         <>
           <MetricsDropdown
             size={'sm'}
