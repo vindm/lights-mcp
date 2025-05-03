@@ -11,6 +11,8 @@ import {
   NAMING_CONVENTION_TAGS,
   NAMING_CONVENTION_TAG_LABELS
 } from '#/src/app/adgen/adNamingTags/enums';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useUserQuery } from '#/src/queries/useUserQuery';
 import {
   CustomDimension,
   CustomDimensionType,
@@ -60,11 +62,19 @@ export const processNamingBreakdownResult = (
 export const getNamingBreakdownQueryKey = (
   tag: string,
   adsAccounts: AdsAccount[]
-): [string, string, { id: AdsAccount['id']; type: AdsAccount['type'] }[], string] => [
+): [
+  string,
+  string,
+  { id: AdsAccount['id']; name: AdsAccount['adsAccountName']; type: AdsAccount['type'] }[],
+  string
+] => [
   'generate-dimension',
   tag,
-  adsAccounts?.map((adsAccount: AdsAccount) => ({ id: adsAccount.id, type: adsAccount.type })) ||
-    [],
+  adsAccounts?.map((adsAccount: AdsAccount) => ({
+    id: adsAccount.id,
+    name: adsAccount.adsAccountName,
+    type: adsAccount.type
+  })) || [],
   format(new Date(), 'yyyy-MM-dd')
 ];
 
@@ -94,6 +104,8 @@ export const useNamingBreakdownQueries = (props: {
   } = props;
 
   const { subscription } = useSubscription();
+  const { data: user } = useUserQuery();
+  const workspace = useWorkspace()?.[0];
 
   const tags = useMemo(() => {
     return subscription?.paid ? initialTags : initialTags.slice(0, 4);
@@ -111,7 +123,16 @@ export const useNamingBreakdownQueries = (props: {
         httpClient
           .post(getNamingBreakdownQueryUrl(), {
             prompt: queryKey[1],
-            ads_accounts: queryKey[2]
+            ads_accounts: queryKey[2],
+            user: {
+              id: user?.user.id,
+              name: [user?.user.firstName, user?.user.lastName].join(' '),
+              email: user?.user.email
+            },
+            workspace: {
+              id: workspace?.id,
+              name: workspace?.name
+            }
           })
           .then((res) =>
             processNamingBreakdownResult(res, {
@@ -121,7 +142,7 @@ export const useNamingBreakdownQueries = (props: {
           ),
       meta: { tag },
       retry: 3,
-      enabled: enabled && enabledIndexes.includes(index),
+      enabled: Boolean(user) && enabled && enabledIndexes.includes(index),
       refetchOnMount: false,
       refetchOnWindowFocus: false
     }))

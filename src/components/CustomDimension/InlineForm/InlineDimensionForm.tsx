@@ -20,6 +20,8 @@ import { DimensionValueDefinition } from '#/src/components/CustomDimension/Inlin
 import { SaveDimensionButton } from '#/src/components/CustomDimension/InlineForm/SaveDimensionButton';
 import { Suggestions } from '#/src/components/CustomDimension/InlineForm/Suggestions';
 import { replaceDimensionEqualsWithIn } from '#/src/components/CustomDimension/InlineForm/utils';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useUserQuery } from '#/src/queries/useUserQuery';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import {
   CustomDimension,
@@ -154,6 +156,8 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
         .length
     );
 
+  const { data: user } = useUserQuery();
+  const workspace = useWorkspace()?.[0];
   const infoQuery = useQuery({
     queryKey: [
       'info',
@@ -165,7 +169,19 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
           }))
       }
     ],
-    queryFn: ({ queryKey }) => backendHttpClient.post('/adgen/describe-dimension', queryKey[1]),
+    queryFn: ({ queryKey }) =>
+      backendHttpClient.post('/adgen/describe-dimension', {
+        expressions: queryKey[1],
+        user: {
+          id: user?.user.id,
+          name: [user?.user.firstName, user?.user.lastName].join(' '),
+          email: user?.user.email
+        },
+        workspace: {
+          id: workspace?.id,
+          name: workspace?.name
+        }
+      }),
     enabled
   });
 
@@ -280,7 +296,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
         <AnimatePresence>
           {withSuggestions ? (
             <Suggestions
-              key={'suggestions'}
+              key={[...adAccountIds].sort().join('')}
               columns={columns}
               adsAccounts={adsAccounts}
               onSelect={handleSuggestionSelected}

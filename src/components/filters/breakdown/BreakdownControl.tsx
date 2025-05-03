@@ -218,8 +218,14 @@ export const BreakdownControl: React.FC<{
         )
     ),
     enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
-    chunkSize: 1
+    chunkSize: 1,
+    count: 4,
+    preloadCount: 0
   });
+
+  useEffect(() => {
+    setSuggestionsWasShown(false);
+  }, [adsAccountIds]);
 
   return (
     <div className={'flex flex-col gap-2 w-full'}>
