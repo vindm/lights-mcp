@@ -203,7 +203,7 @@ export const Suggestions = memo<{
               icon={ChevronLeftIcon}
               weight={'inline'}
               className={'p-[5px] mr-1.5'}
-              tip={!pageTransitioning && 'Prompt AI to generate custom breakdown'}
+              tip={!pageTransitioning && 'Show prevoius suggestions'}
             />
             <div key={target?.tag} className={'contents'}>
               {dimensionsQueries.map((d, i) => (
@@ -255,13 +255,14 @@ export const Suggestions = memo<{
                   onClick={handleNext}
                   icon={ChevronRightIcon}
                   className={'p-[5px] mr-1.5'}
-                  tip={!pageTransitioning && 'Prompt AI to generate custom breakdown'}
+                  tip={!pageTransitioning && 'Show next suggestions'}
                 />
               </ListItem>
             )}
             {!pageTransitioning && withCustom ? (
               <ListItem key={'custom'}>
                 <ListItemButton
+                  weight={'inline'}
                   isActive={isCustomSelected}
                   tip={!pageTransitioning && 'Prompt AI to generate custom breakdown'}
                   icon={PlusIcon}

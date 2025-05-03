@@ -217,7 +217,8 @@ export const BreakdownControl: React.FC<{
           (col) => col.propertyName === tag || col.name === NAMING_CONVENTION_TAG_LABELS[tag]
         )
     ),
-    enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing))
+    enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
+    chunkSize: 1
   });
 
   return (
