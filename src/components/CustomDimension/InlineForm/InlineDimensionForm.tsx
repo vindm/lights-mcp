@@ -171,7 +171,7 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
     ],
     queryFn: ({ queryKey }) =>
       backendHttpClient.post('/adgen/describe-dimension', {
-        expressions: queryKey[1],
+        expressions: queryKey[1].expressions,
         user: {
           id: user?.user.id,
           name: [user?.user.firstName, user?.user.lastName].join(' '),
