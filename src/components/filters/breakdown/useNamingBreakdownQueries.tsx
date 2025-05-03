@@ -91,6 +91,7 @@ export const useNamingBreakdownQueries = (props: {
   direction?: 'prev' | 'next';
   count?: number;
   preloadCount?: number;
+  dependencies: any[];
 }) => {
   const {
     adsAccounts,
@@ -100,7 +101,8 @@ export const useNamingBreakdownQueries = (props: {
     targetTag,
     direction = 'next',
     count = 4,
-    preloadCount = 0
+    preloadCount = 0,
+    dependencies = []
   } = props;
 
   const { subscription } = useSubscription();
@@ -147,6 +149,10 @@ export const useNamingBreakdownQueries = (props: {
       refetchOnWindowFocus: false
     }))
   });
+
+  useEffect(() => {
+    setEnabledIndexes([]);
+  }, [...dependencies, adsAccounts]);
 
   useEffect(() => {
     if (!enabled) return;

@@ -220,7 +220,8 @@ export const BreakdownControl: React.FC<{
     enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
     chunkSize: 1,
     count: 4,
-    preloadCount: 0
+    preloadCount: 0,
+    dependencies: [editing]
   });
 
   useEffect(() => {
