@@ -133,7 +133,7 @@ export const Suggestions = memo<{
 
   const finalSelected = isCustomSelected ? q.data?.propertyName || 'custom' : selected;
 
-  const withCustom = useFlag('report.breakdown.create.aiSuggestions.custom');
+  const withCustom = useFlag('report.breakdown.create.aiSuggestions.custom') && false;
 
   const [isAnimationCompleted, setIsAnimatinCompleted] = useState(false);
   const onInputAnimationStart = () => {
@@ -144,17 +144,27 @@ export const Suggestions = memo<{
   };
 
   const handleNext = () => {
+    const target = dimensionsQueries[pageSize - 1];
+    if (!target) {
+      return;
+    }
+
     setPageTransitioning(true);
     setTarget({
-      tag: dimensionsQueries[pageSize - 1].tag,
+      tag: target.tag,
       direction: 'next'
     });
   };
 
   const handlePrev = () => {
+    const target = dimensionsQueries[0];
+    if (!target) {
+      return;
+    }
+
     setPageTransitioning(true);
     setTarget({
-      tag: dimensionsQueries[0].tag,
+      tag: target.tag,
       direction: 'prev'
     });
   };
@@ -195,72 +205,91 @@ export const Suggestions = memo<{
     >
       <div className={'px-2 flex shrink-0 flex-col gap-2.5 py-2 overflow-hidden relative'}>
         <ul className={'flex flex-wrap gap-y-1.5 items-center list-none'}>
-          <AnimatePresence initial={wasShown || pageTransitioning ? false : undefined}>
-            <ListItemButton
+          <AnimatePresence>
+            <ListItem
               key={'nav-prev'}
-              isActive={isCustomSelected}
-              onClick={handlePrev}
-              icon={ChevronLeftIcon}
-              weight={'inline'}
-              className={'p-[5px] mr-1.5'}
-              tip={!pageTransitioning && 'Show prevoius suggestions'}
-            />
-            <div key={target?.tag} className={'contents'}>
-              {dimensionsQueries.map((d, i) => (
-                <ListItem
-                  key={d.idx || i}
-                  withTransition={!pageTransitioning}
-                  exitTransition={{
-                    delay: d.query?.isLoading || d.query.isPending ? 0 : i * 0.2,
-                    duration: pageTransitioning ? 0.5 : 0.75,
-                    easing: 'easeIn'
-                  }}
-                  animateTransition={{
-                    easing: 'easeOut',
-                    delay: d.query?.isLoading
-                      ? 0
-                      : (wasShown ? 0 : pageTransitioning ? 0 : 1.25) +
-                        i * (pageTransitioning ? 0.35 : 0.35),
-                    duration: pageTransitioning ? 0.5 : 0.75
-                  }}
-                >
-                  <Skeleton
-                    active={d.query.isLoading || false}
-                    className={'rounded-full [&>*]:opacity-100'}
+              animate={{
+                opacity: pageTransitioning ? 0 : 1,
+                translateX: pageTransitioning ? '10px' : 0
+              }}
+            >
+              <ListItemButton
+                isActive={isCustomSelected}
+                onClick={handlePrev}
+                icon={ChevronLeftIcon}
+                weight={'inline'}
+                className={'p-[5px]'}
+                tip={!pageTransitioning && 'Show previous suggestions'}
+              />
+            </ListItem>
+            <AnimatePresence initial={wasShown || pageTransitioning ? false : undefined}>
+              <div key={target?.tag} className={'contents'}>
+                {dimensionsQueries.map((d, i) => (
+                  <ListItem
+                    key={d.idx || i}
+                    withTransition={!pageTransitioning}
+                    exitTransition={{
+                      delay: d.query?.isLoading || d.query.isPending ? 0 : i * 0.2,
+                      duration: pageTransitioning ? 0.5 : 0.75,
+                      easing: 'easeIn'
+                    }}
+                    animateTransition={{
+                      easing: 'easeOut',
+                      delay: d.query?.isLoading
+                        ? 0
+                        : (wasShown ? 0 : pageTransitioning ? 0 : 1.25) +
+                          i * (pageTransitioning ? 0.35 : 0.35),
+                      duration: pageTransitioning ? 0.5 : 0.75
+                    }}
                   >
-                    <ListItemButton
-                      isActive={finalSelected === d.query.data?.propertyName}
-                      isStatic={d.query.isLoading || d.query.isPending}
-                      tip={d.query?.data?.description}
-                      icon={AISparkIcon}
-                      iconProps={{
-                        className: classNames(
-                          'text-secondary-800 group-hover/button:text-secondary-900 transition-all',
-                          finalSelected === d.query.data?.propertyName ? 'text-secondary-900' : ''
-                        )
-                      }}
-                      onClick={() => onClickSuggestion(d.query.data)}
+                    <Skeleton
+                      active={d.query.isLoading || false}
+                      className={'rounded-full [&>*]:opacity-100'}
                     >
-                      <span className={'truncate'}>{d.query.data?.name || 'Generating...'}</span>
-                    </ListItemButton>
-                  </Skeleton>
-                </ListItem>
-              ))}
-            </div>
-            {pageTransitioning ? null : (
-              <ListItem key={'nav-next'}>
-                <ListItemButton
-                  weight={'inline'}
-                  isActive={isCustomSelected}
-                  onClick={handleNext}
-                  icon={ChevronRightIcon}
-                  className={'p-[5px] mr-1.5'}
-                  tip={!pageTransitioning && 'Show next suggestions'}
-                />
-              </ListItem>
-            )}
-            {!pageTransitioning && withCustom ? (
-              <ListItem key={'custom'}>
+                      <ListItemButton
+                        isActive={finalSelected === d.query.data?.propertyName}
+                        isStatic={d.query.isLoading || d.query.isPending}
+                        tip={d.query?.data?.description}
+                        icon={AISparkIcon}
+                        iconProps={{
+                          className: classNames(
+                            'text-secondary-800 group-hover/button:text-secondary-900 transition-all',
+                            finalSelected === d.query.data?.propertyName ? 'text-secondary-900' : ''
+                          )
+                        }}
+                        onClick={() => onClickSuggestion(d.query.data)}
+                      >
+                        <span className={'truncate'}>{d.query.data?.name || 'Generating...'}</span>
+                      </ListItemButton>
+                    </Skeleton>
+                  </ListItem>
+                ))}
+              </div>
+            </AnimatePresence>
+            <ListItem
+              key={'nav-next'}
+              animate={{
+                opacity: pageTransitioning ? 0 : 1,
+                translateX: pageTransitioning ? '-10px' : 0
+              }}
+            >
+              <ListItemButton
+                weight={'inline'}
+                isActive={isCustomSelected}
+                onClick={handleNext}
+                icon={ChevronRightIcon}
+                className={'p-[5px] mr-1.5'}
+                tip={!pageTransitioning && 'Show next suggestions'}
+              />
+            </ListItem>
+            {withCustom ? (
+              <ListItem
+                key={'custom'}
+                animate={{
+                  opacity: pageTransitioning ? 0 : 1,
+                  translateX: pageTransitioning ? '-10px' : 0
+                }}
+              >
                 <ListItemButton
                   weight={'inline'}
                   isActive={isCustomSelected}
@@ -358,7 +387,15 @@ export const Suggestions = memo<{
   ) : null;
 });
 
-const ListItem = ({ withTransition = true, exitTransition, animateTransition, ...props }) => (
+const ListItem = ({
+  hidden,
+  withTransition = true,
+  exit,
+  exitTransition,
+  animate,
+  animateTransition,
+  ...props
+}) => (
   <motion.li
     layout
     initial={{ opacity: 0, width: 0, marginRight: 0 }}
@@ -366,21 +403,25 @@ const ListItem = ({ withTransition = true, exitTransition, animateTransition, ..
       opacity: 0,
       width: !withTransition ? 'auto' : 0,
       marginRight: !withTransition ? '6px' : 0,
-      transition: exitTransition || {
+      transition: {
         delay: 0,
         duration: 0.25,
-        easing: 'easeIn'
-      }
+        easing: 'easeIn',
+        ...exitTransition
+      },
+      ...exit
     }}
     animate={{
-      opacity: 1,
+      opacity: hidden ? 0 : 1,
       width: 'auto',
       marginRight: '6px',
-      transition: animateTransition || {
+      transition: {
         easing: 'easeOut',
         delay: 0,
-        duration: 0.25
-      }
+        duration: 0.25,
+        ...animateTransition
+      },
+      ...animate
     }}
     {...props}
     className={classNames('flex truncate', props.className)}
