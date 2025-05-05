@@ -196,7 +196,10 @@ export const BreakdownControl: React.FC<{
     }
   });
 
-  const withAISuggestions = useFlag('report.breakdown.create.aiSuggestions');
+  const withAISuggestions =
+    useFlag('report.breakdown.create.aiSuggestions') &&
+    adsAccounts?.every((acc) => Boolean(acc.lastSync));
+
   const { subscription } = useSubscription();
 
   const [ready, setReady] = useState(false);
