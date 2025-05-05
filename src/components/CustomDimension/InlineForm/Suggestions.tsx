@@ -1,7 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { useQuery } from '@tanstack/react-query';
-import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { Dispatch, SetStateAction, memo, useEffect, useMemo, useState } from 'react';
 import { TextAreaProps } from 'react-aria-components';
@@ -12,16 +10,11 @@ import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { Button, Skeleton, TextArea, classNames } from '#/packages/ui';
 import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
-import httpClient from '#/src/api/backendHttpClient';
 import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/adgen/adNamingTags/enums';
 import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/src/components/CustomDimension/InlineForm/constants';
+import { useCustomPrompt } from '#/src/components/CustomDimension/InlineForm/useCustomPrompt';
 import { useGeneratedSuggestionsQuery } from '#/src/components/filters/breakdown/useGeneratedSuggestions';
-import {
-  getNamingBreakdownQueryKey,
-  getNamingBreakdownQueryUrl,
-  processNamingBreakdownResult,
-  useNamingBreakdownQueries
-} from '#/src/components/filters/breakdown/useNamingBreakdownQueries';
+import { useNamingBreakdownQueries } from '#/src/components/filters/breakdown/useNamingBreakdownQueries';
 import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { CustomDimension } from '#/src/types/CustomDimension';
 
@@ -53,17 +46,17 @@ export const Suggestions = memo<{
     );
   }, [columns]);
 
-  const generatedTagIdeas = useGeneratedSuggestionsQuery({
+  const generatedTagIdeasQuery = useGeneratedSuggestionsQuery({
     adsAccounts,
     enabled: wasShown && subscription?.paid
   });
 
   const allTags = useMemo(
-    () => [...(predefinedTagIdeas || []), ...(generatedTagIdeas.data || [])].filter(Boolean),
-    [predefinedTagIdeas, generatedTagIdeas.data]
+    () => [...(predefinedTagIdeas || []), ...(generatedTagIdeasQuery.data || [])].filter(Boolean),
+    [predefinedTagIdeas, generatedTagIdeasQuery.data]
   );
 
-  const { current: dimensionsQueries } = useNamingBreakdownQueries({
+  const dimensionsQueries = useNamingBreakdownQueries({
     adsAccounts,
     tags: allTags,
     enabled: true,
@@ -71,6 +64,22 @@ export const Suggestions = memo<{
     preloadCount: pageSize,
     targetTag: target.tag,
     direction: target.direction
+  });
+
+  const {
+    message,
+    setMessage,
+    withCustom,
+    isAnimationCompleted,
+    isCustomSelected,
+    setIsCustomSelected,
+    submitCustomPrompt,
+    onInputAnimationStart,
+    onInputAnimationComplete
+  } = useCustomPrompt({
+    selected,
+    adsAccounts,
+    onSelect
   });
 
   useEffect(() => {
@@ -85,64 +94,7 @@ export const Suggestions = memo<{
     return () => clearTimeout(timeout);
   }, [dimensionsQueries, setWasShown]);
 
-  const [message, setMessage] = useState('');
-  const [customPrompt, setCustomPrompt] = useState('');
-
-  const [isCustomSelected, setIsCustomSelected] = useState<boolean>(selected === 'custom');
-
-  const q = useQuery({
-    queryKey: getNamingBreakdownQueryKey(customPrompt || '', adsAccounts),
-    queryFn: ({ queryKey }) =>
-      httpClient
-        .post(getNamingBreakdownQueryUrl(), {
-          prompt: queryKey[1],
-          accountIds: queryKey[2]
-        })
-        .then((res) =>
-          processNamingBreakdownResult(res, {
-            tag: queryKey[1],
-            adAccountIds: queryKey[2]
-          })
-        ) as Promise<CustomDimension>,
-    enabled: Boolean(customPrompt)
-  });
-
-  const submitCustomPrompt = (prompt: string) => {
-    if (!subscription?.paid) {
-      paywallTrigger(PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS);
-      analytics.track('upgrade.paywall', {
-        currentSubscription: subscription?.type,
-        paywallType: PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS,
-        aiSuggestionsEvent: 'CUSTOM_PROMPT'
-      });
-
-      return;
-    }
-
-    if (prompt === customPrompt) {
-      q.refetch();
-    } else {
-      setCustomPrompt(prompt);
-    }
-  };
-
-  useEffect(() => {
-    if (q.data) {
-      onSelect(q.data);
-    }
-  }, [q.data, q.isLoading, q.isFetching]);
-
   const finalSelected = isCustomSelected ? q.data?.propertyName || 'custom' : selected;
-
-  const withCustom = useFlag('report.breakdown.create.aiSuggestions.custom') && false;
-
-  const [isAnimationCompleted, setIsAnimatinCompleted] = useState(false);
-  const onInputAnimationStart = () => {
-    setIsAnimatinCompleted(false);
-  };
-  const onInputAnimationComplete = () => {
-    setIsAnimatinCompleted(true);
-  };
 
   const handleNext = () => {
     const target = dimensionsQueries[pageSize - 1];
@@ -170,13 +122,7 @@ export const Suggestions = memo<{
     });
   };
 
-  useEffect(() => {
-    const timeout = setTimeout(() => setPageTransitioning(false), 1800);
-
-    return () => clearTimeout(timeout);
-  }, [target]);
-
-  const onClickSuggestion = (suggestion: CustomDimension) => {
+  const handleSuggestionClick = (suggestion: CustomDimension) => {
     if (!subscription?.paid) {
       paywallTrigger(PAYWALL_TYPE.AI_BREAKDOWN_SUGGESTIONS);
       analytics.track('upgrade.paywall', {
@@ -193,6 +139,12 @@ export const Suggestions = memo<{
     }
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => setPageTransitioning(false), 750);
+
+    return () => clearTimeout(timeout);
+  }, [target]);
+
   return dimensionsQueries.length ? (
     <motion.div
       layout
@@ -207,7 +159,12 @@ export const Suggestions = memo<{
       <div className={'px-2 flex shrink-0 flex-col gap-2.5 py-2 overflow-hidden relative'}>
         <ul className={'flex flex-wrap gap-y-1.5 items-center list-none'}>
           <AnimatePresence initial={wasShown || pageTransitioning ? false : undefined}>
-            <ListItem key={'nav-prev'} animate={pageTransitioning ? 'invisible' : 'visible'}>
+            <ListItem
+              key={'nav-prev'}
+              animate={
+                pageTransitioning || generatedTagIdeasQuery.isLoading ? 'invisible' : 'visible'
+              }
+            >
               <ListItemButton
                 isActive={isCustomSelected}
                 onClick={handlePrev}
@@ -227,21 +184,26 @@ export const Suggestions = memo<{
             <div key={target?.tag} className={'contents'}>
               {dimensionsQueries.map((d, i) => (
                 <ListItem
-                  key={d.idx ?? i}
+                  key={`chip-${d.idx ?? i}`}
                   layoutId={`chip-${d.idx ?? i}`}
-                  withTransition={!pageTransitioning}
+                  // withTransition={!pageTransitioning}
                   exitTransition={{
-                    delay: d.query?.isLoading || d.query.isPending ? 0 : i * 0.2,
-                    duration: pageTransitioning ? 0.5 : 0.75,
-                    easing: 'easeIn'
+                    delay: pageTransitioning ? 0 : i * 0.2,
+                    duration: pageTransitioning ? 0.5 : 0.75
+                    // easing: 'easeIn'
                   }}
                   animateTransition={{
-                    easing: 'easeOut',
-                    delay: d.query?.isLoading
-                      ? 0
-                      : (wasShown ? 0 : pageTransitioning ? 0 : 1.25) +
-                        i * (pageTransitioning ? 0.35 : 0.35),
-                    duration: pageTransitioning ? 0.5 : 0.75
+                    // easing: 'easeOut',
+                    delay:
+                      (pageTransitioning && wasShown
+                        ? 0.25
+                        : wasShown
+                          ? 0
+                          : pageTransitioning
+                            ? 0
+                            : 1.25) +
+                      i * (pageTransitioning ? 0.1 : 0.35),
+                    duration: pageTransitioning ? 0.75 : 0.75
                   }}
                 >
                   <Skeleton
@@ -259,7 +221,7 @@ export const Suggestions = memo<{
                           finalSelected === d.query.data?.propertyName ? 'text-secondary-900' : ''
                         )
                       }}
-                      onClick={() => onClickSuggestion(d.query.data)}
+                      onClick={() => handleSuggestionClick(d.query.data)}
                     >
                       <span className={'truncate'}>{d.query.data?.name || 'Generating...'}</span>
                     </ListItemButton>
@@ -274,6 +236,8 @@ export const Suggestions = memo<{
                 onClick={handleNext}
                 icon={ChevronRightIcon}
                 className={'p-[5px] mr-1.5'}
+                isLoading={generatedTagIdeasQuery.isLoading}
+                isStatic={generatedTagIdeasQuery.isLoading}
                 tip={
                   pageTransitioning
                     ? null
