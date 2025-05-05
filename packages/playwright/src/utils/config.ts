@@ -39,6 +39,7 @@ export const config = {
 
   defaultActionTimeout: 20000,
   defaultNavigationTimeout: 25000,
+  defaultExpectTime: 360000,
   defaultTestTime: 360000,
   headless: true,
   cleanUpAllReports: false,
