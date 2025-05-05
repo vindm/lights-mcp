@@ -6,6 +6,7 @@ export default defineConfig({
   timeout: config.defaultTestTime,
   retries: config.rerunTimes,
   workers: config.parallelExecutions,
+  expect: { timeout: config.defaultExpectTime },
   use: {
     contextOptions: {
       permissions: ['clipboard-read', 'clipboard-write']

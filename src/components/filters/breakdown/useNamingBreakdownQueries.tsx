@@ -1,86 +1,24 @@
-import { UseQueryOptions, useQueries } from '@tanstack/react-query';
+import { UseQueryOptions, UseQueryResult, useQueries } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { format } from 'date-fns';
 import { useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Breakdown, ModelField } from '#/packages/model-field';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { firstLetterUp } from '#/packages/ui';
-import httpClient from '#/src/api/backendHttpClient';
+import { useComponentInitialized } from '#/packages/ui';
 import {
-  NAMING_CONVENTION_TAGS,
-  NAMING_CONVENTION_TAG_LABELS
-} from '#/src/app/adgen/adNamingTags/enums';
+  AccountParams,
+  buildQueryFn,
+  getNamingBreakdownQueryKey
+} from '#/src/components/filters/breakdown/useNamingBreakdownQuery';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
-import {
-  CustomDimension,
-  CustomDimensionType,
-  DimensionFilterExpression
-} from '#/src/types/CustomDimension';
-
-type Suggestion = {
-  name: string;
-  description: string;
-  expressions: DimensionFilterExpression[];
-  renderFormat: ModelField['renderFormat'];
-};
+import { CustomDimension } from '#/src/types/CustomDimension';
 
 type TQueries = UseQueryOptions<
-  Suggestion,
+  Promise<Partial<CustomDimension> | null>,
   AxiosError,
-  Suggestion,
-  [string, NAMING_CONVENTION_TAGS, AdsAccount['id'][], string]
+  Partial<CustomDimension> | null,
+  [string, string, AccountParams[], string]
 >[];
-
-export const processNamingBreakdownResult = (
-  suggestedDimensionsData: Suggestion,
-  { tag, adAccountIds }: { tag: string | NAMING_CONVENTION_TAGS; adAccountIds: AdsAccount['id'][] }
-): Partial<CustomDimension> | null => {
-  return suggestedDimensionsData
-    ? {
-        ...suggestedDimensionsData,
-        name: suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag],
-        propertyName: `customAi${firstLetterUp(
-          (suggestedDimensionsData.name || NAMING_CONVENTION_TAG_LABELS[tag])
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '')
-        )}` as Breakdown,
-        breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
-        expressions: suggestedDimensionsData?.expressions.map((expression) => ({
-          ...expression,
-          rules: expression.rules.map((rule) => ({
-            ...rule,
-            adAccountIds
-          }))
-        })),
-        tag
-      }
-    : null;
-};
-
-export const getNamingBreakdownQueryKey = (
-  tag: string,
-  adsAccounts: AdsAccount[]
-): [
-  string,
-  string,
-  { id: AdsAccount['id']; name: AdsAccount['adsAccountName']; type: AdsAccount['type'] }[],
-  string
-] => [
-  'generate-dimension',
-  tag,
-  adsAccounts?.map((adsAccount: AdsAccount) => ({
-    id: adsAccount.id,
-    name: adsAccount.adsAccountName,
-    type: adsAccount.type
-  })) || [],
-  format(new Date(), 'yyyy-MM-dd')
-];
-
-export const getNamingBreakdownQueryUrl = () => `/adgen/generate-dimension`;
-
-const MAX_CONCURRENT = 4;
 
 export const useNamingBreakdownQueries = (props: {
   adsAccounts: AdsAccount[];
@@ -92,13 +30,13 @@ export const useNamingBreakdownQueries = (props: {
   count?: number;
   preloadCount?: number;
   dependencies: any[];
-}) => {
+}): { query: UseQueryResult<Partial<CustomDimension> | null>; tag: string }[] => {
   const {
     adsAccounts,
     tags: initialTags,
-    enabled = true,
-    chunkSize = MAX_CONCURRENT,
     targetTag,
+    enabled = true,
+    chunkSize = 4,
     direction = 'next',
     count = 4,
     preloadCount = 0,
@@ -108,10 +46,16 @@ export const useNamingBreakdownQueries = (props: {
   const { subscription } = useSubscription();
   const { data: user } = useUserQuery();
   const workspace = useWorkspace()?.[0];
+  const ready = useComponentInitialized();
 
   const tags = useMemo(() => {
-    return subscription?.paid ? initialTags : initialTags.slice(0, 4);
-  }, [initialTags, subscription?.paid]);
+    return subscription?.paid ? initialTags : initialTags.slice(0, count);
+  }, [initialTags, subscription?.paid, count]);
+
+  const adsAccountParams = useMemo(
+    () => adsAccounts.map(({ id, adsAccountName: name, type }) => ({ id, name, type })),
+    [adsAccounts]
+  );
 
   const [enabledIndexes, setEnabledIndexes] = useState<number[]>([]);
 
@@ -120,31 +64,10 @@ export const useNamingBreakdownQueries = (props: {
 
   const dimensionsQueries = useQueries<TQueries>({
     queries: tags.map((tag, index) => ({
-      queryKey: getNamingBreakdownQueryKey(tag, adsAccounts),
-      queryFn: ({ queryKey }) =>
-        httpClient
-          .post(getNamingBreakdownQueryUrl(), {
-            prompt: queryKey[1],
-            ads_accounts: queryKey[2],
-            user: {
-              id: user?.user.id,
-              name: [user?.user.firstName, user?.user.lastName].join(' '),
-              email: user?.user.email
-            },
-            workspace: {
-              id: workspace?.id,
-              name: workspace?.name
-            }
-          })
-          .then((res) =>
-            processNamingBreakdownResult(res, {
-              tag: queryKey[1],
-              adAccountIds: queryKey[2].map((acc) => acc.id)
-            })
-          ),
-      meta: { tag },
-      retry: 3,
-      enabled: Boolean(user) && enabled && enabledIndexes.includes(index),
+      queryKey: getNamingBreakdownQueryKey(tag, adsAccountParams),
+      queryFn: ({ queryKey }) => buildQueryFn(queryKey, user, workspace),
+      retry: 2,
+      enabled: Boolean(user) && ready && enabled && enabledIndexes.includes(index),
       refetchOnMount: false,
       refetchOnWindowFocus: false
     }))
@@ -194,7 +117,9 @@ export const useNamingBreakdownQueries = (props: {
     const missingCount = count - validActiveIndexes.length;
     if (missingCount <= 0 && preloadCount <= 0) return;
 
-    const loadingCount = dimensionsQueries.filter((q) => q.isLoading).length;
+    const loadingCount = dimensionsQueries.filter(
+      (q, i) => q.isLoading && enabledIndexes.includes(i)
+    ).length;
     const slotsAvailable = chunkSize - loadingCount;
 
     const toEnable = indexesToTry.slice(0, missingCount + preloadCount).slice(0, slotsAvailable);
@@ -245,27 +170,16 @@ export const useNamingBreakdownQueries = (props: {
       attempts++;
     }
 
-    const current: typeof dimensionsQueries = [];
-    const preload: typeof dimensionsQueries = [];
+    const current = [];
 
     for (const idx of orderedIndexes) {
       const q = dimensionsQueries[idx];
       if (current.length < count) {
-        if (direction === 'prev') {
-          current.unshift({ query: q, tag: tags[idx] });
-        } else {
-          current.push({ query: q, tag: tags[idx] });
-        }
-      } else if (preload.length < preloadCount) {
-        preload.push({ query: q, tag: tags[idx] });
+        current.push({ query: q, tag: tags[idx], idx });
       }
     }
 
-    return {
-      previous: direction === 'prev' ? preload : [],
-      current,
-      next: direction === 'next' ? preload : []
-    };
+    return [...current].sort((a, b) => a.idx - b.idx);
   }, [
     dimensionsQueries,
     enabledIndexes,

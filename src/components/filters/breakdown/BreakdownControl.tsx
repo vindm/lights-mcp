@@ -204,9 +204,9 @@ export const BreakdownControl: React.FC<{
 
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const timeOut = setTimeout(() => setReady(true), 1000);
+    const timeOut = setTimeout(() => setReady(!loading), 1000);
     return () => clearTimeout(timeOut);
-  }, []);
+  }, [loading]);
 
   const [suggestionsWasShown, setSuggestionsWasShown] = useState(false);
 
@@ -214,11 +214,15 @@ export const BreakdownControl: React.FC<{
 
   useNamingBreakdownQueries({
     adsAccounts,
-    tags: PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
-      (tag) =>
-        !columns.some(
-          (col) => col.propertyName === tag || col.name === NAMING_CONVENTION_TAG_LABELS[tag]
-        )
+    tags: useMemo(
+      () =>
+        PREDEFINED_BREAKDOWN_SUGGESTIONS.filter(
+          (tag) =>
+            !columns.some(
+              (col) => col.propertyName === tag || col.name === NAMING_CONVENTION_TAG_LABELS[tag]
+            )
+        ),
+      [columns]
     ),
     enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
     chunkSize: 1,
