@@ -125,13 +125,11 @@ export const ReportItem: React.FC<
                 <span className='absolute inset-0'></span>
               </Link>
 
-              <span className='truncate'>
-                {value}
+              <span className='truncate'>{value}</span>
 
-                {blocked && (
-                  <LockClosedIcon className='inline w-3 h-3 -mt-0.5 ml-1.5 text-black/45' />
-                )}
-              </span>
+              {blocked && (
+                <LockClosedIcon className='inline min-w-3 w-3 min-h-3 h-3 -mt-0.5 ml-1.5 text-black/45' />
+              )}
             </div>
 
             <div className='flex ml-auto pr-1 absolute right-0 gap-0.5'>
