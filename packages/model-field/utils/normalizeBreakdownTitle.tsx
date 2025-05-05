@@ -32,7 +32,7 @@ export const normalizeBreakdownTitle = (props: {
         }
         if ([Breakdown.PLATFORM].includes(propertyName)) {
           const platform = data?.[Breakdown.PLATFORM] as Platform;
-          return PLATFORM_DECL[platform]?.name || title || 'None';
+          return PLATFORM_DECL[platform]?.name || title || platform || 'None';
         }
 
         if ([Breakdown.ASSET_TYPE].includes(propertyName)) {
