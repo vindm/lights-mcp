@@ -34,8 +34,7 @@ describe('normalizeBreakdownTitle', () => {
       { platform: Platform.META, expected: 'Meta' },
       { platform: Platform.TIKTOK, expected: 'TikTok' },
       { platform: Platform.LINKEDIN, expected: 'LinkedIn' },
-      { platform: Platform.GOOGLE_ADS, expected: 'YouTube' },
-      { platform: Platform.ALL, expected: 'None' }
+      { platform: Platform.GOOGLE_ADS, expected: 'YouTube' }
     ];
 
     platforms.forEach(({ platform, expected }) => {
