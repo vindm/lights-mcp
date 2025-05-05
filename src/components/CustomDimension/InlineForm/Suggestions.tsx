@@ -186,14 +186,11 @@ export const Suggestions = memo<{
                 <ListItem
                   key={`chip-${d.idx ?? i}`}
                   layoutId={`chip-${d.idx ?? i}`}
-                  // withTransition={!pageTransitioning}
                   exitTransition={{
                     delay: pageTransitioning ? 0 : i * 0.2,
                     duration: pageTransitioning ? 0.5 : 0.75
-                    // easing: 'easeIn'
                   }}
                   animateTransition={{
-                    // easing: 'easeOut',
                     delay:
                       (pageTransitioning && wasShown
                         ? 0.25
@@ -221,7 +218,7 @@ export const Suggestions = memo<{
                           finalSelected === d.query.data?.propertyName ? 'text-secondary-900' : ''
                         )
                       }}
-                      onClick={() => handleSuggestionClick(d.query.data)}
+                      onClick={() => handleSuggestionClick(d.query?.data)}
                     >
                       <span className={'truncate'}>{d.query.data?.name || 'Generating...'}</span>
                     </ListItemButton>
