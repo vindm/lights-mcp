@@ -27,7 +27,7 @@ if (['production', 'preview'].includes(NEXT_PUBLIC_VERCEL_ENV)) {
   datadogRum.init({
     applicationId: 'b58fdc39-2c31-45cd-9d42-8bfad8d16e3f',
     clientToken: 'pub8702a6b15667fa764a6d7ece9d140c62',
-    site: 'datadoghq.com',
+    site: 'us3.datadoghq.com',
     service: process.env.NEXT_PUBLIC_DD_SERVICE,
     env: process.env.NEXT_PUBLIC_VERCEL_ENV,
     version: process.env.NEXT_PUBLIC_APP_VERSION,
