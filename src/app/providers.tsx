@@ -25,8 +25,8 @@ const NEXT_PUBLIC_VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV || '';
 
 if (['production', 'preview'].includes(NEXT_PUBLIC_VERCEL_ENV)) {
   datadogRum.init({
-    applicationId: '60e4af23-0265-4ccd-8b0b-eb44b8f0df01',
-    clientToken: 'pube678e01f142f71e0bf16802cede0a9aa',
+    applicationId: 'b58fdc39-2c31-45cd-9d42-8bfad8d16e3f',
+    clientToken: 'pub8702a6b15667fa764a6d7ece9d140c62',
     site: 'datadoghq.com',
     service: process.env.NEXT_PUBLIC_DD_SERVICE,
     env: process.env.NEXT_PUBLIC_VERCEL_ENV,
