@@ -11,7 +11,7 @@ import {
   MenuSectionHeaderProps,
   classNames
 } from '#/packages/ui';
-import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
+import { AICreativeBreakdowsHeader } from './AICreativeBreakdowsHeader';
 
 export type BreakdownMenuSectionHeaderComponentProps = MenuSectionHeaderProps & {
   platform?: PlatformDeclaration;
@@ -95,17 +95,7 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
       }
     />
   ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
-    <MenuSectionHeader
-      {...menuSectionHeaderComponentProps}
-      group={
-        <div className='flex items-center gap-x-2'>
-          <span>Creative breakdowns</span>
-          <div className='text-gray-500 text-[11px] bg-neutral-200 rounded-full py-0 px-2 flex items-center gap-x-1 justify-center'>
-            <AISparkIcon className='w-3 h-3 inline' /> AI
-          </div>
-        </div>
-      }
-    />
+    <MenuSectionHeader {...menuSectionHeaderComponentProps} group={<AICreativeBreakdowsHeader />} />
   ) : (
     <MenuSectionHeader
       {...menuSectionHeaderComponentProps}

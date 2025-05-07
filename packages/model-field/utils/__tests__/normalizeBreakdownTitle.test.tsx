@@ -54,6 +54,14 @@ describe('normalizeBreakdownTitle', () => {
     expect(result).toBe('Video');
   });
 
+  it('should handle call to action type breakdown', () => {
+    const result = normalizeBreakdownTitle({
+      keys: [Breakdown.CALL_TO_ACTION_TYPE],
+      data: { [Breakdown.CALL_TO_ACTION_TYPE]: 'INSTALL_MOBILE_APP' }
+    });
+    expect(result).toBe('Install mobile app');
+  });
+
   it('should join multiple breakdowns with pipe separator', () => {
     const result = normalizeBreakdownTitle({
       keys: [Breakdown.ASSET_TYPE, Breakdown.PLATFORM],

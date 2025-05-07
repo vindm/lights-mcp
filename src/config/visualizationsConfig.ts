@@ -58,7 +58,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
         max: Infinity,
         sides: [0, 1],
         sideLabels: ['(left side)', '(right side)'],
-        defaultColumns: ['spend', 'clicks', 'reach']
+        defaultColumns: ['spend', 'clicks', 'impressions']
       },
       [AxisAssignment.X]: {
         settings: {
@@ -94,7 +94,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
         max: Infinity,
         sides: [0, 1],
         sideLabels: ['(left side)', '(right side)'],
-        defaultColumns: ['spend', 'clicks', 'reach']
+        defaultColumns: ['spend', 'clicks', 'impressions']
       },
       [AxisAssignment.X]: {
         settings: {
@@ -200,7 +200,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
         min: 0,
         max: 8,
         sides: [0],
-        defaultColumns: ['spend', 'clicks', 'reach']
+        defaultColumns: ['spend', 'clicks', 'impressions']
       },
       [AxisAssignment.X]: {
         min: 1,
@@ -218,7 +218,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
 
 export const tablesConfig = {
   [ChartType.TABLE]: {
-    defaultColumns: ['spend', 'clicks', 'reach'],
+    defaultColumns: ['spend', 'clicks', 'impressions'],
     requiredColumns: ['countAdId']
   },
   [ChartType.PREVIEW]: {

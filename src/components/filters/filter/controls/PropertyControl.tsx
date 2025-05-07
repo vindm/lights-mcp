@@ -22,6 +22,7 @@ import {
   useSelectItems
 } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
+import { AICreativeBreakdowsHeader } from '../../breakdown/AICreativeBreakdowsHeader';
 
 export type PropertyControlProps = Pick<SelectProps, 'label' | 'value' | 'onChange'> &
   Omit<DropdownProps, 'children'> & {
@@ -166,9 +167,11 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
             <MenuSectionHeader
               {...menuSectionHeaderComponentProps}
               group={
-                menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION
-                  ? `${menuSectionHeaderComponentProps.group} dimensions`
-                  : menuSectionHeaderComponentProps.group
+                menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
+                  <AICreativeBreakdowsHeader />
+                ) : (
+                  menuSectionHeaderComponentProps.group
+                )
               }
             />
           );

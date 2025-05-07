@@ -4,11 +4,12 @@ import { ModelField } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
 import { CustomDimension } from '#/src/types/CustomDimension';
+import { modelFieldsKeysMap } from '../constants/modelFieldsKeysMap';
 
 export const normalizeBreakdownTitle = (props: {
   keys: (CustomDimension | ModelField['propertyName'])[];
   data: any;
-  title?: any;
+  title?: string;
   adsAccounts?: AdsAccount[];
 }) => {
   const { keys, data, title, adsAccounts } = props;
@@ -21,7 +22,9 @@ export const normalizeBreakdownTitle = (props: {
     title ||
     keys
       .map((propertyName) => {
-        if ([Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName)) {
+        if (
+          [Breakdown.AD_ACCOUNT_NAME, Breakdown.AD_ACCOUNT_ID].includes(propertyName as Breakdown)
+        ) {
           return (
             data?.accountName ||
             adsAccounts?.find(
@@ -30,24 +33,24 @@ export const normalizeBreakdownTitle = (props: {
             'None'
           );
         }
-        if ([Breakdown.PLATFORM].includes(propertyName)) {
+
+        if ([Breakdown.PLATFORM].includes(propertyName as Breakdown)) {
           const platform = data?.[Breakdown.PLATFORM] as Platform;
           return PLATFORM_DECL[platform]?.name || title || platform || 'None';
         }
 
-        if ([Breakdown.ASSET_TYPE].includes(propertyName)) {
-          return (
-            {
-              VIDEO: 'Video',
-              IMAGE: 'Image',
-              CAROUSEL: 'Carousel',
-              ARTICLE: 'Article',
-              REFERENCE: 'Reference'
-            }[data?.[propertyName]] || data?.[propertyName]
-          );
+        const formattedLabel =
+          modelFieldsKeysMap?.[propertyName]?.[data?.[propertyName]] ||
+          data?.[propertyName as Breakdown];
+
+        if (formattedLabel) {
+          return formattedLabel;
         }
 
-        return formatBreakdownLabel(propertyName, data?.[propertyName]) || 'None';
+        return (
+          formatBreakdownLabel(propertyName as Breakdown, data?.[propertyName as Breakdown]) ||
+          'None'
+        );
       })
       .filter(Boolean)
       .join(' | ') ||
