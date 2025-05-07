@@ -80,7 +80,7 @@ export const Upgrade = () => {
             'Date comparison',
             'Priority support and onboarding'
           ]}
-          actionsHeader={<span>Based on ad spend:</span>}
+          actionsHeader={<span>Based on your monthly ad spend:</span>}
           actions={<UpgradeSlider />}
           highlighted
         />
