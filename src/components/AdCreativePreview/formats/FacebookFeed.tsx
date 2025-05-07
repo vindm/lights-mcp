@@ -2,6 +2,7 @@ import { CheckCircleIcon } from '@heroicons/react/20/solid';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect, useMemo, useState } from 'react';
+import { modelFieldsKeysMap } from '#/packages/model-field/constants/modelFieldsKeysMap';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AvatarInitials, Button, Skeleton, classNames, formatURLLabel } from '#/packages/ui';
 import { type AdCreative, type AdCreativeAsset, AdCreativeAssetType } from '#/src/types/AdCreative';
@@ -15,7 +16,14 @@ export const FacebookFeed: React.FC<{
   onLoad: () => void;
 }> = (props) => {
   const { ad, assets: adAssets, width, isLoading, onLoad } = props;
-  const { title, body, landingPage, cta, ctaUrl = landingPage } = (ad || {}) as AdCreative;
+  const {
+    title,
+    body,
+    landingPage,
+    cta,
+    callToActionType,
+    ctaUrl = landingPage
+  } = (ad || {}) as AdCreative;
   const [currentAssetIndex, setCurrentAssetIndex] = useState(0);
 
   const assets = useMemo(() => {
@@ -161,7 +169,10 @@ export const FacebookFeed: React.FC<{
               noBorder
               className={'bg-[#e2e5e9] border-0 font-semibold text-[#1c2028]'}
             >
-              {cta || 'Learn more'}
+              {cta ||
+                (callToActionType &&
+                  modelFieldsKeysMap?.[Breakdown.CALL_TO_ACTION_TYPE]?.[callToActionType]) ||
+                'Learn more'}
             </Button>
           ) : null}
         </div>

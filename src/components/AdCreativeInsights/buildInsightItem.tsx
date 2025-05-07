@@ -6,6 +6,7 @@ import {
   isAIDimension,
   isSuperadsMetric
 } from '#/packages/model-field';
+import { modelFieldsKeysMap } from '#/packages/model-field/constants/modelFieldsKeysMap';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { AdCreative } from '#/src/types/AdCreative';
 import { MetricProgressBar } from '../metrics/MetricProgressBar';
@@ -51,10 +52,10 @@ export const buildInsightItem = (
   if (it.key === Breakdown.CALL_TO_ACTION_TYPE) {
     return {
       ...it,
-      // todo support more labels!
       value:
-        { LEARN_MORE: 'Learn more', DOWNLOAD: 'Download', BOOK_TRAVEL: 'Book now' }[it.value] ||
-        it.value
+        modelFieldsKeysMap?.[Breakdown.CALL_TO_ACTION_TYPE]?.[
+          it.value as keyof (typeof modelFieldsKeysMap)[Breakdown.CALL_TO_ACTION_TYPE]
+        ] || it.value
     };
   }
 

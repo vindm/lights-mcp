@@ -8,6 +8,7 @@ import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics
 import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
 import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { AICreativeBreakdowsHeader } from '../../filters/breakdown/AICreativeBreakdowsHeader';
 
 export const DimensionsSelect: React.FC<{
   columns: AdBreakdownSpecs['columns'];
@@ -90,9 +91,11 @@ export const DimensionsSelect: React.FC<{
             <MenuSectionHeader
               {...menuSectionHeaderComponentProps}
               group={
-                menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION
-                  ? `${menuSectionHeaderComponentProps.group} dimensions`
-                  : menuSectionHeaderComponentProps.group
+                menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
+                  <AICreativeBreakdowsHeader />
+                ) : (
+                  menuSectionHeaderComponentProps.group
+                )
               }
             />
           );
