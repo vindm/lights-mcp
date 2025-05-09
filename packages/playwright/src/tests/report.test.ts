@@ -94,23 +94,22 @@ test.describe(`${specName}`, () => {
     Logger.log(`Starting cleanup process in afterEach hook`);
     await cleanUpBoards(page, loginSteps, reportsSteps, boardsArray);
     await cleanUpUntitledBoards(page, loginSteps, reportsSteps);
-    await cleanUpCustomDimensions(
-      page,
-      loginSteps,
-      settingsAndMembersSteps,
-      customDimensionsSteps,
-      customDimensionsArray
-    );
+    if (customDimensionsArray.length) {
+      await cleanUpCustomDimensions(
+        page,
+        loginSteps,
+        settingsAndMembersSteps,
+        customDimensionsSteps,
+        customDimensionsArray
+      );
+    }
     Logger.log(`Cleanup process completed in afterEach hook`);
-    Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-      `);
+    Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`);
   });
 
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
-    Logger.log(`\n================================================================
-
-      `);
+    Logger.log(`\n================================================================`);
     Logger.printLogs();
     Logger.clearLogs();
   });
