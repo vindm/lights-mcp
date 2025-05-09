@@ -19,6 +19,7 @@ const pixelmatch = (await import('pixelmatch')).default;
 
 export interface CustomBreakdown {
   name?: string;
+  key?: string;
   groups: {
     name: string;
     operator: 'contains' | 'not contains';
@@ -419,7 +420,7 @@ export class ReportsSteps extends BaseSteps {
       dimension,
       { name: 'Amount Spent' },
       { name: 'Clicks' },
-      { name: 'Reach' }
+      { name: 'Impressions' }
     ]);
 
     Logger.log(`Checking bar chart columns updated`);
@@ -455,7 +456,7 @@ export class ReportsSteps extends BaseSteps {
       dimension,
       { name: 'Amount Spent' },
       { name: 'Clicks' },
-      { name: 'Reach' }
+      { name: 'Impressions' }
     ]);
 
     Logger.log(`Checking bar chart columns updated`);
@@ -487,7 +488,7 @@ export class ReportsSteps extends BaseSteps {
       dimension,
       { name: 'Amount Spent' },
       { name: 'Clicks' },
-      { name: 'Reach' }
+      { name: 'Impressions' }
     ]);
 
     await this.checkBarChartColumns([dimension]);
@@ -497,7 +498,7 @@ export class ReportsSteps extends BaseSteps {
 
       await dropdown.click();
       await expect(
-        this.page.locator(await this.reportsPage.getOptionLocator(dimension.name))
+        this.page.locator(await this.reportsPage.getOptionLocator(dimension.key))
       ).toBeChecked();
       await dropdown.click({ force: true });
     }
@@ -575,7 +576,7 @@ export class ReportsSteps extends BaseSteps {
       { name: dimension.name },
       { name: 'Amount Spent' },
       { name: 'Clicks' },
-      { name: 'Reach' }
+      { name: 'Impressions' }
     ]);
 
     Logger.log(`Finished creating custom breakdown: ${dimension.name}`);
@@ -1237,6 +1238,6 @@ export class ReportsSteps extends BaseSteps {
    */
   async clickOnAdThumbnail() {
     Logger.log('Clicking on ad thumbnail');
-    await this.page.click(this.reportsPage.adThumbnailLocator);
+    await this.page.click(this.reportsPage.adThumbnailLocator, { force: true });
   }
 }

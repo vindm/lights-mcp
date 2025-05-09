@@ -3,7 +3,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
-import { Select, SelectProps } from '#/packages/ui';
+import { Select, SelectOption, SelectProps } from '#/packages/ui';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from '../constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from '../enums';
 
@@ -35,9 +35,10 @@ export const ComparisonOperatorControl: React.FC<
   Omit<SelectProps, 'options'> & {
     propertyName: string;
     adsAccountIds?: AdsAccount['id'][];
+    customOperatorOptions?: SelectOption[];
   }
 > = forwardRef((props, ref) => {
-  const { propertyName, adsAccountIds, ...rest } = props;
+  const { propertyName, adsAccountIds, customOperatorOptions, ...rest } = props;
 
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
@@ -47,11 +48,12 @@ export const ComparisonOperatorControl: React.FC<
     modelFieldsMap?.get(propertyName)?.renderFormat != FieldRenderFormat.FACEBOOK_PAGE;
 
   const operatorOptions =
-    propertyName == Breakdown.FACEBOOK_PAGE_ID
+    customOperatorOptions ||
+    (propertyName == Breakdown.FACEBOOK_PAGE_ID
       ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
       : isMetricField
         ? NUMBER_COMPARISON_OPERATORS_OPTIONS
-        : STRING_COMPARISON_OPERATORS_OPTIONS;
+        : STRING_COMPARISON_OPERATORS_OPTIONS);
 
   return (
     <Select

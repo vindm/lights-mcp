@@ -16,6 +16,12 @@ export const CreateDimensionForm: React.FC<
 
   const formHandler = useCallback(
     async (form: FieldValues) => {
+      form?.expressions?.forEach((expression) => {
+        expression?.rules?.forEach((rule) => {
+          delete rule?.adAccountIds;
+        });
+        delete expression?.rule?.adAccountIds;
+      });
       const res = await createCustomBreakdown.mutateAsync(form);
       analytics.track('customMetric.create');
       await onSuccess?.(res);

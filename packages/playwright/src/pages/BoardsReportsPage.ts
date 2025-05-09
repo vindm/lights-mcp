@@ -25,7 +25,7 @@ export class ReportsPage extends BasePage {
   public submitBreakdownFiltersForm = '[data-testid="submit-breakdown-filter-form"]';
   public submitBreakdownForm = '[data-testid="submit-breakdown-form"]';
   public saveBreakdownForm = '[data-testid="save-breakdown-form"]';
-  public reachPipeLocator = '[data-group-key="reach"]';
+  public impressionsPipeLocator = '[data-group-key="impressions"]';
   public clicksPipeLocator = '[data-group-key="clicks"]';
   public spendPipeLocator = '[data-group-key="spend"]';
   public changeReportPrivacyButtonLocator = '[data-test-id="share-button"]';
@@ -57,8 +57,8 @@ export class ReportsPage extends BasePage {
   // dynamic locators
 
   async getReportPipeLocatorByName(reportPipeName: string) {
-    if (reportPipeName === reportPipes.reach) {
-      return '[data-group-key="reach"]';
+    if (reportPipeName === reportPipes.impressions) {
+      return '[data-group-key="impressions"]';
     } else if (reportPipeName === reportPipes.clicks) {
       return '[data-group-key="clicks"]';
     } else if (reportPipeName === reportPipes.spend) {
@@ -79,9 +79,9 @@ export class ReportsPage extends BasePage {
     return `//*[text()="${dimensionName}"]/ancestor::section`;
   }
 
-  async getOptionLocator(optionName: string): Promise<string> {
+  async getOptionLocator(optionName?: string): Promise<string> {
     // Capitalize the first letter and make all other letters lowercase
-    const formattedOptionName = `custom${optionName.charAt(0).toUpperCase()}${optionName.slice(1).toLowerCase()}`;
+    const formattedOptionName = `custom${optionName?.charAt(0).toUpperCase()}${optionName?.slice(1)}`;
     return `//div[(contains(@role, "menuitemradio") or contains(@role, "menuitemcheckbox")) and contains(@data-key, "${formattedOptionName}")]`;
   }
 

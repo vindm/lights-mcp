@@ -45,7 +45,6 @@ const mockDimension: CustomDimension = {
       groupName: 'Group 1',
       rules: [
         {
-          adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
           conditions: [
             { operator: STRING_COMPARISON.IN, propertyName: 'adName', value: ['Test filter'] }
           ],

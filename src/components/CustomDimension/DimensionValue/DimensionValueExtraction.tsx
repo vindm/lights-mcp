@@ -66,7 +66,7 @@ export function DimensionValueExtraction(props) {
         label='Rule'
         id={'rule'}
         helpText={<ExtractionRuleTip />}
-        errors={[errors.expressions?.[index]?.rule && 'Please choose channel and filters']}
+        errors={[errors.expressions?.[index]?.rule && 'Please choose filters']}
       >
         <DimensionValueRule
           key={`expressions.${index}.rule`}

@@ -1,15 +1,22 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import { Platform } from '#/packages/ads-account/constants/Platform';
 import { Button, ButtonProps, classNames } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
 
 export const DimensionValueRule = (props) => {
   const { name, index, control, watch, remove, setValue, required } = props;
 
-  const watchAdAccounts = watch(`${name}.adAccountIds`);
+  const [workspace] = useWorkspace();
+  const adAccounts = workspace?.adsAccount;
+  const watchAdAccounts = adAccounts
+    // Currently muiti-account answer requests with Google are not supported
+    ?.filter((adAccount) => adAccount.type !== Platform.GOOGLE_ADS)
+    .map((adAccount) => adAccount.id);
 
   return (
     <div
@@ -26,29 +33,27 @@ export const DimensionValueRule = (props) => {
             'flex flex-1 shrink-0 flex-col sm:flex-row items-start truncate overflow-hidden'
           }
         >
-          <Controller
-            name={`${name}.adAccountIds`}
-            control={control}
-            rules={{ required: true }}
-            render={({ field }) => (
-              <AdAccountSelect
-                size={'md'}
-                color={'white'}
-                placeholder={'Select channel'}
-                containerClassName={'flex basis-1/3 shrink-0 truncate'}
-                buttonProps={{
-                  wFull: true,
-                  className: 'font-medium truncate',
-                  'data-testid': 'select-ad-account-dropdown'
-                }}
-                {...field}
-                onChange={(...args) => {
-                  setValue(`${name}`, {});
-                  field.onChange(...args);
-                }}
-              />
-            )}
+          <AdAccountSelect
+            disabled
+            size={'md'}
+            color={'white'}
+            containerClassName={'flex basis-1/3 shrink-0 truncate'}
+            buttonProps={{
+              wFull: true,
+              className: 'font-medium truncate opacity-50',
+              'data-testid': 'select-ad-account-dropdown',
+              tip: {
+                content: 'Ads from all accounts',
+                place: 'top',
+                positionStrategy: 'fixed'
+              }
+            }}
+            value={watchAdAccounts}
+            onChange={() => {
+              return null;
+            }}
           />
+
           <Controller
             name={`${name}`}
             control={control}

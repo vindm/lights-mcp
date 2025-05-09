@@ -82,8 +82,7 @@ export function DimensionValueDefinition(props) {
               <FormField
                 key={`expressions.${index}.rules.${ruleIndex}`}
                 errors={[
-                  errors.expressions?.[index]?.rules?.[ruleIndex] &&
-                    'Please choose channel and filters'
+                  errors.expressions?.[index]?.rules?.[ruleIndex] && 'Please choose filters'
                 ]}
               >
                 <DimensionValueRule

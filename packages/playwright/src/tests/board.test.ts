@@ -129,7 +129,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -144,7 +144,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -166,7 +166,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -181,7 +181,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -200,7 +200,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -212,7 +212,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -363,7 +363,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -378,7 +378,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -400,7 +400,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -415,7 +415,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -437,7 +437,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -450,7 +450,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });

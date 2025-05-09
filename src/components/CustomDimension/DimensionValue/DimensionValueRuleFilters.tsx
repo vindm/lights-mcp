@@ -1,13 +1,17 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { forwardRef, useCallback, useEffect, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { Breakdown } from '#/packages/model-field';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/filter/AdBreakdownFilterCondition';
 import { useAdBreakdownFilters } from '#/src/components/filters/filter/useAdBreakdownFilters';
 import { useFilterConditionsLabels } from '#/src/components/filters/filter/useFilterConditionsLabels';
 import { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
+import { DimensionValuePropertyControl } from './DimensionValuePropertyControl';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
+import { STRING_OPERATOR_LABELS } from '../../filters/filter/constants';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../../filters/filter/enums';
 
 export const DimensionValueRuleFilters = forwardRef<
   HTMLButtonElement,
@@ -47,7 +51,17 @@ export const DimensionValueRuleFilters = forwardRef<
         setIsOpen(false);
       },
       [onChange, adAccountIds]
-    )
+    ),
+    customDefaultValue: {
+      operator: LOGICAL_OPERATOR.AND,
+      conditions: [
+        {
+          propertyName: Breakdown.AD_NAME,
+          operator: STRING_COMPARISON.IN,
+          value: ['']
+        }
+      ]
+    }
   });
 
   const adsAccounts = useWorkspaceAdsAccount(adAccountIds) as AdsAccount[];
@@ -125,11 +139,23 @@ export const DimensionValueRuleFilters = forwardRef<
               value={it.propertyName}
               watch={watch}
               control={control}
-              setValue={setValue}
               resetField={resetField}
               onSubOpenChange={setIsSubOpen}
               adsAccountIds={adAccountIds}
               removeCondition={removeCondition}
+              setValue={setValue}
+              CustomPropertyControl={DimensionValuePropertyControl}
+              customOperatorOptions={
+                it.propertyName === Breakdown.LANDING_PAGE
+                  ? [STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map(
+                      (operator) => ({
+                        id: operator,
+                        label: STRING_OPERATOR_LABELS[operator],
+                        value: operator
+                      })
+                    )
+                  : undefined
+              }
             />
           ))}
         </div>

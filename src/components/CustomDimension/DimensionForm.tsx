@@ -30,23 +30,16 @@ const valueErrors = {
 export const DimensionForm: React.FC<DimensionFormProps> = (props) => {
   const { value, onSubmit, mode = 'create', referenceValue, invalidNames } = props;
 
-  const [workspace] = useWorkspace();
-
   const defaultSqlExpression = {
     expression: '',
     rule: {
-      adAccountIds: [workspace?.adsAccount?.[0]?.id].filter(Boolean),
       operator: LOGICAL_OPERATOR.AND
     }
   } as DimensionSqlExpression;
 
   const defaultFilterExpression = {
     groupName: '',
-    rules: [
-      {
-        adAccountIds: [workspace?.adsAccount?.[0]?.id].filter(Boolean)
-      }
-    ]
+    rules: [{}]
   } as DimensionFilterExpression;
 
   const {

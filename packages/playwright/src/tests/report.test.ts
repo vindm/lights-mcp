@@ -236,7 +236,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -270,7 +270,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -285,7 +285,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -310,7 +310,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -327,7 +327,7 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.switchToNoUiVersionOfPage();
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -387,7 +387,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -395,7 +395,7 @@ test.describe(`${specName}`, () => {
 
     // todo uncomment when bug is fixed
     // await reportsSteps.verifyPipesCount({
-    //   [reportPipes.reach]: 10,
+    //   [reportPipes.impressions]: 10,
     //   [reportPipes.clicks]: 10,
     //   [reportPipes.spend]: 10
     // });
@@ -408,7 +408,7 @@ test.describe(`${specName}`, () => {
     // await reportsSteps.shouldHaveLabel(reportsTestUser.reportName);
     // await reportsSteps.UIElementShouldBeDisplayed(reportsTestUser.reportDescription);
     // await reportsSteps.verifyPipesCount({
-    //   [reportPipes.reach]: 10,
+    //   [reportPipes.impressions]: 10,
     //   [reportPipes.clicks]: 10,
     //   [reportPipes.spend]: 10
     // });
@@ -448,7 +448,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -463,7 +463,7 @@ test.describe(`${specName}`, () => {
       reportFilterValues.affair
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 1,
+      [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
@@ -479,7 +479,7 @@ test.describe(`${specName}`, () => {
       false
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -494,7 +494,7 @@ test.describe(`${specName}`, () => {
       false
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -528,7 +528,7 @@ test.describe(`${specName}`, () => {
       dateRange.Saturday_October_12_2024
     );
     await reportsSteps.verifyPipesCount({
-      [reportPipes.reach]: 10,
+      [reportPipes.impressions]: 10,
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
@@ -551,6 +551,7 @@ test.describe(`${specName}`, () => {
 
     primaryDimension = {
       ...primaryDimension,
+      key: 'SavedDimensionName',
       name: 'Saved dimension name',
       groups: primaryDimension.groups.map((gr) => ({
         ...gr,
