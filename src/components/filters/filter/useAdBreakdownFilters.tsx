@@ -10,12 +10,12 @@ import {
 } from '#/src/components/filters/filter/controls/PercentageValueController';
 import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
-import { STRING_COMPARISON } from './enums';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (
   modelFields?: ModelField[]
 ): AdBreakdownSpecsFilter => ({
-  operator: 'AND',
+  operator: LOGICAL_OPERATOR.AND,
   conditions: [
     {
       propertyName: getDimensionFields(modelFields)[0]?.propertyName || '',
@@ -83,12 +83,14 @@ export const useAdBreakdownFilters = (props: {
   value?: AdBreakdownSpecsFilter;
   onChange: (value: AdBreakdownSpecsFilter) => void;
   adsAccountsIds?: AdsAccount['id'][];
+  customDefaultValue?: AdBreakdownSpecsFilter;
 }) => {
-  const { value, adsAccountsIds, onChange } = props;
+  const { value, adsAccountsIds, onChange, customDefaultValue } = props;
 
   const { modelFields, isLoading } = useModelFieldsByAdsAccountIds(adsAccountsIds);
 
-  const adBreakdownFiltersDefaultValue = getAdBreakdownFiltersDefaultValue(modelFields);
+  const adBreakdownFiltersDefaultValue =
+    customDefaultValue || getAdBreakdownFiltersDefaultValue(modelFields);
 
   const normalizedValue = useMemo(
     () =>

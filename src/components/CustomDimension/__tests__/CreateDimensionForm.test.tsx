@@ -280,7 +280,7 @@ describe('CreateDimensionForm', () => {
     await waitFor(() => {
       expect(screen.getByText(/please type in a name/i)).toBeInTheDocument();
       expect(screen.getAllByText(/please type in a value/i).length).toBe(2);
-      expect(screen.getAllByText(/please choose channel and filters/i).length).toBe(2);
+      expect(screen.getAllByText(/please choose filters/i).length).toBe(2);
     });
   });
 
@@ -390,7 +390,6 @@ describe('CreateDimensionForm', () => {
             groupName: 'Test group name',
             rules: [
               {
-                adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
                 conditions: [
                   {
                     operator: STRING_COMPARISON.IN,
@@ -490,7 +489,6 @@ describe('CreateDimensionForm', () => {
           {
             expression: "SPLIT_PART(#adName,'-',4)",
             rule: {
-              adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
               conditions: [
                 { operator: STRING_COMPARISON.IN, propertyName: 'adName', value: ['Test filter 1'] }
               ],
@@ -557,7 +555,6 @@ describe('CreateDimensionForm', () => {
           {
             expression: "SPLIT_PART(#adName,'-',4)",
             rule: {
-              adAccountIds: ['76f447be-fa93-499e-adfe-7d7760fe708a'],
               operator: 'AND'
             }
           }

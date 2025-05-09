@@ -16,6 +16,12 @@ export const EditDimensionForm: React.FC<
 
   const formHandler = useCallback(
     async (form: FieldValues) => {
+      form?.expressions?.forEach((expression) => {
+        expression?.rules?.forEach((rule) => {
+          delete rule?.adAccountIds;
+        });
+        delete expression?.rule?.adAccountIds;
+      });
       const res = await updateCustomBreakdown.mutateAsync(form as CustomDimension);
       analytics.track('customMetric.update');
       await onSuccess?.(res);
