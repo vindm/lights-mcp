@@ -57,15 +57,7 @@ export class ReportsPage extends BasePage {
   // dynamic locators
 
   async getReportPipeLocatorByName(reportPipeName: string) {
-    if (reportPipeName === reportPipes.impressions) {
-      return '[data-group-key="impressions"]';
-    } else if (reportPipeName === reportPipes.clicks) {
-      return '[data-group-key="clicks"]';
-    } else if (reportPipeName === reportPipes.spend) {
-      return '[data-group-key="spend"]';
-    } else {
-      return '';
-    }
+    return `[data-group-key="${reportPipeName}"]`;
   }
   async getOpenAdBreakdownModalButtonLocator(addName: string) {
     return `[data-group-key="${addName}"] [data-testid="svg-thumbnail"]`;

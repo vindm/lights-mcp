@@ -42,7 +42,7 @@ let devToolsLogs: string[];
 test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
-      
+
       \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     await BaseSteps.waitForMiliseconds(20000);
@@ -86,7 +86,7 @@ test.describe(`${specName}`, () => {
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
     Logger.log(`\n================================================================
-      
+
       `);
     Logger.printLogs();
     Logger.clearLogs();

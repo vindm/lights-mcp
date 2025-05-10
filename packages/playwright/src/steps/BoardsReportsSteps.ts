@@ -51,14 +51,14 @@ export class ReportsSteps extends BaseSteps {
     await this.page.click(this.reportsPage.createBoardGlobally);
     await BaseSteps.waitForMiliseconds(300);
     await this.itemShouldBeDisplayedInTable(labels.UntitledBoard);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(3000);
     await this.page.fill(this.reportsPage.report_board_NameInputFieldLocator, boardName);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(3000);
     await this.page.fill(
       this.reportsPage.report_board_DescriptionInputFieldLocator,
       boardDescription
     );
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(3000);
     try {
       await this.expandBoard(boardName);
     } catch {
@@ -188,12 +188,12 @@ export class ReportsSteps extends BaseSteps {
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
     await BaseSteps.waitForMiliseconds(1500);
     await this.page.fill(this.reportsPage.report_report_NameInputFieldLocator, reportName);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(3000);
     await this.page.fill(
       this.reportsPage.report_board_DescriptionInputFieldLocator,
       reportDescription
     );
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(3000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
 
