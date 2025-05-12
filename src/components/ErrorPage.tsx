@@ -8,7 +8,7 @@ import { Button } from '#/packages/ui';
 
 export const ErrorPage: React.FC<{
   title?: string;
-  subtitle?: string;
+  subtitle?: string | React.ReactNode;
   fallbackURL?: string;
   buttonText?: string;
   status?: number;
