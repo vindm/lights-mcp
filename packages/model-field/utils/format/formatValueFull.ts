@@ -1,12 +1,16 @@
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberFormatter';
+import { getActiveAdsLabel } from '../getActiveAdsLabel';
+import { getSuperadsScoreLabel } from '../getSuperadsScoreLabel';
 
 export function formatValueFull(
   value: string | number | null | undefined,
   format?: FieldRenderFormat,
-  currency?: string
-): string {
+  currency?: string,
+  countAdId?: number,
+  rawValue?: boolean
+): string | React.ReactNode {
   if (value === null || value === '' || value === undefined) {
     return 'None';
   }
@@ -49,10 +53,11 @@ export function formatValueFull(
   }
 
   if (format === FieldRenderFormat.SUPERADS_SCORE) {
-    if (isNaN(numericValue)) {
-      return 'None';
-    }
-    return numeral(',.0~f')(numericValue);
+    return getSuperadsScoreLabel(value, rawValue);
+  }
+
+  if (format === FieldRenderFormat.ACTIVE_STATUS) {
+    return getActiveAdsLabel(numericValue, countAdId, rawValue);
   }
 
   return value?.toString();

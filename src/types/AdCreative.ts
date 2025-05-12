@@ -20,6 +20,13 @@ export type AdCreative = {
 
   [Breakdown.FACEBOOK_PAGE_NAME]?: string;
   [Breakdown.FACEBOOK_PAGE_ID]?: string;
+
+  [Breakdown.CAMPAIGN_ID]?: string;
+  [Breakdown.ADSET_ID]?: string;
+  [Breakdown.CAMPAIGN_NAME]?: string;
+  [Breakdown.ADSET_NAME]?: string;
+  [Breakdown.AD_ACCOUNT_ID]?: string;
+  [Breakdown.AD_ACCOUNT_NAME]?: string;
 };
 
 export enum AdCreativeAssetType {

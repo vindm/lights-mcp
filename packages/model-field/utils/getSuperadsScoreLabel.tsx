@@ -1,14 +1,21 @@
 import { classNames } from '#/packages/ui';
 
-export const MetricProgressBar = ({ value: _value }: { value: number }) => {
+export const getSuperadsScoreLabel = (
+  _value: string | number | null | undefined,
+  rawValue = false
+) => {
   if (!_value) {
-    return null;
+    return 'None';
   }
 
-  const value = Math.round(_value);
+  const value = Math.round(Number(_value));
+
+  if (rawValue) {
+    return value;
+  }
 
   if (isNaN(value)) {
-    return <div className='w-20 h-[6px] rounded-full' />;
+    return 'None';
   }
 
   const redZone = value < 20;

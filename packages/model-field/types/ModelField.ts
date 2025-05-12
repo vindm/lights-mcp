@@ -10,7 +10,8 @@ export enum FieldRenderFormat {
   BOOLEAN = 'BOOLEAN',
   NUMBER = 'NUMBER',
   FLOAT = 'FLOAT',
-  SUPERADS_SCORE = 'SUPERADS_SCORE'
+  SUPERADS_SCORE = 'SUPERADS_SCORE',
+  ACTIVE_STATUS = 'ACTIVE_STATUS'
 }
 
 export enum FieldGoalDirection {
@@ -48,6 +49,13 @@ export interface ModelField {
   sql: string;
   visible: boolean;
   renderFormat: FieldRenderFormat;
-
   includeThumbnail?: boolean;
+}
+
+export enum SuperadsMetrics {
+  HOOK_SCORE = 'hookScore',
+  HOLD_SCORE = 'holdScore',
+  CONVERSION_SCORE = 'conversionScore',
+  CLICK_SCORE = 'clickScore',
+  ENGAGEMENT_SCORE = 'engagementScore'
 }

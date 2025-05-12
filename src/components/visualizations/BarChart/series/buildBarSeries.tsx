@@ -16,9 +16,21 @@ export const buildBarSeries = (props: {
   relative: boolean;
   xKeys: string[];
   colorScale: ColorScale;
+  summary: Record<string, number>;
 }) => {
-  const { datum, x0Scale, x1Scale, yScale, keyGroups, relative, xKeys, width, height, colorScale } =
-    props;
+  const {
+    datum,
+    x0Scale,
+    x1Scale,
+    yScale,
+    keyGroups,
+    relative,
+    xKeys,
+    width,
+    height,
+    colorScale,
+    summary
+  } = props;
 
   const barStacks: BarStack[] = keyGroups
     .map<BarStack | undefined>((keyGroup, keysGroupIndex) => {
@@ -52,7 +64,8 @@ export const buildBarSeries = (props: {
               width,
               height: series[key].size,
               value: datum[key] || 0,
-              color: colorScale(key.replace('-prev', ''))
+              color: colorScale(key.replace('-prev', '')),
+              countAdId: datum.countAdId
             }
           ];
         })

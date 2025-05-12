@@ -66,6 +66,7 @@ describe('ComparisonOperatorControl', () => {
           case Breakdown.CREATIVE:
           case Breakdown.ADSET_ID:
           case Breakdown.CAMPAIGN_ID:
+          case Breakdown.AD_STATUS:
           case Breakdown.ASSET_TYPE:
           case Breakdown.AD_NAME:
           case Breakdown.ADSET_NAME:

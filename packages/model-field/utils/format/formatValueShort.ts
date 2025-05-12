@@ -1,11 +1,14 @@
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberFormatter';
+import { getActiveAdsLabel } from '../getActiveAdsLabel';
+import { getSuperadsScoreLabel } from '../getSuperadsScoreLabel';
 
 export function formatValueShort(
   value: string | number,
   format?: FieldRenderFormat,
-  currency?: string
+  currency?: string,
+  countAdId?: number
 ) {
   if (value == null) {
     return 'None';
@@ -54,6 +57,14 @@ export function formatValueShort(
     return numeral(absNumericValue >= 0.01 ? '.0~%' : '.1~%')(
       Math.max(absNumericValue, 0.0001) * (numericValue < 0 ? -1 : 1)
     );
+  }
+
+  if (format === FieldRenderFormat.SUPERADS_SCORE) {
+    return getSuperadsScoreLabel(value);
+  }
+
+  if (format === FieldRenderFormat.ACTIVE_STATUS) {
+    return getActiveAdsLabel(numericValue, countAdId);
   }
 
   return value;

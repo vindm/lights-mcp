@@ -18,11 +18,12 @@ export const getFieldLabel = (
   propertyName: string,
   value: any,
   modelFieldsMap: ModelFieldsMap,
-  currency?: string
+  currency?: string,
+  countAdId?: number
 ) => {
   const format = modelFieldsMap?.get(propertyName)?.renderFormat;
 
-  return formatValueFull(value, format, currency);
+  return formatValueFull(value, format, currency, countAdId);
 };
 
 export const normalizeData = (data: Data[], key) =>

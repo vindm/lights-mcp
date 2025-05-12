@@ -57,12 +57,12 @@ export const useBarGroups = <Key extends undefined>(props: {
         x0: x0Scale(buildDataAxisKey(datum, xKeys))!,
         width: barStackWidth,
         summary,
-        barStacks
+        barStacks,
+        countAdId: datum.countAdId
       } as BarGroup;
     });
   }, [
     data,
-    keys,
     keyGroups,
     relative,
     xKeys,

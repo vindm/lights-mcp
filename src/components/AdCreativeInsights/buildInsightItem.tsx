@@ -1,15 +1,9 @@
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import {
-  FieldRenderFormat,
-  ModelField,
-  isAIDimension,
-  isSuperadsMetric
-} from '#/packages/model-field';
+import { FieldRenderFormat, ModelField, isAIDimension } from '#/packages/model-field';
 import { modelFieldsKeysMap } from '#/packages/model-field/constants/modelFieldsKeysMap';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import type { AdCreative } from '#/src/types/AdCreative';
-import { MetricProgressBar } from '../metrics/MetricProgressBar';
 
 export const buildInsightItem = (
   field: ModelField | null | undefined,
@@ -19,10 +13,12 @@ export const buildInsightItem = (
 ) => {
   const it =
     allowEmpty ||
-    (field && typeof ad?.[field.propertyName] !== 'undefined' && ad?.[field.propertyName] !== null)
+    (field &&
+      typeof ad?.[field.propertyName as keyof AdCreative] !== 'undefined' &&
+      ad?.[field.propertyName as keyof AdCreative] !== null)
       ? {
-          key: field.propertyName,
-          value: ad?.[field.propertyName]
+          key: field?.propertyName,
+          value: ad?.[field?.propertyName as keyof AdCreative]
         }
       : null;
 
@@ -31,7 +27,10 @@ export const buildInsightItem = (
   }
 
   if (isAIDimension(field)) {
-    if (!ad?.[field.propertyName] || ad?.[field.propertyName] === 'None') {
+    if (
+      !ad?.[field.propertyName as keyof AdCreative] ||
+      ad?.[field.propertyName as keyof AdCreative] === 'None'
+    ) {
       return null;
     }
     return {
@@ -59,21 +58,26 @@ export const buildInsightItem = (
     };
   }
 
-  if (adsAccount?.type === Platform.META) {
-    return formatMetaItem(it, field, ad, adsAccount);
-  }
-
-  if (isSuperadsMetric(field)) {
+  if (it.key === Breakdown.AD_STATUS) {
     return {
       ...it,
-      label: <MetricProgressBar value={it.value} />
+      value: it.value === 'Active' ? 1 : 0,
+      renderFormat: FieldRenderFormat.ACTIVE_STATUS
     };
+  }
+
+  if (adsAccount?.type === Platform.META) {
+    return formatMetaItem(it, ad, adsAccount);
   }
 
   return it;
 };
 
-export const formatMetaItem = (it, field, ad, adsAccount) => {
+export const formatMetaItem = (
+  it: { key?: string; value?: string | number },
+  ad: AdCreative,
+  adsAccount: AdsAccount
+) => {
   if (it.key === Breakdown.CAMPAIGN_NAME) {
     return ad?.[Breakdown.CAMPAIGN_ID]
       ? {

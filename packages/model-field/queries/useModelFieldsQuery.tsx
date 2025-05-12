@@ -1,15 +1,15 @@
 import { UseQueryResult, keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import httpClient from '#/src/api/backendHttpClient';
+import { updateModelField } from '../utils';
 
 export type ModelFieldsQueryKey = [string, AdsAccount['id'][] | undefined];
 
 export const getModelFieldsQueryKey = (accountIds?: AdsAccount['id'][]): ModelFieldsQueryKey => {
-  return ['getModelFields', accountIds].filter(Boolean);
+  return ['getModelFields', accountIds].filter(Boolean) as ModelFieldsQueryKey;
 };
 
 export const getModelFieldsQueryUrl = (accountIds?: AdsAccount['id'][]) => {
@@ -24,14 +24,7 @@ export const getModelFieldsQueryResult = ({
   exclude?: string[];
 }): { list: ModelField[]; map: ModelFieldsMap } => {
   const list = res
-    ?.map((field) =>
-      [Breakdown.AD_ACCOUNT_ID, Breakdown.PLATFORM].includes(field.propertyName)
-        ? {
-            ...field,
-            includeThumbnail: true
-          }
-        : field
-    )
+    ?.map((field) => updateModelField(field))
     .filter((field) => {
       return field.groupName && !exclude?.includes(field.groupName);
     });

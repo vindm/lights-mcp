@@ -20,11 +20,12 @@ export const getFieldLabel = (
   propertyName: string,
   value: any,
   modelFieldsMap?: ModelFieldsMap,
-  currency?: string
+  currency?: string,
+  countAdId?: number
 ) => {
   const format = modelFieldsMap?.get(propertyName)?.renderFormat;
 
-  return formatValueShort(value, format, currency);
+  return formatValueShort(value, format, currency, countAdId);
 };
 
 export interface DrawBarProps {
