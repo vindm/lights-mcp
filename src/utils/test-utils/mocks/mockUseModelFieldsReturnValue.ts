@@ -70,6 +70,24 @@ const modelFields = [
     expressions: null
   },
   {
+    propertyName: 'adStatus',
+    name: 'Ad status',
+    fieldType: 'DIMENSION',
+    aggregationType: null,
+    sql: "CASE\n    WHEN AD.STATUS = 'ACTIVE' THEN 'Active'\n    WHEN AD.STATUS = 'PAUSED' THEN 'Paused'\n    WHEN AD.STATUS = 'DISAPPROVED' THEN 'Disapproved'\n    WHEN AD.STATUS = 'PENDING_REVIEW' THEN 'In review'\n    ELSE 'Disabled'\nEND",
+    visible: true,
+    secondaryDimension: false,
+    includeThumbnail: false,
+    includeNull: true,
+    renderFormat: 'STRING',
+    description: 'Group together ads by ad status',
+    groupName: 'Default',
+    fillEmptyValues: false,
+    expressions: null,
+    joins: null,
+    normalizationFactor: null
+  },
+  {
     propertyName: 'campaignId',
     name: 'Campaign id',
     fieldType: 'DIMENSION',

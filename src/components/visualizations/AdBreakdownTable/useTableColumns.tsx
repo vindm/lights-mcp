@@ -162,7 +162,13 @@ export const useTableColumns = (props) => {
           return columnHelper.accessor(id, {
             ...column,
             meta: metricColumnMeta,
-            cell: (info) => formatValueFull(info.getValue(), it.renderFormat, currency)
+            cell: (info) =>
+              formatValueFull(
+                info.getValue(),
+                it.renderFormat,
+                currency,
+                info.row.original.countAdId
+              )
           });
         }
 
@@ -173,7 +179,12 @@ export const useTableColumns = (props) => {
             cell: (info) => (
               <div className={'flex items-center gap-2 truncate max-w-full'}>
                 <div className={'truncate'}>
-                  {formatValueFull(info.getValue(), it.renderFormat, currency)}
+                  {formatValueFull(
+                    info.getValue(),
+                    it.renderFormat,
+                    currency,
+                    info.row.original.countAdId
+                  )}
                 </div>
 
                 <CellChangeLabel field={it} datum={info.row.original} />
@@ -196,7 +207,14 @@ export const useTableColumns = (props) => {
                 cell: (info) => {
                   return (
                     <div className={'inline-flex items-center gap-2 truncate max-w-full'}>
-                      <div>{formatValueFull(info.getValue(), it.renderFormat, currency)}</div>
+                      <div>
+                        {formatValueFull(
+                          info.getValue(),
+                          it.renderFormat,
+                          currency,
+                          info.row.original.countAdId
+                        )}
+                      </div>
                       {!compareExpanded ? (
                         <CellChangeLabel
                           field={it}
@@ -220,7 +238,13 @@ export const useTableColumns = (props) => {
                     size: Math.max(size / 4, 130),
                     meta: metricColumnMeta,
                     header: compareDateRangeLabel,
-                    cell: (value) => formatValueFull(value.getValue(), it.renderFormat, currency)
+                    cell: (value) =>
+                      formatValueFull(
+                        value.getValue(),
+                        it.renderFormat,
+                        currency,
+                        value.row.original.countAdId
+                      )
                   }),
               !compareExpanded
                 ? null
@@ -229,7 +253,13 @@ export const useTableColumns = (props) => {
                     size: Math.max(size / 4, 130),
                     meta: metricColumnMeta,
                     header: 'Change',
-                    cell: (value) => formatValueFull(value.getValue(), it.renderFormat, currency)
+                    cell: (value) =>
+                      formatValueFull(
+                        value.getValue(),
+                        it.renderFormat,
+                        currency,
+                        value.row.original.countAdId
+                      )
                   }),
               !compareExpanded
                 ? null

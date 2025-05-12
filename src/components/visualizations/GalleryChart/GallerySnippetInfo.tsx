@@ -78,12 +78,14 @@ export const GallerySnippetInfo = (props) => {
           const positive = !key.startsWith('cost')
             ? item?.[key] > prevValue
             : item?.[key] < prevValue;
+          const countAdId = item?.countAdId;
 
           return {
             key,
             value: item[key],
             compareValue: prevValue,
-            positive: positive
+            positive: positive,
+            countAdId
           };
         })}
         currency={currency}

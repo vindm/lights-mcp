@@ -27,7 +27,7 @@ export const MetricLabel: FC<{
           />
         ) : null}
 
-        {propertyName && isSuperadsMetric({ propertyName }) && !disableMetricLabelIcon ? (
+        {propertyName && isSuperadsMetric(propertyName) && !disableMetricLabelIcon ? (
           <Icon
             icon={SuperAdsIconSvg}
             iconProps={{

@@ -1,11 +1,9 @@
 import { FC, memo } from 'react';
-import { isSuperadsMetric } from '#/packages/model-field';
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ChangeLabel } from './ChangeLabel';
 import { MetricLabel } from './MetricLabel';
-import { MetricProgressBar } from './MetricProgressBar';
 import { MetricsListItemProps } from './types';
 
 export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemProps>((props) => {
@@ -65,14 +63,11 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
             className={classNames('shrink-0', ['xs', 'sm'].includes(size) ? 'my-0.5' : '')}
           >
             <span className={classNames('metricsList__item-value ml-3 shrink-0')}>
-              {isSuperadsMetric({ propertyName: item.key }) ? (
-                <MetricProgressBar value={item?.value} />
-              ) : (
-                formatValueFull(
-                  item.value,
-                  loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
-                  currency
-                )
+              {formatValueFull(
+                item.value,
+                loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                currency,
+                item.countAdId
               )}{' '}
             </span>
           </Skeleton>

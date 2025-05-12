@@ -51,7 +51,7 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
           subscriptionStatus: subscription?.status,
           type: deletedColumns.length > 0 ? 'delete' : 'add',
           metric: metrics[0],
-          superadsScore: metrics.some((metric) => isSuperadsMetric({ propertyName: metric }))
+          superadsScore: metrics.some((metric) => isSuperadsMetric(metric))
         });
       };
 

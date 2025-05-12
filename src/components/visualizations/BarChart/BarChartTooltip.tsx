@@ -106,6 +106,7 @@ export const BarChartTooltip: React.FC<{
         value: item.value,
         compareValue: item.compareValue,
         positive: item.positive,
+        countAdId: item.countAdId,
         children: withCompare ? null : (
           <AnimatePresence>
             {!collapsible || item.key === focusedKey ? (

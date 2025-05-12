@@ -36,4 +36,6 @@ export type BarStack = {
   height: number;
   value: number;
   bars: Bar[];
+  countAdId: number;
+  dashed: boolean;
 };

@@ -23,19 +23,18 @@ export interface MetricsListItemProps {
   active?: boolean;
   focused?: boolean;
   loading?: boolean;
-  item: { key: string; value: any; compareValue?: any };
+  item: {
+    key: string;
+    value: any;
+    compareValue?: any;
+    countAdId?: number;
+    children?: React.ReactNode;
+  };
   field?: ModelField;
   currency?: string;
   index: number;
   className?: string;
   colorScale?: (key: string) => string;
   disableMetricLabelIcon?: boolean;
-}
-
-export enum SuperadsMetrics {
-  HOOK_SCORE = 'hookScore',
-  HOLD_SCORE = 'holdScore',
-  CONVERSION_SCORE = 'conversionScore',
-  CLICK_SCORE = 'clickScore',
-  ENGAGEMENT_SCORE = 'engagementScore'
+  children?: React.ReactNode;
 }

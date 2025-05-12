@@ -53,8 +53,15 @@ export const BarChartSeriesGroup: React.FC<
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const getStackLabel = useCallback(
-    (stack: BarStack) =>
-      getFieldLabel(stack.key.replace('-prev', ''), stack.value, modelFieldsMap, currency),
+    (stack: BarStack) => {
+      return getFieldLabel(
+        stack.key.replace('-prev', ''),
+        stack.value,
+        modelFieldsMap,
+        currency,
+        stack.countAdId
+      );
+    },
     [currency, modelFieldsMap]
   );
 
