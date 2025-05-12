@@ -16,7 +16,6 @@ import {
 } from '#/packages/ui';
 import { sortByMatchPriority } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { useAllWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
-import Navigate from '#/src/components/Navigate';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export default function AdminWorkspaces() {
@@ -70,7 +69,7 @@ export default function AdminWorkspaces() {
 
   function onSelectChange(selection: Set<string>) {
     if (selection.size > 0) {
-      const item = data!.find((it) => selection.values().next().value == it.id);
+      const item = data?.find((it) => selection.values().next().value == it.id);
       if (item) {
         setRedirecting(true);
         setWorkspace(item);
@@ -93,14 +92,17 @@ export default function AdminWorkspaces() {
         setWorkspace(item);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParamUuid, data, isLoading]);
+
+  useEffect(() => {
+    if (redirecting) {
+      window.location.href = '/';
+    }
+  }, [redirecting]);
 
   if (isError) {
     return notFound();
-  }
-
-  if (redirecting) {
-    return <Navigate to='/' />;
   }
 
   return (
@@ -108,7 +110,7 @@ export default function AdminWorkspaces() {
       <div className={'flex flex-col gap-2 mb-2'}>
         User id: {userSub}
         <TextInput
-          size={'xs'}
+          size={'small'}
           icon={MagnifyingGlassIcon}
           placeholder={'search by name or ID'}
           value={filter || ''}
