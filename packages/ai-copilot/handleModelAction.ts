@@ -1,10 +1,15 @@
 import { CalendarDate, getLocalTimeZone, parseDate, today } from '@internationalized/date';
 import {
+  Suggestion,
+  processNamingBreakdownResult
+} from '#/src/components/filters/breakdown/useNamingBreakdownQuery';
+import {
   AdBreakdownModel,
   AdBreakdownSpecsFilter,
   AxisAssignment
 } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
+import { CustomDimension } from '#/src/types/CustomDimension';
 import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { Subscription } from '../subscription/types/subscription';
@@ -36,6 +41,8 @@ export function handleModelAction(
 ) {
   // Check if user has paid subscription features
   const hasPaid = subscription?.paid || false;
+  let customDimension: Suggestion | null = null;
+  let customDimensionResult: Partial<CustomDimension> | null = null;
 
   switch (action.name) {
     case 'set_chart_type':
@@ -123,6 +130,20 @@ export function handleModelAction(
         getCurrentYColumns(model).filter((col) => !action.columns.includes(col)),
         AxisAssignment.Y
       );
+      break;
+
+    case 'set_custom_groups':
+      if (!hasPaid) {
+        throw new SubscriptionValidationError('Custom groups are only available in paid plans');
+      }
+
+      customDimension = action.custom_dimension as Suggestion;
+      customDimensionResult = processNamingBreakdownResult(customDimension, {
+        tag: 'custom_group',
+        adAccountIds: model.modelData.config.adsAccountIds
+      });
+
+      model.setBreakdown([customDimensionResult]);
       break;
 
     case 'enable_compare':
