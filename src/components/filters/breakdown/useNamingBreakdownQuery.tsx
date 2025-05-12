@@ -17,7 +17,7 @@ import {
   DimensionFilterExpression
 } from '#/src/types/CustomDimension';
 
-type Suggestion = {
+export type Suggestion = {
   name: string;
   description: string;
   expressions: DimensionFilterExpression[];
@@ -44,6 +44,7 @@ export const processNamingBreakdownResult = (
     breakdownType: CustomDimensionType.SIMPLIFIED_EXPRESSION,
     expressions: data?.expressions.map((expression) => ({
       ...expression,
+      type: CustomDimensionType.SIMPLIFIED_EXPRESSION,
       rules: expression.rules.map((rule) => ({
         ...rule,
         adAccountIds
