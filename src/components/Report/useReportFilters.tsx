@@ -17,6 +17,7 @@ import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { useLocalStorage } from '#/packages/ui';
+import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import {
   AdBreakdownModel,
   type AdBreakdownSpecsFilter,
@@ -29,11 +30,12 @@ import { createPeriod } from '#/src/utils/date/createPeriod';
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
   const config = model.modelData.config;
+  const [workspace] = useWorkspace();
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
   const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
-    LATEST_SELECTED_ADS_ACCOUNT_ID,
+    `${LATEST_SELECTED_ADS_ACCOUNT_ID}-${workspace?.id}`,
     null
   );
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
