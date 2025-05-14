@@ -61,7 +61,7 @@ export const buildInsightItem = (
   if (it.key === Breakdown.AD_STATUS) {
     return {
       ...it,
-      value: it.value === 'Active' ? 1 : 0,
+      value: it.value,
       renderFormat: FieldRenderFormat.ACTIVE_STATUS
     };
   }

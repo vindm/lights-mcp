@@ -1,10 +1,11 @@
 import React, { memo } from 'react';
+import { FieldGoalDirection } from '#/packages/model-field';
 import { ChangeLabel } from '#/src/components/metrics/ChangeLabel';
 
 export const CellChangeLabel = memo((props) => {
   const { field, datum, rest } = props;
 
-  const shouldBePositive = !field.propertyName.startsWith('cost');
+  const shouldBePositive = field?.goalDirection === FieldGoalDirection.HIGHER;
 
   const diff =
     datum.previousPeriod?.[field.propertyName] === 0

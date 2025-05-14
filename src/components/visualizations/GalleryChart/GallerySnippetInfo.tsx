@@ -75,16 +75,12 @@ export const GallerySnippetInfo = (props) => {
         loading={showPlaceholder}
         items={selectedColumns.map((key: string) => {
           const prevValue = item?.previousPeriod?.[key];
-          const positive = !key.startsWith('cost')
-            ? item?.[key] > prevValue
-            : item?.[key] < prevValue;
           const countAdId = item?.countAdId;
 
           return {
             key,
             value: item[key],
             compareValue: prevValue,
-            positive: positive,
             countAdId
           };
         })}

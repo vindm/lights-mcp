@@ -3,7 +3,23 @@ import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberForm
 
 const numeral = getNumberFormatter();
 
-export const getActiveAdsLabel = (activeAds: number, totalAds = activeAds, rawValue = false) => {
+export const getActiveAdsLabel = (
+  initialActiveAds: number,
+  totalAds = initialActiveAds,
+  rawValue = false
+) => {
+  let activeAds: number = initialActiveAds;
+
+  const hideNumber = typeof initialActiveAds === 'string';
+
+  if (hideNumber && initialActiveAds === 'Inactive') {
+    activeAds = 0;
+    totalAds = 0;
+  } else if (hideNumber && initialActiveAds === 'Active') {
+    activeAds = 1;
+    totalAds = 1;
+  }
+
   const formattedActive = numeral(',.2~f')(activeAds);
   const formattedTotal = numeral(',.2~f')(totalAds);
 
@@ -16,9 +32,11 @@ export const getActiveAdsLabel = (activeAds: number, totalAds = activeAds, rawVa
 
   const label = isInactive
     ? 'Inactive'
-    : isAllActive
-      ? `${formattedActive} active`
-      : `${formattedActive}/${formattedTotal} active`;
+    : hideNumber && activeAds === 1
+      ? 'Active'
+      : isAllActive
+        ? `${formattedActive} active`
+        : `${formattedActive}/${formattedTotal} active`;
 
   return (
     <div className='flex items-center gap-2 truncate max-w-full'>
