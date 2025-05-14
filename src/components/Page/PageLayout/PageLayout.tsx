@@ -23,6 +23,7 @@ import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceLis
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { useUserflow } from '#/src/hooks/useUserflow';
+import { AdminWarning } from './AdminWarning';
 import layoutStyles from './layout.module.css';
 import { useToggleSidebar } from './useToggleSidebar';
 import { NavButton } from '../../NavButton';
@@ -286,6 +287,8 @@ export default function PageLayout(props: PageLayoutProps) {
                 </div>
               </div>
             ) : null}
+
+            <AdminWarning />
 
             <MobileHeader
               mobileSidebar={mobileSidebar}
