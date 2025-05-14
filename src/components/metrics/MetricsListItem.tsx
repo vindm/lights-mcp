@@ -1,5 +1,5 @@
 import { FC, memo } from 'react';
-import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { FieldGoalDirection, FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ChangeLabel } from './ChangeLabel';
@@ -82,6 +82,7 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
                 indicator={'icon'}
                 previousPeriodValue={item.compareValue}
                 className={'metricsList__item-value ml-2 min-w-[46px] text-right justify-end'}
+                shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
               />
             </Skeleton>
           ) : null}

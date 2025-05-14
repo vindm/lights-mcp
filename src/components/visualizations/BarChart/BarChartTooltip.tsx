@@ -2,7 +2,7 @@ import { CalendarIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { FieldGoalDirection, FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { classNames, formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
@@ -69,10 +69,7 @@ export const BarChartTooltip: React.FC<{
 
           return {
             ...metric,
-            compareValue: prevValue,
-            positive: !metric.key.startsWith('cost')
-              ? metric.value > prevValue
-              : metric.value < prevValue
+            compareValue: prevValue
           };
         })
         .filter(Boolean),
@@ -105,7 +102,6 @@ export const BarChartTooltip: React.FC<{
         key: item.key,
         value: item.value,
         compareValue: item.compareValue,
-        positive: item.positive,
         countAdId: item.countAdId,
         children: withCompare ? null : (
           <AnimatePresence>
@@ -213,7 +209,7 @@ const Summary = React.memo((props) => {
           label={'Change'}
           value={diffFromCompare}
           format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={!field?.name.startsWith('cost')}
+          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
           previousPeriodValue={diffFromCompare}
         />
       ) : null}
@@ -222,7 +218,7 @@ const Summary = React.memo((props) => {
           label={'From Average'}
           value={diffFromAverage}
           format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={!field?.name.startsWith('cost')}
+          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
         />
       ) : null}
       {typeof diffFromTotal === 'number' ? (

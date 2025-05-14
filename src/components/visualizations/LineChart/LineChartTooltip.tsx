@@ -2,7 +2,11 @@ import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import React, { useContext, useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
+import {
+  FieldGoalDirection,
+  FieldRenderFormat,
+  ModelField
+} from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
@@ -41,7 +45,7 @@ export const LineChartTooltip = (props) => {
   const dateLabel =
     tooltipData?.x &&
     (timeBucket !== TimeBucket.DAILY && nextData?.x !== tooltipData?.x
-      ? formatDateRange(new Date(tooltipData?.x), new Date(nextData?.x || dateRange.period.end), {
+      ? formatDateRange(new Date(tooltipData?.x), new Date(nextData?.x || dateRange?.period.end), {
           month: 'short',
           day: 'numeric'
         })
@@ -64,9 +68,6 @@ export const LineChartTooltip = (props) => {
 
   const items = useMemo(() => {
     const prevValue = tooltipData?.prev?.y;
-    const positive = !yKey?.startsWith('cost')
-      ? tooltipData?.y > prevValue
-      : tooltipData?.y < prevValue;
 
     return tooltipData
       ? [
@@ -74,7 +75,6 @@ export const LineChartTooltip = (props) => {
             key: yKey,
             value: tooltipData.y,
             compareValue: prevValue,
-            positive: positive,
             children: compareDateRange ? null : (
               <Summary
                 field={modelFieldsMap?.get(yKey)}
@@ -85,7 +85,7 @@ export const LineChartTooltip = (props) => {
           }
         ]
       : [];
-  }, [tooltipData, modelFieldsMap, yKey, timeBucket]);
+  }, [tooltipData, yKey, compareDateRange, modelFieldsMap, timeBucket]);
 
   return (
     <ChartTooltip
@@ -149,7 +149,7 @@ const Summary: React.FC<{
           label={`Change`}
           value={summary[SummaryField.FROM_COMPARE]}
           format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={!field?.name?.startsWith('cost')}
+          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
         />
       ) : null}
       {typeof summary?.[SummaryField.FROM_PREV_FRAME] === 'number' ? (
@@ -157,7 +157,7 @@ const Summary: React.FC<{
           label={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}
           value={summary[SummaryField.FROM_PREV_FRAME]}
           format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={!field?.name?.startsWith('cost')}
+          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
         />
       ) : null}
 
