@@ -67,3 +67,4 @@ export const limitsData = {
 };
 
 export const BOOK_A_DEMO_LOWEST_ADSPENT = 25000;
+export const WHITE_LABEL_LOWEST_ADSPENT = 250000;

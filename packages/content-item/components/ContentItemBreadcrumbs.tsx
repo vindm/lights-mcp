@@ -7,7 +7,15 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { contentItemName, isFolderContentItem } from '#/packages/content-item/utils/type';
 import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
-import { Breadcrumb, BreadcrumbProps, Breadcrumbs, Dropdown, DropdownMenu } from '#/packages/ui';
+import {
+  AvatarInitials,
+  Breadcrumb,
+  BreadcrumbProps,
+  Breadcrumbs,
+  Dropdown,
+  DropdownMenu,
+  classNames
+} from '#/packages/ui';
 import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
@@ -137,19 +145,52 @@ export const ContentItemPublicBreadcrumbs: React.FC<{
   contentItem?: ContentItem;
   parentContentItem?: ContentItem;
   utmSource?: string;
+  workspaceWhiteLabel?: {
+    name?: string;
+    logo?: string;
+  };
 }> = (props) => {
   const [workspace] = useWorkspace();
-  const { contentItem, parentContentItem, utmSource = PUBLIC_CONTENT_SOURCE } = props;
+  const {
+    contentItem,
+    parentContentItem,
+    utmSource = PUBLIC_CONTENT_SOURCE,
+    workspaceWhiteLabel
+  } = props;
 
   return (
     <Breadcrumbs>
       <Breadcrumb
-        href={workspace ? `/` : `https://superads.ai?utm_from=${utmSource}`}
+        href={
+          workspaceWhiteLabel?.name
+            ? undefined
+            : workspace
+              ? `/`
+              : `https://superads.ai?utm_from=${utmSource}`
+        }
         target={workspace ? '_self' : '_blank'}
+        chevronRight={Boolean(workspaceWhiteLabel?.name)}
       >
         <div className={'flex items-center gap-x-1.5'}>
-          <SuperAdsIcon size={'md'} className='mb-0.5' withBg />
-          <span>Superads</span>
+          {workspaceWhiteLabel?.name ? (
+            <AvatarInitials
+              id={200}
+              size={'sm'}
+              name={workspaceWhiteLabel?.name}
+              picture={workspaceWhiteLabel?.logo}
+              className='rounded'
+            />
+          ) : (
+            <SuperAdsIcon size={'md'} className='mb-0.5' withBg />
+          )}
+          <span
+            className={classNames(
+              Boolean(workspaceWhiteLabel?.name) &&
+                'text-xs text-gray-500 whitespace-nowrap font-medium transition-colors max-w-96 truncate cursor-default'
+            )}
+          >
+            {workspaceWhiteLabel?.name || 'Superads'}
+          </span>
         </div>
       </Breadcrumb>
       {parentContentItem && parentContentItem.publicKey ? (

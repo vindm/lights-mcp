@@ -1,7 +1,6 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { ChartType } from '#/src/types/ChartType';
-
 export enum ContentItemType {
   ROOT = 'ROOT',
   BOARD = 'BOARD',
@@ -56,6 +55,9 @@ export interface ContentItemByPublicKey {
   adAccount: AdsAccount;
   adAccounts?: AdsAccount[];
   publicChildren: string[];
+
+  workspaceName?: string;
+  workspaceLogo?: string;
 }
 
 export interface ContentItemWithParentId extends ContentItem {
