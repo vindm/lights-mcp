@@ -91,6 +91,10 @@ export const PublicReport = (props: {
               contentItem={report}
               parentContentItem={parentData?.item}
               utmSource={isExport ? PDF_EXPORT_SOURCE : PUBLIC_CONTENT_SOURCE}
+              workspaceWhiteLabel={{
+                name: data?.workspaceName,
+                logo: data?.workspaceLogo
+              }}
             />
             {!isExport && <ContentItemPublicTopBar contentItem={report} />}
           </div>

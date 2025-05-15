@@ -10,6 +10,7 @@ import type {
   ContentItem,
   ContentItemByPublicKey
 } from '#/packages/content-item/types/ContentItem';
+import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { classNames } from '#/packages/ui';
 import { Collection } from '#/src/components/Collection/Collection';
 import { CollectionDescription } from '#/src/components/Collection/CollectionDescription';
@@ -84,6 +85,11 @@ export const PublicBoard = (props: {
             <ContentItemPublicBreadcrumbs
               contentItem={board}
               parentContentItem={parentData?.item}
+              utmSource={PUBLIC_CONTENT_SOURCE}
+              workspaceWhiteLabel={{
+                name: data?.workspaceName,
+                logo: data?.workspaceLogo
+              }}
             />
             <ContentItemPublicTopBar contentItem={board} />
           </div>

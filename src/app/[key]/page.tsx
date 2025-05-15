@@ -68,6 +68,8 @@ export default async function PublicReportPage(props: PageProps) {
     return notFound();
   }
 
+  const isWhiteLabel = Boolean(publicReportData.workspaceName);
+
   const isBoard = isFolderContentItem(publicReportData.item);
 
   return (
@@ -77,7 +79,7 @@ export default async function PublicReportPage(props: PageProps) {
       ) : (
         <PublicReport isExport={isExport} {...props} />
       )}
-      {!isExport && <CreatedWithSuperAds showIfScroll />}
+      {!isExport && !isWhiteLabel && <CreatedWithSuperAds showIfScroll />}
     </HydrationBoundary>
   );
 }

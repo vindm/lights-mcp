@@ -16,7 +16,7 @@ export const useWorkspaceActions = (props: {
   return [
     {
       id: 'rename',
-      label: 'Rename',
+      label: 'Settings',
       icon: PencilSquareIcon,
       onClick: () => onRename()
     },

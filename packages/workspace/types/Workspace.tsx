@@ -13,6 +13,7 @@ export type Workspace = {
   adsAccount: AdsAccount[];
   timezone: string;
   toltReferral?: string;
+  isWhitelabel?: boolean;
 };
 
 export type WorkspaceWithMembers = Workspace & {
