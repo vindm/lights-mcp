@@ -181,7 +181,7 @@ export const Suggestions = memo<{
                 }
               />
             </ListItem>
-            <div key={target?.tag} className={'contents'}>
+            <div key={dimensionsQueries[0]?.tag} className={'contents'}>
               {dimensionsQueries.map((d, i) => (
                 <ListItem
                   key={`chip-${d.idx ?? i}`}
