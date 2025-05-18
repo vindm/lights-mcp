@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 const AdgenLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   const queryClient = getQueryClient();
-  const { workspace } = await getSessionWorkspace(queryClient);
+  const { data: workspace } = await getSessionWorkspace(queryClient);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

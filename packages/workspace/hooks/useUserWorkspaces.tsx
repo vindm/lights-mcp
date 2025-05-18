@@ -6,9 +6,13 @@ import {
 import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 
-export const useUserWorkspaces = () => {
-  const workspacesQuery = useWorkspacesQuery({});
-  const pendingWorkspacesQuery = usePendingWorkspacesQuery({});
+export const useUserWorkspaces = (opts?: { enabled?: boolean }) => {
+  const workspacesQuery = useWorkspacesQuery({
+    enabled: opts?.enabled
+  });
+  const pendingWorkspacesQuery = usePendingWorkspacesQuery({
+    enabled: opts?.enabled
+  });
 
   const workspaces = useMemo<
     Array<{ workspace: WorkspaceWithMembers; workspaceInvite?: WorkspaceInvite }>
