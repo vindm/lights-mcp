@@ -6,7 +6,7 @@ import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 export const AdminWarning = (): JSX.Element | null => {
   const isAdmin = useFlag('superads.is-admin');
   const inited = useComponentInitialized();
-  const enabled = false && isAdmin && inited;
+  const enabled = isAdmin && inited;
 
   const [workspace] = useWorkspace();
   const { workspaces, isLoading } = useUserWorkspaces({
