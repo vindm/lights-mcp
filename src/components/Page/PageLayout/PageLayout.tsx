@@ -10,6 +10,7 @@ import React, {
   useRef,
   useState
 } from 'react';
+import { useIsSSR } from 'react-aria';
 import { CopilotChat } from '#/packages/ai-copilot/components/CopilotChat';
 import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { CopilotType } from '#/packages/ai-copilot/types';
@@ -288,7 +289,7 @@ export default function PageLayout(props: PageLayoutProps) {
               </div>
             ) : null}
 
-            <AdminWarning />
+            {useIsSSR() ? null : <AdminWarning />}
 
             <MobileHeader
               mobileSidebar={mobileSidebar}
