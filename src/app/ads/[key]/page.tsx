@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdPage(props: PageProps) {
   const queryClient = getQueryClient();
   const hash = props.params.key;
-  const { workspace } = await getSessionWorkspace(queryClient);
+  const { data: workspace } = await getSessionWorkspace(queryClient);
 
   try {
     const [publicAdPreview] = await queryClient.fetchQuery<

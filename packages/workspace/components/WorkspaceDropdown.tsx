@@ -14,6 +14,7 @@ import {
   IMenuItem,
   MenuSearchEmptyResult,
   Skeleton,
+  Spinner,
   classNames,
   hashToId,
   useDropdownMenu
@@ -34,7 +35,13 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { sidebarWidth = 0, setSidebarOpen } = useContext(LayoutContext) || {};
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
-  const { data } = useWorkspacesQuery({});
+
+  const [queryEnabled, setQueryEnabled] = useState(false);
+  const handleOpenChange = useCallback(() => setQueryEnabled(true), [setQueryEnabled]);
+
+  const { data, isLoading: isWorkspacesLoading } = useWorkspacesQuery({
+    enabled: queryEnabled
+  });
 
   const [workspace, setWorkspace, isLoading] = useWorkspace();
 
@@ -68,6 +75,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   } = useDropdownMenu({
     options: menuItems,
     value: workspace?.id,
+    onOpenChange: queryEnabled ? undefined : handleOpenChange,
     onChange: useCallback(
       (key: Key | Key[]) => {
         Array.isArray(key) && (key = key[0]);
@@ -82,7 +90,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           setWorkspace(workspace);
         }
       },
-      [setSidebarOpen, setWorkspace, data]
+      [setSidebarOpen, setWorkspace, data, navigate]
     )
   });
 
@@ -168,7 +176,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             iconProps={{ className: 'rounded-sm' }}
             containerClassName={'w-full'}
           >
-            {(data?.length || 0) > 5 ? (
+            {(data?.length || 0) > 5 || isWorkspacesLoading ? (
               <DropdownMenuSearchField
                 autoFocus={open}
                 value={filter}
@@ -187,6 +195,11 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               emptyList={
                 filter ? (
                   <MenuSearchEmptyResult label={'No workspaces found'} />
+                ) : isWorkspacesLoading ? (
+                  <div className={'flex items-center justify-start gap-2.5 w-full py-2 px-4'}>
+                    <Spinner size={'md'} className={'grow-0 w-auto'} />{' '}
+                    <span className={'flex flex-1 text-xs'}>Fetching...</span>
+                  </div>
                 ) : (
                   'No workspaces found'
                 )

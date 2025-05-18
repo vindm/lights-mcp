@@ -22,73 +22,160 @@ export async function getSessionWorkspaceId(): Promise<string | undefined> {
 
 export async function getSessionWorkspaceCreatedAt(): Promise<number | undefined> {
   const queryClient = getQueryClient();
-  const { workspace, unauthorized } = await getSessionWorkspace(queryClient, {
+  const { data: workspace, isUnauthorized } = await getSessionWorkspace(queryClient, {
     mandatory: true
   });
 
-  if (workspace && workspace.createdAt && !unauthorized) {
+  if (workspace && workspace.createdAt && !isUnauthorized) {
     return workspace.createdAt;
   }
 
   return undefined;
 }
 
-export async function getSessionWorkspace(queryClient: QueryClient, opts) {
+type SessionWorkspaceResponseType = Workspace | undefined;
+type SessionWorkspaceResponse = {
+  data: Workspace | undefined;
+  error: Error | undefined;
+  isError: boolean;
+  isUnauthorized: boolean;
+};
+export async function getSessionWorkspace(
+  queryClient: QueryClient,
+  opts?: { mandatory?: boolean }
+): Promise<SessionWorkspaceResponse> {
   const workspaceId = await getSessionWorkspaceId();
   const { mandatory = false } = opts || {};
 
-  let unauthorized: boolean;
-  let res: any[];
+  let result: SessionWorkspaceResponse = {
+    data: undefined,
+    error: undefined,
+    isError: true,
+    isUnauthorized: false
+  };
+  let unauthorized = false;
+  let response = undefined;
+  let err = undefined;
+
+  if (!workspaceId) {
+    return result;
+  }
 
   try {
-    // fetchQuery throws errors (as opposed to prefetchQuery, which does not)
-    res = await Promise.all([
-      workspaceId &&
-        // workspace data
-        queryClient.fetchQuery<Workspace, DefaultError, Workspace, WorkspaceQueryKey>({
-          queryKey: getWorkspaceQueryKey(workspaceId),
-          queryFn: ({ queryKey }) =>
-            serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
-              onError: (response?: any) => {
-                unauthorized || (unauthorized = response.status === 401);
-
-                return null;
-              }
-            }),
-          retry: 3
+    response = await queryClient.fetchQuery<
+      SessionWorkspaceResponseType,
+      DefaultError,
+      SessionWorkspaceResponseType,
+      WorkspaceQueryKey
+    >({
+      queryKey: getWorkspaceQueryKey(workspaceId),
+      queryFn: async ({ queryKey }) =>
+        serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
+          onError: (response?: any) => {
+            unauthorized || (unauthorized = response.status === 401);
+            console.error('workspace data err', response);
+            throw response.error;
+          }
         }),
-      // workspaces data
-      queryClient.fetchQuery<Workspace[], DefaultError, Workspace[], WorkspacesQueryKey>({
-        queryKey: getWorkspacesQueryKey(),
-        queryFn: () =>
-          serverFetch(getWorkspacesQueryUrl(), {
-            onError: (response?: any) => {
-              unauthorized || (unauthorized = response.status === 401);
-              console.error('workspaces data err', response);
-
-              return null;
-            }
-          }),
-        retry: 3
-      })
-    ]);
+      retry: 3
+    });
   } catch (e) {
     console.error('[ERROR] Failed to fetch server session data', e);
-    res = [];
+    err = e;
+  }
 
+  if (response) {
+    result = {
+      data: response,
+      error: undefined,
+      isError: false,
+      isUnauthorized: unauthorized
+    };
+  } else {
     if (mandatory) {
-      throw e;
+      throw err || new Error('[ERROR] Empty response for server session data');
+    } else {
+      console.error('[ERROR] Empty response for server session data');
+
+      result = {
+        data: undefined,
+        error: err,
+        isError: true,
+        isUnauthorized: false
+      };
     }
   }
 
-  const [workspace, workspaces] = res as [
-    Workspace | null | undefined,
-    Workspace[] | null | undefined
-  ];
+  return result;
+}
 
-  return {
-    workspace,
-    workspaces,
-    unauthorized
+type SessionWorkspacesRequestType = Workspace[] | undefined;
+type SessionWorkspacesResponse = {
+  data: Workspace[] | undefined;
+  error: Error | undefined;
+  isError: boolean;
+  isUnauthorized: boolean;
+};
+export async function getSessionWorkspaces(
+  queryClient: QueryClient,
+  opts?: { mandatory?: boolean }
+): Promise<SessionWorkspacesResponse> {
+  const { mandatory = false } = opts || {};
+  let result: SessionWorkspacesResponse = {
+    data: undefined,
+    error: undefined,
+    isError: true,
+    isUnauthorized: false
   };
+  let unauthorized = false;
+  let response = null;
+  let err = null;
+
+  try {
+    response = await queryClient.fetchQuery<
+      SessionWorkspacesRequestType,
+      DefaultError,
+      SessionWorkspacesRequestType,
+      WorkspacesQueryKey
+    >({
+      queryKey: getWorkspacesQueryKey(),
+      queryFn: () =>
+        serverFetch(getWorkspacesQueryUrl(), {
+          onError: (response?: any) => {
+            unauthorized || (unauthorized = response.status === 401);
+            console.error('workspaces data err', response);
+            throw response.error;
+          }
+        }),
+      retry: 3
+    });
+  } catch (e) {
+    console.error('[ERROR] Failed to fetch server session data', e);
+    response = null;
+    err = e;
+  }
+
+  if (response) {
+    result = {
+      data: response,
+      error: undefined,
+      isError: false,
+      isUnauthorized: unauthorized
+    };
+  } else {
+    if (mandatory) {
+      throw err || new Error('[ERROR] Empty response for server session data');
+    } else {
+      console.error('[ERROR] Empty response for server session data');
+
+      result = {
+        data: undefined,
+        error: err,
+        isError: true,
+        isUnauthorized: false
+      };
+    }
+  }
+
+  return result;
 }

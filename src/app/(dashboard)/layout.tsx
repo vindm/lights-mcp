@@ -6,7 +6,7 @@ import { getContentItems } from '#/src/api/session/contentItems';
 import { getSessionSubscription } from '#/src/api/session/subscription';
 import { getSessionUser } from '#/src/api/session/user';
 import { WithUserAuthRequired } from '#/src/api/session/WithUserAuthRequired';
-import { getSessionWorkspace } from '#/src/api/session/workspace';
+import { getSessionWorkspace, getSessionWorkspaces } from '#/src/api/session/workspace';
 import { SidebarMenu } from '#/src/app/(dashboard)/SidebarMenu';
 import { ErrorPage } from '#/src/components/ErrorPage';
 import PageLayout from '#/src/components/Page/PageLayout';
@@ -25,9 +25,12 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
   const from = cookies().get('utm_from')?.value;
   const initialHiddenSidebar = cookies().get('hiddenSidebar')?.value;
 
-  const { workspace, unauthorized } = await getSessionWorkspace(queryClient, {
+  const query = await getSessionWorkspace(queryClient, {
     mandatory: true
   });
+
+  const workspace = query.data;
+  let unauthorized = query.isUnauthorized;
 
   if (workspace) {
     await Promise.all([
@@ -35,6 +38,9 @@ const DashboardLayout = WithUserAuthRequired(async (props: LayoutProps) => {
       getSessionSubscription(queryClient, { mandatory: true }),
       getContentItems(queryClient, { prefetch: true, mandatory: true })
     ]);
+  } else if (!unauthorized) {
+    const query = await getSessionWorkspaces(queryClient, { mandatory: false });
+    unauthorized = query.isUnauthorized;
   }
 
   if (unauthorized) {

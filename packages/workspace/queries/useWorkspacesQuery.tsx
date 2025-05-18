@@ -16,16 +16,18 @@ export function useWorkspacesQuery(opts?: any): UseQueryResult<WorkspaceWithMemb
   });
 }
 
-export function useAllWorkspacesQuery(): UseQueryResult<WorkspaceWithMembers[]> {
+export function useAllWorkspacesQuery(opts?: any): UseQueryResult<WorkspaceWithMembers[]> {
   return useQuery<WorkspaceWithMembers[]>({
     queryKey: ['getWorkspaces', 'all'],
-    queryFn: () => httpClient.get('/workspace/all?include_members=true')
+    queryFn: () => httpClient.get('/workspace/all?include_members=true'),
+    ...opts
   });
 }
 
-export function usePendingWorkspacesQuery(): UseQueryResult<WorkspaceInvite[]> {
+export function usePendingWorkspacesQuery(opts?: any): UseQueryResult<WorkspaceInvite[]> {
   return useQuery<WorkspaceInvite[]>({
     queryKey: ['getWorkspaces', 'pending'],
-    queryFn: () => httpClient.get<WorkspaceInvite[]>('/invite/pending?include_members=true')
+    queryFn: () => httpClient.get<WorkspaceInvite[]>('/invite/pending?include_members=true'),
+    ...opts
   });
 }
