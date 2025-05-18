@@ -33,10 +33,10 @@ export async function getSessionWorkspaceCreatedAt(): Promise<number | undefined
   return undefined;
 }
 
-type SessionWorkspaceResponseType = { workspace: Workspace; unauthorized: boolean } | undefined;
+type SessionWorkspaceResponseType = Workspace | undefined;
 type SessionWorkspaceResponse = {
-  data: Workspace;
-  error: Error | null;
+  data: Workspace | undefined;
+  error: Error | undefined;
   isError: boolean;
   isUnauthorized: boolean;
 };
@@ -48,17 +48,17 @@ export async function getSessionWorkspace(
   const { mandatory = false } = opts || {};
 
   let result: SessionWorkspaceResponse = {
-    data: null,
-    error: null,
+    data: undefined,
+    error: undefined,
     isError: true,
     isUnauthorized: false
   };
-  let response;
-
-  let err;
+  let unauthorized = false;
+  let response = undefined;
+  let err = undefined;
 
   if (!workspaceId) {
-    return Promise.reject(result);
+    return result;
   }
 
   try {
@@ -69,22 +69,14 @@ export async function getSessionWorkspace(
       WorkspaceQueryKey
     >({
       queryKey: getWorkspaceQueryKey(workspaceId),
-      queryFn: async ({ queryKey }) => {
-        let unauthorized = false;
-
-        const workspace = await serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
+      queryFn: async ({ queryKey }) =>
+        serverFetch(getWorkspaceQueryUrl(queryKey[1]), {
           onError: (response?: any) => {
             unauthorized || (unauthorized = response.status === 401);
-
-            return null;
+            console.error('workspace data err', response);
+            throw response.error;
           }
-        });
-
-        return {
-          unauthorized,
-          workspace
-        };
-      },
+        }),
       retry: 3
     });
   } catch (e) {
@@ -94,10 +86,10 @@ export async function getSessionWorkspace(
 
   if (response) {
     result = {
-      data: response.workspace,
-      error: null,
+      data: response,
+      error: undefined,
       isError: false,
-      isUnauthorized: response.unauthorized
+      isUnauthorized: unauthorized
     };
   } else {
     if (mandatory) {
@@ -106,7 +98,7 @@ export async function getSessionWorkspace(
       console.error('[ERROR] Empty response for server session data');
 
       result = {
-        data: null,
+        data: undefined,
         error: err,
         isError: true,
         isUnauthorized: false
@@ -114,15 +106,13 @@ export async function getSessionWorkspace(
     }
   }
 
-  const { data, isUnauthorized, isError } = result;
-
   return result;
 }
 
-type SessionWorkspacesRequestType = { workspaces: Workspace[]; unauthorized: boolean } | undefined;
+type SessionWorkspacesRequestType = Workspace[] | undefined;
 type SessionWorkspacesResponse = {
-  data: Workspace[];
-  error: Error | null;
+  data: Workspace[] | undefined;
+  error: Error | undefined;
   isError: boolean;
   isUnauthorized: boolean;
 };
@@ -131,9 +121,15 @@ export async function getSessionWorkspaces(
   opts?: { mandatory?: boolean }
 ): Promise<SessionWorkspacesResponse> {
   const { mandatory = false } = opts || {};
-  let result: SessionWorkspacesResponse;
-  let response;
-  let err;
+  let result: SessionWorkspacesResponse = {
+    data: undefined,
+    error: undefined,
+    isError: true,
+    isUnauthorized: false
+  };
+  let unauthorized = false;
+  let response = null;
+  let err = null;
 
   try {
     response = await queryClient.fetchQuery<
@@ -143,37 +139,28 @@ export async function getSessionWorkspaces(
       WorkspacesQueryKey
     >({
       queryKey: getWorkspacesQueryKey(),
-      queryFn: async () => {
-        let unauthorized = false;
-
-        const workspaces = await serverFetch(getWorkspacesQueryUrl(), {
+      queryFn: () =>
+        serverFetch(getWorkspacesQueryUrl(), {
           onError: (response?: any) => {
             unauthorized || (unauthorized = response.status === 401);
             console.error('workspaces data err', response);
-
-            return null;
+            throw response.error;
           }
-        });
-
-        return {
-          unauthorized,
-          workspaces
-        };
-      },
+        }),
       retry: 3
     });
   } catch (e) {
     console.error('[ERROR] Failed to fetch server session data', e);
-    response = undefined;
+    response = null;
     err = e;
   }
 
   if (response) {
     result = {
-      data: response.workspaces,
-      error: null,
+      data: response,
+      error: undefined,
       isError: false,
-      isUnauthorized: response.unauthorized
+      isUnauthorized: unauthorized
     };
   } else {
     if (mandatory) {
@@ -182,15 +169,13 @@ export async function getSessionWorkspaces(
       console.error('[ERROR] Empty response for server session data');
 
       result = {
-        data: null,
+        data: undefined,
         error: err,
         isError: true,
         isUnauthorized: false
       };
     }
   }
-
-  const { data, isUnauthorized, isError } = result;
 
   return result;
 }
