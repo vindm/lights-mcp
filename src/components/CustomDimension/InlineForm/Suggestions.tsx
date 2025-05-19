@@ -10,7 +10,7 @@ import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { Button, Skeleton, TextArea, classNames } from '#/packages/ui';
 import { AISparkIcon } from '#/packages/ui/src/icons/AISparkIcon';
-import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/adgen/adNamingTags/enums';
+import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
 import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/src/components/CustomDimension/InlineForm/constants';
 import { useCustomPrompt } from '#/src/components/CustomDimension/InlineForm/useCustomPrompt';
 import { useGeneratedSuggestionsQuery } from '#/src/components/filters/breakdown/useGeneratedSuggestions';

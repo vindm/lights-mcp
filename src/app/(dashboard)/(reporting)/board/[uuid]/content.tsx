@@ -8,7 +8,7 @@ import { ContentItemTopBar } from '#/packages/content-item/components/ContentIte
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { Skeleton } from '#/packages/ui';
-import { BoardEmpty } from '#/src/app/(dashboard)/board/[uuid]/BoardEmpty';
+import { BoardEmpty } from '#/src/app/(dashboard)/(reporting)/board/[uuid]/BoardEmpty';
 import { Collection } from '#/src/components/Collection/Collection';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';

@@ -1,7 +1,8 @@
 'use client';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -54,11 +55,11 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
   const { width } = usePageMainSize();
 
   const { modelFields } = useModelFieldsByAdsAccounts(model.adsAccounts);
-  const { setModel } = useChatWithDataContext();
+  const { setModel } = useContext(ChatWithDataContext) || {};
 
   useEffect(() => {
     if (modelFields) {
-      setModel(model);
+      setModel?.(model);
     }
   }, [model, modelFields, setModel]);
 

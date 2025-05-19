@@ -1,11 +1,7 @@
-import { getFrontendFlags } from '@unleash/nextjs';
 import type { Metadata } from 'next';
 import React from 'react';
 import { Theme } from '#/packages/ui/src/types/theme';
 import { getThemeFromCookies } from '#/packages/ui/src/utils/getThemeFromCookies';
-import { getUserId, getUserSid } from '#/src/api/session/user';
-import { getSessionWorkspaceCreatedAt, getSessionWorkspaceId } from '#/src/api/session/workspace';
-import Providers from '#/src/app/providers';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -15,26 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = { workspaceId: await getSessionWorkspaceId() };
-  const unleashContext = {
-    sessionId: await getUserSid(),
-    userId: await getUserId(),
-    createdAt: await getSessionWorkspaceCreatedAt(),
-    ...session
-  };
-
-  let frontendFlags;
-  try {
-    frontendFlags = await getFrontendFlags({ context: unleashContext });
-  } catch (e) {
-    console.error('catched', e);
-  }
-
-  const flagsConfig = {
-    bootstrap: frontendFlags?.toggles || [],
-    context: unleashContext
-  };
-
   const theme = getThemeFromCookies();
 
   return (
@@ -68,9 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name='mobile-web-app-capable' content='yes' />
         <meta name='apple-mobile-web-app-status-bar-style' content='black' />
 
-        <Providers session={session} flagsConfig={flagsConfig}>
-          {children}
-        </Providers>
+        {children}
       </body>
     </html>
   );

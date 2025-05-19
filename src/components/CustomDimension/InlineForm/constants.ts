@@ -1,4 +1,4 @@
-import { NAMING_CONVENTION_TAGS } from '#/src/app/adgen/adNamingTags/enums';
+import { NAMING_CONVENTION_TAGS } from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
 
 export const PREDEFINED_BREAKDOWN_SUGGESTIONS = [
   NAMING_CONVENTION_TAGS.PRODUCT,

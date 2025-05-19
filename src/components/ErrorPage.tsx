@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Heading } from 'react-aria-components';
-import { useAnalytics } from '#/packages/analytics';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { Button } from '#/packages/ui';
 
@@ -13,14 +12,6 @@ export const ErrorPage: React.FC<{
   buttonText?: string;
   status?: number;
 }> = ({ title, subtitle, fallbackURL, buttonText, status }) => {
-  const analytics = useAnalytics();
-
-  useEffect(() => {
-    if (status === 401) {
-      analytics.track('unauthorized.error');
-    }
-  }, [analytics, status]);
-
   return (
     <AuthenticationLayout>
       <div className='items-center container mx-auto flex flex-col text-center '>

@@ -8,7 +8,7 @@ import httpClient from '#/src/api/backendHttpClient';
 import {
   NAMING_CONVENTION_TAGS,
   NAMING_CONVENTION_TAG_LABELS
-} from '#/src/app/adgen/adNamingTags/enums';
+} from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import {

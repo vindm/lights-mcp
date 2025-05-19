@@ -2,7 +2,7 @@
 
 import { ChatBubbleLeftEllipsisIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { useQuery } from '@tanstack/react-query';
-import { Chat } from '#/src/app/adgen/types';
+import { Chat } from '#/src/app/(dashboard)/adgen/types';
 import MenuItem from '#/src/components/Page/MenuItem';
 
 export const AdgenSidebarMenu = () => {

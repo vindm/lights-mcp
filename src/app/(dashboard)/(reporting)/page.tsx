@@ -1,6 +1,6 @@
 import Script from 'next/script';
 import React from 'react';
-import DashboardHome from '#/src/app/(dashboard)/content';
+import DashboardHome from '#/src/app/(dashboard)/(reporting)/content';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default function DashboardHomePage() {

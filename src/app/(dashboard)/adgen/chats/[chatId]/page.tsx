@@ -30,7 +30,7 @@ export default function Page({ params }: { params: { chatId: string } }) {
   const adDetailsHaveNullValues = chatData.details
     ? Object.values(chatData.details).some((value) => value === null)
     : true;
-  console.log('adDetailsHaveNullValues', adDetailsHaveNullValues);
+
   const flowState = adDetailsHaveNullValues ? FlowState.Answer : FlowState.Chat;
 
   return (

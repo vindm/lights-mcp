@@ -6,12 +6,10 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { FlagProvider, type IMutableContext, type IToggle } from '@unleash/nextjs';
 import { Amplify } from 'aws-amplify';
 import React from 'react';
-import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { AnalyticsProvider } from '#/packages/analytics';
 import amplifyConfig from '#/src/config/amplifyConfig';
 import { SessionProvider, SessionProviderProps } from '#/src/context/session/SessionContext';
 import { getQueryClient } from '#/src/utils/getQueryClient';
-import { ContentItemActionsProvider } from '../../packages/content-item/components/ContentItemActionsProvider';
 import { ToastifyProvider } from '../context/toastify';
 
 Amplify.configure(amplifyConfig, { ssr: true });
@@ -59,17 +57,30 @@ export default function Providers(props: {
   return (
     <FlagProvider config={flagsConfig}>
       <QueryClientProvider client={queryClient}>
-        <SessionProvider session={session}>
-          <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
-            <ToastifyProvider>
-              <ChatWithDataProvider>
-                <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
-              </ChatWithDataProvider>
-            </ToastifyProvider>
-          </AnalyticsProvider>
-        </SessionProvider>
+        <SessionProviders session={session}>
+          <ToastifyProvider>{children}</ToastifyProvider>
+        </SessionProviders>
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
     </FlagProvider>
+  );
+}
+
+export function SessionProviders(props: {
+  children: React.ReactNode;
+  session: SessionProviderProps['session'];
+  flagsConfig?: {
+    bootstrap: IToggle[];
+    context: IMutableContext;
+  };
+}) {
+  const { children, session } = props;
+
+  return (
+    <SessionProvider session={session}>
+      <AnalyticsProvider writeKey={process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY}>
+        {children}
+      </AnalyticsProvider>
+    </SessionProvider>
   );
 }

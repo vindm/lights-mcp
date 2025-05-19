@@ -8,7 +8,7 @@ import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { IMenuItem, Skeleton, classNames, useChips } from '#/packages/ui';
-import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/adgen/adNamingTags/enums';
+import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
 import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/src/components/CustomDimension/InlineForm/constants';
 import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { BreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSelect';
@@ -224,7 +224,7 @@ export const BreakdownControl: React.FC<{
         ),
       [columns]
     ),
-    enabled: ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
+    enabled: !disabled && ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
     chunkSize: 1,
     count: 4,
     preloadCount: 0,

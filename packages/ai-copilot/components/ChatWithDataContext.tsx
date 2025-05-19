@@ -1,3 +1,4 @@
+'use client';
 import React, { createContext, useState } from 'react';
 import { IChatState } from '#/packages/ai-copilot/types';
 import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';

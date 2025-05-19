@@ -8,9 +8,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { TextArea } from 'react-aria-components';
 import { useForm } from 'react-hook-form';
 import { Button, Modal } from '#/packages/ui';
-import { BrandSelector } from '#/src/app/adgen/BrandSelector';
-import { MessageDisplay } from '#/src/app/adgen/MessageDisplay';
-import { Ad, Message } from '#/src/app/adgen/types';
+import { BrandSelector } from '#/src/app/(dashboard)/adgen/BrandSelector';
+import { MessageDisplay } from '#/src/app/(dashboard)/adgen/MessageDisplay';
+import { Ad, Message } from '#/src/app/(dashboard)/adgen/types';
 import pusher from '#/src/context/pusher';
 
 export enum FlowState {
@@ -113,6 +113,8 @@ export function AdgenChat({
     }
 
     const channelName = `adgen.${chatId}`;
+
+    // eslint-disable-next-line no-console
     console.log('Subscribing to channel:', channelName);
 
     const channel = pusher.subscribe(channelName);

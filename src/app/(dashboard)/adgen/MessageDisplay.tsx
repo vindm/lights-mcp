@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import Image from 'next/image';
 import { Fragment } from 'react';
-import { Message } from '#/src/app/adgen/types';
+import { Message } from '#/src/app/(dashboard)/adgen/types';
 
 interface MessageDisplayProps {
   message: Partial<Message>;

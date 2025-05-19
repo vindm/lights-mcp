@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useLocalStorage } from '#/packages/ui';
-import { AdgenChat } from '#/src/app/adgen/AdgenChat';
+import { AdgenChat } from '#/src/app/(dashboard)/adgen/AdgenChat';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 export default function Page() {
