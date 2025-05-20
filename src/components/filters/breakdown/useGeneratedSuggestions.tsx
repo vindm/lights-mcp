@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import httpClient from '#/src/api/backendHttpClient';
+import { useTaggingPromptVersions } from '#/src/components/filters/breakdown/useTaggingPromptVersions';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 
@@ -17,6 +18,8 @@ export const useGeneratedSuggestionsQuery = (props) => {
   const { data: user } = useUserQuery();
   const workspace = useWorkspace()?.[0];
 
+  const promptVersions = useTaggingPromptVersions();
+
   return useQuery({
     queryKey: getGeneratedTagsQueryKey(adsAccounts),
     queryFn: ({ queryKey }) =>
@@ -30,7 +33,8 @@ export const useGeneratedSuggestionsQuery = (props) => {
         workspace: {
           id: workspace?.id,
           name: workspace?.name
-        }
+        },
+        prompt_versions: promptVersions
       }),
     staleTime: 1000 * 60 * 10,
     enabled
