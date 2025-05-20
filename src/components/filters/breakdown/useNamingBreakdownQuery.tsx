@@ -56,7 +56,8 @@ export const processNamingBreakdownResult = (
 export const buildQueryFn = (
   queryKey,
   user,
-  workspace
+  workspace,
+  promptsConfig
 ): Promise<Partial<CustomDimension> | null> => {
   return httpClient
     .post(getNamingBreakdownQueryUrl(), {
@@ -70,7 +71,8 @@ export const buildQueryFn = (
       workspace: {
         id: workspace?.id,
         name: workspace?.name
-      }
+      },
+      prompt_versions: promptsConfig
     })
     .then((res) =>
       processNamingBreakdownResult(res, {

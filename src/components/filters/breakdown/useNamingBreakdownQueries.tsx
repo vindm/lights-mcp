@@ -1,3 +1,4 @@
+'use client';
 import { UseQueryOptions, UseQueryResult, useQueries } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,6 +10,7 @@ import {
   buildQueryFn,
   getNamingBreakdownQueryKey
 } from '#/src/components/filters/breakdown/useNamingBreakdownQuery';
+import { useTaggingPromptVersions } from '#/src/components/filters/breakdown/useTaggingPromptVersions';
 import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { useUserQuery } from '#/src/queries/useUserQuery';
 import { CustomDimension } from '#/src/types/CustomDimension';
@@ -62,10 +64,12 @@ export const useNamingBreakdownQueries = (props: {
   const searchDirection = direction === 'prev' ? -1 : 1;
   const targetIndex = tags.indexOf(targetTag ?? '');
 
+  const promptsConfig = useTaggingPromptVersions();
+
   const dimensionsQueries = useQueries<TQueries>({
     queries: tags.map((tag, index) => ({
       queryKey: getNamingBreakdownQueryKey(tag, adsAccountParams),
-      queryFn: ({ queryKey }) => buildQueryFn(queryKey, user, workspace),
+      queryFn: ({ queryKey }) => buildQueryFn(queryKey, user, workspace, promptsConfig),
       retry: 2,
       enabled: Boolean(user) && ready && enabled && enabledIndexes.includes(index),
       refetchOnMount: false,

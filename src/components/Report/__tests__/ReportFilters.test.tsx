@@ -1,5 +1,6 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { screen, waitFor } from '@testing-library/react';
+import { FlagProvider } from '@unleash/nextjs';
 import React, { act } from 'react';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -38,8 +39,19 @@ jest.mock('next/navigation', () => ({
     };
   },
   usePathname: () => '/',
-  useSearchParams: () => ({})
+  useSearchParams: () => ({
+    get: () => null
+  })
 }));
+
+// Mock useRouter:
+jest.mock('@unleash/nextjs', () => {
+  const actual = jest.requireActual('@unleash/nextjs');
+  return {
+    ...actual,
+    useFlags: jest.fn(() => [])
+  };
+});
 
 // Mock hooks
 jest.mock('../../../context/session/hooks/useWorkspace');
