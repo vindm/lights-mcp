@@ -172,7 +172,7 @@ export const Table: React.FC<TableProps> = (props) => {
       sensors={sensors}
     >
       <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
-        {!disableUI ? (
+        {!disableUI && !disabled ? (
           <AdBreakdownTableBar
             ref={thirdRef}
             onScroll={handleScroll}
@@ -187,14 +187,14 @@ export const Table: React.FC<TableProps> = (props) => {
         ) : null}
         <div className='relative'>
           <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
-          {!disableUI && (
+          {!disableUI && !disabled ? (
             <div
               className={
                 'absolute z-20 right-0 top-0 bottom-0 w-4 sm:w-10 bg-gradient-to-r from-transparent to-white'
               }
               data-testid={'ad-breakdown-table-shadow'}
             />
-          )}
+          ) : null}
           <table className='block relative w-full border-spacing-0'>
             <TableHeader
               ref={firstRef}

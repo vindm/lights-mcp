@@ -129,31 +129,35 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
         </div>
       )}
       <div className='hover:relative z-40' data-testid={'ad-breakdown-table'}>
-        <ReportResizer
-          disabled={disabled}
-          isError={isError}
-          isLoading={isLoading}
-          selectedRowsLimit={selectedRowsLimit}
-          selectedColumnsLimit={selectedColumnsLimit}
-          selectedColumns={selectedColumns}
-          setSelectedColumns={setSelectedColumns}
-          countAdId={countAdId}
-          openData={openData || openMedia}
-          openMedia={openMedia}
-          isExport={isExport}
-          isResizable={
-            layoutMode !== AdBreakdownSpecsLayoutMode.CHART &&
-            model.modelData.config.selectedVisualization !== ChartType.GALLERY
-          }
-          isResizing={isResizing}
-          layoutMode={layoutMode}
-          handlerRef={handlerRef}
-          handleHandlerPointerDown={handleHandlerPointerDown}
-          setFullMode={setFullMode}
-          setTableMode={setTableMode}
-          setChartMode={setChartMode}
-          width={width}
-        />
+        {disabled ? (
+          <div className={'h-8'} />
+        ) : (
+          <ReportResizer
+            disabled={disabled}
+            isError={isError}
+            isLoading={isLoading}
+            selectedRowsLimit={selectedRowsLimit}
+            selectedColumnsLimit={selectedColumnsLimit}
+            selectedColumns={selectedColumns}
+            setSelectedColumns={setSelectedColumns}
+            countAdId={countAdId}
+            openData={openData || openMedia}
+            openMedia={openMedia}
+            isExport={isExport}
+            isResizable={
+              layoutMode !== AdBreakdownSpecsLayoutMode.CHART &&
+              model.modelData.config.selectedVisualization !== ChartType.GALLERY
+            }
+            isResizing={isResizing}
+            layoutMode={layoutMode}
+            handlerRef={handlerRef}
+            handleHandlerPointerDown={handleHandlerPointerDown}
+            setFullMode={setFullMode}
+            setTableMode={setTableMode}
+            setChartMode={setChartMode}
+            width={width}
+          />
+        )}
         <div className='-mr-4 lg:-mr-10'>
           <AnimatePresence>
             {layoutMode === AdBreakdownSpecsLayoutMode.CHART ? null : (
