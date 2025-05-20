@@ -3,7 +3,6 @@ import React, { useCallback, useContext, useEffect, useMemo, useState } from 're
 import { useIsSSR } from 'react-aria';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
