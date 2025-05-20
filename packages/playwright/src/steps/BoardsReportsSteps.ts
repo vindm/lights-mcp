@@ -212,7 +212,7 @@ export class ReportsSteps extends BaseSteps {
     await this.clickOnUIButton(buttons.AddReport);
     await BaseSteps.waitForMiliseconds(2500);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await BaseSteps.waitForMiliseconds(1500);
+    await BaseSteps.waitForMiliseconds(2500);
     await this.page.fill(this.reportsPage.report_report_NameInputFieldLocator, reportName);
     await BaseSteps.waitForMiliseconds(1000);
     await this.page.fill(

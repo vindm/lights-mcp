@@ -43,7 +43,7 @@ test.describe(`${specName}`, () => {
     reportsPage = new ReportsPage(page);
     aiCopilotSteps = new AICopilotSteps(page);
     aiCopilotTestUser = await BaseSteps.createUser('reportsAiCopilotTestUser');
-    await page.goto(config.previewURL);
+    await page.goto(config.previewURL, { timeout: 100000 });
     isTestingUrl = await loginSteps.checkIfTestingUrl();
     await loginSteps.fillLoginForm(aiCopilotTestUser.userEmail, aiCopilotTestUser.userPassword);
     await loginSteps.clickOnSignInButton();

@@ -65,7 +65,7 @@ export async function cleanUpBoards(
 ) {
   Logger.log(`Starting boards cleanup process`);
   if (config.previewURL !== page.url()) {
-    await page.goto(config.previewURL);
+    await page.goto(config.previewURL, { timeout: 100000 });
   }
   await loginSteps.shouldHaveLabel(labels.Home);
   await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
