@@ -154,7 +154,7 @@ export function DimensionValueDefinition(props: {
         </FormField>
       </label>
 
-      <span className={'text-xs w-full sm:w-9 leading-7'}>where</span>
+      <span className={'text-xs sm:w-9 leading-7'}>where</span>
 
       <div className={'flex items-center flex-1 overflow-hidden min-w-[215px]'}>
         <FormField id={'rules'} className={'max-w-full'}>
