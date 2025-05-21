@@ -275,7 +275,6 @@ export const InlineDimensionForm: React.FC<InlineDimensionFormProps> = memo((pro
                   placeholder={placeholder}
                   className={'text-sm placeholder-gray-700'}
                   containerClassName={'flex-1'}
-                  buttonProps={{ className: '-right-2' }}
                 />
               )}
             />
