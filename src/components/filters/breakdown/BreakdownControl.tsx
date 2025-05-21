@@ -203,6 +203,7 @@ export const BreakdownControl: React.FC<{
   const { subscription } = useSubscription();
 
   const [ready, setReady] = useState(false);
+  const [preload, setPreload] = useState(false);
   useEffect(() => {
     const timeOut = setTimeout(() => setReady(!loading), 1000);
     return () => clearTimeout(timeOut);
@@ -226,10 +227,14 @@ export const BreakdownControl: React.FC<{
     ),
     enabled: !disabled && ready && withAISuggestions && (subscription?.paid || Boolean(editing)),
     chunkSize: 1,
-    count: 4,
+    count: preload ? 4 : 1,
     preloadCount: 0,
     dependencies: [editing]
   });
+
+  const handleSelectOpen = useCallback(() => {
+    preload || setPreload(true);
+  }, []);
 
   useEffect(() => {
     setSuggestionsWasShown(false);
@@ -250,6 +255,7 @@ export const BreakdownControl: React.FC<{
             selectionMode={'single'}
             isEdit={editingDimensionIdx === 0}
             isStatic={Boolean(disabled)}
+            onOpenChange={handleSelectOpen}
             adsAccounts={adsAccounts}
             buttonProps={breakdownButtonProps}
             onChange={onChange}
@@ -293,6 +299,7 @@ export const BreakdownControl: React.FC<{
             buttonProps={breakdownButtonProps}
             isStatic={Boolean(disabled)}
             onChange={onChange}
+            onOpenChange={handleSelectOpen}
             onCreateBreakdown={handleCreateSecondaryCustomBreakdown}
           />
         )}
