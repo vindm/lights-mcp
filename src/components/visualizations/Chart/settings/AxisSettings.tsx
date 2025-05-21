@@ -1,4 +1,7 @@
 import React, { memo } from 'react';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment, AxisAssignmentGroup } from '#/packages/model/types/AdBreakdownModel';
+import { labelByAxis } from '#/packages/model/visualizationsConfig';
 import { FormField, classNames } from '#/packages/ui';
 import { AxisGridlinesControl } from '#/src/components/visualizations/Chart/settings/controls/AxisGridlinesControl';
 import { AxisKeysControl } from '#/src/components/visualizations/Chart/settings/controls/AxisKeysControl';
@@ -6,9 +9,6 @@ import { AxisRelativeControl } from '#/src/components/visualizations/Chart/setti
 import { AxisScaleControl } from '#/src/components/visualizations/Chart/settings/controls/AxisScaleControl';
 import { AxisThumbnailsControl } from '#/src/components/visualizations/Chart/settings/controls/AxisThumbnailsControl';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { labelByAxis } from '#/src/config/visualizationsConfig';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const AxesSettings: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;

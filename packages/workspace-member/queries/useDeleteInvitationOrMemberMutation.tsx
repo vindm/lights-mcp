@@ -5,7 +5,7 @@ import { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export function useDeleteInvitationOrMemberMutation() {
   const currentWorkspaceId = useSessionWorkspaceId();

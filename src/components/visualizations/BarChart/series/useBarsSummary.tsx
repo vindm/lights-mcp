@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { BarGroupSummary } from '#/src/components/visualizations/BarChart/series/types';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const useBarsSummary = (props: {
   data: AdBreakdownResult['result'];

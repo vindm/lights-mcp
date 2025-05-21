@@ -12,7 +12,7 @@ import {
   InviteMemberRequest,
   useInviteMemberMutation
 } from '#/packages/workspace-member/queries/useInviteMemberMutation';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { getMembersQueryKey } from '../queries/useMembersQuery';
 
 interface AddMemberFormProps {

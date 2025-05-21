@@ -1,9 +1,9 @@
 import React, { createContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { AdBreakdownSpecsPeriod } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const ChartContext = createContext<{
   id: string;
@@ -31,6 +31,7 @@ export const ChartContext = createContext<{
   disableToolTip: true,
   breakdowns: [],
   setDisableToolTip: () => {
+    // eslint-disable-next-line no-console
     console.log('setDisableToolTip');
   }
 });

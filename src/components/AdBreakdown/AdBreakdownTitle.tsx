@@ -1,13 +1,13 @@
 import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { QueryResultItem } from '#/packages/answer/types/AdBreakdownResult';
+import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
+import { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
-import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { QueryResultItem } from '#/src/types/AdBreakdownResult';
-import { CustomDimension } from '#/src/types/CustomDimension';
 import { getAdBreakdownItemsCountLabel } from './getAdBreakdownItemsCountLabel';
 
 export const AdBreakdownTitle: React.FC<{

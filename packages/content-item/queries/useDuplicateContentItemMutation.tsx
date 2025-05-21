@@ -7,7 +7,7 @@ import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { getContentItemQueryKey } from './useContentItemQuery';
 import { getContentItemsQueryKey } from './useContentItemsQuery';
 import { useUpdateContentItemsChildren } from './useUpdateContentItemsChildren';

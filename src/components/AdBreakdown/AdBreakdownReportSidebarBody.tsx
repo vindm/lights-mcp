@@ -1,7 +1,15 @@
 'use client';
 
 import React, { Key, forwardRef, useCallback, useMemo } from 'react';
+import { QueryResultItem } from '#/packages/answer/types/AdBreakdownResult';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useAdDetailedBreakdownModel } from '#/packages/model/hooks/useAdDetailedBreakdownModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsPeriod
+} from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { SidebarBody, SidebarCloseButton, SidebarHeader, SidebarHeading } from '#/packages/ui';
@@ -9,14 +17,6 @@ import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/
 import { BreakdownControl } from '#/src/components/filters/breakdown/BreakdownControl';
 import DateRangeFilter from '#/src/components/filters/date-range/DateRangeFilter';
 import { ValuedAdBreakdownFilter } from '#/src/components/filters/filter/ValuedAdBreakdownFilter';
-import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecs,
-  AdBreakdownSpecsPeriod
-} from '#/src/types/AdBreakdownModel';
-import { QueryResultItem } from '#/src/types/AdBreakdownResult';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { AdBreakdownReport } from './AdBreakdownReport';
 import { AdBreakdownTitle } from './AdBreakdownTitle';

@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { UNTITLED_REPORT } from '#/packages/content-item';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { classNames } from '#/packages/ui';
 import { LatestContentListItem } from '#/src/components/LatestBoards/LatestContentListItem';
 import styles from '#/src/components/LatestBoards/styles.module.css';
@@ -10,7 +11,6 @@ import { useReportModel } from '#/src/components/Report/Report';
 import { ReportPreview } from '#/src/components/Report/ReportPreview';
 import { useReportDescription } from '#/src/components/Report/useReportDescription';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
-import { ChartType } from '#/src/types/ChartType';
 
 export const LatestReport: React.FC<
   Pick<

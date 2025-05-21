@@ -1,5 +1,5 @@
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { EMPTY_DATA, VisualizationState } from '../types';
 
 export const filterVisualizationDataBySelectedRows = (

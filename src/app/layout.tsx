@@ -3,6 +3,8 @@ import React from 'react';
 import { Theme } from '#/packages/ui/src/types/theme';
 import { getThemeFromCookies } from '#/packages/ui/src/utils/getThemeFromCookies';
 import '../styles/globals.css';
+import AmplifyInit from '#/src/libs/amplify/AmplifyInit';
+import DatadogInit from '#/src/libs/datadog/DatadogInit';
 
 export const metadata: Metadata = {
   title: 'Superads',
@@ -43,6 +45,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name='theme-color' content='#f7f9f2' />
         <meta name='mobile-web-app-capable' content='yes' />
         <meta name='apple-mobile-web-app-status-bar-style' content='black' />
+
+        <AmplifyInit />
+        <DatadogInit />
 
         {children}
       </body>

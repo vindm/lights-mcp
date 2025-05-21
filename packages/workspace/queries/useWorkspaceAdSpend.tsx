@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { compileRequestParams } from '#/packages/model/hooks/AdBreakdownModel/utils/compileRequestParams';
+import {
+  AdBreakdownSpecsPeriod,
+  DynamicAdBreakdownSpecs
+} from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import httpClient from '#/src/api/backendHttpClient';
 import { ExchangeRatesResponse } from '#/src/app/api/convert/route';
-import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
-import { AdBreakdownSpecsPeriod, DynamicAdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const useWorkspaceAdSpend = ({
   adsAccounts,

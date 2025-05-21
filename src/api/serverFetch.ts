@@ -1,9 +1,8 @@
 'use server';
 import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth/server';
 import { cookies } from 'next/headers';
-import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
-
-const API_URL = process.env.BACKEND_BASE_URL || '';
+import { runWithAmplifyServerContext } from '#/src/libs/amplify/amplifyServerUtils';
+import { config } from '../config';
 
 const defaultOnFetchError = (response?: any) => {
   if (response.status === 404) {
@@ -33,13 +32,11 @@ export async function serverFetch(
   } = opts || {};
 
   if (typeof request === 'string') {
-    request = new Request(
-      request.startsWith('/') ? `${process.env.BACKEND_BASE_URL}${request}` : request
-    );
+    request = new Request(request.startsWith('/') ? `${config.apiUrl}${request}` : request);
   }
 
   const url = new URL(request.url);
-  const apiUrl = url.pathname.replace(/^\/api/, API_URL) + url.search;
+  const apiUrl = url.pathname.replace(/^\/api/, config.apiUrl) + url.search;
   const method = request.method;
 
   let headers;
@@ -96,7 +93,7 @@ const getApiRequestHeaders = async () => {
   headers.set('Content-Type', 'application/json');
   headers.set('Accept', 'application/json');
 
-  if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) {
+  if (config.apiUrl.includes('localhost') || config.apiUrl.includes('127.0.0.1')) {
     const user = await runWithAmplifyServerContext({
       nextServerContext: { cookies },
       operation: (contextSpec) => fetchUserAttributes(contextSpec)

@@ -1,6 +1,7 @@
 import { AxisLeft, AxisRendererProps, AxisRight, SharedAxisProps } from '@visx/axis';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo } from 'react';
+import { AxisAssignmentGroup } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
 import { OffsetConfig } from '#/src/components/visualizations/Chart/types';
 import {
@@ -8,7 +9,6 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
-import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 const axisComponentByAxisGroup: Record<AxisAssignmentGroup, React.FC<SharedAxisProps<any>>> = {
   [0]: AxisLeft,

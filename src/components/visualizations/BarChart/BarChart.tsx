@@ -1,8 +1,8 @@
 import React, { memo } from 'react';
+import type { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { BarChartWrapper } from '#/src/components/visualizations/BarChart/BarChartWrapper';
 import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import type { ChartProps } from '#/src/components/visualizations/Chart/types';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 
 export const BarChart = memo(

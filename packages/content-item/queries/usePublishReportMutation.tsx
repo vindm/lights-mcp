@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { getContentItemQueryKey } from './useContentItemQuery';
 import { getContentItemsQueryKey } from './useContentItemsQuery';
 

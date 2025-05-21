@@ -21,8 +21,8 @@ import {
 } from '#/packages/ui';
 import { useTheme } from '#/packages/ui/src/hooks/useTheme';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {

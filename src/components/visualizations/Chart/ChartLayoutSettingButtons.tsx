@@ -1,10 +1,10 @@
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/solid';
 import React, { Dispatch, SetStateAction, memo } from 'react';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { Button, DropdownButton, Skeleton } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { SortBy } from './settings/SortBy';
 
 export const ChartLayoutSettingButtons: React.FC<{

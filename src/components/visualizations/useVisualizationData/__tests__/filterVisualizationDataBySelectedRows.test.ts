@@ -1,4 +1,4 @@
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { EMPTY_DATA, VisualizationState } from '../../types';
 import { filterVisualizationDataBySelectedRows } from '../filterVisualizationDataBySelectedRows';
 

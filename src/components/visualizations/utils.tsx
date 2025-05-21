@@ -1,8 +1,8 @@
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { getBreakdownValue } from '#/packages/model-field/utils/getBreakdownValue';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const DEFAULT_SELECTED_ITEMS_COUNT = 10;
 

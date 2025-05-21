@@ -3,6 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useContext, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsLayoutMode
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -11,9 +17,6 @@ import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/Chart
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {

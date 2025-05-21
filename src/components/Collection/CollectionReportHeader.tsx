@@ -5,12 +5,12 @@ import { useAnalytics } from '#/packages/analytics';
 import { contentItemName, isFolderContentItem } from '#/packages/content-item';
 import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
 import { DragButton } from '#/packages/ui/src/components/Button/DragButton';
 import { BoardContext } from '#/src/components/Collection/Board/BoardContext/BoardContext';
 import { CollectionReportDropdown } from '#/src/components/Collection/CollectionReportDropdown';
 import { ReportDescription } from '#/src/components/Report/ReportDescription';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const collectionReportHeaderSize = 61;
 

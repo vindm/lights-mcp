@@ -1,7 +1,7 @@
 import { parseDate } from '@internationalized/date';
 import { addDays, differenceInWeeks } from 'date-fns';
 import { DateRange } from 'react-aria';
-import { COMPARE_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { COMPARE_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 
 export const createComparePeriod = (
   actualPeriod: DateRange | { start: string; end: string },

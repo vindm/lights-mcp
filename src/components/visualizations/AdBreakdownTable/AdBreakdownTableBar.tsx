@@ -1,15 +1,15 @@
 import type { Table } from '@tanstack/table-core';
 import React, { UIEventHandler, forwardRef, useCallback, useContext, useMemo } from 'react';
+import type {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn
+} from '#/packages/model/types/AdBreakdownModel';
 import { isDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { Skeleton } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
-import type {
-  AdBreakdownModel,
-  AdBreakdownSpecs,
-  AdBreakdownSpecsColumn
-} from '#/src/types/AdBreakdownModel';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { getHeaderSize } from './utils';
 

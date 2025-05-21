@@ -2,7 +2,7 @@ import { PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { MenuItems } from '#/packages/ui';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export const useWorkspaceActions = (props: {
   workspace?: Workspace;

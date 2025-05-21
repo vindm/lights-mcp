@@ -1,7 +1,7 @@
 import { useFlag } from '@unleash/nextjs';
 import { useComponentInitialized } from '#/packages/ui';
 import { useUserWorkspaces } from '#/packages/workspace/hooks/useUserWorkspaces';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 export const AdminWarning = (): JSX.Element | null => {
   const isAdmin = useFlag('superads.is-admin');

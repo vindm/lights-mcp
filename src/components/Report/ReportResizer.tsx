@@ -1,9 +1,9 @@
 import React from 'react';
+import { AdBreakdownSpecsLayoutMode } from '#/packages/model/types/AdBreakdownModel';
 import { Button, classNames } from '#/packages/ui';
 import { LayoutBottomIcon } from '#/packages/ui/src/icons/LayoutBottomIcon';
 import { LayoutMediumIcon } from '#/packages/ui/src/icons/LayoutMediumIcon';
 import { LayoutTopIcon } from '#/packages/ui/src/icons/LayoutTopIcon';
-import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 
 export const ReportResizer = (props) => {
   const {

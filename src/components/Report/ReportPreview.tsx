@@ -1,15 +1,18 @@
 import { ParentSize } from '@visx/responsive';
 import React, { memo } from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { useVisualizationFocusedAxesState } from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsLayoutMode
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { AdBreakdownVisualizationProps } from '#/src/components/Report/ReportVisualizations';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { TablePreview } from './TablePreview';
 
 export const ReportPreview: React.FC<{

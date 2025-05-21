@@ -1,13 +1,13 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsVisualization
-} from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { UseSelectedColumnsState } from './useSelectedColumnsState';
 
 export type VisualizationState = {

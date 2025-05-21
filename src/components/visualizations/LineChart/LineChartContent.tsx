@@ -1,6 +1,16 @@
 import { TickFormatter } from '@visx/axis';
 import { ScaleTime } from 'd3-scale';
 import React, { forwardRef, useCallback, useContext } from 'react';
+import {
+  SeriesAxisConfig,
+  XAxisConfig,
+  YAxisConfig
+} from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import {
+  AdBreakdownSpecsPeriod,
+  AxisAssignment,
+  TimeBucket
+} from '#/packages/model/types/AdBreakdownModel';
 import { ChartAxisGuidelines } from '#/src/components/visualizations/Chart/ChartAxisGuidelines';
 import { ChartAxisHeader } from '#/src/components/visualizations/Chart/ChartAxisHeader';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -15,12 +25,6 @@ import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
 import { useLineChartTooltip } from '#/src/components/visualizations/LineChart/useLineChartTooltip';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import {
-  SeriesAxisConfig,
-  XAxisConfig,
-  YAxisConfig
-} from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 
 export const LineChartContent = forwardRef(
   (

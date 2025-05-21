@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { config } from '#/src/config';
 
-const DEVELOPER_TOKEN = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
-const CLIENT_ID = process.env.GOOGLE_ADS_CLIENT_ID;
-const CLIENT_SECRET = process.env.GOOGLE_ADS_CLIENT_SECRET;
 const GOOGLE_ADS_API_VERSION = 'v17';
-const NEXT_PUBLIC_DOMAIN = process.env.NEXT_PUBLIC_DOMAIN;
 
 interface GoogleAdsTokenResponse {
   access_token: string;
@@ -38,9 +35,9 @@ async function exchangeCodeForTokens(code: string): Promise<GoogleAdsTokenRespon
     },
     body: new URLSearchParams({
       code,
-      client_id: CLIENT_ID!,
-      client_secret: CLIENT_SECRET!,
-      redirect_uri: `https://${NEXT_PUBLIC_DOMAIN}/connect-callback/google-ads/return`,
+      client_id: config.googleAdsClientId,
+      client_secret: config.googleClientSecret,
+      redirect_uri: `https://${config.domain}/connect-callback/google-ads/return`,
       grant_type: 'authorization_code'
     })
   });
@@ -56,7 +53,7 @@ async function fetchAccessibleCustomers(accessToken: string): Promise<string[]> 
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
-        'developer-token': DEVELOPER_TOKEN!
+        'developer-token': config.googleDeveloperToken
       }
     }
   );
@@ -77,7 +74,7 @@ async function fetchCustomerDetails(
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
-        'developer-token': DEVELOPER_TOKEN!,
+        'developer-token': config.googleDeveloperToken,
         'login-customer-id': customerId
       },
       body: JSON.stringify({
@@ -121,7 +118,7 @@ async function fetchCustomerClients(
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
-        'developer-token': DEVELOPER_TOKEN!,
+        'developer-token': config.googleDeveloperToken,
         'login-customer-id': customerId
       },
       body: JSON.stringify({
@@ -157,7 +154,7 @@ async function fetchCustomerClients(
 }
 
 export async function POST(request: NextRequest) {
-  if (!DEVELOPER_TOKEN || !CLIENT_ID || !CLIENT_SECRET) {
+  if (!config.googleDeveloperToken || !config.googleAdsClientId || !config.googleClientSecret) {
     return NextResponse.json({ success: false, error: 'Missing credentials' }, { status: 400 });
   }
 

@@ -1,4 +1,6 @@
 import React, { forwardRef, memo, useContext, useEffect, useRef } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
@@ -8,8 +10,6 @@ import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartSeriesVerticalAxisTick } from '#/src/components/visualizations/LineChart/LineChartSeriesVerticalAxis/LineChartSeriesVerticalAxisTick';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import verticalAxisStyles from './vertcal-axis.module.css';
 
 export const LineChartSeriesVerticalAxis: React.FC<

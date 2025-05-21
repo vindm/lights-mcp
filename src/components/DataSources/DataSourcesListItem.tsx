@@ -9,7 +9,7 @@ import { useTriggerAdAccountsJobMutation } from '#/packages/workspace/queries/us
 import { DataSourceExpired } from '#/src/components/DataSources/DataSourceExpired';
 import { DataSourceSynced } from '#/src/components/DataSources/DataSourceSynced';
 import { DataSourceSyncing } from '#/src/components/DataSources/DataSourceSyncing';
-import { Snippet } from '#/src/components/List/Snippet';
+import { Snippet } from '#/src/components/Snippet';
 import { DataSourceVolumeSynced } from './DataSourceVolumeSynced';
 
 export const DataSourcesListItem: React.FC<{

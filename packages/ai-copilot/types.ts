@@ -1,4 +1,4 @@
-import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsPeriod } from '#/packages/model/types/AdBreakdownModel';
 
 export type IChatMessage = {
   id: string;

@@ -2,10 +2,10 @@
 
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Dropdown, RangeCalendar } from '#/packages/ui';
 import { DataRangePresets } from '#/src/components/filters/date-range/DataRangePresets';
 import { DateRangeLabel } from '#/src/components/filters/date-range/DateRangeLabel';
-import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { DateRangeFilterFooter } from './DateRangeFilterFooter';
 import { DateRangeInputs } from './DateRangeInputs';

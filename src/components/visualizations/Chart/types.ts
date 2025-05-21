@@ -1,8 +1,8 @@
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export type SvgElementProps = {
   width?: number;

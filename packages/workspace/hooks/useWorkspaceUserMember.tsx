@@ -1,7 +1,7 @@
+import { useUserQuery } from '#/packages/user/queries/useUserQuery';
+import { findUserInMembers } from '#/packages/user/utils/findUserInMembers';
 import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import { useUserQuery } from '#/src/queries/useUserQuery';
-import { findUserInMembers } from '#/src/utils/findUserInMembers';
 
 export const useWorkspaceUserMember = (props: {
   workspace?: WorkspaceWithMembers;

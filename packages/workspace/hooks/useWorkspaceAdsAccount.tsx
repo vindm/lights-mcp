@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 export const useWorkspaceAdsAccount = (
   adsAccountIds?: AdsAccount['id'] | AdsAccount['id'][]

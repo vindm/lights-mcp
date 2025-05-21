@@ -1,0 +1,157 @@
+import { ByRoleMatcher, ByRoleOptions, screen, waitFor } from '@testing-library/react';
+import React, { act } from 'react';
+
+import { useAnalytics } from '#/packages/analytics';
+import {
+  useCustomBreakdownQuery,
+  useUpdateCustomBreakdownMutation
+} from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
+import {
+  CustomDimension,
+  CustomDimensionType,
+  DimensionFilterExpression
+} from '#/packages/custom-dimension/types/CustomDimension';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
+import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
+import { render } from '#/src/utils/test-utils/render';
+import { EditDimensionForm } from '../EditDimensionForm';
+
+jest.mock('../../queries/useCustomDimensionsQuery');
+jest.mock('../../../analytics', () => ({
+  ...jest.requireActual('../../../../packages/analytics'),
+  useAnalytics: jest.fn()
+}));
+jest.mock('../../../../src/api/session/hooks/useWorkspace');
+jest.mock('../../../model-field/hooks/useModelFieldsByAdsAccountIds');
+
+type roleIdentifier = [ByRoleMatcher, ByRoleOptions];
+
+const dimensionValueDefinitionTestId = 'dimension-value-definition';
+const nameLabelText = /^name$/i;
+const descriptionLabelText = /description/i;
+const saveDimensionButtonRole: roleIdentifier = ['button', { name: /save/i }];
+const groupNameRole: roleIdentifier = ['textbox', { name: /groupname/i }];
+
+const mockDimension: CustomDimension = {
+  id: '1',
+  workspaceId: '1',
+  name: 'Test Dimension',
+  description: 'Test Description',
+  breakdownType: CustomDimensionType.GROUP_EXPRESSION,
+  expressions: [
+    {
+      groupName: 'Group 1',
+      rules: [
+        {
+          conditions: [
+            { operator: STRING_COMPARISON.IN, propertyName: 'adName', value: ['Test filter'] }
+          ],
+          operator: LOGICAL_OPERATOR.AND
+        }
+      ]
+    }
+  ]
+};
+
+const existingValue: Partial<CustomDimension> = {
+  name: mockDimension.name,
+  description: mockDimension.description,
+  breakdownType: mockDimension.breakdownType,
+  expressions: mockDimension.expressions as DimensionFilterExpression[]
+};
+
+describe('EditDimensionForm', () => {
+  const mockUpdateCustomBreakdown = jest.fn();
+  const mockTrack = jest.fn();
+  const mockOnSuccess = jest.fn();
+
+  beforeEach(() => {
+    (useUpdateCustomBreakdownMutation as jest.Mock).mockReturnValue({
+      mutateAsync: mockUpdateCustomBreakdown
+    });
+    (useCustomBreakdownQuery as jest.Mock).mockReturnValue({
+      data: [],
+      isLoading: false
+    });
+
+    (useWorkspace as jest.Mock).mockReturnValue([
+      {
+        adsAccount: [
+          {
+            id: '76f447be-fa93-499e-adfe-7d7760fe708a',
+            adsAccountName: 'Superside by Superside'
+          }
+        ]
+      }
+    ]);
+
+    (useAnalytics as jest.Mock).mockReturnValue({ track: mockTrack });
+
+    (useModelFieldsByAdsAccountIds as jest.Mock).mockReturnValue(mockUseModelFieldsReturnValue);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should render the form in edit mode with existing value', async () => {
+    render(<EditDimensionForm dimensions={[]} value={existingValue} />);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(nameLabelText)).toHaveValue('Test Dimension');
+      expect(screen.getByLabelText(descriptionLabelText)).toHaveValue('Test Description');
+    });
+
+    // Verify default values
+    expect(screen.getByLabelText(nameLabelText)).toBeDisabled();
+    expect(screen.getByTestId(dimensionValueDefinitionTestId)).toBeInTheDocument();
+  });
+
+  it('should call the onSubmit and onSuccess functions when the user submits the form', async () => {
+    const { user } = render(
+      <EditDimensionForm dimensions={[]} value={existingValue} onSuccess={mockOnSuccess} />
+    );
+
+    await act(async () => {
+      await user.clear(screen.getByLabelText(descriptionLabelText));
+      await user.type(screen.getByLabelText(descriptionLabelText), 'Updated Test Description');
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole(saveDimensionButtonRole[0], saveDimensionButtonRole[1])
+      ).not.toBeDisabled();
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole(saveDimensionButtonRole[0], saveDimensionButtonRole[1]));
+    });
+
+    await waitFor(() => {
+      expect(mockUpdateCustomBreakdown).toHaveBeenCalledWith({
+        ...existingValue,
+        description: 'Updated Test Description'
+      });
+    });
+
+    await waitFor(() => expect(mockOnSuccess).toHaveBeenCalled());
+    await waitFor(() => expect(mockTrack).toHaveBeenCalledWith('customMetric.update'));
+  });
+
+  it('should show all input errors when submitting with empty fields', async () => {
+    const { user } = render(<EditDimensionForm value={existingValue} dimensions={[]} />);
+
+    await act(async () => {
+      await user.clear(screen.getByLabelText(descriptionLabelText));
+      await user.clear(screen.getByRole(groupNameRole[0], groupNameRole[1]));
+
+      await user.click(screen.getByRole(saveDimensionButtonRole[0], saveDimensionButtonRole[1]));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/please type in a value/i)).toBeInTheDocument();
+    });
+  });
+});

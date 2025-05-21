@@ -3,22 +3,22 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDragAndDrop } from 'react-aria-components';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/packages/custom-dimension/components/InlineForm/constants';
+import { useCustomDimensionBuilder } from '#/packages/custom-dimension/hooks/useCustomDimensionBuilder';
+import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
+import { useNamingBreakdownQueries } from '#/packages/custom-dimension/queries/useNamingBreakdownQueries';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
+import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { IMenuItem, Skeleton, classNames, useChips } from '#/packages/ui';
 import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
-import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/src/components/CustomDimension/InlineForm/constants';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import { BreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSelect';
 import { BreakdownsListBox } from '#/src/components/filters/breakdown/BreakdownsListBox';
 import { DimensionForm } from '#/src/components/filters/breakdown/DimensionForm';
-import { useCustomDimensionBuilder } from '#/src/components/filters/breakdown/useCustomDimensionBuilder';
-import { useNamingBreakdownQueries } from '#/src/components/filters/breakdown/useNamingBreakdownQueries';
 import styles from '#/src/components/metrics/styles.module.css';
-import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 const breakdownButtonProps = {
   'data-userflow-id': 'group-by'

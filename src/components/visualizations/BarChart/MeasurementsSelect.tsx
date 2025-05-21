@@ -1,13 +1,13 @@
 import React from 'react';
+import type { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { MenuKey } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags } from '#/src/components/metrics/MetricsTags';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
-import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import type { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const MeasurementsSelect: React.FC<{
   options?: MetricsDropdownOption[];

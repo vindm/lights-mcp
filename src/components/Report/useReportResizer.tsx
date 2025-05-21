@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AdBreakdownSpecsLayoutMode } from '#/packages/model/types/AdBreakdownModel';
 import { useResizableElement } from '#/packages/ui';
-import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 
 export const useReportResizer = (props) => {
   const { value, onChange } = props;

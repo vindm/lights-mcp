@@ -1,6 +1,8 @@
 'use client';
 
 import React, { memo } from 'react';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
+import { type AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Skeleton } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
@@ -8,8 +10,6 @@ import { BreakdownControl } from '#/src/components/filters/breakdown/BreakdownCo
 import DateRangeFilter from '#/src/components/filters/date-range/DateRangeFilter';
 import { FiltersControl } from '#/src/components/filters/filter/FiltersControl';
 import { useReportFilters } from '#/src/components/Report/useReportFilters';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import { type AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { AdAccountsCurrencySelect } from '../filters/AdAccountsCurrencySelect';
 
 export const ReportFilters: React.FC<{

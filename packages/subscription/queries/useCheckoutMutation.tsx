@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useAnalytics } from '#/packages/analytics';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
 import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { PaymentParams } from '../constants/stripe';
 import { CheckoutResponse, PAYWALL_TYPE, SubscriptionType } from '../types/Checkout';
 

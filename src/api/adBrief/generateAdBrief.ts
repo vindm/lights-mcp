@@ -1,4 +1,4 @@
-import { requestGpt4vChatCompletions } from '#/src/api/openAI/requestGpt4vChatCompletions';
+import { requestGpt4vChatCompletions } from '#/src/libs/openAI/requestGpt4vChatCompletions';
 import { instructionsPrompt } from './prompts/instructionsPrompt';
 import { jsonFormatPrompt } from './prompts/jsonFormatPrompt';
 

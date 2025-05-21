@@ -3,6 +3,7 @@ import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import {
   AvatarStack,
@@ -13,7 +14,6 @@ import {
   useComponentInitialized
 } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/date-range/consts';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const ReportDescription: React.FC<{
   model: AdBreakdownModel;

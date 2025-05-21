@@ -1,13 +1,13 @@
 import { OnChangeFn, SortingState } from '@tanstack/table-core';
 import { RefObject } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { PaginationMeta } from '#/packages/answer/types/PaginationMeta';
+import { VisualizationFocusedAxesState } from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { AdBreakdownModel, AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { TableSummary } from '#/src/components/visualizations/AdBreakdownTable/summary/calcSummary';
 import { TablePaginationState } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { VisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export interface TableProps {
   adsAccountIds?: string[];

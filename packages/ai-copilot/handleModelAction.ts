@@ -2,16 +2,16 @@ import { CalendarDate, getLocalTimeZone, parseDate, today } from '@international
 import {
   Suggestion,
   processNamingBreakdownResult
-} from '#/src/components/filters/breakdown/useNamingBreakdownQuery';
+} from '#/packages/custom-dimension/queries/useNamingBreakdownQuery';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsFilter,
   AxisAssignment
-} from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
-import { CustomDimension } from '#/src/types/CustomDimension';
-import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
-import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Subscription } from '../subscription/types/subscription';
 
 export type ModelAction = {

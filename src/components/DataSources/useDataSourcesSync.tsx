@@ -7,9 +7,9 @@ import { useAnalytics } from '#/packages/analytics';
 import { useCreateAdAccountsMutation } from '#/packages/workspace/queries/useCreateAdAccountsMutation';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
 import httpClient from '#/src/api/backendHttpClient';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { ExchangeRatesResponse } from '#/src/app/api/convert/route';
-import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/config/userflowConfig';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/libs/userflow/userflowConfig';
 import { fetchPreviousMonthSpend } from './utils/fetchPreviousMonthSpend';
 
 const SPEND_THRESHOLD = 1000;

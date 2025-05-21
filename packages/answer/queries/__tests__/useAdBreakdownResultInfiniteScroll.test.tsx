@@ -1,0 +1,98 @@
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { renderHook } from '@testing-library/react';
+import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
+import {
+  useAdBreakdownResultInfiniteScroll,
+  useAdBreakdownResultInfiniteScrollProps
+} from '../useAdBreakdownResultInfiniteScroll';
+
+jest.mock(
+  '../../../../src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery'
+);
+jest.mock('@tanstack/react-query');
+
+describe('useAdBreakdownResultInfiniteScroll', () => {
+  let mockFetchNextPage: jest.Mock;
+  let mockUsePaginationMetaQuery: jest.Mock;
+  let mockUseInfiniteQuery: jest.Mock;
+
+  beforeEach(() => {
+    mockFetchNextPage = jest.fn();
+    mockUsePaginationMetaQuery = usePaginationMetaQuery as jest.Mock;
+    mockUseInfiniteQuery = useInfiniteQuery as jest.Mock;
+
+    mockUsePaginationMetaQuery.mockReturnValue({ data: { maxPage: 5 } });
+    mockUseInfiniteQuery.mockReturnValue({
+      data: [],
+      error: null,
+      fetchNextPage: mockFetchNextPage,
+      hasNextPage: true,
+      isFetching: false,
+      isFetchingNextPage: false,
+      status: 'idle'
+    });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should initialize correctly', () => {
+    const targetRef = { current: document.createElement('div') };
+    const props: useAdBreakdownResultInfiniteScrollProps = {
+      // @ts-expect-error - testing purposes
+      queryKey: ['key1', 'key2'],
+      queryFn: jest.fn(),
+      targetRef
+    };
+
+    renderHook(() => useAdBreakdownResultInfiniteScroll(props));
+  });
+
+  it('should not call fetchNextPage when isFetching is true', () => {
+    mockUseInfiniteQuery.mockReturnValue({
+      data: [],
+      error: null,
+      fetchNextPage: mockFetchNextPage,
+      hasNextPage: true,
+      isFetching: true,
+      isFetchingNextPage: false,
+      status: 'idle'
+    });
+
+    const targetRef = { current: document.createElement('div') };
+    const props: useAdBreakdownResultInfiniteScrollProps = {
+      // @ts-expect-error - testing purposes
+      queryKey: ['key1', 'key2'],
+      queryFn: jest.fn(),
+      targetRef,
+      enabled: true,
+      onIntersect: jest.fn()
+    };
+
+    renderHook(() => useAdBreakdownResultInfiniteScroll(props));
+
+    expect(mockFetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('should return correct values from useAdBreakdownResultInfiniteScroll', () => {
+    const targetRef = { current: document.createElement('div') };
+    const props: useAdBreakdownResultInfiniteScrollProps = {
+      // @ts-expect-error - testing purposes
+      queryKey: ['key1', 'key2'],
+      queryFn: jest.fn(),
+      targetRef,
+      enabled: true
+    };
+
+    const { result } = renderHook(() => useAdBreakdownResultInfiniteScroll(props));
+
+    expect(result.current.data).toEqual([]);
+    expect(result.current.error).toBeNull();
+    expect(result.current.fetchNextPage).toBe(mockFetchNextPage);
+    expect(result.current.hasNextPage).toBe(true);
+    expect(result.current.isFetching).toBe(false);
+    expect(result.current.isFetchingNextPage).toBe(false);
+    expect(result.current.status).toBe('idle');
+  });
+});

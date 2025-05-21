@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { IUseVisualizationDataProps, VisualizationState } from '../types';
 
 export const useNeedToLoadData = (props: {

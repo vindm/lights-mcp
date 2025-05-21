@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
+import { AdBreakdownSpecsFilterCondition } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldRenderFormat, ModelField } from '#/packages/model-field/types/ModelField';
 import { getDimensionFields } from '#/packages/model-field/utils';
@@ -8,8 +10,6 @@ import {
   formatPercentageValue,
   parsePercentageValue
 } from '#/src/components/filters/filter/controls/PercentageValueController';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from './enums';
 
 export const getAdBreakdownFiltersDefaultValue = (

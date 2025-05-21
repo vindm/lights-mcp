@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
+import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
 import {
   FieldGoalDirection,
   FieldRenderFormat,
@@ -11,8 +13,6 @@ import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useMod
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { buildPlaceholderDataFields } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 const excludedDimensions = ['countAdId', 'thumbnailUrl', 'largeThumbnailUrl'];
 

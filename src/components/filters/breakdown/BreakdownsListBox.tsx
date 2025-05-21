@@ -2,11 +2,11 @@ import { CubeIcon } from '@heroicons/react/24/outline';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { memo, useCallback, useMemo } from 'react';
 import { ListBox, ListBoxItem, ListBoxProps } from 'react-aria-components';
+import { getCustomBreakdownMutationQueryKey } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Button, IMenuItem, Tooltip, classNames } from '#/packages/ui';
 import { Actions } from '#/packages/ui/src/components/Dropdown/ActionButton';
 import { useActions } from '#/packages/ui/src/components/Dropdown/useActions';
-import { getCustomBreakdownMutationQueryKey } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import styles from '#/src/components/metrics/styles.module.css';
 
 export const BreakdownsListBox: React.FC<

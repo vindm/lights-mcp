@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
+import { AxisAssignmentGroup } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
-import { AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const ChartAxisHeaderLabel: React.FC<{
   type?: AxisAssignmentGroup;

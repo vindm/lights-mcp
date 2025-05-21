@@ -12,7 +12,7 @@ import {
 } from '#/packages/workspace/queries/useWorkspacesQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { serverFetch } from '#/src/api/serverFetch';
-import { getQueryClient } from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 
 const workspaceIdCookieName = 'workspaceId';
 

@@ -1,13 +1,13 @@
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { HeaderGroup } from '@tanstack/react-table';
 import React, { forwardRef, useContext, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { FirstTH } from '#/src/components/visualizations/AdBreakdownTable/th/FirstTH';
 import { SecondTH } from '#/src/components/visualizations/AdBreakdownTable/th/SecondTH';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getHeaderSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const TableHeader: React.FC<
   React.ComponentProps<'thead'> &

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
 import { useBarGroups } from '../../visualizations/BarChart/series/useBarGroups';

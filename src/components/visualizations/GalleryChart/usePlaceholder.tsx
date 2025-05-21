@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
+import { getLimitedVisualizationConfigColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
+import type { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const usePlaceholder = (props: {
   count: number;

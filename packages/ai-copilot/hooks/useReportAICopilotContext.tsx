@@ -3,20 +3,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 
+import { useAdBreakdownQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { PaginationMeta } from '#/packages/answer/types/PaginationMeta';
 import { ContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import backendHttpClient from '#/src/api/backendHttpClient';
-import { PaginationMeta } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import { useAdBreakdownQueryKey } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
 
 export const useReportAICopilotContext = (props: {
   model: AdBreakdownModel | null;

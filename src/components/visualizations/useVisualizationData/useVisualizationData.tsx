@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAdBreakdownResultQuery } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
+import type { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { shouldIncludeThumbnail } from '#/packages/model/hooks/AdBreakdownModel/utils';
+import { useSettingsModel } from '#/packages/model/hooks/useSettingsModel';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { useExcludeData } from '#/src/components/visualizations/useExcludeData';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import { useSettingsModel } from '#/src/components/visualizations/useSettingsModel';
 import {
   EMPTY_DATA,
   VisualizationState,
@@ -13,15 +22,6 @@ import {
   DEFAULT_SELECTED_ITEMS_COUNT,
   buildDataAxisKey
 } from '#/src/components/visualizations/utils';
-import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AxisAssignment
-} from '#/src/types/AdBreakdownModel';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
 
 export interface IVisualizationData extends VisualizationState {
   isEmpty: boolean;

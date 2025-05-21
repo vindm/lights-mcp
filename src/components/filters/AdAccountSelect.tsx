@@ -24,7 +24,7 @@ import {
   useDropdownMenu,
   useLocalStorage
 } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { NavButton } from '../NavButton';
 
 export const AdAccountSelect = React.forwardRef<

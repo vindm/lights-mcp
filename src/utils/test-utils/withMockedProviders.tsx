@@ -1,11 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { FlagProvider } from '@unleash/nextjs';
 import React, { ReactNode } from 'react';
-import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { AnalyticsProvider } from '#/packages/analytics';
 import { ContentItemActionsProvider } from '#/packages/content-item/components/ContentItemActionsProvider';
-import { SessionProvider } from '#/src/context/session/SessionContext';
-import { ToastifyProvider } from '#/src/context/toastify';
+import { SessionProvider } from '#/src/api/session/SessionContext';
+import { ToastifyProvider } from '#/src/libs/toastify/toastify';
 import { mockUnleashClient } from './mockUnleashClient';
 
 export type WithMockedProvidersOpts = {

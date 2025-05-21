@@ -6,7 +6,7 @@ import {
   startOfWeek,
   today
 } from '@internationalized/date';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { createPeriodFromRangeType } from '../createPeriodFromRangeType';
 
 jest.mock('@internationalized/date', () => ({

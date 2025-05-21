@@ -1,10 +1,10 @@
 import React from 'react';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment, AxisAssignmentGroup } from '#/packages/model/types/AdBreakdownModel';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/packages/model/types/Visualization';
 import { MenuKey, Select } from '#/packages/ui';
 import { MetricLabelIcon } from '#/src/components/metrics/MetricLabelIcon';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 const defaultColorScale = () => 'gray-200';
 

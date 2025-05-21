@@ -1,5 +1,5 @@
-import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 
 export const TIME_RANGE_LABELS: Record<TIME_RANGE_TYPE, string> = {
   [TIME_RANGE_TYPE.CUSTOM]: 'Custom',

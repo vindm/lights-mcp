@@ -18,7 +18,7 @@ import {
   useCopyToClipboard
 } from '#/packages/ui';
 import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
-import environmentConfig from '#/src/config/environmentConfig';
+import { config } from '#/src/config';
 
 type ShareReportButtonProps = Omit<DropdownProps, 'children'> & { id: string };
 
@@ -32,7 +32,7 @@ const copyTextFn = (published?: boolean, publicKey?: string | null) => {
     return undefined;
   }
 
-  const url = `${environmentConfig.domain}/${publicKey}`;
+  const url = `${config.domain}/${publicKey}`;
   const copyText = url.startsWith('https://') ? url : `https://${url}`;
 
   return copyText;
@@ -52,7 +52,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
   const unpublishReport = useUnpublishReportMutation(id);
   const isBoard = isFolderContentItem({ type, isFolder } as ContentItem);
   const textType = isBoard ? 'board' : 'report';
-  const url = `${environmentConfig.domain}/${publicKey}`;
+  const url = `${config.domain}/${publicKey}`;
 
   const handleCopy = useCallback(() => {
     if (published) {

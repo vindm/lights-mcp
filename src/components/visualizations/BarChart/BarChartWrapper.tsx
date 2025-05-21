@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { BarChartLayout } from '#/src/components/visualizations/BarChart/BarChartLayout';
@@ -8,8 +10,6 @@ import { AxesSettings } from '#/src/components/visualizations/Chart/settings/Axi
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const BarChartWrapper = (
   props: Omit<ChartProps, 'data'> &

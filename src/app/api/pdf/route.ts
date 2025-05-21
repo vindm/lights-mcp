@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { config } from '#/src/config';
 
-const SUPERADS_EXPORTER_URL = process.env.SUPERADS_EXPORTER_URL;
+const SUPERADS_EXPORTER_URL = config.superadsExporterUrl;
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;

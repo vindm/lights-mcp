@@ -3,12 +3,12 @@ import { ImageResponse } from 'next/og';
 import { NextRequest, NextResponse } from 'next/server';
 import { CreatedWithSuperads } from '#/src/api/openGraphImage/CreatedWithSuperads';
 import { SCR_HEIGHT, SCR_WIDTH, screenshotURL } from '#/src/api/openGraphImage/screenshotURL';
-import environmentConfig from '#/src/config/environmentConfig';
+import { config } from '#/src/config';
 
-const BASE_URL = 'https://' + environmentConfig.domain;
+const BASE_URL = 'https://' + config.domain;
 
 const analytics = new Analytics({
-  writeKey: process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY || 'NO_KEY',
+  writeKey: config.analyticsApiKey,
   flushAt: 1
 }).on('error', console.error);
 

@@ -1,5 +1,11 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import {
+  VisualizationFocusedAxesState,
+  VisualizationFocusedSource
+} from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { AdBreakdownModel, AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { useTableColumns } from '#/src/components/visualizations/AdBreakdownTable/useTableColumns';
@@ -8,12 +14,6 @@ import { useTableDataFields } from '#/src/components/visualizations/AdBreakdownT
 import { useTablePagination } from '#/src/components/visualizations/AdBreakdownTable/useTablePagination';
 import { useExcludeData } from '#/src/components/visualizations/useExcludeData';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
-import {
-  VisualizationFocusedAxesState,
-  VisualizationFocusedSource
-} from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import { useTableSummary } from './useTableSummary';

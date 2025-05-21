@@ -17,8 +17,8 @@ import {
   classNames
 } from '#/packages/ui';
 import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { Logo } from '#/src/components/Page/Logo/Logo';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 import { findParentPath } from '../utils';
 
 type ContentItemBreadcrumbType = Pick<ContentItem, 'id' | 'name' | 'isFolder' | 'type'>;

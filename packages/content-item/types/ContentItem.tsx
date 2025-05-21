@@ -1,6 +1,6 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
+import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 export enum ContentItemType {
   ROOT = 'ROOT',
   BOARD = 'BOARD',

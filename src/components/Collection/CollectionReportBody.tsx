@@ -1,13 +1,13 @@
 'use client';
 import React from 'react';
+import { useVisualizationFocusedAxesState } from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { AdBreakdownSpecsLayoutMode } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { AdBreakdownChart } from '#/src/components/visualizations/AdBreakdownChart';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { normalizeKey } from '#/src/components/visualizations/utils';
-import { useVisualizationFocusedAxesState } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { NavButton } from '../NavButton';
 import { AdBreakdownTable } from '../visualizations/AdBreakdownTable/AdBreakdownTable';
 import { useTableData } from '../visualizations/useVisualizationData/useTableData';

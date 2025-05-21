@@ -1,12 +1,12 @@
+import {
+  AdBreakdownChartSettingsModel,
+  GALLERY_CARDS_ORIENTATION
+} from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { Button, Checkbox } from '#/packages/ui';
 import { Slider } from '#/packages/ui/src/components/Slider';
 import { NumericValueControl } from '#/src/components/filters/filter/controls/NumericValueControl';
-import {
-  AdBreakdownChartSettingsModel,
-  GALLERY_CARDS_ORIENTATION
-} from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
 
 const MAX_NUMBER_ADS_LOADED = 10000;

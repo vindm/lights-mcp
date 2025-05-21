@@ -1,7 +1,7 @@
+import { AxisConfig, YAxisConfig } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
-import { AxisConfig, YAxisConfig } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 
 const minBarWidth = 12;
 const minBarGroupWidth = 8;

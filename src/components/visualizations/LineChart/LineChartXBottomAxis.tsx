@@ -1,13 +1,13 @@
 import { AxisBottom } from '@visx/axis';
 import { format } from 'date-fns';
 import React from 'react';
+import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
 import {
   axisLineClassName,
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
-import { TimeBucket } from '#/src/types/AdBreakdownModel';
 
 export const LineChartXBottomAxis = React.memo((props) => {
   const {

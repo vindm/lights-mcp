@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useWorkspaceTimezone } from '#/src/context/session/hooks/useWorkspaceTimezone';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspaceTimezone } from '#/src/api/session/hooks/useWorkspaceTimezone';
 
 export const useWorkspaceListener = () => {
   const [workspace] = useWorkspace();

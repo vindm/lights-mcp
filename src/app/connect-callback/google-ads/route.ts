@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
+import { config } from '#/src/config';
 
-const GOOGLE_ADS_CLIENT_ID = process.env.GOOGLE_ADS_CLIENT_ID;
-const NEXT_PUBLIC_DOMAIN = process.env.NEXT_PUBLIC_DOMAIN;
+const GOOGLE_ADS_CLIENT_ID = config.googleAdsClientId;
+const NEXT_PUBLIC_DOMAIN = config.domain;
 
 export async function GET() {
   if (!GOOGLE_ADS_CLIENT_ID) {

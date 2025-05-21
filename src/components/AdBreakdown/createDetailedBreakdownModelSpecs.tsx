@@ -1,19 +1,22 @@
 import { AD_ID_BY_PLATFORM } from '#/packages/ads-account/constants/Platform';
+import {
+  createBaseColumn,
+  createColumn
+} from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
+import { getVisualizationAxisColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
+import { updateVisualizationColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { getDimensionFields } from '#/packages/model-field/utils';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
-import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { createBaseColumn, createColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { getVisualizationAxisColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
-import { updateVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecs,
-  AdBreakdownSpecsColumn
-} from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const createDetailedBreakdownModelSpecs = (
   props: {

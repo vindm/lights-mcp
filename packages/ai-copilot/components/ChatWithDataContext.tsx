@@ -1,8 +1,8 @@
 'use client';
 import React, { createContext, useState } from 'react';
+import { AdCreative } from '#/packages/ad-creative/types/AdCreative'; // Assuming this is the correct import for the ad object
 import { IChatState } from '#/packages/ai-copilot/types';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AdCreative } from '#/src/types/AdCreative'; // Assuming this is the correct import for the ad object
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 
 interface ChatWithDataContextType {
   model: AdBreakdownModel | null;

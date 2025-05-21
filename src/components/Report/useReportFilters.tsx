@@ -4,6 +4,13 @@ import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
+import {
+  AdBreakdownModel,
+  type AdBreakdownSpecsFilter,
+  AdBreakdownSpecsPeriod
+} from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import {
   ModelField,
   isAIDimension,
@@ -17,14 +24,7 @@ import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { useLocalStorage } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import {
-  AdBreakdownModel,
-  type AdBreakdownSpecsFilter,
-  AdBreakdownSpecsPeriod
-} from '#/src/types/AdBreakdownModel';
-import { CustomDimension } from '#/src/types/CustomDimension';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {

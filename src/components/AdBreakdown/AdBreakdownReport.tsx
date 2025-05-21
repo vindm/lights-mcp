@@ -1,9 +1,9 @@
 import { ParentSize } from '@visx/responsive';
 import React, { memo, useCallback, useState } from 'react';
-import { AdCreativesModal } from '#/src/components/AdCreative/AdCreativesModal';
+import { AdCreativesModal } from '#/packages/ad-creative/components/AdCreativesModal';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ReportVisualizations } from '#/src/components/Report/ReportVisualizations';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownReport: React.FC<{
   model: AdBreakdownModel;

@@ -16,7 +16,7 @@ import {
 } from '#/packages/ui';
 import { sortByMatchPriority } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { useAllWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 export default function AdminWorkspaces() {
   const { data, isLoading, isError } = useAllWorkspacesQuery();

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 
 // Mock pusher context.
-jest.mock('./src/context/pusher');
+jest.mock('./src/libs/pusher/pusher');
 
 // Mock analytics segment
 jest.mock('@segment/analytics-next', () => ({

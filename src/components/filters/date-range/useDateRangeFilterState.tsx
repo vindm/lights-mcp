@@ -6,9 +6,9 @@ import { useDateRangePicker, useLocale, useRangeCalendar } from 'react-aria';
 import { useDateRangePickerState, useRangeCalendarState } from 'react-stately';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import {

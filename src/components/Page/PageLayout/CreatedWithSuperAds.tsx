@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { classNames } from '#/packages/ui';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { Logo } from '#/src/components/Page/Logo/Logo';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const CreatedWithSuperAds = ({ showIfScroll = false, ...props }) => {
   const [workspace] = useWorkspace();

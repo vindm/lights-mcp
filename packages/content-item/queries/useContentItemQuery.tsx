@@ -4,8 +4,8 @@ import { getContentItemsQueryKey } from '#/packages/content-item/queries/useCont
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
-import { defaultAxiosRetry } from '#/src/utils/defaultAxiosRetry';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import { defaultAxiosRetry } from '#/src/libs/axios/defaultAxiosRetry';
 
 export type ContentItemQueryKey = [string, ContentItem['id'] | undefined];
 export const getContentItemQueryKey = (id?: ContentItem['id']): ContentItemQueryKey => [

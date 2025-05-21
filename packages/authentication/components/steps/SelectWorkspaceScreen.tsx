@@ -19,7 +19,7 @@ import {
   useWorkspacesQuery
 } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import AuthenticationLayout from '../AuthenticationLayout';
 

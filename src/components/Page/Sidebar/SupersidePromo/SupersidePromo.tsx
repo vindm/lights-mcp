@@ -5,11 +5,14 @@ import Image from 'next/image';
 import React, { useCallback, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { Button, Modal, ModalCloseButton, classNames } from '#/packages/ui';
+import { useUserQuery } from '#/packages/user/queries/useUserQuery';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import supersidePromoSpotifyPng from '#/src/assets/superside-promo-spotify.png';
 import supersidePromoPng from '#/src/assets/superside-promo.png';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { submitChiliPiperFormAndScheduleCall, useChiliPiper } from '#/src/hooks/useChilipiper';
-import { useUserQuery } from '#/src/queries/useUserQuery';
+import {
+  submitChiliPiperFormAndScheduleCall,
+  useChiliPiper
+} from '#/src/libs/chilipiper/useChilipiper';
 import { SupersideLogo } from './SupersideLogo';
 import { Spotify } from './Variants/Spotify';
 import { Warhol } from './Variants/Warhol';

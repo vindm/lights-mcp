@@ -1,5 +1,5 @@
 import { Select } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 export const AdAccountsCurrencySelect: React.FC<{
   selectedAdsAccountIds?: string[];

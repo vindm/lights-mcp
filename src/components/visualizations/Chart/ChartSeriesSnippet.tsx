@@ -1,12 +1,12 @@
 import React, { useContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { MenuItems, Skeleton, classNames } from '#/packages/ui';
 import { formatItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { ReportItemDropdown } from '#/src/components/Report/ReportItemDropdown';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
 export const ChartSeriesSnippet = React.forwardRef<
   HTMLDivElement,

@@ -1,12 +1,12 @@
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { SortingState } from '@tanstack/react-table';
 import { useCallback, useContext, useMemo } from 'react';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Dropdown, DropdownMenu, DropdownMenuLabel, MenuSeparator } from '#/packages/ui';
 import { ActionButton } from '#/packages/ui/src/components/Dropdown/ActionButton';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { ColSorter, sortTipByDir } from '../../AdBreakdownTable/th/ColSorter';
 import { useTableDataFields } from '../../AdBreakdownTable/useTableDataFields';
 import { useTableSort } from '../../AdBreakdownTable/useTableSort';

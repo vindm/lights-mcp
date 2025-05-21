@@ -1,7 +1,7 @@
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { isCompareDimension } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const getGroupingLabel = (
   field?: ModelField,

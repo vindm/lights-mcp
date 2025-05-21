@@ -1,17 +1,26 @@
-import { LayoutWithProviders, LayoutWithSessionProviders } from '#/src/app/layoutWithProviders';
+import React from 'react';
+import { getSessionContext } from '#/src/api/session/index';
+import { getSessionUnleashFlagsConfig } from '#/src/api/session/unleash';
+import { BaseProviders, Providers } from '#/src/app/providers';
+import { config } from '#/src/config';
 
 export const WithProviders = (Component: any) => async (props: any) => {
+  const context = await getSessionContext();
+  const flagsConfig = await getSessionUnleashFlagsConfig({ context });
+
   return (
-    <LayoutWithProviders>
+    <Providers session={context} flagsConfig={flagsConfig} analyticsApiKey={config.analyticsApiKey}>
       <Component {...props} />
-    </LayoutWithProviders>
+    </Providers>
   );
 };
 
-export const WithSessionProviders = (Component: any) => async (props: any) => {
+export const WithBaseProviders = (Component: any) => async (props: any) => {
+  const context = await getSessionContext();
+
   return (
-    <LayoutWithSessionProviders>
+    <BaseProviders session={context} analyticsApiKey={config.analyticsApiKey}>
       <Component {...props} />
-    </LayoutWithSessionProviders>
+    </BaseProviders>
   );
 };

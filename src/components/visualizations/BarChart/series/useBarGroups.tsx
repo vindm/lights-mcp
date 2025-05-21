@@ -2,12 +2,12 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import getBandwidth from '@visx/shape/lib/util/getBandwidth';
 import { useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { buildBarSeries } from '#/src/components/visualizations/BarChart/series/buildBarSeries';
 import { BarGroup, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { useBarsSummary } from '#/src/components/visualizations/BarChart/series/useBarsSummary';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const useBarGroups = <Key extends undefined>(props: {
   data: AdBreakdownResult['result'];

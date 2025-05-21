@@ -1,10 +1,10 @@
 import React, { memo, useEffect, useRef } from 'react';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
 import { buildDataAxisKey, placeholderColorScale } from '#/src/components/visualizations/utils';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 
 export const LineChartSeriesHorizontalAxis = memo((props) => {
   const {

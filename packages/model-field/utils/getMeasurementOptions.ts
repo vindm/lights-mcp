@@ -1,6 +1,6 @@
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { CustomDimension } from '#/src/types/CustomDimension';
 import { SUPERADS_SCORE_GROUP_NAME } from '../constants/superadsScore';
 import { Breakdown } from '../types';
 

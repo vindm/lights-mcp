@@ -7,7 +7,7 @@ import { FetchUserAttributesOutput, fetchUserAttributes } from 'aws-amplify/auth
 import cookie from 'js-cookie';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { AnalyticsClient, AuthEvent, AuthProvider } from './types';
 
 const NO_KEY = 'NO_KEY';
@@ -99,6 +99,7 @@ export const AnalyticsProvider = ({ children, writeKey }: Props) => {
         if (e?.message === 'Auth UserPool not configured.' && writeKey === NO_KEY) {
           return;
         } else if (e?.message === 'User needs to be authenticated to call this API.') {
+          // eslint-disable-next-line no-console
           console.log('Not authenticated');
 
           return;

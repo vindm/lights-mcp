@@ -1,9 +1,9 @@
 import { AnyScaleBand } from '@visx/shape/lib/types';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { Bar, BarStack } from '#/src/components/visualizations/BarChart/series/types';
 import { scaleSeries } from '#/src/components/visualizations/Chart/scale/scaleSeries';
 import { AnyYScale } from '#/src/components/visualizations/Chart/types';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const buildBarSeries = (props: {
   datum: AdBreakdownResult['result'][number];

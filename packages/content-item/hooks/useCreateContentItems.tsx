@@ -6,9 +6,9 @@ import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemCreateMutation } from '#/packages/content-item/queries/useContentItemCreateMutation';
 import { ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';
 
 export type CreateContentItemArgs = {

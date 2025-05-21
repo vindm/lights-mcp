@@ -1,10 +1,10 @@
 import React, { Dispatch, SetStateAction, memo } from 'react';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { classNames } from '#/packages/ui';
 import { ChartSwitcher } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { ChartType } from '#/src/types/ChartType';
 
 const titles = {
   [SideScreen.SETTINGS]: 'Chart settings',

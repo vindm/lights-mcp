@@ -3,7 +3,7 @@ import { useDragAndDrop } from 'react-aria-components';
 import { ContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { contentItemName, isFolderContentItem } from '#/packages/content-item/utils/type';
-import { ChartType } from '#/src/types/ChartType';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useDragToFolder } from './useDragToFolder';
 import { useOnReorder } from './useOnReorder';
 import { VIEWS_DECL } from '../../visualizations/Chart/ChartSwitcher';

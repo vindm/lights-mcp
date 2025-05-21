@@ -1,13 +1,13 @@
 import { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { isSuperadsMetric } from '#/packages/model-field';
-import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { getLimitedVisualizationColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
+import { getLimitedVisualizationColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
   AxisAssignment
-} from '#/src/types/AdBreakdownModel';
+} from '#/packages/model/types/AdBreakdownModel';
+import { isSuperadsMetric } from '#/packages/model-field';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 
 export type UseSelectedColumnsState = [
   AdBreakdownSpecsColumn['propertyName'][],

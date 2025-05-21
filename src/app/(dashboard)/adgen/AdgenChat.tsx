@@ -11,7 +11,7 @@ import { Button, Modal } from '#/packages/ui';
 import { BrandSelector } from '#/src/app/(dashboard)/adgen/BrandSelector';
 import { MessageDisplay } from '#/src/app/(dashboard)/adgen/MessageDisplay';
 import { Ad, Message } from '#/src/app/(dashboard)/adgen/types';
-import pusher from '#/src/context/pusher';
+import pusher from '#/src/libs/pusher/pusher';
 
 export enum FlowState {
   Describe = 'describe',

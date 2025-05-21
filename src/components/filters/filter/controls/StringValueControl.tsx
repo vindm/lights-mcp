@@ -1,7 +1,18 @@
 import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { PLATFORM_DECL } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useAdBreakdownResultInfiniteScroll } from '#/packages/answer/queries/useAdBreakdownResultInfiniteScroll';
+import { getAdBreakdownResultQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
+import { getAdBreakdownResultQueryKeyByPublicKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
+import { createBaseColumn } from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
+import { compileRequestParams } from '#/packages/model/hooks/AdBreakdownModel/utils/compileRequestParams';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AdBreakdownSpecsFilter
+} from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import {
@@ -15,17 +26,6 @@ import {
   useDebouncedAsync
 } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import { compileRequestParams } from '#/src/hooks/AdBreakdownModel/utils/compileRequestParams';
-import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
-import { getAdBreakdownResultQueryKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
-import { getAdBreakdownResultQueryKeyByPublicKey } from '#/src/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
-import {
-  AdBreakdownModel,
-  AdBreakdownSpecsColumn,
-  AdBreakdownSpecsFilter
-} from '#/src/types/AdBreakdownModel';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { LOGICAL_OPERATOR, STRING_COMPARISON } from '../enums';
 
 export type StringValueControlProps = TextInputProps;

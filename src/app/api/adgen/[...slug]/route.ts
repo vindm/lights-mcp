@@ -1,14 +1,12 @@
 'use server';
 import { fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth/server';
 import { cookies } from 'next/headers';
-import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
-
-const ADGEN_API_URL =
-  process.env.ADGEN_API_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:8000/api';
+import { config } from '#/src/config';
+import { runWithAmplifyServerContext } from '#/src/libs/amplify/amplifyServerUtils';
 
 async function handler(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const apiUrl = ADGEN_API_URL + url.pathname.replace(/^\/api/, '') + url.search;
+  const apiUrl = config.adgenApiUrl + url.pathname.replace(/^\/api/, '') + url.search;
 
   const cognitoHeaders = await getCognitoHeaders();
   const mergedHeaders = new Headers(request.headers);
@@ -32,7 +30,7 @@ async function handler(request: Request): Promise<Response> {
 
 const getCognitoHeaders = async () => {
   const headers = new Headers();
-  if (ADGEN_API_URL.includes('localhost') || ADGEN_API_URL.includes('127.0.0.1')) {
+  if (config.adgenApiUrl.includes('localhost') || config.adgenApiUrl.includes('127.0.0.1')) {
     const user = await runWithAmplifyServerContext({
       nextServerContext: { cookies },
       operation: (contextSpec) => fetchUserAttributes(contextSpec)

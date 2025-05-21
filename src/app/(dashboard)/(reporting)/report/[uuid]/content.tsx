@@ -11,12 +11,12 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
+import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton } from '#/packages/ui';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report, useReportModel } from '#/src/components/Report/Report';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 type PageProps = {
   params?: {

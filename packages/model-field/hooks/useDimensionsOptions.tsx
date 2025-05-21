@@ -5,6 +5,7 @@ import {
   Platform
 } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
 import { useGroupedDimensionModelFields } from '#/packages/model-field/hooks/useGroupedDimensionModelFields';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -15,7 +16,6 @@ import {
 } from '#/packages/model-field/types/ModelField';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { type IMenuItem } from '#/packages/ui';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 
 export const getDimensionGroupName = (groupName: string, adsAccountType: Platform) => {
   return (

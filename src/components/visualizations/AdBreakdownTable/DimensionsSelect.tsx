@@ -2,12 +2,12 @@ import React, { useMemo } from 'react';
 import { Selection } from 'react-aria-components';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { createBaseColumn } from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
+import type { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldGroupName } from '#/packages/model-field';
 import { AvatarStack, Icon, MenuSectionHeader, classNames } from '#/packages/ui';
 import { MetricsDropdown, MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 import { AICreativeBreakdowsHeader } from '../../filters/breakdown/AICreativeBreakdowsHeader';
 
 export const DimensionsSelect: React.FC<{

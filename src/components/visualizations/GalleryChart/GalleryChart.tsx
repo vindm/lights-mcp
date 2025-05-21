@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { type AdBreakdownModel, AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
@@ -10,8 +12,6 @@ import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/Gal
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { type AdBreakdownModel, AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { GalleryChartSettings } from './GalleryChartSettings';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';

@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import {
@@ -6,8 +8,6 @@ import {
   useRowsColorScale
 } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { placeholderColorScale } from '#/src/components/visualizations/utils';
-import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { ChartType } from '#/src/types/ChartType';
 
 export const useVisualizationColorScales = (props: {
   rows?: string[];

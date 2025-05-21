@@ -5,7 +5,7 @@ import {
 } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import backendHttpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { getWorkspacesQueryKey } from './useWorkspacesQuery';
 
 export const useWorkspaceMutation = (props) => {

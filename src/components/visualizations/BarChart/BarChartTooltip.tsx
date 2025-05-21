@@ -1,13 +1,13 @@
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { FieldGoalDirection, FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { classNames, formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ChartTooltip, SummaryItem, SummaryItemDiff } from '../Chart/ChartTooltip';
 
 export const BarChartTooltip: React.FC<{

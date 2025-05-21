@@ -1,4 +1,4 @@
-import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownSpecsFilterCondition } from '#/packages/model/types/AdBreakdownModel';
 import { STRING_COMPARISON } from './enums';
 
 export const validateValueController = (

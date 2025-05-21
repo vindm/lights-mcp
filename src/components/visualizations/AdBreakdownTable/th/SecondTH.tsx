@@ -2,13 +2,13 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Header } from '@tanstack/react-table';
 import React, { CSSProperties, memo, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { Skeleton, Tooltip, classNames, useToolTip } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
 import { MeasurementSelectionCheckbox } from '#/src/components/visualizations/AdBreakdownTable/MeasurementSelectionCheckbox';
 import { TH, THProps } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
 import { ColumnMeta } from '#/src/components/visualizations/AdBreakdownTable/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const SecondTH = memo<
   THProps & {

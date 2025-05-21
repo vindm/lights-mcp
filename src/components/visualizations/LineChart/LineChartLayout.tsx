@@ -1,5 +1,11 @@
 import { scaleTime } from '@visx/scale';
 import React, { useCallback, useContext, useMemo } from 'react';
+import { AxisScaleType } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import {
+  AdBreakdownSpecsPeriod,
+  AxisAssignment,
+  TimeBucket
+} from '#/packages/model/types/AdBreakdownModel';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { useResizableElement } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -15,8 +21,6 @@ import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePla
 import { normalizeData } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AdBreakdownSpecsPeriod, AxisAssignment, TimeBucket } from '#/src/types/AdBreakdownModel';
 
 export const LineChartLayout = (
   props: Omit<ChartProps, 'data' | 'setSelectedColumns' | 'selectedColumns' | 'disableUI'> &

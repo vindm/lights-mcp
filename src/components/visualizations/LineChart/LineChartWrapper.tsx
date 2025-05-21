@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { AdBreakdownModel, TimeBucket } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
@@ -9,8 +11,6 @@ import { LineChartMeasurementSelect } from '#/src/components/visualizations/Line
 import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
-import { AdBreakdownModel, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export const LineChartWrapper = (
   props: Omit<ChartProps, 'data'> &

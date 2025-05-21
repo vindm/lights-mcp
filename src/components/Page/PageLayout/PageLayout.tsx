@@ -23,7 +23,7 @@ import { ResizeHandler, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
-import { useUserflow } from '#/src/hooks/useUserflow';
+import { useUserflow } from '#/src/libs/userflow/useUserflow';
 import { AdminWarning } from './AdminWarning';
 import layoutStyles from './layout.module.css';
 import { useToggleSidebar } from './useToggleSidebar';

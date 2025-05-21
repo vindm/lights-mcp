@@ -10,7 +10,7 @@ import {
 import { serverFetch } from '#/src/api/serverFetch';
 import { getSessionWorkspace } from '#/src/api/session/workspace';
 import { Content } from '#/src/app/ads/[key]/content';
-import { getQueryClient } from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 
 type PageProps = {
   params: {

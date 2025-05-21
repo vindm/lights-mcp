@@ -1,7 +1,7 @@
 import { ModelAction } from '#/packages/ai-copilot/handleModelAction';
-import { AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { AdBreakdownSpecsPeriod, TimeBucket } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 
 export function getLabel(action: ModelAction): string {
   switch (action.name) {

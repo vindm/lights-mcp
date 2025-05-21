@@ -1,12 +1,12 @@
 import React from 'react';
 import { AriaDatePickerProps, DateValue } from 'react-aria';
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { UseDateRangeProps, classNames, formatDateRange, useDateRange } from '#/packages/ui';
 import {
   CUSTOM_LAST_UNIT_LABELS,
   TIME_RANGE_LABELS
 } from '#/src/components/filters/date-range/consts';
-import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 export const DateRangeLabel: React.FC<
   UseDateRangeProps & {

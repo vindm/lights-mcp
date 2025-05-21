@@ -1,9 +1,9 @@
 import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { ModelField } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { formatBreakdownLabel } from '#/src/components/visualizations/utils';
-import { CustomDimension } from '#/src/types/CustomDimension';
 import { modelFieldsKeysMap } from '../constants/modelFieldsKeysMap';
 
 export const normalizeBreakdownTitle = (props: {

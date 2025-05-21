@@ -1,4 +1,4 @@
-import { AdBreakdownModel, AdBreakdownModelSetters } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownModelSetters } from '#/packages/model/types/AdBreakdownModel';
 import { mockAdAccountsData } from './mockAdAccountsData';
 import { mockInitiatedAdBreakdownSpecs } from './mockAdBreakdownSpecs';
 

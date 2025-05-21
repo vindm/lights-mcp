@@ -3,7 +3,7 @@ import { getContentItemQueryKey } from '#/packages/content-item/queries/useConte
 import { getContentItemsQueryKey } from '#/packages/content-item/queries/useContentItemsQuery';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export function useDeleteContentItemMutation() {
   const queryClient = useQueryClient();

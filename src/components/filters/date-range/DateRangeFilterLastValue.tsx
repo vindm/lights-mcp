@@ -1,6 +1,6 @@
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Select, TextInput } from '#/packages/ui';
-import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { CUSTOM_LAST_UNIT_LABELS } from './consts';
 import { DateRangeFilterCompareValue, DateRangeFilterValue } from './types';

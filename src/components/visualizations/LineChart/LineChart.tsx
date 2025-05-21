@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import type { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartWrapper } from '#/src/components/visualizations/LineChart/LineChartWrapper';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 

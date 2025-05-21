@@ -1,10 +1,10 @@
 import { v4 as uuid } from 'uuid';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { AdBreakdownSpecsLayoutMode } from '#/packages/model/types/AdBreakdownModel';
 import { IBoardCell, IBoardItemData, IBoardRow } from '#/src/components/Collection/Board/types';
 import { normalizeRatios } from '#/src/components/Collection/Board/utils/normalizeRatios/normalizeRatios';
 import { columnsBase } from '#/src/components/Collection/constants';
-import { AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 
 /**
  * Builds the final layout by arranging items into rows and cells.

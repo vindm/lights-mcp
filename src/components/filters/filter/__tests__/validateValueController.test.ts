@@ -1,5 +1,5 @@
+import { AdBreakdownSpecsFilterCondition } from '#/packages/model/types/AdBreakdownModel';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
-import { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import { validateValueController } from '../validateValueController';
 
 describe('validateValueController', () => {

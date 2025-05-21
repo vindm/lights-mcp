@@ -1,9 +1,9 @@
 import React from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { formatDateRange } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/date-range/consts';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const useReportDescription: React.FC<{ model: AdBreakdownModel; report: ContentItem }> = (
   props

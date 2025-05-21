@@ -1,7 +1,7 @@
 import React, { ReactNode, memo, useEffect, useMemo, useState } from 'react';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const ChartContextProvider = memo<{

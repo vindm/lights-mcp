@@ -1,11 +1,11 @@
 import React from 'react';
-import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
-import { AxisDecl, AxisDeclSettingsControlConfig } from '#/src/config/visualizationsConfig';
 import {
   AdBreakdownChartSettingsModel,
   AxisScaleType
-} from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
+} from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment, AxisAssignmentGroup } from '#/packages/model/types/AdBreakdownModel';
+import { AxisDecl, AxisDeclSettingsControlConfig } from '#/packages/model/types/Visualization';
+import { AxisSettingsCheckbox } from '#/src/components/visualizations/Chart/settings/AxisSettingsCheckbox';
 
 export const AxisScaleControl: React.FC<{
   axis?: AxisAssignment;

@@ -4,9 +4,9 @@ import { useAnalytics } from '#/packages/analytics';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { getContentItemsQueryKey } from '#/packages/content-item/queries/useContentItemsQuery';
 import { ContentItem, ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export function createContentItemApi(data: Partial<ContentItem>): Promise<ContentItemWithParentId> {
   return httpClient

@@ -1,8 +1,8 @@
 import { QueueListIcon } from '@heroicons/react/24/outline';
 import React from 'react';
+import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 import { classNames } from '#/packages/ui';
-import { AssetTypeOptions } from '#/src/constants/AssetTypeOptions';
-import { AdCreativeAssetType } from '#/src/types/AdCreative';
+import { AssetTypeOptions } from '#/src/components/AdBreakdown/AssetTypeOptions';
 
 export const AssetTypeBadge: React.FC<{
   assetType: AdCreativeAssetType;

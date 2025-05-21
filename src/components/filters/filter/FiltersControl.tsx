@@ -1,10 +1,13 @@
 import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type {
+  AdBreakdownModel,
+  AdBreakdownSpecsFilter
+} from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton } from '#/packages/ui';
 import { AdBreakdownFilter } from '#/src/components/filters/filter/AdBreakdownFilter';
 import { ValuedAdBreakdownFilter } from '#/src/components/filters/filter/ValuedAdBreakdownFilter';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import type { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 
 export const FiltersControl: React.FC<{
   contentItemId: AdBreakdownModel['id'];

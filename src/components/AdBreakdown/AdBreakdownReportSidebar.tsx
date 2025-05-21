@@ -1,7 +1,9 @@
 'use client';
 
 import React, { FC, memo } from 'react';
+import { QueryResultItem } from '#/packages/answer/types/AdBreakdownResult';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import {
   SidebarContainer,
   SidebarDialog,
@@ -9,8 +11,6 @@ import {
   SidebarResizeHandler,
   useResizableElement
 } from '#/packages/ui';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { QueryResultItem } from '#/src/types/AdBreakdownResult';
 import { BaseAdBreakdownReportSidebarBody } from './AdBreakdownReportSidebarBody';
 
 interface AdBreakdownSidebarProps {

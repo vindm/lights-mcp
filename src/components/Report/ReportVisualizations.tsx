@@ -1,5 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo } from 'react';
+import {
+  VisualizationFocusedAxesState,
+  useVisualizationFocusedAxesState
+} from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import {
+  AdBreakdownModel,
+  AdBreakdownSpecsLayoutMode
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { classNames } from '#/packages/ui';
 import { ReportResizer } from '#/src/components/Report/ReportResizer';
@@ -10,12 +19,6 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useVisualizationData/useTableData';
 import { normalizeKey } from '#/src/components/visualizations/utils';
-import {
-  VisualizationFocusedAxesState,
-  useVisualizationFocusedAxesState
-} from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { AdBreakdownModel, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 
 export interface ReportVisualizationsProps {
   id: string;

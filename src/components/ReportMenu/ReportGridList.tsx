@@ -7,7 +7,7 @@ import { GridList } from 'react-aria-components';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Button, Skeleton } from '#/packages/ui';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { useDnd } from './hooks/useDnd';
 import { useReportContentItems } from './hooks/useReportContentItems';
 import { ReportItem } from './ReportItem';

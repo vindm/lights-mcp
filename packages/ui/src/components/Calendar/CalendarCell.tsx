@@ -18,7 +18,7 @@ import {
   useLocale
 } from 'react-aria';
 import { RangeCalendarState } from 'react-stately';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { classNames } from '../../utils';
 import { Tooltip, useToolTip } from '../Tooltip';
 

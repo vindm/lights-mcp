@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getAdAccountsImportStatusQueryKey } from '#/packages/workspace/queries/useAdAccountsImportStatusQuery';
 import { getAdAccountsQueryKey } from '#/packages/workspace/queries/useWorkspaceQuery';
-import pusher from '#/src/context/pusher';
+import pusher from '#/src/libs/pusher/pusher';
 
 export function useListenForAdAccountImportStatus(workspaceId?: string, adAccounts?: any[]) {
   const queryClient = useQueryClient();

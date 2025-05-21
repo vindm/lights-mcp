@@ -1,18 +1,18 @@
 import { useCallback, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { filterVisualizationDataBySelectedRows } from '#/src/components/visualizations/useVisualizationData/filterVisualizationDataBySelectedRows';
-import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { getLimitedVisualizationConfigColumns } from '#/src/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { getLimitedVisualizationConfigColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsVisualization,
   AxisAssignment
-} from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { filterVisualizationDataBySelectedRows } from '#/src/components/visualizations/useVisualizationData/filterVisualizationDataBySelectedRows';
+import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 
 export type VisualizationState = {
   data: AdBreakdownResult['result'];

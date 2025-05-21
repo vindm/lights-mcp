@@ -1,6 +1,9 @@
 import { Key } from 'react-aria-components';
+import {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsLayoutMode
+} from '#/packages/model/types/AdBreakdownModel';
 import { IBoardCellRender } from '#/src/components/Collection/Board/BoardCell/BoardCell';
-import { AdBreakdownSpecs, AdBreakdownSpecsLayoutMode } from '#/src/types/AdBreakdownModel';
 
 export type IBoardCell = {
   id: string;

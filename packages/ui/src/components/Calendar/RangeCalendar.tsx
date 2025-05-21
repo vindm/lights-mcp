@@ -5,7 +5,7 @@ import { DOMAttributes } from '@react-types/shared';
 import React from 'react';
 import { AriaDatePickerProps, DateValue } from 'react-aria';
 import { RangeCalendarState } from 'react-stately';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { CalendarButton } from './CalendarButton';
 import { CalendarGrid } from './CalendarGrid';
 

@@ -3,7 +3,7 @@ import { fbLogin } from '#/packages/ads-account/utils/loginToFacebook';
 import { getAdAccountsQueryUrl } from '#/packages/workspace/queries/useWorkspaceQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 interface ReconnectAdAccountRequest {
   workspaceId: string;

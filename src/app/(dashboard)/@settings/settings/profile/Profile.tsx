@@ -1,6 +1,10 @@
 'use client';
 import React from 'react';
-import { IUserInfo, useUpdateUserMutation, useUserQuery } from '#/src/queries/useUserQuery';
+import {
+  IUserInfo,
+  useUpdateUserMutation,
+  useUserQuery
+} from '#/packages/user/queries/useUserQuery';
 import { ProfileForm } from './ProfileForm';
 
 export const Profile = React.memo((props) => {

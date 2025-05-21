@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import { Key } from 'react-aria-components';
+import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { Select } from '#/packages/ui';
-import { TimeBucket } from '#/src/types/AdBreakdownModel';
 
 const timeBucketOptions = [
   {

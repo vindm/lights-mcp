@@ -1,11 +1,11 @@
 import React, { DetailedHTMLProps, useContext } from 'react';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { Icon, classNames } from '#/packages/ui';
 import { UiSize } from '#/packages/ui/src/types';
 import { Thumbnail, ThumbnailProps } from '#/src/components/Thumbnail';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 interface AdAccountThumbnailProps
   extends DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement> {

@@ -1,13 +1,13 @@
 import React from 'react';
 import { Selection } from 'react-aria-components';
+import { createBaseColumn } from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
+import type { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import {
   MetricsDropdown,
   MetricsDropdownOption,
   MetricsDropdownProps
 } from '#/src/components/metrics/MetricsDropdown';
-import { createBaseColumn } from '#/src/hooks/AdBreakdownModel/utils/columns';
-import type { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const MeasurementsSelect: React.FC<{
   columns: AdBreakdownSpecs['columns'];

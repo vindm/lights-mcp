@@ -4,6 +4,7 @@ import React from 'react';
 
 import { DataSourcesList } from '#/src/components/DataSources/DataSourcesList';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { config } from '#/src/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,9 +21,7 @@ function DataSourcesPage() {
         async
         defer
         crossOrigin='anonymous'
-        src={`https://connect.facebook.net/nb_NO/sdk.js#xfbml=1&version=v21.0&appId=${
-          process.env.NEXT_PUBLIC_FB_APP_ID || '188012497406477'
-        }&autoLogAppEvents=1`}
+        src={`https://connect.facebook.net/nb_NO/sdk.js#xfbml=1&version=v21.0&appId=${config.fbAppId}&autoLogAppEvents=1`}
         nonce='XrwMQcwR'
       ></Script>
     </div>

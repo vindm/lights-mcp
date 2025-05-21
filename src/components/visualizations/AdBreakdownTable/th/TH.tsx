@@ -1,11 +1,11 @@
 import { Header, SortDirection } from '@tanstack/react-table';
 import React from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { classNames } from '#/packages/ui';
 import { ColExpander } from '#/src/components/visualizations/AdBreakdownTable/th/ColExpander';
 import { ColResizer } from '#/src/components/visualizations/AdBreakdownTable/th/ColResizer';
 import { ColSorter } from '#/src/components/visualizations/AdBreakdownTable/th/ColSorter';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export type THProps = React.ComponentProps<'th'> &
   Pick<TableProps, 'isLoading' | 'showHeaderPlaceholder'> & {

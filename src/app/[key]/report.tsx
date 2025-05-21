@@ -12,11 +12,11 @@ import type {
   ContentItemByPublicKey
 } from '#/packages/content-item/types/ContentItem';
 import { PDF_EXPORT_SOURCE, PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
+import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { Report, ReportProps, useReportModel } from '#/src/components/Report/Report';
-import type { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const PublicReport = (props: {
   isExport: boolean;

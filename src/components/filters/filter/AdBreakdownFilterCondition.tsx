@@ -2,10 +2,10 @@ import { TrashIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { AdBreakdownSpecsFilterCondition } from '#/packages/model/types/AdBreakdownModel';
 import { Breakdown } from '#/packages/model-field';
 import { Button, DropdownButtonProps, SelectOption, classNames } from '#/packages/ui';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
-import type { AdBreakdownSpecsFilterCondition } from '#/src/types/AdBreakdownModel';
 import {
   ComparisonOperatorControl,
   ConjunctionOperatorControl,

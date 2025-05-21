@@ -8,9 +8,9 @@ import {
   setItem
 } from '#/packages/content-item/queries/optimistic-utils';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export function useUpdateContentItemNameMutation(id: string | undefined) {
   const queryClient = useQueryClient();

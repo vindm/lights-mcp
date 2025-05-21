@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
 import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart/GallerySnippetInfo';
 import { GallerySnippetMediaPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetMediaPreview';
 import { GallerySnippetTextPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetTextPreview';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { GALLERY_CARDS_ORIENTATION } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
 import { GallerySnippetDropdown } from './GallerySnippetDropdown';
 import { useCopyGallerySnippetToClipboard } from './useCopyGallerySnippetToClipboard';
 

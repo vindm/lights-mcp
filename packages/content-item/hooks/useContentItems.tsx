@@ -12,7 +12,7 @@ import {
 import { limitsData } from '#/packages/subscription/constants/subscription-info';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { sortItemsByRoot } from '../utils/sortItemsByRoot';
 
 export const useContentItems = (props?: { enabled?: boolean }) => {

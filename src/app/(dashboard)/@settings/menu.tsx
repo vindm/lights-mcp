@@ -7,8 +7,8 @@ import React from 'react';
 import { SubscriptionMenuItems } from '#/packages/subscription/components/SubscriptionMenuItems';
 import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import MenuItem, { MenuItemCounterBadge } from '#/src/components/Page/MenuItem';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export const SettingsSidebarMenu = () => {
   const searchParams = useSearchParams();

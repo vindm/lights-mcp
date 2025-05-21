@@ -1,6 +1,6 @@
+import { AdBreakdownSpecsPeriod } from '#/packages/model/types/AdBreakdownModel';
+import { COMPARE_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { formatDateRange } from '#/packages/ui';
-import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
-import { COMPARE_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 

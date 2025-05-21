@@ -2,12 +2,12 @@ import { ViewColumnsIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { isReportContentItem } from '#/packages/content-item/utils/type';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { classNames } from '#/packages/ui';
 import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
 import styles from '#/src/components/LatestBoards/styles.module.css';
 import { useReportModel } from '#/src/components/Report/Report';
 import { ReportPreview } from '#/src/components/Report/ReportPreview';
-import { ChartType } from '#/src/types/ChartType';
 
 export const CollectionPreview: React.FC<
   Pick<ContentItem, 'id' | 'children' | 'specs'> & {

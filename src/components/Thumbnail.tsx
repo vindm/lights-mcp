@@ -1,7 +1,7 @@
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Image, ImageProps, Skeleton, classNames } from '#/packages/ui';
-import { GALLERY_CARDS_ORIENTATION } from '../types/AdBreakdownChartSettingsModel';
+import { GALLERY_CARDS_ORIENTATION } from '../../packages/model/types/AdBreakdownChartSettingsModel';
 
 export interface ThumbnailProps extends ImageProps {
   galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;

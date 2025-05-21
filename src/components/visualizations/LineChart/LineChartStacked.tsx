@@ -1,7 +1,7 @@
 import React from 'react';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
 
 export const LineChartStacked: React.FC<
   ChartProps & {

@@ -12,10 +12,10 @@ import {
   classNames,
   hashToId
 } from '#/packages/ui';
+import { IUserInfo, useUserQuery } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { useResendInvitationMutation } from '#/packages/workspace-member/queries/useResendInvitationMutation';
-import { Snippet } from '#/src/components/List/Snippet';
-import { IUserInfo, useUserQuery } from '#/src/queries/useUserQuery';
+import { Snippet } from '#/src/components/Snippet';
 import { DeleteMemberModal } from './DeleteMemberModal';
 
 export const MemberSnippet: React.FC<{

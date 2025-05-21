@@ -16,7 +16,7 @@ import {
   pluralize
 } from '#/packages/ui';
 import { useAdAccountsImportStatusQuery } from '#/packages/workspace/queries/useAdAccountsImportStatusQuery';
-import { Snippet } from '#/src/components/List/Snippet';
+import { Snippet } from '#/src/components/Snippet';
 import { DataSourcesListItem } from './DataSourcesListItem';
 
 type DataSourcesGroupProps = {

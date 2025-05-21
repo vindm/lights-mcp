@@ -1,6 +1,6 @@
+import { ChartType } from '#/packages/model/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ChartType } from '#/src/types/ChartType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { mockAdAccountsData } from './mockAdAccountsData';
 
 export const mockAdBreakdownModelData = {

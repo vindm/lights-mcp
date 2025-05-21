@@ -11,7 +11,7 @@ import type { ContentItemByPublicKey } from '#/packages/content-item/types/Conte
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { serverFetch } from '#/src/api/serverFetch';
 import { CreatedWithSuperAds } from '#/src/components/Page/PageLayout/CreatedWithSuperAds';
-import { getQueryClient } from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { PublicBoard } from './board';
 import { PublicReport } from './report';
 

@@ -1,8 +1,8 @@
 import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
 import { useFilterConditionsLabels } from '#/src/components/filters/filter/useFilterConditionsLabels';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 
 export const AdBreakdownFilterLabel: React.FC<{
   value?: AdBreakdownSpecsFilter;

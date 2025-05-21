@@ -1,6 +1,8 @@
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import React, { useContext, useMemo } from 'react';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
+import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import {
   FieldGoalDirection,
@@ -17,8 +19,6 @@ import {
   SummaryItemDiff
 } from '#/src/components/visualizations/Chart/ChartTooltip';
 import { DatumSummary, SummaryField } from '#/src/components/visualizations/LineChart/utils';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import { TimeBucket } from '#/src/types/AdBreakdownModel';
 
 export const LineChartTooltip = (props) => {
   const {

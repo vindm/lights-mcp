@@ -1,5 +1,7 @@
 import { scaleBand } from '@visx/scale';
 import React, { useContext, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { BarChartContent } from '#/src/components/visualizations/BarChart/BarChartContent';
 import { useBottomBarLayout } from '#/src/components/visualizations/BarChart/useBottomBarLayout';
@@ -11,8 +13,6 @@ import { useXAxis } from '#/src/components/visualizations/Chart/scale/useXAxis';
 import { AnyYScale, ChartProps } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const BarChartLayout = (
   props: Omit<ChartProps, 'id' | 'data' | 'selectedColumns' | 'setSelectedColumns'> &

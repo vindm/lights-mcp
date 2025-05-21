@@ -5,7 +5,7 @@ import { WHITE_LABEL_LOWEST_ADSPENT } from '#/packages/subscription/constants/su
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { Button, Modal, Switch, TextInput } from '#/packages/ui';
 import { Workspace } from '#/packages/workspace/types/Workspace';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { useWorkspaceMutation } from '../queries/useWorkspaceMutation';
 
 export function RenameWorkspaceModal(props: { workspace?: Workspace; onClose: () => void }) {

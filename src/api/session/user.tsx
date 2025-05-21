@@ -2,10 +2,14 @@ import { getCurrentUser } from '@aws-amplify/auth/server';
 import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import {
+  IUserInfo,
+  getUseUserQueryKey,
+  getUseUserQueryUrl
+} from '#/packages/user/queries/useUserQuery';
 import { serverFetch } from '#/src/api/serverFetch';
-import { IUserInfo, getUseUserQueryKey, getUseUserQueryUrl } from '#/src/queries/useUserQuery';
-import { runWithAmplifyServerContext } from '#/src/utils/amplifyServerUtils';
-import { getQueryClient } from '#/src/utils/getQueryClient';
+import { runWithAmplifyServerContext } from '#/src/libs/amplify/amplifyServerUtils';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 
 export const userSidCookieName = 'connect.sid';
 export const generateUserSid = () => `${Math.floor(Math.random() * 1_000_000_000)}`;

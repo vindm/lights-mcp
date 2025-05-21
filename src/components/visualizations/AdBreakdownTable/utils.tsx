@@ -1,8 +1,8 @@
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
 import { MetricCardProps } from '#/src/components/metrics/MetricCard';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 const checkboxSize = 30;
 const defaultSecondCellSize = 150;

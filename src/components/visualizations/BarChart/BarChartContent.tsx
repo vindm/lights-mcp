@@ -1,5 +1,7 @@
 import { ScaleBand } from 'd3-scale';
 import React, { useCallback, useContext, useMemo } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { BarChartBody } from '#/src/components/visualizations/BarChart/BarChartBody';
 import { BarChartTooltip } from '#/src/components/visualizations/BarChart/BarChartTooltip';
@@ -13,8 +15,6 @@ import { ChartYAxis } from '#/src/components/visualizations/Chart/ChartYAxis';
 import { useAxisScale } from '#/src/components/visualizations/Chart/scale/useAxisScale';
 import { AnyYScale, ChartProps, OffsetConfig } from '#/src/components/visualizations/Chart/types';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 const headerHeight = 46;
 const yAxisOffset = 6;

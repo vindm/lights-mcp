@@ -1,7 +1,7 @@
 import React from 'react';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Button, classNames } from '#/packages/ui';
 import { TIME_RANGE_LABELS } from '#/src/components/filters/date-range/consts';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
 
 const DataRangePreset: React.FC<{
   timeRangeType: TIME_RANGE_TYPE;

@@ -4,6 +4,7 @@ import { useFlag } from '@unleash/nextjs';
 import React, { memo, useCallback, useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
+import { CustomBreakdown } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
   Button,
@@ -20,7 +21,6 @@ import {
 } from '#/packages/ui';
 import { MaximizeIcon } from '#/packages/ui/src/icons/MaximizeIcon';
 import { useSectionHeaders } from '#/src/components/filters/breakdown/useSectionHeaders';
-import { CustomBreakdown } from '#/src/types/CustomDimension';
 
 export const BreakdownSelect = memo(
   (

@@ -1,9 +1,9 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
+import { AdBreakdownChartSettingsModel } from '#/packages/model/types/AdBreakdownChartSettingsModel';
+import { AxisAssignment, AxisAssignmentGroup } from '#/packages/model/types/AdBreakdownModel';
 import { Dropdown, DropdownProps, classNames, firstLetterUp } from '#/packages/ui';
 import { AxisSettingsSection } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { AdBreakdownChartSettingsModel } from '#/src/types/AdBreakdownChartSettingsModel';
-import { AxisAssignment, AxisAssignmentGroup } from '#/src/types/AdBreakdownModel';
 
 export const ChartYAxisSettingsDropdown = memo(
   (

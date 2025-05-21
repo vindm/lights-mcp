@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { VisualizationState } from '../../types';
 import { useNeedToLoadData } from '../useNeedToLoadData';
 

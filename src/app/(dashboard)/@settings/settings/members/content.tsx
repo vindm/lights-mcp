@@ -1,9 +1,9 @@
 'use client';
 import { AnimatePresence } from 'framer-motion';
 import React from 'react';
+import { useUserQuery } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { MemberSnippet } from '#/packages/workspace-member/components/MemberSnippet';
-import { useUserQuery } from '#/src/queries/useUserQuery';
 
 interface ContentProps {
   data?: WorkspaceMember[];

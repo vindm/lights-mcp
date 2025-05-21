@@ -23,6 +23,7 @@ import {
 } from '@tanstack/react-table';
 import cookie from 'js-cookie';
 import React, { useContext, useMemo, useRef, useState } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LoaderOverlay, classNames, useScrollSync } from '#/packages/ui';
@@ -30,7 +31,6 @@ import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreak
 import { TableBody } from '#/src/components/visualizations/AdBreakdownTable/TableBody';
 import { TableHeader } from '#/src/components/visualizations/AdBreakdownTable/TableHeader';
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { AdBreakdownTableBar } from './AdBreakdownTableBar';
 import { TablePagination } from './pagination/TablePagination';
 

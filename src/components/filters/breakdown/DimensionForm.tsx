@@ -1,8 +1,8 @@
 import React, { memo, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { InlineDimensionForm } from '#/src/components/CustomDimension/InlineForm/InlineDimensionForm';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
-import { CustomDimension } from '#/src/types/CustomDimension';
+import { InlineDimensionForm } from '#/packages/custom-dimension/components/InlineForm/InlineDimensionForm';
+import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 
 type DimensionFormProps = {
   contentItemId: string;

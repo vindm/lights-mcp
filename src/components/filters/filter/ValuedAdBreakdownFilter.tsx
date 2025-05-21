@@ -1,9 +1,9 @@
 import React, { memo, useCallback } from 'react';
+import type { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
 import {
   AdBreakdownFilter,
   AdBreakdownFilterProps
 } from '#/src/components/filters/filter/AdBreakdownFilter';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 
 export const ValuedAdBreakdownFilter: React.FC<
   Omit<AdBreakdownFilterProps, 'onChange'> & {

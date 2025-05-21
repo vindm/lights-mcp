@@ -1,9 +1,9 @@
 import type { Meta, StoryFn, StoryObj } from '@storybook/react';
 import { HttpResponse, http } from 'msw';
 import React, { useEffect } from 'react';
+import { useAdBreakdownModel } from '#/packages/model/hooks/AdBreakdownModel/useAdBreakdownModel';
 import { Workspace } from '#/packages/workspace/types/Workspace';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useAdBreakdownModel } from '#/src/hooks/AdBreakdownModel/useAdBreakdownModel';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { mockAdBreakdownResultQueryRes } from '#/src/utils/test-utils/mocks/mockAdBreakdownResultQueryRes';
 import { mockContentItem } from '#/src/utils/test-utils/mocks/mockContentItemQueryRes';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';

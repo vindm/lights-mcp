@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useListenForAdAccountImportStatus } from '#/packages/ads-account/hooks/useListenForAdAccountImportStatus';
 import { getAdAccountsQueryUrl } from '#/packages/workspace/queries/useWorkspaceQuery';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export function useAdAccountsImportStatusQuery() {
   const workspaceId = useSessionWorkspaceId();

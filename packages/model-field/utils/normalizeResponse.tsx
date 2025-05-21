@@ -1,9 +1,9 @@
 import { PLATFORM_DECL, Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const normalizeResponse = (
   res: AdBreakdownResult,

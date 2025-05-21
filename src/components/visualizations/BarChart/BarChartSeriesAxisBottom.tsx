@@ -4,6 +4,8 @@ import { AxisBottom, TickRendererProps } from '@visx/axis';
 import { Group } from '@visx/group';
 import { AnyScaleBand } from '@visx/shape/lib/types';
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { classNames } from '#/packages/ui';
@@ -26,8 +28,6 @@ import {
   tickLabelClassName,
   tickLineClassName
 } from '#/src/components/visualizations/utils';
-import { useModelAdsAccounts } from '#/src/hooks/AdBreakdownModel/useModelAdsAccount';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 import { ReportItemDropdown } from '../../Report/ReportItemDropdown';
 import { useReportItemActions } from '../../Report/useReportItemActions';
 

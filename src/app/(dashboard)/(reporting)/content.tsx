@@ -7,12 +7,12 @@ import { useAnalytics } from '#/packages/analytics';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { UpgradeAlert } from '#/packages/subscription/components/UpgradeAlert';
 import { Skeleton, classNames } from '#/packages/ui';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { LatestContentItems } from '#/src/components/LatestBoards/LatestContentItems';
 import { PageSection } from '#/src/components/Page/PageSection';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
 
 export default function DashboardHome() {
   const [workspace, , isLoading] = useWorkspace();

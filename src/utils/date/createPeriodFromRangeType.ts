@@ -6,8 +6,8 @@ import {
   startOfWeek,
   today
 } from '@internationalized/date';
-import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 
 export const PERIOD_CONFIG_BY_RANGE_TYPE = {
   [TIME_RANGE_TYPE.CUSTOM]: null,

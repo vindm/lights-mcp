@@ -1,7 +1,7 @@
 import { CalendarDate, parseDate } from '@internationalized/date';
-import { AdBreakdownSpecsPeriod } from '#/src/types/AdBreakdownModel';
-import { CUSTOM_LAST_UNIT } from '#/src/types/CustomLastUnitType';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { AdBreakdownSpecsPeriod } from '#/packages/model/types/AdBreakdownModel';
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 
 export function createPeriod(

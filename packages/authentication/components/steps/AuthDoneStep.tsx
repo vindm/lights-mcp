@@ -9,7 +9,7 @@ import {
 } from '#/packages/analytics';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
 import { AuthRedirectingMessage } from '#/packages/authentication/components/AuthRedirecting';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 interface AuthDoneStepProps {
   nextUrl: string;

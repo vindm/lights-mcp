@@ -1,6 +1,6 @@
 import { CalendarDate } from '@internationalized/date';
 import { DateRange } from 'react-aria';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { DateRangeTextField } from './DateRangeTextField';
 

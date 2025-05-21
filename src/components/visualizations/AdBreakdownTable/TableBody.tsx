@@ -1,5 +1,6 @@
 import { Row } from '@tanstack/react-table';
 import React, { useContext, useMemo } from 'react';
+import { shouldIncludeThumbnail } from '#/packages/model/hooks/AdBreakdownModel/utils';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { classNames } from '#/packages/ui';
@@ -11,7 +12,6 @@ import { SecondaryTD } from '#/src/components/visualizations/AdBreakdownTable/td
 import { TableProps } from '#/src/components/visualizations/AdBreakdownTable/types';
 import { ColumnMeta, getCellSize } from '#/src/components/visualizations/AdBreakdownTable/utils';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { shouldIncludeThumbnail } from '#/src/hooks/AdBreakdownModel/utils';
 
 export const TableBody: React.FC<
   React.ComponentProps<'tbody'> &

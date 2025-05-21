@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
+import { useAdDetailedBreakdownModel } from '#/packages/model/hooks/useAdDetailedBreakdownModel';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { createDetailedBreakdownModelSpecs } from '#/src/components/AdBreakdown/createDetailedBreakdownModelSpecs';
-import { useAdDetailedBreakdownModel } from '#/src/hooks/useAdDetailedBreakdownModel';
-import { AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
 
 export const useTableSubrowsModel = (props) => {
   const { id, model } = props;

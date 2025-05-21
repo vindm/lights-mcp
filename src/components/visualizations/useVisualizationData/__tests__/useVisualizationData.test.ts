@@ -1,10 +1,10 @@
+import { useAdBreakdownResultQuery } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
+import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/utils';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import { AdBreakdownModel } from '#/src/types/AdBreakdownModel';
-import { ChartType } from '#/src/types/ChartType';
 import { mockAdBreakdownResultQueryRes } from '#/src/utils/test-utils/mocks/mockAdBreakdownResultQueryRes';
 import { mockInitiatedAdBreakdownSpecs } from '#/src/utils/test-utils/mocks/mockAdBreakdownSpecs';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';
@@ -17,9 +17,12 @@ import {
 
 jest.mock('../../../../../packages/workspace/hooks/useWorkspaceAdsAccount');
 jest.mock('../../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
-jest.mock('../../../../queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery', () => ({
-  useAdBreakdownResultQuery: jest.fn()
-}));
+jest.mock(
+  '../../../../../packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery',
+  () => ({
+    useAdBreakdownResultQuery: jest.fn()
+  })
+);
 
 const mockUseWorkspaceAdsAccount = useWorkspaceAdsAccount as jest.Mock;
 const mockUseModelFields = useModelFieldsByAdsAccountIds as jest.Mock;

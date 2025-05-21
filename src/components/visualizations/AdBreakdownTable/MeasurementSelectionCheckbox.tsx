@@ -1,8 +1,8 @@
 import React from 'react';
+import { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton, TooltipProps, classNames } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
 import { MetricCard, MetricCardProps } from '#/src/components/metrics/MetricCard';
-import { AdBreakdownSpecsColumn } from '#/src/types/AdBreakdownModel';
 import { ColoredCheckbox, ColoredCheckboxProps } from './ColoredCheckbox';
 
 export const MeasurementSelectionCheckbox: React.FC<

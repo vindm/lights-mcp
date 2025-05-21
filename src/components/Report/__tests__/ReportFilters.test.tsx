@@ -2,18 +2,18 @@ import { getLocalTimeZone, today } from '@internationalized/date';
 import { screen, waitFor } from '@testing-library/react';
 import { FlagProvider } from '@unleash/nextjs';
 import React, { act } from 'react';
+import { useAdBreakdownResultInfiniteScroll } from '#/packages/answer/queries/useAdBreakdownResultInfiniteScroll';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
-import { useAdBreakdownResultInfiniteScroll } from '#/src/hooks/useAdBreakdownResultInfiniteScroll';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
 import { render } from '#/src/utils/test-utils/render';
-import { AdBreakdownModel } from '../../../types/AdBreakdownModel';
-import { TIME_RANGE_TYPE } from '../../../types/TimeRangeType';
+import { AdBreakdownModel } from '../../../../packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '../../../../packages/model/types/TimeRangeType';
 import { mockAdBreakdownModelData } from '../../../utils/test-utils/mocks/mockAdBreakdownModelData';
 import { ReportFilters as BaseReportFilters } from '../ReportFilters';
 
@@ -54,10 +54,10 @@ jest.mock('@unleash/nextjs', () => {
 });
 
 // Mock hooks
-jest.mock('../../../context/session/hooks/useWorkspace');
+jest.mock('../../../api/session/hooks/useWorkspace');
 jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
-jest.mock('../../../hooks/useAdBreakdownResultInfiniteScroll');
+jest.mock('../../../../packages/answer/queries/useAdBreakdownResultInfiniteScroll');
 jest.mock('framer-motion', () => ({
   useInView: jest.fn(() => ({
     ref: jest.fn(),

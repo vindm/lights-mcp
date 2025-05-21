@@ -6,8 +6,8 @@ import {
   startOfYesterday,
   subDays
 } from 'date-fns';
-import { TimeBucket } from '#/src/types/AdBreakdownModel';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { getRangeTypeByTimeBucket, getTimeBucketByRangeType } from '../getTimeBucketByRangeType';
 
 jest.mock('date-fns', () => ({

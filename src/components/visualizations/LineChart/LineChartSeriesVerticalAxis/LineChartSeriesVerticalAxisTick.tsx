@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { classNames } from '#/packages/ui';
 import { useReportItemActions } from '#/src/components/Report/useReportItemActions';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
 
 export const LineChartSeriesVerticalAxisTick: React.FC<{
   data: AdBreakdownResult['result'];

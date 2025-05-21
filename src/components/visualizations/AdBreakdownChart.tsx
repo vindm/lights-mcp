@@ -1,12 +1,12 @@
 import React, { memo, useCallback } from 'react';
+import { VisualizationFocusedSource } from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { AdBreakdownVisualizationProps } from '#/src/components/Report/ReportVisualizations';
 import { BarChart } from '#/src/components/visualizations/BarChart/BarChart';
 import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarChartStacked';
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
-import { VisualizationFocusedSource } from '#/src/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
-import { ChartType } from '#/src/types/ChartType';
 
 const chartByType: Partial<Record<ChartType, React.FC<any>>> = {
   [ChartType.BAR]: BarChart,

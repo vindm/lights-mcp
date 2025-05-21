@@ -1,5 +1,5 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { DateRangeFilterLastValue } from './DateRangeFilterLastValue';
 import { DateRangeTextField } from './DateRangeTextField';
 import { DateRangeTextFields } from './DateRangeTextFields';

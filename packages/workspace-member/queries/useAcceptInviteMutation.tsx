@@ -3,7 +3,7 @@ import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspace
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
 import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/context/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 export enum AcceptInviteResponseStatus {
   ACCEPTED = 'ACCEPTED',

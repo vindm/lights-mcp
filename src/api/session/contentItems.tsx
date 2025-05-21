@@ -5,7 +5,7 @@ import {
   getContentItemsQueryUrl
 } from '#/packages/content-item/queries/useContentItemsQuery';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { getQueryClient } from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { getSessionWorkspaceId } from './workspace';
 import { serverFetch } from '../serverFetch';
 
@@ -45,6 +45,7 @@ export async function getContentItems(
       }
     );
   } catch (e) {
+    // eslint-disable-next-line no-console
     console.log('[ERROR] Failed to fetch server session data', e);
 
     if (mandatory) {

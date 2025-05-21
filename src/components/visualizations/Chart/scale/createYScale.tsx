@@ -1,5 +1,5 @@
 import { scaleLinear, scaleLog } from '@visx/scale';
-import { AxisScaleType } from '#/src/types/AdBreakdownChartSettingsModel';
+import { AxisScaleType } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 
 export const createYScale = (props: {
   type: AxisScaleType;

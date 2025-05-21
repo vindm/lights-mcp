@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction, createContext } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { CustomDimension } from '#/src/types/CustomDimension';
 
 export const AdBreakdownTableContext = createContext<{
   id: string;
@@ -24,5 +24,8 @@ export const AdBreakdownTableContext = createContext<{
   withCompare: false,
   focusedExternally: false,
   compareMetrics: {},
-  setCompareMetrics: (value) => console.log(value)
+  setCompareMetrics: (value) => {
+    // eslint-disable-next-line no-console
+    console.log(value);
+  }
 });

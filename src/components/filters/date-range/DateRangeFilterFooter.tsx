@@ -1,10 +1,10 @@
 import { parseDate } from '@internationalized/date';
 import { useAnalytics, useFlagWithAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { COMPARE_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { Button, Switch } from '#/packages/ui';
-import { COMPARE_RANGE_TYPE } from '#/src/types/TimeRangeType';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 
 interface DateRangeFilterFooterProps {

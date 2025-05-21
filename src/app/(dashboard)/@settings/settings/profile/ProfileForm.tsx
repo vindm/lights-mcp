@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { AvatarInitials, Button, FormField, TextInput, hashToId } from '#/packages/ui';
-import { IUserInfo } from '#/src/queries/useUserQuery';
+import { IUserInfo } from '#/packages/user/queries/useUserQuery';
 
 export const ProfileForm = (props: {
   userInfo: IUserInfo['user'];

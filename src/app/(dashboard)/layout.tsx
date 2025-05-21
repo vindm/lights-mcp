@@ -10,7 +10,7 @@ import { WithProviders } from '#/src/api/session/WithProviders';
 import { WithUserAuthRequired } from '#/src/api/session/WithUserAuthRequired';
 import { getSessionWorkspace, getSessionWorkspaces } from '#/src/api/session/workspace';
 import { ErrorPage } from '#/src/components/ErrorPage';
-import { getQueryClient } from '#/src/utils/getQueryClient';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 
 interface LayoutProps {
   children: React.ReactNode;

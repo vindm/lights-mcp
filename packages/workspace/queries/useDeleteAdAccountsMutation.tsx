@@ -6,7 +6,7 @@ import {
 } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export function useDeleteAdAccountsMutation() {
   const workspaceId = useSessionWorkspaceId();

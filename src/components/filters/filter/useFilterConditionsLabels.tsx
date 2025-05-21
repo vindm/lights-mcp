@@ -1,13 +1,14 @@
 import { scaleOrdinal } from '@visx/scale';
 import { useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
+import type { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
 import { FieldRenderFormat, getDimensionFields, isDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { NUMERIC_FORMATS } from '#/packages/model-field/utils/format/types';
 import { getGroupingLabel } from '#/packages/model-field/utils/getGroupingLabel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
 import {
   NUMERIC_OPERATOR_MATH_LABELS,
   STRING_OPERATOR_LABELS,
@@ -15,7 +16,6 @@ import {
 } from '#/src/components/filters/filter/constants';
 import { NUMERIC_COMPARISON } from '#/src/components/filters/filter/enums';
 import { accentColorsRange } from '#/src/components/visualizations/utils';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 
 export const useFilterConditionsLabels = (props: {
   value?: AdBreakdownSpecsFilter;

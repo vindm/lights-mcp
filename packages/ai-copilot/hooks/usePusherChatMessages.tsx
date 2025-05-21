@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { IChatAction, IChatMessage, IChatState } from '#/packages/ai-copilot/types';
-import pusher from '#/src/context/pusher';
+import pusher from '#/src/libs/pusher/pusher';
 
 export const usePusherChatMessages = (props: {
   chatId?: string;

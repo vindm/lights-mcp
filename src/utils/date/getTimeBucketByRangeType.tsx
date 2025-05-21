@@ -6,8 +6,8 @@ import {
   startOfYesterday,
   subDays
 } from 'date-fns';
-import { AdBreakdownSpecsPeriod, TimeBucket } from '#/src/types/AdBreakdownModel';
-import { TIME_RANGE_TYPE } from '#/src/types/TimeRangeType';
+import { AdBreakdownSpecsPeriod, TimeBucket } from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import {
   PERIOD_CONFIG_BY_RANGE_TYPE,
   createPeriodFromRangeType

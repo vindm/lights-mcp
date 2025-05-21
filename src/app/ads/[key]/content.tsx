@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import React from 'react';
+import { AdCreativesGallery } from '#/packages/ad-creative/components/AdCreativesGallery';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { PUBLIC_AD_SOURCE } from '#/packages/content-item/utils/utm';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { AdCreativesGallery } from '#/src/components/AdCreative/AdCreativesGallery';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 

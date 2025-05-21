@@ -1,0 +1,41 @@
+import React from 'react';
+import type { AdCreativeAsset } from '#/packages/ad-creative/types/AdCreative';
+import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
+import { Image } from '#/packages/ui';
+import { AdCreativeMediaVideo } from './AdCreativeMediaVideo';
+import { AdCreativeUnknown } from './AdCreativeUnknown';
+
+interface AdCreativeMediaProps {
+  width: number;
+  asset: AdCreativeAsset;
+  onLoad: () => void;
+}
+
+export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, onLoad }) => {
+  if (!asset?.source && asset?.permalinkUrl) {
+    return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
+  }
+
+  if (asset.type === AdCreativeAssetType.VIDEO) {
+    return <AdCreativeMediaVideo asset={asset} onLoad={onLoad} width={width} />;
+  } else {
+    const ratio =
+      asset.imageHeight && asset.imageWidth
+        ? parseInt(asset.imageHeight || '1') / parseInt(asset.imageWidth || '1')
+        : 1;
+    const height = width * ratio;
+
+    return (
+      <div style={{ width: `${width}px`, height: `${height}px` }}>
+        <Image
+          alt={asset.title}
+          onLoad={onLoad}
+          src={asset.source}
+          width={width}
+          height={height}
+          Loader={null}
+        />
+      </div>
+    );
+  }
+};

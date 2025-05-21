@@ -3,7 +3,7 @@ import { getWorkspaceQueryUrl } from '#/packages/workspace/queries/useWorkspaceQ
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import type { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/context/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 
 export const getMembersQueryKey = (workspaceId?: Workspace['id'] | null) => [
   'getMembers',

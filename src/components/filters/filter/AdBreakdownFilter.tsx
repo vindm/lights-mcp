@@ -4,11 +4,11 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import type { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
 import { Dropdown, DropdownLabel, DropdownProps, classNames } from '#/packages/ui';
 import { TooltipTitle } from '#/packages/ui/src/components/Tooltip/Tooltip';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { Formula } from '#/src/components/Formula';
-import type { AdBreakdownSpecsFilter } from '#/src/types/AdBreakdownModel';
 import { AdBreakdownFilterForm } from './AdBreakdownFilterForm';
 import { AdBreakdownFilterLabel } from './AdBreakdownFilterLabel';
 

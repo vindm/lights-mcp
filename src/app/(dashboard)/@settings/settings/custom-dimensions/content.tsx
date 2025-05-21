@@ -1,11 +1,11 @@
 'use client';
 import React from 'react';
-import { Loader } from '#/packages/ui';
 import {
   CustomDimensionsEmptyList,
   CustomDimensionsList
-} from '#/src/components/CustomDimension/DimensionsList';
-import { useCustomBreakdownQuery } from '#/src/components/CustomDimension/useCustomDimensionsQuery';
+} from '#/packages/custom-dimension/components/DimensionsList';
+import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
+import { Loader } from '#/packages/ui';
 import { PageSection } from '#/src/components/Page/PageSection';
 
 export function PageContent() {

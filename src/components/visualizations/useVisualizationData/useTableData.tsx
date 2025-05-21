@@ -1,11 +1,11 @@
 import { MutableRefObject, useEffect, useState } from 'react';
 import { useIsSSR } from 'react-aria';
-import { visualizationsConfig } from '#/src/config/visualizationsConfig';
-import { useAdBreakdownResultQuery } from '#/src/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import type { AdBreakdownModel, AdBreakdownSpecs } from '#/src/types/AdBreakdownModel';
-import { AxisAssignment } from '#/src/types/AdBreakdownModel';
-import type { AdBreakdownResult } from '#/src/types/AdBreakdownResult';
-import { ChartType } from '#/src/types/ChartType';
+import { useAdBreakdownResultQuery } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
+import type { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import type { AdBreakdownModel, AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
+import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { buildDataAxisKey } from '../utils';
 
 export const useTableData = (props: {
