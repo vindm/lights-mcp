@@ -2,6 +2,7 @@ import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
 import React from 'react';
 import SelectWorkspaceScreen from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
+import { ContentItemActionsProvider } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { getContentItems } from '#/src/api/session/contentItems';
 import { getSessionSubscription } from '#/src/api/session/subscription';
 import { getSessionUser } from '#/src/api/session/user';
@@ -56,10 +57,10 @@ const DashboardLayout = async (props: LayoutProps) => {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {workspace ? (
-        <>
+        <ContentItemActionsProvider>
           {props.children}
           {props.settings}
-        </>
+        </ContentItemActionsProvider>
       ) : (
         <SelectWorkspaceScreen from={from} />
       )}

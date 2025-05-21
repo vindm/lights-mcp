@@ -16,11 +16,9 @@ const ReportingLayout = async (props: LayoutProps) => {
 
   return (
     <ChatWithDataProvider>
-      <ContentItemActionsProvider>
-        <PageLayout desktopSidebar={<SidebarMenu />} initialHiddenSidebar={initialHiddenSidebar}>
-          {props.children}
-        </PageLayout>
-      </ContentItemActionsProvider>
+      <PageLayout desktopSidebar={<SidebarMenu />} initialHiddenSidebar={initialHiddenSidebar}>
+        {props.children}
+      </PageLayout>
     </ChatWithDataProvider>
   );
 };
