@@ -28,10 +28,14 @@ export const AdBreakdownTableBar = forwardRef<
   const { table, columns, setColumns, width, onScroll, loading, disabled } = props;
   const headerGroups = table.getHeaderGroups();
 
-  const { tableId, adsAccountIds } = useContext(AdBreakdownTableContext);
+  const { tableId, adsAccountIds, breakdowns } = useContext(AdBreakdownTableContext);
   const isSecondBreakdown = tableId?.startsWith('breakdown-report');
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields) || [], [modelFields]);
+
+  const measurementOptions = useMemo(
+    () => getMeasurementOptions(modelFields, breakdowns) || [],
+    [modelFields, breakdowns]
+  );
 
   const metricColumns = useMemo(
     () =>
