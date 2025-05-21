@@ -58,7 +58,6 @@ export const InsightsSection = memo((props) => {
         {!setExpanded || expanded ? (
           <motion.section
             key={id}
-            layout
             className={'overflow-hidden'}
             animate='open'
             exit='collapsed'

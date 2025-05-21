@@ -1,5 +1,5 @@
-import { ParentSize } from '@visx/responsive';
-import React, { memo } from 'react';
+import { ParentSize, useParentSize } from '@visx/responsive';
+import React from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useVisualizationFocusedAxesState } from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
 import {
@@ -23,7 +23,7 @@ export const ReportPreview: React.FC<{
   model: AdBreakdownModel;
   selectedVisualization?: ChartType;
   collectionPreview?: boolean;
-}> = memo((props) => {
+}> = (props) => {
   const {
     id,
     model,
@@ -36,6 +36,8 @@ export const ReportPreview: React.FC<{
   const [selectedColumns] = useSelectedColumns({ model });
   const focusedAxes = useVisualizationFocusedAxesState();
   const isTableMode = model.modelData.layout.mode === AdBreakdownSpecsLayoutMode.TABLE;
+
+  const { width } = useParentSize();
 
   return (
     <div
@@ -50,8 +52,8 @@ export const ReportPreview: React.FC<{
       )}
     >
       <ParentSize>
-        {({ width }) =>
-          isTableMode ? (
+        {({ width }) => {
+          return isTableMode ? (
             <TablePreview collectionPreview={collectionPreview} height={height} />
           ) : (
             <AdBreakdownChart
@@ -66,9 +68,9 @@ export const ReportPreview: React.FC<{
               publicMode={publicMode}
               selectedColumns={selectedColumns}
             />
-          )
-        }
+          );
+        }}
       </ParentSize>
     </div>
   );
-});
+};

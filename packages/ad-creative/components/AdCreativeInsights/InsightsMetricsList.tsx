@@ -78,18 +78,20 @@ export const InsightsMetricsListItem: React.FC<{
   } = props;
 
   return (
-    <div className={classNames('flex items-start gap-x-4 justify-between', className)}>
-      <div className={classNames('truncate', layout === 'equal' ? 'w-6/12' : 'w-4/12')}>
+    <div
+      className={classNames(
+        'flex items-start gap-x-4',
+        layout === 'equal' ? 'justify-between' : '',
+        className
+      )}
+    >
+      <div className={classNames('min-w-10')} style={{ minWidth: '120px' }}>
         <Skeleton active={Boolean(loading)}>
-          <span className={'text-sm text-gray-600 whitespace-nowrap'}>{name}</span>
+          <span className={'text-sm text-gray-600 truncate'}>{name}</span>
         </Skeleton>
       </div>
       <div
-        className={classNames(
-          'flex flex-col gap-y-0.5 items-start',
-          layout === 'equal' ? 'w-6/12' : 'w-8/12',
-          truncate ? 'truncate' : 'shrink-0'
-        )}
+        className={classNames('flex flex-col gap-y-0.5 items-start', truncate ? 'truncate' : '')}
       >
         <Skeleton active={Boolean(loading)} className={'h-5 mt-0.5'}>
           <InsightsMetricsListItemValue

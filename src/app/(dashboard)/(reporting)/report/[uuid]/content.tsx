@@ -19,13 +19,11 @@ import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report, useReportModel } from '#/src/components/Report/Report';
 
 type PageProps = {
-  params?: {
-    uuid: string;
-  };
+  uuid: string;
 };
 
 export const DashboardReport: FC<PageProps> = (props) => {
-  const uuid = props.params?.uuid;
+  const uuid = props.uuid;
   const [workspace] = useWorkspace();
   const { data: report, isError, error } = useContentItemQuery(uuid);
 

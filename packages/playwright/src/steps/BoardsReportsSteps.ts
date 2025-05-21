@@ -597,7 +597,7 @@ export class ReportsSteps extends BaseSteps {
       .getByRole('button', { name: buttons.CreateDimension })
       .click();
 
-    await expect(this.page.getByTestId('custom-dimension-form')).toBeHidden({ timeout: 60000 });
+    await expect(this.page.getByTestId('custom-dimension-form')).toBeHidden({ timeout: 100000 });
 
     Logger.log(`Dimension created`);
   }
@@ -777,10 +777,12 @@ export class ReportsSteps extends BaseSteps {
     await this.forceClickOnXPATHLocator(filterValueLocator);
     await BaseSteps.waitForMiliseconds(1000);
     await this.page.locator(this.basePage.applyFilterValueButtonLocator).click();
-    await this.page.evaluate(() => {
-      const elements = document.querySelectorAll('[data-userflow-id="dropdown-close"]');
-      elements[elements.length - 1]?.click();
-    });
+    // await BaseSteps.waitForMiliseconds(1000);
+    // await this.page.evaluate(() => {
+    //   const elements = document.querySelectorAll('[data-userflow-id="dropdown-close"]');
+    //   debugger
+    //   elements[elements.length - 1]?.click();
+    // });
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);

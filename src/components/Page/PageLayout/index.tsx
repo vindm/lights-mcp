@@ -3,7 +3,7 @@ import React from 'react';
 import PageLayout from './PageLayout';
 
 export default async function PageLayoutAsync(props: any) {
-  const sidebarWidth = cookies().get('nav-sidebar-width')?.value;
+  const sidebarWidth = (await cookies()).get('nav-sidebar-width')?.value;
 
   return <PageLayout sidebarWidth={sidebarWidth} {...props} />;
 }

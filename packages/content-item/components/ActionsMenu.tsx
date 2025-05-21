@@ -1,7 +1,15 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { useRef, useState } from 'react';
-import { Dropdown, DropdownMenu } from '#/packages/ui';
+import dynamic from 'next/dynamic';
+import React, { useRef, useState } from 'react';
+import { Dropdown, Spinner } from '#/packages/ui';
 import { ContentItemDropMenuItems, useContentItemDropMenu } from '../hooks/useContentItemDropMenu';
+
+const LazyActionsDropdownMenu = dynamic(
+  () => import('#/packages/content-item/components/ActionsDropdownMenu'),
+  {
+    loading: () => <Spinner size={'small'} className={'m-4'} />
+  }
+);
 
 export const ActionsMenu: React.FC<{
   isFolder: boolean;
@@ -15,21 +23,16 @@ export const ActionsMenu: React.FC<{
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
   const {
-    items: dropdownItemGroups,
     isDuplicating,
     isContentItemCreating,
     hiddenKeys,
     isBoardParents,
-    setBoardParents
+    setBoardParents,
+    duplicateContentItemMutate,
+    setActionAndContentItem
   } = useContentItemDropMenu({
     id,
-    name,
-    published,
-    publicKey,
-    isFolder,
-    setDropOpened,
-    undo,
-    undoAvailable
+    setDropOpened
   });
 
   return (
@@ -58,10 +61,19 @@ export const ActionsMenu: React.FC<{
         'data-testid': 'content-item-actions-menu'
       }}
     >
-      <DropdownMenu
+      <LazyActionsDropdownMenu
+        isFolder={isFolder}
+        id={id}
+        published={published}
+        publicKey={publicKey}
+        name={name}
+        setDropOpened={setDropOpened}
+        undo={undo}
+        undoAvailable={undoAvailable}
+        duplicateContentItemMutate={duplicateContentItemMutate}
+        setActionAndContentItem={setActionAndContentItem}
         selectedKeys={[]}
         hiddenKeys={hiddenKeys}
-        groups={dropdownItemGroups}
         onAction={(key) => {
           currentKey.current = key.toString();
 

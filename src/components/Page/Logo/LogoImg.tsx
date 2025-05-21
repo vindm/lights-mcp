@@ -1,6 +1,6 @@
 import Image, { ImageProps } from 'next/image';
 import React from 'react';
-import logoSvg from '#/src/assets/logo.svg';
+import logoSvg from '#/public/logo.svg';
 
 export interface LogoImgProps extends Omit<ImageProps, 'height' | 'src' | 'alt'> {
   width: number;

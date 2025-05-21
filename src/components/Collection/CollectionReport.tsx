@@ -18,7 +18,7 @@ export const CollectionReport: React.FC<{
   allowsDragging?: boolean;
   resizingRowKey?: Key | null;
   resizingCellKey: Key | null;
-}> = React.memo((props) => {
+}> = (props) => {
   const {
     id,
     data: report,
@@ -57,4 +57,4 @@ export const CollectionReport: React.FC<{
       />
     </div>
   );
-});
+};

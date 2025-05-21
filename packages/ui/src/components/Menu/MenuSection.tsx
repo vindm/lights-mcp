@@ -164,7 +164,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
             />
             <Popover
               className={classNames(
-                'overflow-y-auto bg-white rounded shadow-lg ring-1 ring-black ring-opacity-5 max-w-[calc(100vw-2rem)]',
+                'overflow-y-auto bg-white rounded shadow-lg border border-black/2 max-w-[calc(100vw-2rem)]',
                 'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
               )}
             >

@@ -18,8 +18,8 @@ export const AddReport: React.FC<{
       isLoading={isItemCreating}
       className={
         isVerticalButton
-          ? 'hidden lg:block h-full w-full px-1 group-hover:opacity-100 opacity-0 hover:bg-opacity-100 bg-primary-100 bg-opacity-0 text-gray-500 hover:text-primary-500'
-          : 'w-full bg-primary-100 bg-opacity-0 hover:bg-opacity-50 p-4 py-2 rounded-lg font-medium text-gray-500 hover:text-primary-500 gap-2'
+          ? 'hidden lg:block h-full w-full px-1 group-hover:opacity-100 bg-transparent hover:bg-primary-100 text-gray-500 hover:text-primary-500'
+          : 'w-full bg-primary-100/0 hover:bg-primary-100/50 p-4 py-2 rounded-lg font-medium text-gray-500 hover:text-primary-500 gap-2'
       }
       size={isVerticalButton ? 'sm' : 'xl'}
       icon={PlusIcon}

@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import wavesSvg from '#/src/assets/illustrations/waves3.svg';
+import wavesSvg from '#/packages/ui/src/illustrations/waves3.svg';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 import TestimonialCard from './TestimonialCard';
 import MabelsLabelsLogo from '../assets/MabelsLabelsLogo';

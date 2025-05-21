@@ -7,14 +7,14 @@ import AuthenticationLayoutV2 from '#/packages/authentication/components/Authent
 import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface PageProps {
-  searchParams: { next?: string; utm_from?: string };
+  searchParams: Promise<{ next?: string; utm_from?: string }>;
   authenticationFlowType: AuthenticationFlowType;
   currentStep?: CurrentStep;
 }
-function Page(props: PageProps) {
+async function Page(props: PageProps) {
   const authenticationFlowType = props.authenticationFlowType || AuthenticationFlowType.LOGIN;
 
-  const nextUrl = props.searchParams.next;
+  const nextUrl = (await props.searchParams).next;
 
   return (
     <AuthenticationLayoutV2

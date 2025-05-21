@@ -14,7 +14,11 @@ const analytics = new Analytics({
 
 export const maxDuration = 60;
 
-export async function GET(_: NextRequest, { params }: { params: { key: string; epoch: string } }) {
+export async function GET(
+  _: NextRequest,
+  props: { params: Promise<{ key: string; epoch: string }> }
+) {
+  const params = await props.params;
   const key = params.key;
   const epoch = params.epoch;
   const url = `${BASE_URL}/${key}?noui=1&updatedAt=${epoch}`;

@@ -21,7 +21,7 @@ import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithD
 import { useAnalytics } from '#/packages/analytics';
 import { Button, Skeleton, classNames } from '#/packages/ui';
 import { copyToClipboard } from '#/packages/ui/src/hooks/useCopyToClipboard/useCopyToClipboard';
-import waves2Svg from '#/src/assets/illustrations/waves2.svg';
+import waves2Svg from '#/packages/ui/src/illustrations/waves2.svg';
 
 export const AdCreativesGallery = (props) => {
   const {

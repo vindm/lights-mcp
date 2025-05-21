@@ -1,2 +1,1 @@
-export { Video } from './Video';
-export type { VideoProps } from './Video';
+export { VideoLazy } from './VideoLazy';

@@ -14,7 +14,7 @@ export const UpgradeAlert: React.FC = () => {
   const { paywallTrigger } = useContentItemsActionsContext();
 
   return subscription && !subscription?.flags.contentItemsCreation ? (
-    <Alert symbol={ExclamationPhosphorIcon}>
+    <Alert icon={ExclamationPhosphorIcon}>
       <div className='w-full flex flex-col md:flex-row md:items-center gap-2'>
         <span className='leading-relaxed'>
           You've reached the {subscription?.limits.reports} reports limit in free plan. Upgrade to

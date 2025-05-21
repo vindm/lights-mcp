@@ -1,5 +1,6 @@
 'use client';
 import { CheckIcon } from '@heroicons/react/20/solid';
+import { use } from 'react';
 import AuthenticationFlow from '#/packages/authentication/components/AuthenticationFlow';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
 import AuthenticationLayoutV2 from '#/packages/authentication/components/AuthenticationLayoutV2';
@@ -7,7 +8,7 @@ import { NavAnchor } from '#/src/components/NavAnchor';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 
 interface PageProps {
-  searchParams: { next?: string; utm_from?: string };
+  searchParams: Promise<{ next?: string; utm_from?: string }>;
 }
 
 const Advantage = ({ title }: { title: string }) => {
@@ -20,6 +21,8 @@ const Advantage = ({ title }: { title: string }) => {
 };
 
 export default function Page(props: PageProps) {
+  const searchParams = use(props.searchParams);
+
   return (
     <AuthenticationLayoutV2
       header={
@@ -41,14 +44,14 @@ export default function Page(props: PageProps) {
           </div>
         </div>
       }
-      from={props.searchParams.utm_from}
+      from={searchParams.utm_from}
       withTerms
       withIllustrations
     >
       <AuthenticationFlow
         type={AuthenticationFlowType.SIGNUP}
         initialValues={{}}
-        nextUrl={props.searchParams.next}
+        nextUrl={searchParams.next}
         signupBottom={
           <div className='text-center mt-8 space-x-2'>
             <span className={'text-xs text-gray-400'}>Already a member?</span>

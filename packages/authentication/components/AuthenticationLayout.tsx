@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import React from 'react';
 import { classNames } from '#/packages/ui';
-import wavesSvg from '#/src/assets/illustrations/waves.svg';
+import wavesSvg from '#/packages/ui/src/illustrations/waves.svg';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 import { LoginPageQuote } from '../assets/LoginPageQuote';
 export interface AuthenticationLayoutProps {

@@ -11,7 +11,7 @@ describe('Alert', () => {
   it('renders with custom props', () => {
     const CustomSymbol = () => <div>Custom Symbol</div>;
     const { getByText } = render(
-      <Alert size='lg' color='neutral' weight='outline' symbol={CustomSymbol}>
+      <Alert size='lg' color='neutral' weight='outline' icon={CustomSymbol}>
         Custom Props Alert
       </Alert>
     );
@@ -26,7 +26,7 @@ describe('Alert', () => {
 
   it('renders custom symbol correctly', () => {
     const CustomSymbol = () => <div>Custom Symbol</div>;
-    const { getByText } = render(<Alert symbol={CustomSymbol}>Test Alert</Alert>);
+    const { getByText } = render(<Alert icon={CustomSymbol}>Test Alert</Alert>);
     expect(getByText('Custom Symbol')).toBeInTheDocument();
   });
 

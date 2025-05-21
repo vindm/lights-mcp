@@ -3,10 +3,10 @@ import { AuthenticationFlowType } from '#/packages/authentication/components/Aut
 import AuthenticationLayoutV2 from '#/packages/authentication/components/AuthenticationLayoutV2';
 
 interface PageProps {
-  searchParams: { next?: string; utm_from?: string };
+  searchParams: Promise<{ next?: string; utm_from?: string }>;
 }
-export default function Page(props: PageProps) {
-  const nextUrl = props.searchParams.next;
+export default async function Page(props: PageProps) {
+  const nextUrl = (await props.searchParams).next;
 
   return (
     <AuthenticationLayoutV2

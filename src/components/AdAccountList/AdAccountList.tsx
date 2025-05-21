@@ -118,7 +118,7 @@ export const AdAccountList: React.FC<{ isLoading?: boolean }> = (props) => {
 
       {isAllReady ? null : (
         <div className={'flex justify-center'}>
-          <Alert symbol={InformationCircleIcon} color={'neutral'} weight={'ghost'} size={'sm'}>
+          <Alert icon={InformationCircleIcon} color={'neutral'} weight={'ghost'} size={'sm'}>
             It can take up to 48 hours for the initial import of ad account data.
           </Alert>
         </div>

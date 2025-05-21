@@ -1,6 +1,6 @@
 'use client';
-
 import { useQuery } from '@tanstack/react-query';
+import { use } from 'react';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { AdgenChat, FlowState } from '../../AdgenChat';
 
@@ -11,8 +11,8 @@ const getChatData = async (chatId: string) => {
   }
   return response.json();
 };
-
-export default function Page({ params }: { params: { chatId: string } }) {
+export default function Page(props: { params: Promise<{ chatId: string }> }) {
+  const params = use(props.params);
   const {
     data: chatData,
     isFetching,

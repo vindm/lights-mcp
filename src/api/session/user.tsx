@@ -13,7 +13,7 @@ import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 
 export const userSidCookieName = 'connect.sid';
 export const generateUserSid = () => `${Math.floor(Math.random() * 1_000_000_000)}`;
-export const getUserSid = async () => cookies().get(userSidCookieName)?.value;
+export const getUserSid = async () => (await cookies()).get(userSidCookieName)?.value;
 
 export const getUserId = async () => {
   try {

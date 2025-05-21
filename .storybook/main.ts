@@ -20,7 +20,7 @@ const config: StorybookConfig = {
   features: {
     experimentalRSC: true
   },
-  staticDirs: ['../src/assets', '../public']
+  staticDirs: ['../public']
 };
 
 export default config;

@@ -72,7 +72,7 @@ export const BoardRow = React.forwardRef<
           aria-label={props['aria-label'] || 'Reports list'}
           dragAndDropHooks={disabled ? undefined : dragAndDropHooks}
           items={inView || index < 3 ? items : placeholderItems}
-          dependencies={[disabled]}
+          dependencies={[disabled, width, id, width, staticHeight, getItemData, renderItem, items]}
         >
           {(cell) => <BoardCell cell={cell} disabled={disabled} />}
         </GridList>

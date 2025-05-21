@@ -12,7 +12,7 @@ export const getActiveAdsLabel = (
 
   const hideNumber = typeof initialActiveAds === 'string';
 
-  if (hideNumber && initialActiveAds === 'Inactive') {
+  if (hideNumber && (initialActiveAds === 'Inactive' || initialActiveAds === 'Paused')) {
     activeAds = 0;
     totalAds = 0;
   } else if (hideNumber && initialActiveAds === 'Active') {
@@ -29,21 +29,28 @@ export const getActiveAdsLabel = (
 
   const isInactive = activeAds === 0;
   const isAllActive = activeAds === totalAds;
+  const isPaused = hideNumber && initialActiveAds === 'Paused';
+  const isDisapproved = hideNumber && initialActiveAds === 'Disapproved';
 
-  const label = isInactive
-    ? 'Inactive'
-    : hideNumber && activeAds === 1
-      ? 'Active'
-      : isAllActive
-        ? `${formattedActive} active`
-        : `${formattedActive}/${formattedTotal} active`;
+  const label = isDisapproved
+    ? 'Disapproved'
+    : isPaused
+      ? 'Paused'
+      : isInactive
+        ? (hideNumber && initialActiveAds) || 'Inactive'
+        : hideNumber && activeAds === 1
+          ? 'Active'
+          : isAllActive
+            ? `${formattedActive} active`
+            : `${formattedActive}/${formattedTotal} active`;
 
   return (
     <div className='flex items-center gap-2 truncate max-w-full'>
       <div
         className={classNames('w-2 h-2 rounded-full bg-callout-300', {
           'bg-constructive-600': isAllActive,
-          'bg-gray-400': isInactive
+          'bg-gray-400': isInactive || isDisapproved,
+          'bg-callout-500': isPaused
         })}
       />
       <span className='truncate'>{label}</span>

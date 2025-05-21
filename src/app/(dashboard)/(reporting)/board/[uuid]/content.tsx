@@ -14,13 +14,11 @@ import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 
 type PageProps = {
-  params?: {
-    readonly uuid: string;
-  };
+  readonly uuid: string;
 };
 
 export function DashboardCollection(props: Readonly<PageProps>) {
-  const uuid = props.params?.uuid;
+  const uuid = props.uuid;
 
   const { contentItemsMap } = useContentItems();
   const { data: contentItem, isLoading } = useContentItemQuery(uuid);

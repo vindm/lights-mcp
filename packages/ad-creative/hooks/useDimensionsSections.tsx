@@ -45,9 +45,11 @@ export const useDimensionsSections = (props) => {
       (Object.keys(dimensionsByGroups) as ModelFieldGroupName[]).map((groupName) => ({
         id: groupName,
         title:
-          groupName === ModelFieldGroupName.CUSTOM_DIMENSION
-            ? `${ModelFieldGroupName.CUSTOM_DIMENSION} Dimensions`
-            : getDimensionGroupName(groupName, adsAccount?.type),
+          groupName === ModelFieldGroupName.AI_DIMENSION
+            ? `Creative`
+            : groupName === ModelFieldGroupName.CUSTOM_DIMENSION
+              ? `${ModelFieldGroupName.CUSTOM_DIMENSION}`
+              : getDimensionGroupName(groupName, adsAccount?.type),
         icon: getIconByGroupName(groupName, adsAccount?.type),
         items: customSort(
           dimensionsByGroups[groupName] as ModelField['groupName'][],

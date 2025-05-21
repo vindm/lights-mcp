@@ -24,11 +24,11 @@ export interface AlertProps extends ComponentProps<'div'> {
    */
   weight?: 'outline' | 'ghost' | 'solid';
   /**
-   * The symbol to display in the alert.
+   * The icon to display in the alert.
    * @optional
    * @default NoSymbolIcon
    */
-  symbol?: React.FC<{ className?: string }>;
+  icon?: React.FC<{ className?: string }>;
   /**
    * The content of the alert.
    * @optional
@@ -37,15 +37,7 @@ export interface AlertProps extends ComponentProps<'div'> {
 }
 
 export const Alert: React.FC<AlertProps> = (props) => {
-  const {
-    size,
-    color,
-    weight,
-    className,
-    children,
-    symbol: Symbol = NoSymbolIcon,
-    ...rest
-  } = props;
+  const { size, color, weight, className, children, icon: Icon = NoSymbolIcon, ...rest } = props;
 
   return (
     <motion.div
@@ -57,7 +49,7 @@ export const Alert: React.FC<AlertProps> = (props) => {
     >
       <div className={alertInner(props)}>
         <div className={alertSymbolOuter(props)}>
-          <Symbol className={alertSymbol(props)} />
+          <Icon className={alertSymbol(props)} />
         </div>
         <div className={alertContent(props)}>
           {typeof children === 'string' ? <p>{children}</p> : children}

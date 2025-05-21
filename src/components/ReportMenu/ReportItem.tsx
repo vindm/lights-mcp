@@ -63,11 +63,11 @@ export const ReportItem: React.FC<
 
   return (
     <GridListItem
-      ref={gridListItemRef}
       id={id}
       className={classNames(styles.listBoxItem, 'relative my-1')}
       textValue={value}
       {...rest}
+      ref={gridListItemRef}
     >
       <div className={'group relative flex'} style={{ marginLeft }}>
         {dropBackgroundHeight && (

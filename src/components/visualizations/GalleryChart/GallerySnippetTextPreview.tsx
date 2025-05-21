@@ -1,7 +1,7 @@
 import React from 'react';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames, truncateText } from '#/packages/ui';
-import waves2Svg from '#/src/assets/illustrations/waves2.svg';
+import waves2Svg from '#/packages/ui/src/illustrations/waves2.svg';
 
 export const GallerySnippetTextPreview = (props) => {
   const { size, adsAccounts, item, xKeys, showPlaceholder, openData } = props;

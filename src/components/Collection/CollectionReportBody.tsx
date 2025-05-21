@@ -31,7 +31,7 @@ export const CollectionReportBody = (props) => {
       style={{ height: finalHeight }}
     >
       {blocked && (
-        <div className='absolute z-[9999]  bg-gradient-to-t from-white to-transparent from-15% bg-opacity-85 backdrop-blur-[2.5px] top-0 left-0 w-full h-full flex items-center justify-center'>
+        <div className='absolute z-[9999] bg-gradient-to-t from-white/85 to-transparent from-15% backdrop-blur-[2.5px] top-0 left-0 w-full h-full flex items-center justify-center'>
           <div className='z-[9999] flex gap-2 flex-col w-full items-center justify-center text-center px-4 py-4'>
             <NavButton
               color={'primary'}

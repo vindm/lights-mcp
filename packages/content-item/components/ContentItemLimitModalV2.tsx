@@ -10,7 +10,7 @@ import { Image, Modal, ModalCloseButton } from '#/packages/ui';
 import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
 import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
 import { SignalIcon } from '#/packages/ui/src/icons/SignalIcon';
-import waves2Svg from '#/src/assets/illustrations/waves2.svg';
+import waves2Svg from '#/packages/ui/src/illustrations/waves2.svg';
 import { NavButton } from '#/src/components/NavButton';
 import { PaywallMobileImage } from './PaywallMobileImage';
 

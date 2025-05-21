@@ -2,7 +2,7 @@ import React from 'react';
 import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Skeleton, classNames } from '#/packages/ui';
-import waves2Svg from '#/src/assets/illustrations/waves2.svg';
+import waves2Svg from '#/packages/ui/src/illustrations/waves2.svg';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
 import { ChartThumbnail } from '#/src/components/visualizations/Chart/ChartThumbnail';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';

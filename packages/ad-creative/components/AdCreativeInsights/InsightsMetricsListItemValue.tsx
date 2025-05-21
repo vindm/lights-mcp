@@ -67,8 +67,8 @@ export const InsightsMetricsListItemValue: React.FC<{
         target={'_blank'}
         href={value}
         className={classNames(
-          'text-sm font-medium text-gray-800 group-hover:text-primary-900 after:absolute after:inset-0 leading-5 mt-0.5',
-          truncate ? 'truncate' : ''
+          'text-sm font-medium text-gray-800 group-hover:text-primary-900 after:absolute after:inset-0 leading-5 mt-0.5 max-w-full',
+          truncate ? 'truncate' : preFinalLabel?.includes(' ') ? 'break-words' : 'break-all'
         )}
       >
         {label}

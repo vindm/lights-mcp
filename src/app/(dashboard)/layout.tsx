@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic';
 const DashboardLayout = async (props: LayoutProps) => {
   const queryClient = getQueryClient();
 
-  const from = cookies().get('utm_from')?.value;
+  const from = (await cookies()).get('utm_from')?.value;
 
   const query = await getSessionWorkspace(queryClient, {
     mandatory: true
@@ -68,4 +68,5 @@ const DashboardLayout = async (props: LayoutProps) => {
   );
 };
 
-export default WithUserAuthRequired(WithProviders(DashboardLayout));
+const FinalDashboardLayout = WithUserAuthRequired(WithProviders(DashboardLayout));
+export default FinalDashboardLayout;

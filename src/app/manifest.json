@@ -1,0 +1,19 @@
+{
+  "name": "Superads.ai",
+  "short_name": "superads",
+  "description":
+    "Powerful, AI-powered reporting to analyze your paid social campaigns, spot trends faster and outperform competitors",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f2",
+  "theme_color": "#f7f9f2",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

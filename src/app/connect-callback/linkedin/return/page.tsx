@@ -1,9 +1,11 @@
 'use client';
-import { useEffect } from 'react';
+import { use, useEffect } from 'react';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { Loader } from '#/packages/ui';
 
-const ConnectCallbackPage = ({ searchParams }: any) => {
+const ConnectCallbackPage = (props: any) => {
+  const searchParams = use(props.searchParams);
+
   useEffect(() => {
     window.opener?.postMessage(
       {

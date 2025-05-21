@@ -2,13 +2,16 @@ import React from 'react';
 import { DashboardCollection } from './content';
 
 type PageProps = {
-  params: {
+  params: Promise<{
     uuid: string;
-  };
+  }>;
 };
 
 export const dynamic = 'force-dynamic';
 
-export default function DashboardCollectionPage(props: PageProps) {
-  return <DashboardCollection {...props} />;
+export default async function DashboardCollectionPage(props: PageProps) {
+  const params = await props.params;
+  const uuid = params.uuid;
+
+  return <DashboardCollection uuid={uuid} />;
 }

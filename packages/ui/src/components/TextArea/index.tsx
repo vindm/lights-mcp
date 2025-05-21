@@ -37,7 +37,7 @@ export const TextArea = (props) => {
           'bg-neutral-400 opacity-50': Boolean(disabled)
         },
         {
-          'bg-neutral-200 bg-opacity-50 text-black': Boolean(disabled) && color === 'default'
+          'bg-neutral-200/50 text-black': Boolean(disabled) && color === 'default'
         },
         className
       )}

@@ -64,13 +64,14 @@ export const CollectionReports: React.FC<{
   });
 
   const renderItem = useCallback(
-    (renderProps: IBoardItem) =>
-      isFolderContentItem(renderProps.data) ? (
+    (renderProps: IBoardItem) => {
+      return isFolderContentItem(renderProps.data) ? (
         <CollectionFolder {...renderProps} />
       ) : (
-        <CollectionReport {...renderProps} />
-      ),
-    []
+        <CollectionReport {...renderProps} width={renderProps.width} />
+      );
+    },
+    [pageWidth]
   );
 
   return (

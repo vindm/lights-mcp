@@ -11,7 +11,7 @@ interface LayoutProps {
 export const dynamic = 'force-dynamic';
 
 const ReportingLayout = async (props: LayoutProps) => {
-  const initialHiddenSidebar = cookies().get('hiddenSidebar')?.value;
+  const initialHiddenSidebar = (await cookies()).get('hiddenSidebar')?.value;
 
   return (
     <ChatWithDataProvider>

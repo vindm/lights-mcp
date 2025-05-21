@@ -17,7 +17,7 @@ import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 const workspaceIdCookieName = 'workspaceId';
 
 export async function getSessionWorkspaceId(): Promise<string | undefined> {
-  return cookies().get(workspaceIdCookieName)?.value;
+  return (await cookies()).get(workspaceIdCookieName)?.value;
 }
 
 export async function getSessionWorkspaceCreatedAt(): Promise<number | undefined> {

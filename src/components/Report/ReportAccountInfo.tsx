@@ -14,7 +14,7 @@ export const ReportAccountSessionExpiredAlert: React.FC<
 
   return (
     <Alert
-      symbol={ExclamationCircleIcon}
+      icon={ExclamationCircleIcon}
       color={'callout'}
       data-testid={'session-expired-alert'}
       {...rest}

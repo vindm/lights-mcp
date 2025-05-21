@@ -290,7 +290,6 @@ const SeriesTick = memo(
                 buttonProps={dropdownButtonProps}
                 buttonClassName={classNames(
                   'mx-auto',
-                  isOpen && 'bg-opacity-100',
                   isBreakdownAxisFocused && !focusedExternally && 'opacity-100'
                 )}
                 icon={EllipsisVerticalIcon}

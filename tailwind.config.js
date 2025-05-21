@@ -4,13 +4,20 @@ const defaultTheme = require('tailwindcss/defaultTheme');
 const plugin = require('tailwindcss/plugin');
 
 const packages = [
+  'ad-creative',
+  'ads-account',
+  'ai-copilot',
+  'analytics',
+  'answer',
   'authentication',
   'content-item',
+  'custom-dimension',
+  'model',
   'model-field',
-  'workspace',
-  'workspace-member',
   'subscription',
-  'ai-copilot'
+  'user',
+  'workspace',
+  'workspace-member'
 ];
 
 module.exports = {

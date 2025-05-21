@@ -1,6 +1,5 @@
 import React, { memo, useCallback } from 'react';
 import { toast } from 'react-toastify';
-import { classNames } from '#/packages/ui';
 import { ReportItemDropdown } from '#/src/components/Report/ReportItemDropdown';
 import { useReportItemActions } from '#/src/components/Report/useReportItemActions';
 
@@ -32,7 +31,7 @@ export const GallerySnippetDropdown: React.FC<{
       onOpenChange={setIsOpen}
       color={'neutral'}
       buttonProps={{ noBorder: true }}
-      containerClassName={classNames('absolute top-2 right-2 z-[9999]', isOpen && 'bg-opacity-100')}
+      containerClassName={'absolute top-2 right-2 z-[9999]'}
     />
   ) : null;
 });

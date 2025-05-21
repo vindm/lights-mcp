@@ -54,7 +54,7 @@ export const ChartLayoutSettingButtons: React.FC<{
           weight={view === 'chart' ? 'solid' : 'outline'}
           isOpen={view === 'chart'}
           tip={'Chart style'}
-          isPending={isDataLoading}
+          isLoading={isDataLoading}
           icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
           onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
           data-testid={'change-chart-style-button'}

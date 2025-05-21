@@ -24,7 +24,7 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = React.memo((props) =>
 
   return isLoading || isInitialLoading ? (
     <motion.div
-      className={classNames('bg-white bg-opacity-75 opacity-0 absolute z-40 inset-0', className)}
+      className={classNames('bg-white/75 opacity-0 absolute z-40 inset-0', className)}
       transition={{
         duration,
         delay: finalDelay

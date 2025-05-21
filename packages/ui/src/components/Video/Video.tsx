@@ -3,16 +3,17 @@ import React, { useEffect, useRef } from 'react';
 import videojs, { VideoJsPlayer, VideoJsPlayerOptions } from 'video.js';
 
 import 'video.js/dist/video-js.css';
-import { classNames } from '#/packages/ui';
-import styles from './styles.module.css';
+
+import { classNames } from '../../utils/classNames';
 
 export interface VideoProps {
   options: VideoJsPlayerOptions;
   onReady?: (player: VideoJsPlayer) => void;
+  className?: string;
 }
 
-export const Video: React.FC<VideoProps> = (props) => {
-  const { options, onReady } = props;
+const Video: React.FC<VideoProps> = (props) => {
+  const { options, onReady, className } = props;
 
   const videoRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<VideoJsPlayer>(null);
@@ -33,8 +34,8 @@ export const Video: React.FC<VideoProps> = (props) => {
     } else {
       const player = playerRef.current;
 
-      player.autoplay(options.autoplay);
       player.src(options.sources);
+      player.autoplay(options.autoplay);
     }
   }, [options, videoRef]);
 
@@ -50,8 +51,18 @@ export const Video: React.FC<VideoProps> = (props) => {
   }, [playerRef]);
 
   return (
-    <div data-vjs-player className={classNames(styles.root, 'object-cover')}>
-      <div ref={videoRef} className={'object-cover'} />
+    <div
+      data-vjs-player
+      className={classNames('object-cover w-full h-full cursor-pointer', className)}
+    >
+      <div
+        ref={videoRef}
+        className={
+          'object-cover [&>.video-js>.vjs-big-play-button]:w-12 [&>.video-js>.vjs-big-play-button]:h-12 [&>.video-js>.vjs-big-play-button]:m-0 [&>.video-js>.vjs-big-play-button]:rounded-full [&>.video-js>.vjs-big-play-button]:-translate-x-1/2 [&>.video-js>.vjs-big-play-button]:-translate-y-1/2'
+        }
+      />
     </div>
   );
 };
+
+export default Video;

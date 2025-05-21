@@ -3,7 +3,7 @@ import React from 'react';
 import AuthenticationLayout, {
   AuthenticationLayoutProps
 } from '#/packages/authentication/components/AuthenticationLayout';
-import { Loader, Spinner } from '#/packages/ui';
+import { Loader } from '#/packages/ui';
 
 export interface AuthLoadingProps extends Omit<AuthenticationLayoutProps, 'children'> {
   msg?: AuthLoadingMessageProps['msg'];

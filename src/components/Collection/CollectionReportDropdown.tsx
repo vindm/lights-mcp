@@ -1,32 +1,43 @@
 'use client';
 
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
+import dynamic from 'next/dynamic';
 import React, { useRef, useState } from 'react';
+import { isFolderContentItem } from '#/packages/content-item';
 import {
   ContentItemDropMenuItems,
   useContentItemDropMenu
 } from '#/packages/content-item/hooks/useContentItemDropMenu';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
-import { Dropdown, DropdownMenu, classNames } from '#/packages/ui';
+import { Dropdown, Spinner, classNames } from '#/packages/ui';
+
+const LazyActionsDropdownMenu = dynamic(
+  () => import('#/packages/content-item/components/ActionsDropdownMenu'),
+  {
+    loading: () => <Spinner size={'small'} />
+  }
+);
 
 export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ data }) => {
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
 
   const {
-    items: dropdownItemGroups,
     isDuplicating,
     isContentItemCreating,
     hiddenKeys,
     isBoardParents,
-    setBoardParents
+    setBoardParents,
+    duplicateContentItemMutate,
+    setActionAndContentItem
   } = useContentItemDropMenu({
-    isFolder: isFolderContentItem(data as ContentItem),
     id: data?.id || '',
-    name: data?.name || '',
     setDropOpened
   });
+
+  const isFolder = isFolderContentItem(data as ContentItem);
+  const id = data?.id || '';
+  const name = data?.name || '';
 
   return (
     <Dropdown
@@ -59,10 +70,15 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
       }}
       icon={EllipsisHorizontalIcon}
     >
-      <DropdownMenu
+      <LazyActionsDropdownMenu
+        isFolder={isFolder}
+        id={id}
+        name={name}
+        setDropOpened={setDropOpened}
+        duplicateContentItemMutate={duplicateContentItemMutate}
+        setActionAndContentItem={setActionAndContentItem}
         selectedKeys={[]}
         hiddenKeys={hiddenKeys}
-        groups={dropdownItemGroups}
         onAction={(key) => {
           currentKey.current = key.toString();
 
