@@ -158,7 +158,7 @@ export const AdCreativesGallery = (props) => {
     <div className={classNames('flex flex-col sm:flex-1 bg-gray-100 relative', props.className)}>
       <div
         className={
-          'flex w-full justify-center sm:overflow-y-auto overflow-x-hidden scrollbar relative'
+          'flex flex-1 w-full justify-center sm:overflow-y-auto overflow-x-hidden scrollbar relative'
         }
       >
         {/* Previous Ad Button */}
