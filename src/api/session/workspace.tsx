@@ -22,9 +22,7 @@ export async function getSessionWorkspaceId(): Promise<string | undefined> {
 
 export async function getSessionWorkspaceCreatedAt(): Promise<number | undefined> {
   const queryClient = getQueryClient();
-  const { data: workspace, isUnauthorized } = await getSessionWorkspace(queryClient, {
-    mandatory: true
-  });
+  const { data: workspace, isUnauthorized } = await getSessionWorkspace(queryClient);
 
   if (workspace && workspace.createdAt && !isUnauthorized) {
     return workspace.createdAt;
