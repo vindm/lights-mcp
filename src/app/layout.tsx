@@ -7,7 +7,6 @@ import { config } from '#/src/config';
 import AmplifyInit from '#/src/libs/amplify/AmplifyInit';
 import DatadogInit from '#/src/libs/datadog/DatadogInit';
 import Script from 'next/script';
-import Head from 'next/head';
 
 export const metadata: Metadata = {
   title: 'Superads',

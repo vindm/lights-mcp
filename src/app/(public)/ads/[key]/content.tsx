@@ -20,7 +20,7 @@ export const Content: React.FC<ContentProps> = (props) => {
   return (
     <PageMain className='mx-auto max-w-7xl min-h-screen flex pb-12'>
       <Link
-        href={workspaceId ? `/public` : `https://superads.ai?utm_from=${PUBLIC_AD_SOURCE}`}
+        href={workspaceId ? `/` : `https://superads.ai?utm_from=${PUBLIC_AD_SOURCE}`}
         target={workspaceId ? '_self' : '_blank'}
         className='w-full flex justify-center items-center mt-4 mb-8'
       >
