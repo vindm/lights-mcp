@@ -1,5 +1,10 @@
 import { getUserId, getUserSid } from '#/src/api/session/user';
-import { getSessionWorkspaceCreatedAt, getSessionWorkspaceId } from '#/src/api/session/workspace';
+import {
+  getSessionWorkspace,
+  getSessionWorkspaceCreatedAt,
+  getSessionWorkspaceId
+} from '#/src/api/session/workspace';
+import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 
 export type SessionContext = {
   sessionId: string | undefined;
@@ -9,12 +14,17 @@ export type SessionContext = {
 };
 
 export const getSessionContext = async (): Promise<SessionContext> => {
+  const queryClient = getQueryClient();
+
   const workspaceId = await getSessionWorkspaceId();
   const sessionId = await getUserSid();
   const userId = await getUserId();
+  const { data: workspace } = await getSessionWorkspace(queryClient);
 
   const createdAt =
-    workspaceId && sessionId && userId ? await getSessionWorkspaceCreatedAt() : undefined;
+    workspace && workspaceId && sessionId && userId
+      ? await getSessionWorkspaceCreatedAt()
+      : undefined;
 
   const session: SessionContext = {
     sessionId,
