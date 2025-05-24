@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /
+Allow: /signup
+Allow: /login
+
+Sitemap: https://www.superads.ai/sitemap.xml
