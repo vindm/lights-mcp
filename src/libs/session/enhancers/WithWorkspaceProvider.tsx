@@ -20,7 +20,7 @@ export const WithWorkspaceProvider =
 
     if (!opts?.isWorkspaceOptional) {
       const query = await fetchSessionWorkspace(queryClient, {
-        mandatory: true
+        mandatory: false
       });
 
       const workspace = query.data;
@@ -29,7 +29,7 @@ export const WithWorkspaceProvider =
       unauthorized = query.isUnauthorized;
 
       if (!workspace && !unauthorized) {
-        const query = await getSessionWorkspaces(queryClient, { mandatory: true });
+        const query = await getSessionWorkspaces(queryClient, { mandatory: false });
         workspaces = query.data;
         unauthorized = query.isUnauthorized;
       }
