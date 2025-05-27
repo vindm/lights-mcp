@@ -11,6 +11,7 @@ import { WithUserProvider } from '#/src/libs/session/enhancers/WithUserProvider'
 import { WithWorkspaceProvider } from '#/src/libs/session/enhancers/WithWorkspaceProvider';
 import { getSessionSubscription } from '#/src/libs/session/subscription';
 import { fetchSessionUser } from '#/src/libs/session/user/fetchSessionUser';
+import { getSessionWorkspaceId } from '#/src/libs/session/workspace/workspaceId';
 import { compose } from '#/src/utils/enhance';
 
 interface LayoutProps {
@@ -22,12 +23,15 @@ export const dynamic = 'force-dynamic';
 
 const DashboardLayout = async (props: LayoutProps) => {
   const queryClient = getQueryClient();
+  const sessionWorkspaceId = await getSessionWorkspaceId();
 
-  await Promise.all([
-    fetchSessionUser(queryClient, { mandatory: true }),
-    getSessionSubscription(queryClient, { mandatory: true }),
-    getContentItems(queryClient, { prefetch: true, mandatory: true })
-  ]);
+  await Promise.all(
+    [
+      fetchSessionUser(queryClient, { mandatory: true }),
+      sessionWorkspaceId && getSessionSubscription(queryClient, { mandatory: true }),
+      sessionWorkspaceId && getContentItems(queryClient, { prefetch: true, mandatory: true })
+    ].filter(Boolean)
+  );
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

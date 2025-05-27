@@ -4,7 +4,6 @@ import { BreakdownSelect as ActualBreakdownSelect } from '#/src/components/filte
 import { mockAdAccountsData } from '#/src/utils/test-utils/mocks/mockAdAccountsData';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
 
-jest.mock('next/navigation');
 jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 
 describe('BreakdownSelect', () => {

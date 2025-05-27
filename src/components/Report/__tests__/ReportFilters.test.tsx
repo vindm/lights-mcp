@@ -29,21 +29,6 @@ const ReportFilters = (props) => (
 
 jest.setTimeout(30000);
 
-// Mock useRouter:
-jest.mock('next/navigation', () => ({
-  useRouter() {
-    return {
-      prefetch: () => null,
-      push: () => null
-    };
-  },
-  usePathname: () => '/',
-  useSearchParams: () => ({
-    get: () => null
-  })
-}));
-
-// Mock useRouter:
 jest.mock('@unleash/nextjs', () => {
   const actual = jest.requireActual('@unleash/nextjs');
   return {

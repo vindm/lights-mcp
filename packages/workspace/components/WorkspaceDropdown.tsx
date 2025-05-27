@@ -23,11 +23,6 @@ import { useTheme } from '#/packages/ui/src/hooks/useTheme';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
-import {
-  setWorkspaceBelongsToUserCookie,
-  setWorkspaceCreatedAtCookie,
-  setWorkspaceIdCookie
-} from '#/src/libs/session/workspace/WorkspaceProvider';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
@@ -89,15 +84,9 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
         const workspace = data?.find((workspace) => workspace.id === key);
 
-        if (workspace) {
-          setWorkspaceIdCookie(workspace.id);
-          setWorkspaceCreatedAtCookie(workspace.createdAt);
-          setWorkspaceBelongsToUserCookie(true);
-
-          window.location.replace('/');
-        }
+        setWorkspace(workspace || null, { redirectTo: '/', belongsToUser: true });
       },
-      [setSidebarOpen, setWorkspace, data, navigate]
+      [setSidebarOpen, setWorkspace, data]
     )
   });
 
@@ -136,6 +125,19 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       }
     ],
     [groups, themeSwitchMenu]
+  );
+
+  const handleAction: (key: Key | Key[]) => void = useCallback(
+    (key) => {
+      if (key === 'create-workspace') {
+        setCreateWorkspaceModalOpen(true);
+      } else if (key === 'sign-out') {
+        navigate.push('/logout');
+      } else {
+        setValue(key);
+      }
+    },
+    [setValue, navigate]
   );
 
   return (
@@ -203,7 +205,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 filter ? (
                   <MenuSearchEmptyResult label={'No workspaces found'} />
                 ) : isWorkspacesLoading ? (
-                  <div className={'flex items-center justify-start gap-2.5 w-full py-2 px-4'}>
+                  <div className={'flex items-center justify-start gap-2.5 w-full py-3 px-4'}>
                     <Spinner size={'md'} className={'grow-0 w-auto'} />{' '}
                     <span className={'flex flex-1 text-xs'}>Loading...</span>
                   </div>
@@ -213,7 +215,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               }
               truncate={10}
               sortFn={sort}
-              onAction={setValue as (key: Key | Key[]) => void}
+              onAction={handleAction}
               dependencies={[finalGroups, selectedKeys, disabledKeys, hiddenKeys, filter, setValue]}
             />
           </Dropdown>

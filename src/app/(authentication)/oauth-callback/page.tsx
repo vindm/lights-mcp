@@ -63,10 +63,6 @@ export default function Page() {
   const hasHandled = useRef(false);
 
   useEffect(() => {
-    if (hasHandled.current) {
-      return;
-    }
-
     if (customState && foundUser) {
       hasHandled.current = true;
       identifyUser()
