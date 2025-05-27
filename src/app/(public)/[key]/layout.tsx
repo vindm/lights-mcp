@@ -1,12 +1,8 @@
 import React from 'react';
-
-import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { ContentItemActionsProvider } from '#/packages/content-item/components/ContentItemActionsProvider';
 
 export const dynamic = 'force-dynamic';
 
 export default (props: { children: React.ReactNode }) => (
-  <ChatWithDataProvider>
-    <ContentItemActionsProvider>{props.children}</ContentItemActionsProvider>
-  </ChatWithDataProvider>
+  <ContentItemActionsProvider>{props.children}</ContentItemActionsProvider>
 );

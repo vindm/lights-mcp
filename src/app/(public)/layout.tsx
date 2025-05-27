@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { WithAnalyticsProvider } from '#/src/libs/session/enhancers/WithAnalyticsProvider';
 import { WithFlagProvider } from '#/src/libs/session/enhancers/WithFlagProvider';
 import { WithQueryClientProvider } from '#/src/libs/session/enhancers/WithQueryClientProvider';
@@ -15,6 +16,8 @@ const ComposedPublicLayout = compose(
   WithAnalyticsProvider,
   WithFlagProvider,
   WithToastProvider
-)((props: { children: React.ReactNode }) => props.children);
+)((props: { children: React.ReactNode }) => (
+  <ChatWithDataProvider>{props.children}</ChatWithDataProvider>
+));
 
 export default ComposedPublicLayout;
