@@ -4,7 +4,7 @@ import 'aws-amplify/auth/enable-oauth-listener';
 import { getCurrentUser } from '@aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AuthProvider, useIdentifyUser, useTrackUserAuth } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 import { ErrorPage } from '#/src/components/ErrorPage';
@@ -12,6 +12,7 @@ import { ErrorPage } from '#/src/components/ErrorPage';
 export default function Page() {
   const navigate = useRouter();
   const searchParams = useSearchParams();
+
   const [error, setError] = useState(searchParams.get('error'));
   const [errorDescription, setErrorDescription] = useState(searchParams.get('error_description'));
   const [foundUser, setFoundUser] = useState<boolean>(false);
@@ -20,6 +21,8 @@ export default function Page() {
     provider: AuthProvider;
     source?: string;
   }>();
+
+  const timeoutRef = useRef<any>(null);
 
   const identifyUser = useIdentifyUser();
   const trackUserAuth = useTrackUserAuth();
@@ -57,8 +60,15 @@ export default function Page() {
     };
   }, []);
 
+  const hasHandled = useRef(false);
+
   useEffect(() => {
+    if (hasHandled.current) {
+      return;
+    }
+
     if (customState && foundUser) {
+      hasHandled.current = true;
       identifyUser()
         .then(() => trackUserAuth({ provider: customState?.provider, source: customState?.source }))
         .then(() => navigate.replace(customState?.nextUrl || '/'))
@@ -67,7 +77,13 @@ export default function Page() {
           setError(err);
           setErrorDescription(err.message);
         });
+    } else {
+      timeoutRef.current = setTimeout(() => {
+        navigate.refresh();
+      }, 10000);
     }
+
+    return () => timeoutRef.current && clearTimeout(timeoutRef.current);
   }, [customState, foundUser]);
 
   if (error) {

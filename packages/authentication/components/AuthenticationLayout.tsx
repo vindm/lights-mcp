@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import React from 'react';
+import React, { memo } from 'react';
 import { classNames } from '#/packages/ui';
 import wavesSvg from '#/packages/ui/src/illustrations/waves.svg';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 import { LoginPageQuote } from '../assets/LoginPageQuote';
+
 export interface AuthenticationLayoutProps {
   id?: string;
   from?: string;
@@ -16,7 +17,7 @@ export interface AuthenticationLayoutProps {
   children: React.ReactNode;
 }
 
-export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
+const AuthenticationLayout = memo((props: AuthenticationLayoutProps) => {
   const { isModal, withTerms, withIllustrations = false } = props;
 
   return (
@@ -75,7 +76,7 @@ export default function AuthenticationLayout(props: AuthenticationLayoutProps) {
       </div>
     </div>
   );
-}
+});
 
 const Terms = () => (
   <p className={'text-center text-xs text-gray-400 mt-4 mb-4'}>
@@ -114,3 +115,5 @@ const WavesBackground = () => (
     }}
   />
 );
+
+export default AuthenticationLayout;

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import backendHttpClient from '#/src/api/backendHttpClient';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export const useSendMessage = (props) => {
   const {

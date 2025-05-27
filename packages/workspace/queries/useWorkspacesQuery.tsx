@@ -2,7 +2,7 @@ import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export type WorkspacesQueryKey = [string];
 export const getWorkspacesQueryKey = (): WorkspacesQueryKey => ['getWorkspaces'];

@@ -3,7 +3,7 @@ import React from 'react';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Icon } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const DimensionsListItemChannels: React.FC<{
   adAccountIds: AdsAccount['id'][];

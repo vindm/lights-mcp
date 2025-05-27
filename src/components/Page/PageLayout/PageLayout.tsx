@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, {
   Dispatch,
@@ -10,8 +11,6 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { useIsSSR } from 'react-aria';
-import { CopilotChat } from '#/packages/ai-copilot/components/CopilotChat';
 import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { CopilotType } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
@@ -19,7 +18,7 @@ import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { ResizeHandler, useResizableElement } from '#/packages/ui';
+import { ResizeHandler, Spinner, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
@@ -30,10 +29,22 @@ import { useToggleSidebar } from './useToggleSidebar';
 import { NavButton } from '../../NavButton';
 import { DesktopSidebar } from '../Sidebar/DesktopSidebar';
 
+const LazyCopilotChat = dynamic(
+  () => import('#/packages/ai-copilot/components/CopilotChat').then((mod) => mod.CopilotChat),
+  {
+    loading: () => (
+      <div className={'flex w-full h-full justify-center items-center'}>
+        <Spinner size={'lg'} className={'m-4'} />
+      </div>
+    )
+  }
+);
+
 interface PageLayoutProps {
   children: React.ReactNode;
   from?: string;
   withFrom?: boolean;
+  workspaceBelongsToUser?: boolean;
   sidebarWidth?: string;
   desktopSidebar?: React.ReactNode;
   mobileSidebar?: React.ReactNode;
@@ -86,7 +97,8 @@ export default function PageLayout(props: PageLayoutProps) {
     from = withFrom ? fromParam : undefined,
     desktopSidebar,
     mobileSidebar = desktopSidebar,
-    initialHiddenSidebar
+    initialHiddenSidebar,
+    workspaceBelongsToUser
   } = props;
 
   const {
@@ -289,7 +301,7 @@ export default function PageLayout(props: PageLayoutProps) {
               </div>
             ) : null}
 
-            {useIsSSR() ? null : <AdminWarning />}
+            {workspaceBelongsToUser ? null : <AdminWarning />}
 
             <MobileHeader
               mobileSidebar={mobileSidebar}
@@ -307,7 +319,7 @@ export default function PageLayout(props: PageLayoutProps) {
               style={{ width: `${rightSidebarWidth}px` }}
             >
               <CopilotTypeProvider copilotType={CopilotType.REPORT}>
-                <CopilotChat onClose={() => setChatOpen(false)} />
+                <LazyCopilotChat onClose={() => setChatOpen(false)} />
               </CopilotTypeProvider>
               <ResizeHandler
                 ref={rightSidebarHandlerRef}

@@ -3,7 +3,7 @@ import { PaginationMeta } from '#/packages/answer/types/PaginationMeta';
 import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { AdBreakdownModel, DynamicAdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 type PaginationMetaQueryPropsBase = {
   isPublic?: boolean;

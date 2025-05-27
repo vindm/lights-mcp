@@ -22,6 +22,7 @@ interface SignupFormProps {
 
 export function SignupForm(props: SignupFormProps) {
   const { track } = useAnalytics();
+
   const {
     register,
     handleSubmit,

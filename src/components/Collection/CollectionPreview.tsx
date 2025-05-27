@@ -38,14 +38,13 @@ export const CollectionPreview: React.FC<
   return (
     <div
       className={classNames(
-        `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[113.55px] `,
+        `flex w-full max-w-full items-stretch overflow-hidden py-2 justify-evenly min-h-[113.55px] bg-white rounded-t`,
         styles.contentItem__preview,
-        className,
-        'bg-white'
+        className
       )}
     >
       {renderItems.length > 0 ? (
-        renderItems?.map((item, i) =>
+        renderItems?.map((item) =>
           item?.specs && item.type === ContentItemType.BREAKDOWN_REPORT ? (
             <div
               key={item.id}

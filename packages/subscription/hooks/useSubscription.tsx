@@ -4,7 +4,7 @@ import { isReportContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useSubscriberQuery } from '#/packages/subscription/queries/useSubscriberQuery';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { limitsData } from '../constants/subscription-info';
 import { SubscriberStatus, SubscriptionType } from '../types/Checkout';
 import { Subscription } from '../types/subscription';

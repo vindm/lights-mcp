@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export interface InviteMemberRequest {
   email: string;

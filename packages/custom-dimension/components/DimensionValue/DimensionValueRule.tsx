@@ -3,8 +3,8 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { Button, ButtonProps, classNames } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
 

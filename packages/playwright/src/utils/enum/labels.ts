@@ -3,6 +3,7 @@ export const labels = {
   CardholderName: 'Cardholder name',
   CreateCustomDimension: 'Create custom breakdown',
   CreateYourWorkspace: 'Create your workspace',
+  SelectYourWorkspace: 'Select your workspace',
   CustomDimensions: 'Custom breakdowns',
   DataSources: 'Data sources',
   Facebook: 'Facebook',

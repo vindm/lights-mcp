@@ -15,7 +15,7 @@ import {
   IChatState
 } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
-import backendHttpClient from '#/src/api/backendHttpClient';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export interface ChatMessagesState {
   messages: IChatMessage[];

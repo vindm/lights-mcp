@@ -5,7 +5,7 @@ import { getContentItemQueryKey } from '#/packages/content-item/queries/useConte
 import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { ModelField } from '#/packages/model-field/types/ModelField';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export interface FieldSummary {
   avg: number;

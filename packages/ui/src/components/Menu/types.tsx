@@ -4,6 +4,7 @@ import { MenuSeparatorPlaceholder } from './MenuSeparator';
 import type { ButtonProps } from '../Button';
 
 export type MenuKey = Key;
+
 export interface IMenuItem<T extends MenuKey = MenuKey> {
   id: T | null;
   group?: string;
@@ -21,6 +22,7 @@ export interface IMenuItem<T extends MenuKey = MenuKey> {
   onPress?: (e: React.SyntheticEvent) => void;
   to?: string;
   href?: string;
+  meta?: Record<string, any>;
 }
 
 export type MenuItems = (IMenuItem | typeof MenuSeparatorPlaceholder)[];

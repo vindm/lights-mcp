@@ -1,12 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Key } from 'react-aria-components';
 import { IMenuItem, MenuKey } from '../types';
 import { matchMenuItem } from '../utils';
 
 export type UseMenuSearch<O extends IMenuItem | '-'> = {
+  menuItems: O[];
+  pageSize: number;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
   filter: string | undefined;
   filteredKeys: MenuKey[];
-  onFilterChange: (filter: string | undefined) => void;
   sort: (a: O, b: O) => number;
+  onFilterChange: (filter: string | undefined) => void;
+  handleScroll: (event: React.UIEvent<HTMLDivElement>) => void;
 };
 
 const defaultMatchOptions = (options: IMenuItem[], filter: string): MenuKey[] =>
@@ -65,9 +70,12 @@ function levenshteinDistance(a: string, b: string): number {
   return matrix[b.length][a.length];
 }
 
+const EMPTY_ARR: Key[] = [];
+
 const useMenuSearch = <Option extends IMenuItem | '-'>(
   options: Option[],
   opts?: {
+    pageSize?: number;
     hiddenKeys?: MenuKey[];
     matchOptions?: (option: Option[], filter: string) => MenuKey[];
   }
@@ -75,23 +83,64 @@ const useMenuSearch = <Option extends IMenuItem | '-'>(
   const { matchOptions = defaultMatchOptions, hiddenKeys } = opts || {};
 
   const [filter, setFilter] = useState<string | undefined>(undefined);
+  const deferredFilter = useDeferredValue(filter);
+
+  const [pageSize, setPageSize] = useState(opts?.pageSize || 100);
 
   const filteredKeys = useMemo<MenuKey[]>(() => {
-    let filtered;
+    if (!deferredFilter?.trim().length) {
+      return hiddenKeys || EMPTY_ARR;
+    }
+
+    let filtered = EMPTY_ARR;
     try {
-      filtered = filter?.trim().length ? matchOptions(options, filter) : [];
+      filtered = deferredFilter?.trim().length ? matchOptions(options, deferredFilter) : EMPTY_ARR;
     } catch (e) {
       console.error(e);
     }
 
-    return [...(hiddenKeys || []), ...(filtered || [])] as MenuKey[];
-  }, [hiddenKeys, filter, options]);
+    if (!filtered?.length) {
+      return hiddenKeys || EMPTY_ARR;
+    }
+
+    return [...(hiddenKeys || EMPTY_ARR), ...filtered] as MenuKey[];
+  }, [hiddenKeys, deferredFilter, options]);
+
+  const totalItemsCount = options.length - filteredKeys.length;
+
+  const sort = useMemo(() => sortByMatchPriority(deferredFilter), [deferredFilter]) as (
+    a: Option,
+    b: Option
+  ) => number;
+
+  const handleScroll = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+      if (scrollTop + clientHeight >= scrollHeight - 5 && pageSize < totalItemsCount) {
+        setPageSize((prevCount) => Math.min(prevCount + 100, totalItemsCount));
+      }
+    },
+    [totalItemsCount, pageSize]
+  );
+
+  const menuItems = useMemo<Option[]>(
+    () => options.filter((c) => !filteredKeys.includes(c.id)).slice(0, pageSize),
+    [filteredKeys, pageSize, options]
+  );
+
+  useEffect(() => {
+    setPageSize(opts?.pageSize || 100);
+  }, [hiddenKeys, opts?.pageSize]);
 
   return {
+    menuItems,
+    pageSize,
+    setPageSize,
     filter,
     filteredKeys,
+    sort,
     onFilterChange: setFilter,
-    sort: sortByMatchPriority(filter) as (a: Option, b: Option) => number
+    handleScroll
   };
 };
 

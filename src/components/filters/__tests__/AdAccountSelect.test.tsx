@@ -9,11 +9,11 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { MetaLogo } from '#/packages/ui/src/icons/MetaLogo';
 import { TikTokLogo } from '#/packages/ui/src/icons/TikTokLogo';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { render } from '#/src/utils/test-utils/render';
 import { AdAccountSelect } from '../AdAccountSelect';
 
-jest.mock('../../../api/session/hooks/useWorkspace');
+jest.mock('../../../../src/libs/session/workspace/useWorkspace');
 jest.mock('../../../../packages/ads-account/hooks/usePlatformOptions');
 jest.mock('../../../../packages/subscription/hooks/useSubscription');
 

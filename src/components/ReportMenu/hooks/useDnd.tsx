@@ -62,7 +62,7 @@ export const useDnd = ({ openedFolders }: { openedFolders: Record<string, boolea
 
       return (
         <div className='bg-neutral-200 p-2 text-xs tracking-wide flex gap-2 items-center min-w-36 rounded-md'>
-          {Icon && <Icon />}
+          {Icon && <Icon className='w-4 h-4' />}
 
           {childrenLength && (
             <div className='bg-neutral-400 rounded-md p-1 font-medium text-xs w-6 h-6 items-center justify-center text-center flex'>
@@ -70,7 +70,7 @@ export const useDnd = ({ openedFolders }: { openedFolders: Record<string, boolea
             </div>
           )}
 
-          <span>{items[0]['sidebar/plain']}</span>
+          <span className='truncate'>{items[0]['sidebar/plain']}</span>
         </div>
       );
     }

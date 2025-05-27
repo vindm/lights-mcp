@@ -6,9 +6,9 @@ import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAnalytics } from '#/packages/analytics';
 import { useCreateAdAccountsMutation } from '#/packages/workspace/queries/useCreateAdAccountsMutation';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { ExchangeRatesResponse } from '#/src/app/api/convert/route';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/libs/userflow/userflowConfig';
 import { fetchPreviousMonthSpend } from './utils/fetchPreviousMonthSpend';
 

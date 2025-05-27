@@ -6,7 +6,7 @@ import type {
   ContentItemByPublicKey,
   ContentItemPublicKey
 } from '#/packages/content-item/types/ContentItem';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 import {
   getContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryUrl

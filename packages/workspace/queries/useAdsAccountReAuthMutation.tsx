@@ -2,8 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { fbLogin } from '#/packages/ads-account/utils/loginToFacebook';
 import { getAdAccountsQueryUrl } from '#/packages/workspace/queries/useWorkspaceQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 interface ReconnectAdAccountRequest {
   workspaceId: string;

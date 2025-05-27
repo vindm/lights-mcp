@@ -93,7 +93,7 @@ export const NameInput = forwardRef<HTMLInputElement, NameInputProps>(
           }}
         />
         <div
-          className={'absolute left-0 top-0 flex items-center cursor-text'}
+          className={'absolute left-0 top-0 flex items-center cursor-text pointer-events-none'}
           onClick={() => localRef.current?.focus()}
         >
           <span
@@ -111,7 +111,7 @@ export const NameInput = forwardRef<HTMLInputElement, NameInputProps>(
             icon={EditIcon}
             {...buttonProps}
             className={classNames(
-              'p-0 opacity-0 group-hover/nameInput:opacity-70 group-focus-within/nameInput:opacity-70 hover:!opacity-100 transition-all',
+              'p-0 opacity-0 group-hover/nameInput:opacity-70 group-focus-within/nameInput:opacity-70 hover:!opacity-100 transition-all pointer-events-auto',
               'absolute -right-4 top-1/2 translate-x-full -translate-y-1/2',
               editing ? '!opacity-100' : '',
               buttonProps?.className

@@ -2,7 +2,7 @@ import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export type ContentItemsQueryKey = [string, Workspace['id'] | undefined | null];
 

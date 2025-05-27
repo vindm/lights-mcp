@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useTaggingPromptVersions } from '#/packages/custom-dimension/hooks/useTaggingPromptVersions';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const getGeneratedTagsQueryKey = (adsAccounts: AdsAccount[]) => [
   'generated-suggestions',

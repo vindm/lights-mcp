@@ -4,8 +4,8 @@ import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspace
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export function useDeleteInvitationOrMemberMutation() {
   const currentWorkspaceId = useSessionWorkspaceId();

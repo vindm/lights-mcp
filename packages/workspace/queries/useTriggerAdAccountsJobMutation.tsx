@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { getAdAccountsQueryUrl } from '#/packages/workspace/queries/useWorkspaceQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export function useTriggerAdAccountsJobMutation() {
   const workspaceId = useSessionWorkspaceId();

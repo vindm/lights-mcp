@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 import {
@@ -8,27 +8,24 @@ import {
   IMenuItem,
   LoaderOverlay,
   Menu,
+  MenuProps,
   MenuSearchEmptyResult,
   classNames,
   hashToId
 } from '#/packages/ui';
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { WorkspaceMembersStack } from '#/packages/workspace/components/WorkspaceMembersStack';
-import {
-  usePendingWorkspacesQuery,
-  useWorkspacesQuery
-} from '#/packages/workspace/queries/useWorkspacesQuery';
+import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import AuthenticationLayout from '../AuthenticationLayout';
 
-export default function SelectWorkspaceScreen(props: { from?: string }) {
+export default function SelectWorkspaceScreen(props: { from?: string; workspaces }) {
   const analytics = useAnalytics();
-  const acceptInvite = useAcceptInviteMutation();
   const [workspace, setWorkspace] = useWorkspace();
 
-  const { data, isLoading, isError } = useWorkspacesQuery({});
+  const workspaces = props.workspaces;
 
   const {
     data: pendingData,
@@ -36,12 +33,14 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
     isError: isPendingError
   } = usePendingWorkspacesQuery();
 
+  const acceptInvite = useAcceptInviteMutation();
+
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
-  const [processing, setProcessing] = useState(!workspace && data?.length === 1);
+  const [processing, setProcessing] = useState(!workspace && workspaces?.length === 1);
 
   const pendingIds = pendingData?.map((invite) => invite.workspace.id);
 
-  const menuItems = useMemo(
+  const options = useMemo(
     () =>
       [
         ...(pendingData?.map((invite) => ({
@@ -51,10 +50,10 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
           label: (
             <div
               className={
-                'flex w-full items-center justify-between gap-4 truncate max-w-full h-[40px]'
+                'flex w-full items-center justify-between gap-2 truncate max-w-full h-[40px]'
               }
             >
-              <div className={'flex flex-col items-start gap-px'}>
+              <div className={'flex flex-col items-start gap-px truncate'}>
                 <span className={'truncate max-w-full font-medium'}>{invite.workspace.name}</span>
                 <div className={'flex flex-col min-w-24 justify-start gap-2'}>
                   <div
@@ -69,7 +68,14 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
                 </div>
               </div>
 
-              <WorkspaceMembersStack hideName limit={3} workspace={invite.workspace} size={'md'} />
+              <div className={'p-1'}>
+                <WorkspaceMembersStack
+                  hideName
+                  limit={3}
+                  workspace={invite.workspace}
+                  size={'md'}
+                />
+              </div>
             </div>
           ),
           icon: (
@@ -94,7 +100,7 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
             }
           }
         })) || []),
-        ...(data
+        ...(workspaces
           ?.filter((workspace) => !pendingIds || !pendingIds?.includes(workspace.id))
           .map((it) => ({
             id: it.id,
@@ -127,35 +133,37 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
             }
           })) || [])
       ].filter(Boolean),
-    [data, pendingData]
+    [workspaces, pendingData]
   );
 
   const {
+    menuItems,
     filter,
     filteredKeys: hiddenKeys,
     onFilterChange,
-    sort
-  } = useMenuSearch<IMenuItem>(menuItems);
+    sort,
+    handleScroll
+  } = useMenuSearch<IMenuItem>(options);
 
   useEffect(() => {
-    if (!workspace && pendingData?.length === 0 && data?.length === 1) {
-      setWorkspace(data[0]);
+    if (!workspace && pendingData?.length === 0 && workspaces?.length === 1) {
+      setWorkspace(workspaces[0]);
     } else {
       setProcessing(false);
     }
-  }, [data, pendingData]);
+  }, [workspaces, pendingData]);
 
   useEffect(() => {
     if (workspace) {
-      window.location.reload();
+      window.location.replace('/');
     }
   }, [workspace]);
 
-  if (isLoading || isPendingLoading || processing) {
+  if (isPendingLoading || processing) {
     return <AuthRedirecting from={props.from} />;
   }
 
-  if (!isError && !data?.length && !isPendingError && !pendingData?.length) {
+  if (!workspaces?.length && !isPendingError && !pendingData?.length) {
     return <CreateWorkspaceScreen from={props.from} />;
   }
 
@@ -167,39 +175,48 @@ export default function SelectWorkspaceScreen(props: { from?: string }) {
       isModal
     >
       <div className={'relative flex flex-col flex-1 max-h-full gap-y-2 overflow-hidden'}>
-        <LoaderOverlay isLoading={redirecting} />
-        {isError ? null : (
-          <DropdownMenuSearchField
-            autoFocus={true}
-            value={filter}
-            placeholder={'Search workspace...'}
-            aria-label={'Search workspace'}
-            onChange={(e) => onFilterChange(e?.target?.value)}
-          />
-        )}
-        <Menu
+        <LoaderOverlay isLoading={redirecting || isPendingLoading} />
+        <DropdownMenuSearchField
+          autoFocus={true}
+          value={filter}
+          placeholder={'Search workspace...'}
+          aria-label={'Search workspace'}
+          onChange={(e) => onFilterChange(e?.target?.value)}
+        />
+        <SearchResultsMenu
           emptyList={
             filter ? (
               <MenuSearchEmptyResult label={'No workspaces found'} />
-            ) : isError ? (
-              'Something went wrong. Please try to refresh the page.'
+            ) : isPendingLoading ? (
+              ''
             ) : (
               'No workspaces found'
             )
           }
-          size={'lg'}
-          className={classNames(
-            'w-full flex flex-col sm:max-h-[300px] overflow-y-auto',
-            'rounded-lg'
-          )}
-          sectionClassName={
-            'divide-y divide-black/5 first:border-none border-y border-y-black/5 !p-0 !m-0'
-          }
           items={menuItems}
           hiddenKeys={hiddenKeys}
           sortFn={sort}
+          onScroll={handleScroll}
         />
       </div>
     </AuthenticationLayout>
   );
 }
+
+export const SearchResultsMenu = memo<MenuProps>((props) => {
+  return (
+    <Menu
+      size={'lg'}
+      emptyList={props.hiddenKeys?.length ? 'No items matched' : 'No items found'}
+      {...props}
+      className={classNames(
+        'w-full flex flex-col sm:max-h-[300px] overflow-y-auto rounded-lg',
+        props.className
+      )}
+      sectionClassName={classNames(
+        'divide-y divide-black/5 first:border-none border-y border-y-black/5 !p-0 !m-0',
+        props.sectionClassName
+      )}
+    />
+  );
+});

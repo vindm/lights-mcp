@@ -3,6 +3,7 @@ export const statuses = {
   Active: 'Active',
   AcceptInvite: 'Accept invite',
   Select: 'Select',
+  SelectWorkspace: 'Switch workspace',
   Enabled: 'Enabled',
-  Disabled: 'Disabled',
+  Disabled: 'Disabled'
 };

@@ -6,9 +6,10 @@ import { AuthenticationFlowType } from '#/packages/authentication/components/Aut
 import AuthenticationLayoutV2 from '#/packages/authentication/components/AuthenticationLayoutV2';
 import { NavAnchor } from '#/src/components/NavAnchor';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
+import { URL_FROM_PARAM } from '#/src/libs/session/consts';
 
 interface PageProps {
-  searchParams: Promise<{ next?: string; utm_from?: string }>;
+  searchParams: Promise<{ next?: string; [key]?: string }>;
 }
 
 const Advantage = ({ title }: { title: string }) => {
@@ -44,7 +45,7 @@ export default function Page(props: PageProps) {
           </div>
         </div>
       }
-      from={searchParams.utm_from}
+      from={searchParams[URL_FROM_PARAM]}
       withTerms
       withIllustrations
     >

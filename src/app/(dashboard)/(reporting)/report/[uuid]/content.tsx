@@ -13,10 +13,10 @@ import { useContentItemQuery } from '#/packages/content-item/queries/useContentI
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { Report, useReportModel } from '#/src/components/Report/Report';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 type PageProps = {
   uuid: string;

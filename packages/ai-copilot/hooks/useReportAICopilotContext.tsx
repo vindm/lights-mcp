@@ -15,8 +15,8 @@ import { ChartType } from '#/packages/model/types/ChartType';
 import { ModelField } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
-import backendHttpClient from '#/src/api/backendHttpClient';
 import { Summary } from '#/src/components/visualizations/AdBreakdownTable/summary/useSummaryQuery';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export const useReportAICopilotContext = (props: {
   model: AdBreakdownModel | null;

@@ -3,7 +3,7 @@ import { FlagProvider } from '@unleash/nextjs';
 import React, { ReactNode } from 'react';
 import { AnalyticsProvider } from '#/packages/analytics';
 import { ContentItemActionsProvider } from '#/packages/content-item/components/ContentItemActionsProvider';
-import { SessionProvider } from '#/src/api/session/SessionContext';
+import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
 import { ToastifyProvider } from '#/src/libs/toastify/toastify';
 import { mockUnleashClient } from './mockUnleashClient';
 
@@ -19,13 +19,13 @@ export const withMockedProviders = (children: ReactNode, opts?: WithMockedProvid
   return (
     <FlagProvider unleashClient={mockUnleashClient(flags, unleashDefaultValue)}>
       <QueryClientProvider client={queryClient}>
-        <SessionProvider>
+        <WorkspaceProvider>
           <AnalyticsProvider writeKey='NO_KEY'>
             <ToastifyProvider>
               <ContentItemActionsProvider>{children}</ContentItemActionsProvider>
             </ToastifyProvider>
           </AnalyticsProvider>
-        </SessionProvider>
+        </WorkspaceProvider>
       </QueryClientProvider>
     </FlagProvider>
   );

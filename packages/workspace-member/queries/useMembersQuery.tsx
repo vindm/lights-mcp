@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getWorkspaceQueryUrl } from '#/packages/workspace/queries/useWorkspaceQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import type { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const getMembersQueryKey = (workspaceId?: Workspace['id'] | null) => [
   'getMembers',

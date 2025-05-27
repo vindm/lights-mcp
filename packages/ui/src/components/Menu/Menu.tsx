@@ -31,6 +31,7 @@ export interface MenuProps
   MenuSectionComponent?: React.FC<MenuSectionProps>;
   'aria-label'?: string;
   sortFn?: UseMenuSearch<any>['sort'];
+  onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
 }
 
 export const Menu: React.FC<MenuProps> = (props) => {

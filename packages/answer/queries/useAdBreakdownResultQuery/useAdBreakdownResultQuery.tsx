@@ -21,7 +21,7 @@ import {
 import { ChartType } from '#/packages/model/types/ChartType';
 import { normalizeResponse } from '#/packages/model-field/utils/normalizeResponse';
 import { objectHash } from '#/packages/ui';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 import { useCustomModelFieldsMutating } from './useCustomModelFieldsMutating';
 
 export const useAdBreakdownQueryKey = (props: {

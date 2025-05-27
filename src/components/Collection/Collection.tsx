@@ -8,11 +8,11 @@ import {
   getContentItemQueryUrl
 } from '#/packages/content-item/queries/useContentItemQuery';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import httpClient from '#/src/api/backendHttpClient';
 import { CollectionFolders } from '#/src/components/Collection/CollectionFolders';
 import { CollectionReports } from '#/src/components/Collection/CollectionReports';
 import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
 import { useCollectionLayout } from '#/src/components/Collection/useCollectionLayout';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export const Collection: React.FC<{
   id: ContentItem['id'];

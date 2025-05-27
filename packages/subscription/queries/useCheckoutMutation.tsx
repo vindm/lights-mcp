@@ -5,8 +5,8 @@ import { AxiosError } from 'axios';
 import { useSearchParams } from 'next/navigation';
 import { useAnalytics } from '#/packages/analytics';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { PaymentParams } from '../constants/stripe';
 import { CheckoutResponse, PAYWALL_TYPE, SubscriptionType } from '../types/Checkout';
 

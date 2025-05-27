@@ -8,8 +8,8 @@ import {
   useCustomBreakdownQuery
 } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { render } from '#/src/utils/test-utils/render';
 import { CreateDimensionForm } from '../CreateDimensionForm';
@@ -21,7 +21,7 @@ jest.mock('../../../analytics', () => {
     useAnalytics: jest.fn()
   };
 });
-jest.mock('../../../../src/api/session/hooks/useWorkspace');
+jest.mock('../../../../src/libs/session/workspace/useWorkspace');
 jest.mock('../../../model-field/hooks/useModelFieldsByAdsAccountIds');
 jest.mock('../../../answer/queries/useAdBreakdownResultInfiniteScroll');
 

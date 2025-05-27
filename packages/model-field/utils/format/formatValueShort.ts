@@ -8,7 +8,8 @@ export function formatValueShort(
   value: string | number,
   format?: FieldRenderFormat,
   currency?: string,
-  countAdId?: number
+  countAdId?: number,
+  rawValue?: boolean
 ) {
   if (value == null) {
     return 'None';
@@ -60,11 +61,11 @@ export function formatValueShort(
   }
 
   if (format === FieldRenderFormat.SUPERADS_SCORE) {
-    return getSuperadsScoreLabel(value);
+    return getSuperadsScoreLabel(value, rawValue);
   }
 
   if (format === FieldRenderFormat.ACTIVE_STATUS) {
-    return getActiveAdsLabel(numericValue, countAdId);
+    return getActiveAdsLabel(numericValue, countAdId, rawValue);
   }
 
   return value;

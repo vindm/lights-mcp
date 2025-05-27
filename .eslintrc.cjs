@@ -16,6 +16,15 @@ module.exports = {
     'react-refresh/only-export-components': 'warn',
     // turn on errors for missing imports
     'import/no-unresolved': 'error',
+    // prevent unused imports and variables
+    '@typescript-eslint/no-unused-vars': [
+      'error',
+      {
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_'
+      }
+    ],
     'no-console': ['error', { allow: ['warn', 'error'] }],
     'prettier/prettier': [
       'error',

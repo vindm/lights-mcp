@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
-import backendHttpClient from '#/src/api/backendHttpClient';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 import { Subscriber } from '../types/Checkout';
 
 export type SubscriberQueryKey = [string, Workspace['id'] | null | undefined];

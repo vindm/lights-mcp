@@ -13,7 +13,7 @@ import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimensi
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { useComponentInitialized } from '#/packages/ui';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 type TQueries = UseQueryOptions<
   Promise<Partial<CustomDimension> | null>,

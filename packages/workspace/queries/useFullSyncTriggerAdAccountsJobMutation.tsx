@@ -4,8 +4,8 @@ import {
   getAdAccountsQueryUrl,
   getWorkspaceQueryKey
 } from '#/packages/workspace/queries/useWorkspaceQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export function useFullSyncTriggerAdAccountsJobMutation() {
   const workspaceId = useSessionWorkspaceId();

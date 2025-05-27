@@ -1,105 +1,127 @@
 'use client';
 
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { fetchAuthSession } from 'aws-amplify/auth';
 import { notFound, useSearchParams } from 'next/navigation';
-import React, { useEffect, useMemo, useState } from 'react';
-import { ListBox, ListBoxItem } from 'react-aria-components';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
+import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
+import { SearchResultsMenu } from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
 import {
   AvatarInitials,
-  Button,
+  DropdownMenuSearchField,
+  IMenuItem,
   LoaderOverlay,
-  TextInput,
-  classNames,
-  matchMenuItem
+  RelativeTimeStamp
 } from '#/packages/ui';
-import { sortByMatchPriority } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
-import { useAllWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
+import {
+  useAllWorkspacesQuery,
+  useWorkspacesQuery
+} from '#/packages/workspace/queries/useWorkspacesQuery';
+import { Workspace } from '#/packages/workspace/types/Workspace';
+import { useSessionUserId } from '#/src/libs/session/user/useUser';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+
+const useWorkspaceOptions = ({ onAction }: { onAction: (workspace: Workspace) => void }) => {
+  const ownWorkspacesQuery = useWorkspacesQuery();
+  const allWorkspacesQuery = useAllWorkspacesQuery();
+  const { data: ownWorkspaces } = ownWorkspacesQuery;
+  const { data: allWorkspaces } = allWorkspacesQuery;
+
+  const options = useMemo<IMenuItem[]>(() => {
+    const uniqueItems = new Map<IMenuItem['id'], IMenuItem>();
+
+    allWorkspaces
+      ?.filter((it) => !ownWorkspaces?.find((ow) => ow.id === it.id))
+      ?.sort((a, b) => b.createdAt - a.createdAt)
+      ?.forEach((it) => {
+        if (!uniqueItems.has(it.id)) {
+          uniqueItems.set(it.id, {
+            id: it.id,
+            searchKey: it.name,
+            label: (
+              <div className={'flex flex-1 justify-between items-center gap-x-4'}>
+                <div className='flex flex-1 flex-col max-w-full truncate justify-start'>
+                  <span className='truncate text-start'>{it.name}</span>
+                  <span className='text-[10px] text-gray-500 text-start truncate'>{it.id}</span>
+                </div>
+                <RelativeTimeStamp
+                  className={'text-[10px] text-gray-500 text-right'}
+                  time={it.createdAt * 1000}
+                />
+              </div>
+            ),
+            icon: <AvatarInitials name={it?.name} picture={it.logo} className='bg-gray-400' />,
+            onClick: () => onAction?.(it)
+          });
+        }
+      });
+
+    return uniqueItems.values().toArray();
+  }, [allWorkspaces, ownWorkspaces, onAction]);
+
+  return {
+    options,
+    allWorkspaces,
+    ownWorkspaces,
+    isLoading: ownWorkspacesQuery.isLoading || allWorkspacesQuery.isLoading,
+    isError: ownWorkspacesQuery.isError || allWorkspacesQuery.isError
+  };
+};
 
 export default function AdminWorkspaces() {
-  const { data, isLoading, isError } = useAllWorkspacesQuery();
-  const [workspace, setWorkspace] = useWorkspace();
-  const [userSub, setUserSub] = useState<string>();
-  const [redirecting, setRedirecting] = useState(Boolean(workspace));
-  const [filter, setFilter] = useState<string | null>(null);
-  const [displayedItemsCount, setDisplayedItemsCount] = useState(100);
   const searchParams = useSearchParams();
+
+  const userId = useSessionUserId();
+
+  const [workspace, setWorkspace] = useWorkspace();
   const searchParamUuid = searchParams.get('uuid');
 
-  useEffect(() => {
-    fetchAuthSession().then((session) => {
-      setUserSub(session.userSub);
-    });
-  }, []);
+  const [redirecting, setRedirecting] = useState(false);
+
+  const {
+    options: allItems,
+    allWorkspaces,
+    ownWorkspaces,
+    isLoading,
+    isError
+  } = useWorkspaceOptions({
+    onAction: useCallback((it: Workspace) => {
+      setRedirecting(true);
+      setWorkspace(it, { belongsToUser: false });
+    }, [])
+  });
+
+  const {
+    menuItems,
+    filter,
+    filteredKeys: hiddenKeys,
+    sort,
+    onFilterChange,
+    handleScroll
+  } = useMenuSearch<IMenuItem>(allItems);
+
+  const handleFilterChange = useCallback((e) => onFilterChange(e?.target?.value), [onFilterChange]);
 
   useEffect(() => {
-    setDisplayedItemsCount(100);
-  }, [data, filter]);
-
-  const filteredItems = useMemo(() => {
-    const uniqueItems = new Map();
-
-    data?.forEach((it) => {
-      if (!uniqueItems.has(it.id)) {
-        uniqueItems.set(it.id, {
-          id: it.id,
-          label: it.name,
-          icon: <AvatarInitials name={it?.name} picture={it.logo} className='bg-gray-400' />
-        });
-      }
-    });
-
-    return [...uniqueItems.values()].filter(
-      (item) => !filter || matchMenuItem(`${item.id} ${item.label}`, filter)
-    );
-  }, [data, filter]);
-
-  const totalItemsCount = filteredItems.length;
-
-  const sortedItems = useMemo(() => {
-    return [...filteredItems].sort(sortByMatchPriority(filter || ''));
-  }, [filteredItems, filter]);
-
-  const menuItems = useMemo(
-    () => sortedItems.slice(0, displayedItemsCount),
-    [sortedItems, displayedItemsCount]
-  );
-
-  function onSelectChange(selection: Set<string>) {
-    if (selection.size > 0) {
-      const item = data?.find((it) => selection.values().next().value == it.id);
+    if (searchParamUuid && ownWorkspaces?.length && allWorkspaces?.length && !isLoading) {
+      const item = allWorkspaces.find((it) => it.id === searchParamUuid);
       if (item) {
         setRedirecting(true);
-        setWorkspace(item);
-      }
-    }
-  }
-
-  function handleScroll(event: React.UIEvent<HTMLDivElement>) {
-    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
-    if (scrollTop + clientHeight >= scrollHeight - 5 && displayedItemsCount < totalItemsCount) {
-      setDisplayedItemsCount((prevCount) => Math.min(prevCount + 100, totalItemsCount));
-    }
-  }
-
-  useEffect(() => {
-    if (searchParamUuid && data?.length && !isLoading) {
-      const item = data.find((it) => it.id === searchParamUuid);
-      if (item) {
-        setRedirecting(true);
-        setWorkspace(item);
+        setWorkspace(item, { belongsToUser: ownWorkspaces?.some((ow) => ow.id === item.id) });
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParamUuid, data, isLoading]);
+  }, [searchParamUuid, allWorkspaces, ownWorkspaces, isLoading]);
 
   useEffect(() => {
-    if (redirecting) {
+    if (redirecting && workspace) {
       window.location.href = '/';
     }
   }, [redirecting]);
+
+  if (redirecting && workspace) {
+    return <AuthRedirecting />;
+  }
 
   if (isError) {
     return notFound();
@@ -107,48 +129,26 @@ export default function AdminWorkspaces() {
 
   return (
     <AuthenticationLayout header='[ADMIN] Select your workspace'>
-      <div className={'flex flex-col gap-2 mb-2'}>
-        User id: {userSub}
-        <TextInput
-          size={'small'}
-          icon={MagnifyingGlassIcon}
-          placeholder={'search by name or ID'}
-          value={filter || ''}
-          onChange={(e) => setFilter(e.target.value)}
-        />
+      <div className={'flex flex-col items-center gap-4 mb-2'}>
+        <span className={'text-gray-400 text-sm'}>User id: {userId}</span>
       </div>
+      <DropdownMenuSearchField
+        autoFocus={true}
+        value={filter}
+        className={'w-full mb-2'}
+        placeholder={'Search workspace by name or ID...'}
+        aria-label={'Search workspace'}
+        onChange={handleFilterChange}
+      />
       <div className={'relative min-h-20'}>
         <LoaderOverlay isLoading={isLoading || redirecting} />
-        {!isLoading && (
-          <ListBox
-            role='list'
-            className={classNames(
-              'w-full flex flex-col max-h-[450px] overflow-y-auto',
-              'rounded-lg bg-neutral-100 p-2 mb-10 gap-1',
-              'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
-            )}
-            selectionMode='single'
-            onSelectionChange={onSelectChange}
-            onScroll={handleScroll}
-          >
-            {menuItems.map((item) => (
-              <Button
-                component={ListBoxItem}
-                id={item.id}
-                key={item.id}
-                className={'hover:bg-neutral-300 w-full px-2 py-2 text-sm flex gap-x-3 rounded'}
-                icon={item.icon}
-                textValue={item.label}
-                aria-label={item.label}
-              >
-                <div className='flex flex-col max-w-full truncate'>
-                  <span className='truncate'>{item.label}</span>
-                  <span className='text-xs text-gray-500 truncate'>{item.id}</span>
-                </div>
-              </Button>
-            ))}
-          </ListBox>
-        )}
+        <SearchResultsMenu
+          emptyList={filter ? 'No workspaces found' : isLoading ? '' : 'No workspaces found'}
+          items={menuItems}
+          hiddenKeys={hiddenKeys}
+          sortFn={sort}
+          onScroll={handleScroll}
+        />
       </div>
     </AuthenticationLayout>
   );

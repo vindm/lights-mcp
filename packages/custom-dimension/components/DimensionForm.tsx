@@ -7,8 +7,7 @@ import {
   DimensionFilterExpression,
   DimensionSqlExpression
 } from '#/packages/custom-dimension/types/CustomDimension';
-import { Button, ButtonGroup, FormField, Select, TextInput } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { Button, ButtonGroup, FormField, TextInput } from '#/packages/ui';
 import { LOGICAL_OPERATOR } from '#/src/components/filters/filter/enums';
 import { DimensionValueDefinition } from './DimensionValue/DimensionValueDefinition';
 import { DimensionValueExtraction } from './DimensionValue/DimensionValueExtraction';

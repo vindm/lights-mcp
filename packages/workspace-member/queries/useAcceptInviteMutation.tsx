@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export enum AcceptInviteResponseStatus {
   ACCEPTED = 'ACCEPTED',

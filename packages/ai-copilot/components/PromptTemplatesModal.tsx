@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
 import { Button, Modal, ModalBody } from '#/packages/ui';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 interface PromptTemplatesModalProps {
   show: boolean;

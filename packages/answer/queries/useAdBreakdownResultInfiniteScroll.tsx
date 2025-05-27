@@ -1,7 +1,7 @@
 import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { DynamicAdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 import { PaginationMeta } from '../types/PaginationMeta';
 import { AdBreakdownResultQueryKey } from './useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { DataAnswer } from '../types/DataAnswer';
