@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { IChat } from '#/packages/ai-copilot/types';
-import backendHttpClient from '#/src/api/backendHttpClient';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export const useChatHistory = (chatId: string, enabled: boolean) => {
   return useQuery<IChat>({

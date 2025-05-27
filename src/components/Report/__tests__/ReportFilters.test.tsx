@@ -1,13 +1,12 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { screen, waitFor } from '@testing-library/react';
-import { FlagProvider } from '@unleash/nextjs';
 import React, { act } from 'react';
 import { useAdBreakdownResultInfiniteScroll } from '#/packages/answer/queries/useAdBreakdownResultInfiniteScroll';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { AICopilotContext } from '#/src/components/Page/PageLayout/PageLayout';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { mockUseDimensionsOptionsReturnValue } from '#/src/utils/test-utils/mocks/mockUseDimensionsOptionsReturnValue';
 import { mockUseModelFieldsReturnValue } from '#/src/utils/test-utils/mocks/mockUseModelFieldsReturnValue';
 import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
@@ -54,7 +53,7 @@ jest.mock('@unleash/nextjs', () => {
 });
 
 // Mock hooks
-jest.mock('../../../api/session/hooks/useWorkspace');
+jest.mock('../../../../src/libs/session/workspace/useWorkspace');
 jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 jest.mock('../../../../packages/answer/queries/useAdBreakdownResultInfiniteScroll');

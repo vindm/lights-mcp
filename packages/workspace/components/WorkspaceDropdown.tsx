@@ -21,8 +21,13 @@ import {
 } from '#/packages/ui';
 import { useTheme } from '#/packages/ui/src/hooks/useTheme';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+import {
+  setWorkspaceBelongsToUserCookie,
+  setWorkspaceCreatedAtCookie,
+  setWorkspaceIdCookie
+} from '#/src/libs/session/workspace/WorkspaceProvider';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
@@ -84,10 +89,12 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
         const workspace = data?.find((workspace) => workspace.id === key);
 
-        navigate.replace('/', { scroll: true });
-
         if (workspace) {
-          setWorkspace(workspace);
+          setWorkspaceIdCookie(workspace.id);
+          setWorkspaceCreatedAtCookie(workspace.createdAt);
+          setWorkspaceBelongsToUserCookie(true);
+
+          window.location.replace('/');
         }
       },
       [setSidebarOpen, setWorkspace, data, navigate]
@@ -198,7 +205,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 ) : isWorkspacesLoading ? (
                   <div className={'flex items-center justify-start gap-2.5 w-full py-2 px-4'}>
                     <Spinner size={'md'} className={'grow-0 w-auto'} />{' '}
-                    <span className={'flex flex-1 text-xs'}>Fetching...</span>
+                    <span className={'flex flex-1 text-xs'}>Loading...</span>
                   </div>
                 ) : (
                   'No workspaces found'

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { mockAdAccountsData } from '#/src/utils/test-utils/mocks/mockAdAccountsData';
 import { mockWorkspaceData } from '#/src/utils/test-utils/mocks/mockWorkspaceData';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
@@ -11,7 +11,7 @@ jest.mock('../../DataSources/DataSourceExpired', () => ({
   ReauthenticateButton: jest.fn(() => <button>Reauthenticate</button>)
 }));
 
-jest.mock('../../../api/session/hooks/useWorkspace');
+jest.mock('../../../libs/session/workspace/useWorkspace');
 
 const mockUseWorkspace = useWorkspace as jest.Mock;
 

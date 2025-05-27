@@ -3,7 +3,7 @@ import { HttpResponse, http } from 'msw';
 import React, { useEffect } from 'react';
 import { useAdBreakdownModel } from '#/packages/model/hooks/AdBreakdownModel/useAdBreakdownModel';
 import { Workspace } from '#/packages/workspace/types/Workspace';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { mockAdBreakdownResultQueryRes } from '#/src/utils/test-utils/mocks/mockAdBreakdownResultQueryRes';
 import { mockContentItem } from '#/src/utils/test-utils/mocks/mockContentItemQueryRes';
 import { mock } from '#/src/utils/test-utils/mocks/mockFactory';

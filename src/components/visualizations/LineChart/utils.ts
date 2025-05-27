@@ -1,5 +1,4 @@
 import { setHours, setMinutes, setSeconds } from 'date-fns';
-import { FieldRenderFormat } from '#/packages/model-field';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
@@ -13,9 +12,7 @@ export const axisTickFormat = (
 ) => {
   const renderFormat = modelFieldsMap?.get(propertyName)?.renderFormat;
 
-  return renderFormat === FieldRenderFormat.SUPERADS_SCORE
-    ? value
-    : formatValueShort(value, renderFormat, currency);
+  return formatValueShort(value, renderFormat, currency, undefined, true);
 };
 export const getFieldLabel = (
   propertyName: string,

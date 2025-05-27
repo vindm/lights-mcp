@@ -12,19 +12,10 @@ export const ChartLayoutSettingButtons: React.FC<{
   setView: Dispatch<SetStateAction<SideScreen | null>>;
   selectedChartType?: ChartType;
   withSettings?: boolean;
-  isDataLoading?: boolean;
   isModelFieldsLoading?: boolean;
   model: AdBreakdownModel;
 }> = memo((props) => {
-  const {
-    view,
-    setView,
-    selectedChartType,
-    withSettings,
-    model,
-    isDataLoading,
-    isModelFieldsLoading
-  } = props;
+  const { view, setView, selectedChartType, withSettings, model, isModelFieldsLoading } = props;
 
   return (
     <div className={'flex items-center gap-x-2'} data-userflow-id={'change-vizualization'}>
@@ -54,7 +45,6 @@ export const ChartLayoutSettingButtons: React.FC<{
           weight={view === 'chart' ? 'solid' : 'outline'}
           isOpen={view === 'chart'}
           tip={'Chart style'}
-          isLoading={isDataLoading}
           icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
           onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
           data-testid={'change-chart-style-button'}

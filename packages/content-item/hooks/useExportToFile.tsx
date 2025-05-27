@@ -17,7 +17,7 @@ import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { normalizeResponse } from '#/packages/model-field/utils/normalizeResponse';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 import { sanitizeFilename } from '#/src/utils/sanitizeFilename';
 import { useContentItems } from './useContentItems';
 import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';

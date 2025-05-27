@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 type GeneratePublicAdPreviewParams = {
   contentItemId: string;

@@ -12,8 +12,8 @@ import { WorkspaceSelectButton } from '#/packages/workspace/components/Workspace
 import { useWorkspaceUserMember } from '#/packages/workspace/hooks/useWorkspaceUserMember';
 import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { Snippet } from '#/src/components/Snippet';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 import { RenameWorkspaceModal } from './RenameWorkspaceModal';
 
 const WorkspaceDropdown: React.FC<{

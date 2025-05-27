@@ -40,7 +40,7 @@ jest.mock('../useChatWithDataContext', () => ({
   })
 }));
 
-jest.mock('../../../../src/api/backendHttpClient', () => ({
+jest.mock('../../../../src/libs/api/backendHttpClient', () => ({
   default: {
     post: jest.fn(() => Promise.resolve())
   }

@@ -4,8 +4,8 @@ import type { CustomDimension } from '#/packages/custom-dimension/types/CustomDi
 import { normalizeDimensions } from '#/packages/custom-dimension/utils/normalizeDimensions';
 import { getModelFieldsQueryKey } from '#/packages/model-field/queries/useModelFieldsQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const customBreakdownApiUrl = '/custom-dimension';
 

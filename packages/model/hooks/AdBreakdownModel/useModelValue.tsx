@@ -6,7 +6,7 @@ import { useModelDataWithAdsAccount } from '#/packages/model/hooks/AdBreakdownMo
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useModelValue = (props: {
   allAdsAccounts: AdsAccount[] | undefined;

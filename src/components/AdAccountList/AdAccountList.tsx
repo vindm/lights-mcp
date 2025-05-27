@@ -6,8 +6,8 @@ import { SearchField } from 'react-aria-components';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { Alert, MenuKey, Pagination, Select, TextInput, matchMenuItem } from '#/packages/ui';
 import { useAdAccountsImportStatusQuery } from '#/packages/workspace/queries/useAdAccountsImportStatusQuery';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { AdAccountListLoader } from '#/src/components/AdAccountList/AdAccountListLoader';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { AdAccountListItem } from './AdAccountListItem';
 
 const PAGE_SIZE = 20;

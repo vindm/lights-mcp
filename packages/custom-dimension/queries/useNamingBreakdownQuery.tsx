@@ -10,12 +10,12 @@ import {
 import { Breakdown } from '#/packages/model-field';
 import { firstLetterUp } from '#/packages/ui';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import httpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import {
   NAMING_CONVENTION_TAGS,
   NAMING_CONVENTION_TAG_LABELS
 } from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export type Suggestion = {
   name: string;

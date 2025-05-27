@@ -1,13 +1,17 @@
-import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { generateUserSid, getUserData, userSidCookieName } from '#/src/api/session/user';
+import { NextResponse } from 'next/server';
+import { URL_FROM_PARAM, sessionIdCookieName, userIdCookieName } from '#/src/libs/session/consts';
+
+import { generateSessionId } from '#/src/libs/session/sessionId';
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // session cookie
-  if (!request.cookies.get(userSidCookieName)?.value) {
-    response.cookies.set(userSidCookieName, generateUserSid(), { path: '/' });
+  if (!request.cookies.get(sessionIdCookieName)?.value) {
+    // eslint-disable-next-line no-console
+    console.log('No session cookie. Setting one...');
+    response.cookies.set(sessionIdCookieName, generateSessionId(), { path: '/' });
   }
 
   // auth pages
@@ -15,15 +19,12 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/login') ||
     request.nextUrl.pathname.startsWith('/signup')
   ) {
-    try {
-      const data = await getUserData();
-
-      if (data?.userId) {
-        return NextResponse.redirect(new URL('/', request.url));
-      }
-    } catch (e) {
-      /* empty */
+    if (request.cookies.has(userIdCookieName)) {
+      // eslint-disable-next-line no-console
+      console.warn(`Already signed up. Redirecting to ${'/'}`);
+      return NextResponse.redirect(new URL('/', request.url));
     }
+
     const utmCookies = request.cookies.getAll().filter((cookie) => cookie.name.startsWith('utm_'));
     const urlWithUtmParams = request.nextUrl.clone();
 
@@ -40,7 +41,25 @@ export async function middleware(request: NextRequest) {
     });
 
     if (urlWithUtmParams.toString() !== request.nextUrl.toString()) {
+      // eslint-disable-next-line no-console
+      console.warn('redirecting to', urlWithUtmParams.toString());
       return NextResponse.redirect(urlWithUtmParams);
+    }
+  } else if (
+    request.nextUrl.pathname.startsWith('/admin') ||
+    request.nextUrl.pathname.startsWith('/settings') ||
+    request.nextUrl.pathname.startsWith('/report/') ||
+    request.nextUrl.pathname.startsWith('/board/') ||
+    request.nextUrl.pathname === '/'
+  ) {
+    if (!request.cookies.has(userIdCookieName)) {
+      const loginUrl = new URL('/login', request.url);
+      // Add ?${URL_FROM_PARAM}=/incoming-url to the /login URL
+      loginUrl.searchParams.set(URL_FROM_PARAM, request.nextUrl.pathname);
+
+      // eslint-disable-next-line no-console
+      console.warn(`Not signed up yet. Redirecting to ${'/login'}`);
+      return NextResponse.redirect(new URL('/login', request.url));
     }
   }
 
@@ -48,16 +67,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - __nextjs_original-stack-frame (?)
-     * - favicon.ico (favicon file)
-     * - connect-callback (OAuth callback routes)
-     */
-    '/((?!api|logout|_next/static|_next/image|__nextjs_original-stack-frame|favicon.ico|connect-callback|.well-known).*)'
-  ]
+  matcher: ['/((?:login|signup|admin|settings|report|board|$).*)']
 };

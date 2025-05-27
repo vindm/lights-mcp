@@ -7,8 +7,8 @@ import {
   getWorkspaceQueryKey
 } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceAdAccountRequest';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export function useCreateAdAccountsMutation() {
   const workspaceId = useSessionWorkspaceId();

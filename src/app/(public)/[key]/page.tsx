@@ -9,8 +9,8 @@ import {
 } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import type { ContentItemByPublicKey } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
-import { serverFetch } from '#/src/api/serverFetch';
 import { CreatedWithSuperAds } from '#/src/components/Page/PageLayout/CreatedWithSuperAds';
+import { serverFetch } from '#/src/libs/api/serverFetch';
 import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { PublicBoard } from './board';
 import { PublicReport } from './report';

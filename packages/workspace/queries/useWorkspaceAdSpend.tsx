@@ -10,8 +10,8 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import httpClient from '#/src/api/backendHttpClient';
 import { ExchangeRatesResponse } from '#/src/app/api/convert/route';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export const useWorkspaceAdSpend = ({
   adsAccounts,

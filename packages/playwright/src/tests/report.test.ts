@@ -1,4 +1,3 @@
-import { Page } from 'playwright/test';
 import { test } from './BaseTest';
 import { ReportsPage } from '../pages/BoardsReportsPage';
 import { BaseSteps } from '../steps/BaseSteps';
@@ -62,6 +61,7 @@ test.describe(`${specName}`, () => {
 
       \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
+    Logger.log(`MAILIGUN key: ${config.mailgunAPIKey}`);
     boardsArray = [];
     customDimensionsArray = [];
   });

@@ -6,8 +6,8 @@ import { AdsAccountConnectModals } from '#/packages/ads-account/components/AdsAc
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAdAccountConnect } from '#/packages/ads-account/hooks/useAdAccountConnect';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { DeleteDataSourceModal } from '#/src/components/DataSources/DeleteDataSourceModal';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { DataSourcesGroup } from './DataSourcesGroup';
 import { FullSyncModal } from './FullSyncModal';
 import { useDataSourcesSync } from './useDataSourcesSync';

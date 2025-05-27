@@ -24,7 +24,7 @@ export const getActiveAdsLabel = (
   const formattedTotal = numeral(',.2~f')(totalAds);
 
   if (rawValue) {
-    return `${formattedActive} active`;
+    return formattedActive;
   }
 
   const isInactive = activeAds === 0;

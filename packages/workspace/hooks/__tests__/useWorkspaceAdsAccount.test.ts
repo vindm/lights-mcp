@@ -1,8 +1,8 @@
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { renderHook } from '#/src/utils/test-utils/renderHook';
 
-jest.mock('../../../../src/api/session/hooks/useWorkspace');
+jest.mock('../../../../src/libs/session/workspace/useWorkspace');
 
 const mockUseWorkspace = useWorkspace as jest.Mock;
 

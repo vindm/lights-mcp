@@ -7,7 +7,7 @@ import { SubmitButton } from '#/packages/authentication/components/SubmitButton'
 import { FormField, Select, TextInput } from '#/packages/ui';
 import { useCreateWorkspaceMutation } from '#/packages/workspace/queries/useCreateWorkspaceMutation';
 import { Workspace } from '#/packages/workspace/types/Workspace';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { IndustryType } from './IndustryType';
 
 const cleanFormState = { name: '', adAccounts: [], website: '', industryType: '' };

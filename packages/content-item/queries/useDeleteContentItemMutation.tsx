@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { getContentItemsQueryKey } from '#/packages/content-item/queries/useContentItemsQuery';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import httpClient from '#/src/api/backendHttpClient';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export function useDeleteContentItemMutation() {
   const queryClient = useQueryClient();

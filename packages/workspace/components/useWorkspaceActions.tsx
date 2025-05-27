@@ -1,8 +1,12 @@
-import { PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
+import {
+  ArrowRightStartOnRectangleIcon,
+  Cog6ToothIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline';
 import { MenuItems } from '#/packages/ui';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useWorkspaceActions = (props: {
   workspace?: Workspace;
@@ -16,8 +20,8 @@ export const useWorkspaceActions = (props: {
   return [
     {
       id: 'rename',
-      label: 'Settings',
-      icon: PencilSquareIcon,
+      label: 'Workspace settings',
+      icon: Cog6ToothIcon,
       onClick: () => onRename()
     },
     workspaceInvite
@@ -30,13 +34,13 @@ export const useWorkspaceActions = (props: {
       : {
           id: 'leave',
           label: 'Leave workspace',
-          icon: TrashIcon,
+          icon: ArrowRightStartOnRectangleIcon,
           disabled: workspace?.id === currentWorkspaceId,
           buttonProps: {
             tip:
               workspace?.id === currentWorkspaceId
                 ? {
-                    content: `You can't leave Current workspace`,
+                    content: `You can't leave current workspace`,
                     positionStrategy: 'fixed'
                   }
                 : null

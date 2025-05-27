@@ -5,30 +5,21 @@ import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { Logger } from '../utils/logger';
 
 export class BasePage {
-  protected page: Page;
-
-  constructor(page: Page) {
-    this.page = page;
-  }
-  // locators
-
   public actionButtonLocator =
     '[data-test-id="action-btn"], [data-test-id="workspace-action-btn"], [data-testid="cd-action-btn"]';
-
   public pageSidebarLocator = '[data-test-id="page-sidebar"]';
 
+  // locators
   public loadingSpinner = `//*[text()="${loadingSpinnerValues.Loading}"
     or text()="${loadingSpinnerValues.Creating}"
     or text()="${loadingSpinnerValues.SigningIn}"
     or text()="${loadingSpinnerValues.Redirecting}"
   ]`;
-
   public labelLocator = 'h1, h2';
   public labelOnModalLocator = '(//section//h1 | //section//h2)[last()]';
   public emailInputField = '#email';
   public passwordInputField = '#password';
   public errorMessage = 'p';
-
   public closeGuideButton = '[aria-label="Close guide"]';
   public homeButton = '//span[text()="Home"]';
   public settingsAndMembersButton = '//span[text()="Settings"]';
@@ -40,22 +31,23 @@ export class BasePage {
   public websiteField = '#website';
   public userFlowPBubbleIframe = 'iframe.userflowjs-bubble__frame';
   public enterCodeFieldLocator = '#code';
-
   public selectAdAccountDropdownLocator = '[data-testid="select-ad-account-dropdown"]';
   public selectFilterTypeLocator = '[data-testid="select-filter-type-dropdown"]';
   public selectFilterConditionDroprownLocator = '[data-testid="select-filter-condition-dropdown"]';
   public filterValueInputFieldLocator = '[data-testid="select-filter-value-dropdown"]';
   public selectVizualizationDropdownLocator = '[data-testid="change-chart-style-button"]';
-
   public applyFilterValueButtonLocator = '[data-testid="select-apply-button"]';
-
   // facebook login modal
   public facebookLoginEmailLocator = 'input#email';
   public facebookLoginPasswordLocator = 'input#pass';
   public facebookLoginButtonLocator = `//*[@id="loginbutton"]`;
-
   public notificationLocator = `div.Toastify__toast-container`;
   public closeNotificationButtonLocator = `button.Toastify__close-button`;
+  protected page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+  }
 
   // dynamic locators
   async getUiButtonLocator(buttonName: string): Promise<string> {
@@ -65,15 +57,22 @@ export class BasePage {
 
     try {
       await Promise.race([
-        this.page.waitForSelector(firstLocator, { timeout: config.defaultNavigationTimeout }),
-        this.page.waitForSelector(secondLocator, { timeout: config.defaultNavigationTimeout })
+        this.page.waitForSelector(firstLocator, {
+          timeout: config.defaultNavigationTimeout,
+          state: 'visible'
+        }),
+        this.page.waitForSelector(secondLocator, {
+          timeout: config.defaultNavigationTimeout,
+          state: 'visible'
+        })
       ]);
 
-      if (await this.page.isVisible(firstLocator)) {
-        Logger.log(`Button locator is resolved to ${firstLocator}`);
+      // Only one will be visible — check and return the one that is
+      if (await this.page.$(firstLocator)) {
+        Logger.log(`Button locator resolved to: ${firstLocator}`);
         return firstLocator;
-      } else if (await this.page.isVisible(secondLocator)) {
-        Logger.log(`Button locator is resolved to ${secondLocator}`);
+      } else if (await this.page.$(secondLocator)) {
+        Logger.log(`Button locator resolved to: ${secondLocator}`);
         return secondLocator;
       }
     } catch (error) {

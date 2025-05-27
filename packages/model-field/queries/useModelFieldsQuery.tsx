@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelField } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 import { updateModelField } from '../utils';
 
 export type ModelFieldsQueryKey = [string, AdsAccount['id'][] | undefined];

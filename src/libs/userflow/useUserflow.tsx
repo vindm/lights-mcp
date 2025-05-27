@@ -5,8 +5,8 @@ import { utcToZonedTime } from 'date-fns-tz';
 import { useEffect } from 'react';
 import userflow from 'userflow.js';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import { useSessionWorkspaceId } from '#/src/api/session/hooks/useWorkspace';
 import { config } from '#/src/config';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useUserflow = () => {
   const workspaceId = useSessionWorkspaceId();

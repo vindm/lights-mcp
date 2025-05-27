@@ -1,5 +1,4 @@
-import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
-import { PencilIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React, { useMemo } from 'react';
 import { classNames } from '../../utils/classNames';
 import { Button, ButtonProps } from '../Button';
@@ -45,13 +44,11 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       () =>
         ToggleIcon ||
         (withChevron
-          ? (props) => (
-              <ChevronDownIcon
-                className={classNames(props.className, isOpen ? 'rotate-180' : null)}
-              />
+          ? ({ className, ...rest }: { className?: string; [key: string]: any }) => (
+              <ChevronDownIcon className={classNames(className)} {...rest} />
             )
           : null),
-      [ToggleIcon, withChevron, isOpen]
+      [ToggleIcon, withChevron]
     );
 
     const withToggleIcon = !isDisabled && !isStatic && ChevronIconComponent;
@@ -100,9 +97,9 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
             {withToggleIcon && ChevronIconComponent && (
               <ChevronIconComponent
                 className={classNames(
-                  'shrink-0 transition ',
+                  'shrink-0 transition',
                   isOpen
-                    ? { 'text-gray-100': color !== 'neutral' }
+                    ? { 'text-gray-100': color !== 'neutral', 'rotate-180': true }
                     : isActive
                       ? 'text-gray-400 group-hover/dropdown:text-gray-200'
                       : 'text-gray-500 group-hover/dropdown:text-secondary-950',

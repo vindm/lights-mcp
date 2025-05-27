@@ -26,8 +26,8 @@ import { Button, DropdownButton, FormField, NameInput } from '#/packages/ui';
 import { useAnimatedText } from '#/packages/ui/src/hooks/useTypingText/useAnimatedText';
 import { MinimizeIcon } from '#/packages/ui/src/icons/MinimizeIcon';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import backendHttpClient from '#/src/api/backendHttpClient';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export type InlineDimensionFormProps = {
   value?: Partial<CustomDimension>;

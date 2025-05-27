@@ -8,7 +8,7 @@ import {
   ContentItemPublicKey
 } from '#/packages/content-item/types/ContentItem';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useModelAdsAccounts = (
   id: ContentItem['id'] | ContentItemPublicKey,

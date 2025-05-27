@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Dispatch, SetStateAction } from 'react';
 import { IChatMessage } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
-import backendHttpClient from '#/src/api/backendHttpClient';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export const useChatBadResponse = (props: {
   chatId: string;

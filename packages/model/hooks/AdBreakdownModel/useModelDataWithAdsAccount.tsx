@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
 import { useLocalStorage } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useModelDataWithAdsAccount = (props) => {
   const [workspace] = useWorkspace();

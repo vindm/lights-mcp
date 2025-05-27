@@ -1,7 +1,7 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { FormField, TextInput } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { DimensionValueContainer } from './DimensionValueContainer';
 import { AddRuleButton, DimensionValueRule } from './DimensionValueRule';
 import { RemoveFieldButton } from '../RemoveFieldButton';

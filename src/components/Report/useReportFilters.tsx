@@ -24,7 +24,7 @@ import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { useLocalStorage } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {

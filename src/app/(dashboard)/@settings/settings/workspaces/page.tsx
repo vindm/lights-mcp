@@ -20,7 +20,7 @@ export default function WorkspacesPage() {
       <PageHeader
         title={'Workspaces'}
         subtitle={
-          'Workspaces are special user accounts that can be shared with multiple people. They have their own Members, Data Sources, and etc.'
+          'Workspaces are where you manage all your ad accounts, reports, boards, and team members.'
         }
         actions={
           <DialogTrigger>

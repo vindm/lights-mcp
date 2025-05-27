@@ -31,24 +31,27 @@ export function LoginForm(props: LoginFormProps) {
 
   const { track } = useAnalytics();
 
-  const onSubmit = useCallback(async (data: any) => {
-    try {
-      const output = await signIn({
-        username: data.email,
-        password: data.password
-      });
-      props.setUsername(data.email);
-      props.onNext(output);
-    } catch (e: any) {
-      if (e.name == 'UserAlreadyAuthenticatedException') {
-        await signOut();
-        onSubmit(data);
-      } else {
-        console.error(e);
-        setError('root.apiError', { message: e.message });
+  const onSubmit = useCallback(
+    async (data: any) => {
+      try {
+        const output = await signIn({
+          username: data.email,
+          password: data.password
+        });
+        props.setUsername(data.email);
+        props.onNext(output);
+      } catch (e: any) {
+        if (e.name == 'UserAlreadyAuthenticatedException') {
+          await signOut();
+          onSubmit(data);
+        } else {
+          console.error(e);
+          setError('root.apiError', { message: e.message });
+        }
       }
-    }
-  }, []);
+    },
+    [props.setUsername, props.onNext, signOut]
+  );
 
   return (
     <>

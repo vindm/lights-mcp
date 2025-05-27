@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import React from 'react';
 import { Theme } from '#/packages/ui/src/types/theme';
 import { getThemeFromCookies } from '#/packages/ui/src/utils/getThemeFromCookies';
@@ -6,7 +7,6 @@ import '../styles/globals.css';
 import { config } from '#/src/config';
 import AmplifyInit from '#/src/libs/amplify/AmplifyInit';
 import DatadogInit from '#/src/libs/datadog/DatadogInit';
-import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'Superads',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const theme = getThemeFromCookies();
+  const theme = await getThemeFromCookies();
 
   return (
     <html lang='en'>

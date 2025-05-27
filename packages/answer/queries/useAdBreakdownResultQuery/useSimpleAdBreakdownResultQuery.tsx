@@ -17,7 +17,7 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { normalizeResponse } from '#/packages/model-field/utils/normalizeResponse';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export function useSimpleAdBreakdownResultQuery(
   id: AdBreakdownModel['id'],

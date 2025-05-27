@@ -10,7 +10,7 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Dropdown, DropdownMenu } from '#/packages/ui';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 enum DropdownItemGroupsId {
   CREATE_REPORT = 'create-report',

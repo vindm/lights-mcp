@@ -1,9 +1,9 @@
 import { Analytics } from '@segment/analytics-node';
 import { ImageResponse } from 'next/og';
 import { NextRequest, NextResponse } from 'next/server';
-import { CreatedWithSuperads } from '#/src/api/openGraphImage/CreatedWithSuperads';
-import { SCR_HEIGHT, SCR_WIDTH, screenshotURL } from '#/src/api/openGraphImage/screenshotURL';
 import { config } from '#/src/config';
+import { CreatedWithSuperads } from '#/src/libs/openGraphImage/CreatedWithSuperads';
+import { SCR_HEIGHT, SCR_WIDTH, screenshotURL } from '#/src/libs/openGraphImage/screenshotURL';
 
 const BASE_URL = 'https://' + config.domain;
 

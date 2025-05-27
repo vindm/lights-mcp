@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { HttpResponse, http } from 'msw';
 import { useEffect } from 'react';
 import { Workspace } from '#/packages/workspace/types/Workspace';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 import { SidebarMenu } from '#/src/app/(dashboard)/(reporting)/SidebarMenu';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import PageLayout from '../PageLayout';
 
 const meta: Meta<typeof PageLayout> = {

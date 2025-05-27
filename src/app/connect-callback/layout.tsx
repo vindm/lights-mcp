@@ -1,7 +1,15 @@
 import React from 'react';
-
-import { WithProviders } from '#/src/api/session/WithProviders';
+import { WithAnalyticsProvider } from '#/src/libs/session/enhancers/WithAnalyticsProvider';
+import { WithQueryClientProvider } from '#/src/libs/session/enhancers/WithQueryClientProvider';
+import { WithUserProvider } from '#/src/libs/session/enhancers/WithUserProvider';
+import { compose } from '#/src/utils/enhance';
 
 export const dynamic = 'force-dynamic';
 
-export default WithProviders((props: { children: React.ReactNode }) => props.children);
+const ComposedLayout = compose(
+  WithUserProvider,
+  WithQueryClientProvider,
+  WithAnalyticsProvider
+)((props: { children: React.ReactNode }) => props.children);
+
+export default ComposedLayout;

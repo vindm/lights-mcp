@@ -1,4 +1,4 @@
-import { serverFetch } from '#/src/api/serverFetch';
+import { serverFetch } from '#/src/libs/api/serverFetch';
 
 export const dynamic = 'force-dynamic'; // no caching
 export const runtime = 'nodejs';

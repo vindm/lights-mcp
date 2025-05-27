@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import httpClient from '#/src/api/backendHttpClient';
+import httpClient from '#/src/libs/api/backendHttpClient';
 
 export type IUserInfo = {
   user: {
@@ -16,6 +16,7 @@ export type IUserInfo = {
   isNewUser?: boolean;
 };
 
+export const getUseUserSessionQueryKey = () => ['session-user'];
 export const getUseUserQueryKey = () => ['current-user'];
 
 export const getUseUserQueryUrl = () => '/user/me';
@@ -26,6 +27,14 @@ export const useUserQuery = (opts?: { enabled?: boolean }) =>
     queryKey: getUseUserQueryKey(),
     queryFn: () => httpClient.get<IUserInfo>(getUseUserQueryUrl()),
     ...opts
+  });
+
+export const useSetUserMutation = () =>
+  useMutation({
+    mutationKey: getUseUserSessionQueryKey(),
+    mutationFn: () => httpClient.put<IUserInfo>(getUseUserQueryUrl()),
+    retry: 5,
+    retryDelay: 500
   });
 
 export const useUpdateUserMutation = () =>

@@ -11,7 +11,7 @@ import { useReportAICopilotContext } from '#/packages/ai-copilot/hooks/useReport
 import { IChatAction, IChatMessage } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import backendHttpClient from '#/src/api/backendHttpClient';
+import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export const useChatActions = (props: {
   chatId: string;

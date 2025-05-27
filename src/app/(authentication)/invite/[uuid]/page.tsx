@@ -3,7 +3,7 @@
 import { getCurrentUser } from '@aws-amplify/auth';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import React, { use, useEffect } from 'react';
+import React, { use, useContext, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
@@ -11,6 +11,7 @@ import { Alert } from '#/packages/ui';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
 import { useInviteMemberQuery } from '#/packages/workspace-member/queries/useInviteMemberQuery';
 import { getInviteUrl } from '#/src/app/(authentication)/invite/[uuid]/getInviteUrl';
+import { UserContext } from '#/src/libs/session/user/UserProvider';
 
 interface PageProps {
   params: Promise<{ uuid: string }>;
@@ -24,6 +25,7 @@ export default function Page(props: PageProps) {
   const router = useRouter();
   const acceptInvite = useAcceptInviteMutation();
   const analytics = useAnalytics();
+  const { setUserId } = useContext(UserContext);
 
   const successFunction = async () => {
     if (!isSuccess) {
@@ -44,8 +46,9 @@ export default function Page(props: PageProps) {
 
     if (data?.acceptedUser) {
       if (data?.acceptedUser == user.userId) {
+        setUserId(user.userId);
         // invite already accepted and matching current user
-        return router.push('/');
+        setTimeout(() => window.location.replace('/'), 500);
       }
     }
 
@@ -54,7 +57,8 @@ export default function Page(props: PageProps) {
       analytics.track('members.invite.accept', {
         source: 'email'
       });
-      router.push('/');
+
+      setTimeout(() => window.location.replace('/'), 500);
     });
   };
 

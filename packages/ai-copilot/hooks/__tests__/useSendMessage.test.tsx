@@ -11,7 +11,7 @@ jest.mock('../useCopilotTypeContext', () => ({
 jest.mock('../../../subscription/hooks/useSubscription', () => ({
   useSubscription: () => ({ subscription: { level: 'pro' } })
 }));
-jest.mock('../../../../src/api/backendHttpClient', () => ({
+jest.mock('../../../../src/libs/api/backendHttpClient', () => ({
   default: { post: jest.fn(() => Promise.resolve()) }
 }));
 
@@ -103,7 +103,7 @@ describe('useSendMessage', () => {
 
   it('calls toast and sets complete on error', async () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const mockPost = await require('../../../../src/api/backendHttpClient').default.post;
+    const mockPost = await require('../../../../src/libs/api/backendHttpClient').default.post;
     mockPost.mockRejectedValueOnce(new Error('fail'));
 
     const props = { ...baseProps };

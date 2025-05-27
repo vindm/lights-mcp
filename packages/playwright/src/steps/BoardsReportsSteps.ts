@@ -769,8 +769,7 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(2000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
     await this.page.fill(this.reportsPage.addFilterSearchInputLocator, filterValue);
-    await BaseSteps.waitForMiliseconds(2000);
-    await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.statusSpinner, false);
+    await BaseSteps.waitForMiliseconds(3000);
     const filterValueLocator =
       await this.reportsPage.getAddFilterValueDropdownOptionLocator(filterValue);
     Logger.log(`Filter value locator: ${filterValueLocator}`);

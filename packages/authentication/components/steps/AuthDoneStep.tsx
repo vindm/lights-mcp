@@ -1,15 +1,9 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import {
-  AuthProvider,
-  useAnalytics,
-  useIdentifyUser,
-  useTrackUserAuth
-} from '#/packages/analytics';
+import { AuthProvider, identifyUser, useAnalytics, useTrackUserAuth } from '#/packages/analytics';
 import { AuthenticationFlowType } from '#/packages/authentication/components/AuthenticationFlowType';
 import { AuthRedirectingMessage } from '#/packages/authentication/components/AuthRedirecting';
-import { useWorkspace } from '#/src/api/session/hooks/useWorkspace';
 
 interface AuthDoneStepProps {
   nextUrl: string;
@@ -20,20 +14,21 @@ interface AuthDoneStepProps {
 export default function AuthDoneStep(props: AuthDoneStepProps) {
   const analytics = useAnalytics();
   const navigate = useRouter();
-  const setWorkspace = useWorkspace()[1];
   const [triggered, setTriggered] = useState(false);
 
-  const identifyUser = useIdentifyUser();
   const trackUserAuth = useTrackUserAuth();
 
   useEffect(() => {
     if (!triggered) {
       setTriggered(true);
 
-      identifyUser()
-        .then(() => trackUserAuth({ provider: AuthProvider.EMAIL, source: props.source }))
-        .then(() => setWorkspace(null))
-        .then(() => navigate.push(props.nextUrl));
+      const timeout = setTimeout(() => {
+        identifyUser(analytics)
+          .then(() => trackUserAuth({ provider: AuthProvider.EMAIL, source: props.source }))
+          .then(() => navigate.push(props.nextUrl));
+      }, 1000);
+
+      return () => clearTimeout(timeout);
     }
   }, [analytics]);
 
