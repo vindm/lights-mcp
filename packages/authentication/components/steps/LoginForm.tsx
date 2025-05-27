@@ -8,7 +8,7 @@ import { FacebookButton } from '#/packages/authentication/components/FacebookBut
 import { GoogleButton } from '#/packages/authentication/components/GoogleButton';
 import { Separator } from '#/packages/authentication/components/Separator';
 import { SubmitButton } from '#/packages/authentication/components/SubmitButton';
-import { Alert, FormField, TextInput } from '#/packages/ui';
+import { Alert, FormField, TextInput, firstLetterUp } from '#/packages/ui';
 import { NavAnchor } from '#/src/components/NavAnchor';
 
 interface LoginFormProps {
@@ -50,7 +50,34 @@ export function LoginForm(props: LoginFormProps) {
         }
       }
     },
-    [props.setUsername, props.onNext, signOut]
+    [props, setError]
+  );
+
+  const onSocialLogin = useCallback(
+    async (provider: AuthProvider) => {
+      try {
+        track('auth.login.provider', {
+          provider
+        });
+        await signInWithRedirect({
+          provider: firstLetterUp(provider) as 'Google' | 'Facebook',
+          customState: JSON.stringify({
+            nextUrl: props.nextUrl,
+            source: props.source,
+            provider
+          })
+        });
+      } catch (e: any) {
+        if (e.name == 'UserAlreadyAuthenticatedException') {
+          await signOut();
+          await onSocialLogin(provider);
+        } else {
+          console.error(e);
+          setError('root.apiError', { message: e.message });
+        }
+      }
+    },
+    [props, setError, track]
   );
 
   return (
@@ -58,32 +85,12 @@ export function LoginForm(props: LoginFormProps) {
       <div className={'space-y-4'}>
         <GoogleButton
           onClick={() => {
-            track('auth.login.provider', {
-              provider: AuthProvider.GOOGLE
-            });
-            signInWithRedirect({
-              provider: 'Google',
-              customState: JSON.stringify({
-                nextUrl: props.nextUrl,
-                source: props.source,
-                provider: AuthProvider.GOOGLE
-              })
-            });
+            onSocialLogin(AuthProvider.GOOGLE);
           }}
         />
         <FacebookButton
           onClick={() => {
-            track('auth.login.provider', {
-              provider: AuthProvider.FACEBOOK
-            });
-            signInWithRedirect({
-              provider: 'Facebook',
-              customState: JSON.stringify({
-                nextUrl: props.nextUrl,
-                source: props.source,
-                provider: AuthProvider.FACEBOOK
-              })
-            });
+            onSocialLogin(AuthProvider.FACEBOOK);
           }}
         />
       </div>
