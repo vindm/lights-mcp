@@ -67,5 +67,16 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?:login|signup|admin|settings|report|board|$).*)']
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - __nextjs_original-stack-frame (?)
+     * - favicon.ico (favicon file)
+     * - connect-callback (OAuth callback routes)
+     */
+    '/((?!api|logout|_next/static|_next/image|__nextjs_original-stack-frame|favicon.ico|connect-callback|.well-known).*)'
+  ]
 };
