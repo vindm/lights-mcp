@@ -59,7 +59,7 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname === '/'
   ) {
     if (!request.cookies.has(userIdCookieName)) {
-      const loginUrl = new URL('/login', request.url);
+      const loginUrl = new URL('/logout', request.url);
       // Add ?${URL_FROM_PARAM}=/incoming-url to the /login URL
       loginUrl.searchParams.set(URL_FROM_PARAM, request.nextUrl.pathname);
 

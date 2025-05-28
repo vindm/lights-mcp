@@ -57,6 +57,7 @@ export default function Page(props: PageProps) {
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
+
         // invite already accepted and matching current user
         setUser({ user: finalUser }, { redirectTo: '/' });
       }

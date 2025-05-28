@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AuthProvider, useIdentifyUser, useTrackUserAuth } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 import { ErrorPage } from '#/src/components/ErrorPage';
+import { URL_FROM_PARAM } from '#/src/libs/session/consts';
 
 export default function Page() {
   const navigate = useRouter();
@@ -66,28 +67,36 @@ export default function Page() {
     if (customState && foundUser) {
       hasHandled.current = true;
       identifyUser()
-        .then(() => trackUserAuth({ provider: customState?.provider, source: customState?.source }))
-        .then(() => navigate.replace(customState?.nextUrl || '/'))
+        .then(() =>
+          trackUserAuth(
+            {
+              provider: customState?.provider,
+              source: customState?.source
+            },
+            { redirectTo: customState?.nextUrl || '/' }
+          )
+        )
         .catch((err) => {
           console.error(err);
           setError(err);
           setErrorDescription(err.message);
         });
-    } else {
+    } else if (!customState && !foundUser) {
+      timeoutRef.current && clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => {
         navigate.refresh();
       }, 10000);
     }
 
     return () => timeoutRef.current && clearTimeout(timeoutRef.current);
-  }, [customState, foundUser]);
+  }, [identifyUser, trackUserAuth, customState, foundUser]);
 
   if (error) {
     return (
       <ErrorPage
         title={'Unexpected error'}
         subtitle={formatErrorMessage(errorDescription)}
-        fallbackURL={'/signup'}
+        fallbackURL={`/logout?${URL_FROM_PARAM}=/signup`}
         buttonText={'Sign up again'}
         status={400}
       />

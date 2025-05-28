@@ -26,6 +26,8 @@ export const useUserQuery = (opts?: { enabled?: boolean }) =>
   useQuery<IUserInfo>({
     queryKey: getUseUserQueryKey(),
     queryFn: () => httpClient.get<IUserInfo>(getUseUserQueryUrl()),
+    retry: 5,
+    retryDelay: 500,
     ...opts
   });
 

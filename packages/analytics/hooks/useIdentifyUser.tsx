@@ -1,5 +1,6 @@
 'use client';
 import { fetchUserAttributes } from 'aws-amplify/auth';
+import { useCallback } from 'react';
 import { AnalyticsClient, useAnalytics } from '#/packages/analytics';
 
 export const identifyUser = async (analytics: AnalyticsClient) => {
@@ -18,5 +19,5 @@ export const identifyUser = async (analytics: AnalyticsClient) => {
 export const useIdentifyUser = () => {
   const analytics = useAnalytics();
 
-  return async () => identifyUser(analytics);
+  return useCallback(async () => identifyUser(analytics), [analytics]);
 };

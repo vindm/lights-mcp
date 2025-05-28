@@ -14,15 +14,12 @@ export const useUser = (): [
 ] => {
   const router = useRouter();
   const queryClient = useQueryClient();
+
   const { userId, setUserId } = useContext(UserContext);
   const { data: user, isLoading } = useUserQuery({ enabled: Boolean(userId) });
 
   const setUser = useCallback(
     (userInfo: IUserInfo | null, opts?: { redirectTo?: string; setCookies?: boolean }) => {
-      if (userInfo) {
-        queryClient.setQueryData(getUseUserQueryKey(), userInfo);
-      }
-
       startTransition(async () => {
         // causes server navigation with updated cookie
         if (opts?.setCookies !== false) {
@@ -32,9 +29,14 @@ export const useUser = (): [
             redirectTo: opts?.redirectTo
           });
         }
-
-        setUserId(userInfo?.user?.id || null);
       });
+
+      if (!opts?.redirectTo) {
+        if (userInfo) {
+          queryClient.setQueryData(getUseUserQueryKey(), userInfo);
+        }
+        setUserId(userInfo?.user?.id || null);
+      }
     },
     [queryClient, router, setUserId]
   );

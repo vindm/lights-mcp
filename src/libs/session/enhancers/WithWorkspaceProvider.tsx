@@ -6,14 +6,16 @@ import { ErrorPage } from '#/src/components/ErrorPage';
 import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { URL_FROM_PARAM } from '#/src/libs/session/consts';
 import { fetchSessionWorkspace } from '#/src/libs/session/workspace/fetchSessionWorkspace';
-import { getSessionWorkspaces } from '#/src/libs/session/workspace/getSessionWorkspaces';
+import { fetchSessionWorkspaces } from '#/src/libs/session/workspace/fetchSessionWorkspaces';
 import { getSessionWorkspaceId } from '#/src/libs/session/workspace/workspaceId';
 import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
+import { Enhancer } from '#/src/utils/enhance';
 
-export const WithWorkspaceProvider =
-  (Component: any, opts?: { isWorkspaceOptional?: boolean }) => async (props: any) => {
+export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> =
+  (Component, opts) => async (props: any) => {
     const from = (await cookies()).get(URL_FROM_PARAM)?.value;
     const queryClient = getQueryClient();
+
     let workspaces;
     let workspaceId = await getSessionWorkspaceId();
     let unauthorized;
@@ -29,7 +31,7 @@ export const WithWorkspaceProvider =
       unauthorized = query.isUnauthorized;
 
       if (!workspace && !unauthorized) {
-        const query = await getSessionWorkspaces(queryClient, { mandatory: false });
+        const query = await fetchSessionWorkspaces(queryClient, { mandatory: false });
         workspaces = query.data;
         unauthorized = query.isUnauthorized;
       }
