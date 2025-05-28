@@ -7,7 +7,7 @@ import { compose } from '#/src/utils/enhance';
 export const dynamic = 'force-dynamic';
 
 const ComposedAuthLayout = compose(
-  WithUserProvider,
+  [WithUserProvider, { isUserOptional: true }],
   WithQueryClientProvider,
   WithAnalyticsProvider,
   WithToastProvider

@@ -1,10 +1,11 @@
 import type { AuthUser } from 'aws-amplify/auth';
+import { redirect } from 'next/navigation';
 import React from 'react';
 import { fetchUserAuthData } from '#/src/libs/session/user/fetchUserAuthData';
 import { getSessionUid } from '#/src/libs/session/user/sessionUid';
 import { UserProvider } from '#/src/libs/session/user/UserProvider';
 
-export const WithUserProvider = (Component: any) => async (props: any) => {
+export const WithUserProvider = (Component, opts) => async (props) => {
   let uid: string | undefined = undefined;
   let user: AuthUser | undefined = undefined;
 
@@ -16,7 +17,12 @@ export const WithUserProvider = (Component: any) => async (props: any) => {
     }
   } catch (e) {
     // eslint-disable-next-line no-console
-    console.log('Failed to fetch user', e);
+    console.warn('Failed to fetch user', e);
+
+    if (!opts?.isUserOptional) {
+      console.error('User must be authenticated to see this page, but its failed to fetch user', e);
+      return redirect('/logout');
+    }
   }
 
   return (

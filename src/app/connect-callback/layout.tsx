@@ -7,7 +7,7 @@ import { compose } from '#/src/utils/enhance';
 export const dynamic = 'force-dynamic';
 
 const ComposedLayout = compose(
-  WithUserProvider,
+  [WithUserProvider, { isUserOptional: true }],
   WithQueryClientProvider,
   WithAnalyticsProvider
 )((props: { children: React.ReactNode }) => props.children);
