@@ -14,6 +14,10 @@ export async function middleware(request: NextRequest) {
     response.cookies.set(sessionIdCookieName, generateSessionId(), { path: '/' });
   }
 
+  if (request.method !== 'GET') {
+    return;
+  }
+
   // auth pages
   if (
     request.nextUrl.pathname.startsWith('/login') ||
@@ -42,7 +46,9 @@ export async function middleware(request: NextRequest) {
 
     if (urlWithUtmParams.toString() !== request.nextUrl.toString()) {
       // eslint-disable-next-line no-console
-      console.warn('redirecting to', urlWithUtmParams.toString());
+      console.warn(
+        `Updated UTM params. Redirecting to ${urlWithUtmParams.toString()} from '${request.nextUrl.toString()}`
+      );
       return NextResponse.redirect(urlWithUtmParams);
     }
   } else if (
@@ -58,8 +64,10 @@ export async function middleware(request: NextRequest) {
       loginUrl.searchParams.set(URL_FROM_PARAM, request.nextUrl.pathname);
 
       // eslint-disable-next-line no-console
-      console.warn(`Not signed up yet. Redirecting to ${'/login'}`);
-      return NextResponse.redirect(new URL('/login', request.url));
+      console.warn(
+        `Not signed up yet. Redirecting to ${loginUrl.toString()} from '${request.nextUrl.toString()}'`
+      );
+      return NextResponse.redirect(loginUrl);
     }
   }
 
@@ -68,15 +76,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - __nextjs_original-stack-frame (?)
-     * - favicon.ico (favicon file)
-     * - connect-callback (OAuth callback routes)
-     */
-    '/((?!api|logout|_next/static|_next/image|__nextjs_original-stack-frame|favicon|manifest|connect-callback|oauth-callback|.well-known).*)'
+    // Match all request paths except for the ones starting with:
+    '/((?!api|_next|favicon|manifest|sitemap|robots|logout|connect-callback|oauth-callback|.well-known|.*\\.(?:ico|png|jpg|jpeg|svg|webp|gif|js|xml)).*)'
   ]
 };
