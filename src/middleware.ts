@@ -77,6 +77,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - connect-callback (OAuth callback routes)
      */
-    '/((?!api|logout|_next/static|_next/image|__nextjs_original-stack-frame|favicon.ico|connect-callback|.well-known).*)'
+    '/((?!api|logout|_next/static|_next/image|__nextjs_original-stack-frame|favicon|manifest|connect-callback|oauth-callback|.well-known).*)'
   ]
 };
