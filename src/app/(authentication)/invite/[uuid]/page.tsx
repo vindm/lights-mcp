@@ -3,7 +3,7 @@
 import { getCurrentUser } from '@aws-amplify/auth';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import React, { use, useContext, useEffect } from 'react';
+import React, { use, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
@@ -11,7 +11,8 @@ import { Alert } from '#/packages/ui';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
 import { useInviteMemberQuery } from '#/packages/workspace-member/queries/useInviteMemberQuery';
 import { getInviteUrl } from '#/src/app/(authentication)/invite/[uuid]/getInviteUrl';
-import { UserContext } from '#/src/libs/session/user/UserProvider';
+import { useUser } from '#/src/libs/session/user/useUser';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 interface PageProps {
   params: Promise<{ uuid: string }>;
@@ -25,7 +26,8 @@ export default function Page(props: PageProps) {
   const router = useRouter();
   const acceptInvite = useAcceptInviteMutation();
   const analytics = useAnalytics();
-  const { setUserId } = useContext(UserContext);
+  const setWorkspace = useWorkspace()[1];
+  const setUser = useUser()[1];
 
   const successFunction = async () => {
     if (!isSuccess) {
@@ -46,19 +48,27 @@ export default function Page(props: PageProps) {
 
     if (data?.acceptedUser) {
       if (data?.acceptedUser == user.userId) {
-        setUserId(user.userId);
+        const finalUser = {
+          id: user.userId,
+          email: data.email || '',
+          firstName: data.email || '',
+          lastName: data.email || '',
+          lastLogin: Date.now(),
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
         // invite already accepted and matching current user
-        setTimeout(() => window.location.replace('/'), 500);
+        setUser({ user: finalUser }, { redirectTo: '/' });
       }
     }
 
     // user not accepted
-    acceptInvite.mutateAsync(uuid).then(() => {
+    acceptInvite.mutateAsync(uuid).then((r) => {
       analytics.track('members.invite.accept', {
         source: 'email'
       });
-
-      setTimeout(() => window.location.replace('/'), 500);
+      setWorkspace(r.workspace, { redirectTo: '/' });
     });
   };
 

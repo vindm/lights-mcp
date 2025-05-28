@@ -15,6 +15,7 @@ import { loadingSpinnerValues } from '../utils/enum/loadingSpinnerValues';
 import { messages } from '../utils/enum/messages';
 import { screenshotsPath } from '../utils/enum/screenshotsPath';
 import { Logger } from '../utils/logger';
+
 const pixelmatch = (await import('pixelmatch')).default;
 
 export interface CustomBreakdown {
@@ -776,12 +777,7 @@ export class ReportsSteps extends BaseSteps {
     await this.forceClickOnXPATHLocator(filterValueLocator);
     await BaseSteps.waitForMiliseconds(1000);
     await this.page.locator(this.basePage.applyFilterValueButtonLocator).click();
-    // await BaseSteps.waitForMiliseconds(1000);
-    // await this.page.evaluate(() => {
-    //   const elements = document.querySelectorAll('[data-userflow-id="dropdown-close"]');
-    //   debugger
-    //   elements[elements.length - 1]?.click();
-    // });
+
     await BaseSteps.waitForMiliseconds(1000);
     await this.clickOnUIButton(buttons.Apply);
     await BaseSteps.waitForMiliseconds(300);

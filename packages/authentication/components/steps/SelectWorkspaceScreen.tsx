@@ -90,7 +90,8 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
           onClick: async () => {
             setRedirecting(true);
             try {
-              await acceptInvite.mutateAsync(invite.id);
+              const r = await acceptInvite.mutateAsync(invite.id);
+              setWorkspace(r.workspace, { redirectTo: '/' });
               analytics.track('members.invite.accept', {
                 source: 'auth'
               });
@@ -129,7 +130,7 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
             ),
             onClick: () => {
               setRedirecting(true);
-              setWorkspace(it);
+              setWorkspace(it, { redirectTo: '/' });
             }
           })) || [])
       ].filter(Boolean),
@@ -147,17 +148,11 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
 
   useEffect(() => {
     if (!workspace && pendingData?.length === 0 && workspaces?.length === 1) {
-      setWorkspace(workspaces[0]);
+      setWorkspace(workspaces[0], { redirectTo: '/' });
     } else {
       setProcessing(false);
     }
   }, [workspaces, pendingData]);
-
-  useEffect(() => {
-    if (workspace) {
-      window.location.replace('/');
-    }
-  }, [workspace]);
 
   if (isPendingLoading || processing) {
     return <AuthRedirecting from={props.from} />;

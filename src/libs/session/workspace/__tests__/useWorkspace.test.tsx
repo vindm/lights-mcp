@@ -12,6 +12,7 @@ jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useContext: jest.fn()
 }));
+
 jest.mock('../../../../../packages/workspace/queries/useWorkspaceQuery', () => ({
   useWorkspaceQuery: jest.fn(),
   getWorkspaceQueryKey: (id: string) => `workspace-${id}`
@@ -26,13 +27,9 @@ const mockUseWorkspaceQuery = useWorkspaceQuery as jest.Mock;
 const mockGetQueryData = jest.fn();
 const mockQueryClient = { setQueryData: jest.fn(), getQueryData: mockGetQueryData };
 const mockSetWorkspaceId = jest.fn();
-const mockSetWorkspaceCreatedAt = jest.fn();
-const mockSetWorkspaceBelongsToUsert = jest.fn();
 const mockContext = {
   workspaceId: '123',
-  setWorkspaceId: mockSetWorkspaceId,
-  setWorkspaceCreatedAt: mockSetWorkspaceCreatedAt,
-  setWorkspaceBelongsToUser: mockSetWorkspaceBelongsToUsert
+  setWorkspaceId: mockSetWorkspaceId
 };
 const mockWorkspace = { id: '123', name: 'Test Workspace' };
 describe('useWorkspace', () => {
@@ -65,7 +62,7 @@ describe('useWorkspace', () => {
 
     act(() => {
       // @ts-expect-error - we don't need to provide all properties
-      setWorkspace(mockWorkspace);
+      setWorkspace(mockWorkspace, { setCookies: false });
     });
 
     expect(mockQueryClient.setQueryData).toHaveBeenCalledWith('workspace-123', mockWorkspace);

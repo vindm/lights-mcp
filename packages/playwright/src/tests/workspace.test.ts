@@ -35,7 +35,7 @@ let settingsAndMembersSteps: SettingsAndMembersSteps;
 test.describe(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
-      
+
       \n================================================================`);
     Logger.log(`Starting test file: ${specName}`);
     mainInviteUser = await BaseSteps.createUser('mainInviteUser');
@@ -60,7 +60,7 @@ test.describe(`${specName}`, () => {
   test.afterAll(async () => {
     Logger.log(`Ending test file: ${specName}`);
     Logger.log(`\n================================================================
-      
+
       `);
     Logger.printLogs();
     Logger.clearLogs();
@@ -82,6 +82,8 @@ test.describe(`${specName}`, () => {
     );
     await signUpSteps.fillEmailVerificationCodeField(verificationCodeForMainInviteUser);
     await signUpSteps.clickOnUIButton(buttons.Submit);
+
+    await signUpSteps.shouldHaveLabel(labels.CreateYourWorkspace);
     await signUpSteps.fillCreateYourWorkspaceForm(
       mainInviteUser.userWebsite,
       mainInviteUser.userWorkspaceName
@@ -103,6 +105,8 @@ test.describe(`${specName}`, () => {
     );
     await signUpSteps.fillEmailVerificationCodeField(verificationCodeForInviteUser);
     await signUpSteps.clickOnUIButton(buttons.Submit);
+
+    await loginSteps.shouldHaveLabel(labels.CreateYourWorkspace);
     await signUpSteps.fillCreateYourWorkspaceForm(
       inviteUserWithWorkspace.userWebsite,
       inviteUserWithWorkspace.userWorkspaceName
@@ -335,9 +339,6 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.clickOnSignInButton();
 
-    await loginSteps.shouldHaveLabel(labels.SelectYourWorkspace);
-    await loginSteps.clickOnUIButton(inviteUserWithWorkspace.userWebsite);
-
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.signOut();
 
@@ -458,6 +459,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.shouldHaveLabelOnModal(labels.Members);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(mainInviteUser.userEmail);

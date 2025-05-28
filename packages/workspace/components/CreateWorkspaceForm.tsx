@@ -1,10 +1,10 @@
 'use client';
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import { getLocalTimeZone } from '@internationalized/date';
-import React, { forwardRef, useCallback, useImperativeHandle } from 'react';
+import React, { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { Controller, FieldValues, useForm } from 'react-hook-form';
 import { SubmitButton } from '#/packages/authentication/components/SubmitButton';
-import { FormField, Select, TextInput } from '#/packages/ui';
+import { FormField, LoaderOverlay, Select, TextInput } from '#/packages/ui';
 import { useCreateWorkspaceMutation } from '#/packages/workspace/queries/useCreateWorkspaceMutation';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
@@ -31,9 +31,11 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
     }
   }));
 
+  const [redirecting, setRedirecting] = useState(false);
   const setWorkspace = useWorkspace()[1];
   const createWorkspaceMutation = useCreateWorkspaceMutation({
     onSuccess: async (workspace: Workspace) => {
+      setRedirecting(true);
       setWorkspace(workspace);
       props.onSuccess?.();
     }
@@ -47,7 +49,8 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
   );
 
   return (
-    <form className={'flex flex-col gap-y-4 mt-4'} onSubmit={handleSubmit(formHandler)}>
+    <form className={'relative flex flex-col gap-y-4 mt-4'} onSubmit={handleSubmit(formHandler)}>
+      <LoaderOverlay isLoading={redirecting} />
       <FormField
         label={'Name'}
         id={'name'}

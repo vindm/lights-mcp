@@ -14,6 +14,18 @@ jest.mock('@segment/analytics-next', () => ({
     track: jest.fn()
   }
 }));
+jest.mock('next/navigation', () => ({
+  useRouter() {
+    return {
+      prefetch: () => null,
+      push: () => null
+    };
+  },
+  usePathname: () => '/',
+  useSearchParams: () => ({
+    get: () => null
+  })
+}));
 
 const mockIntersectionObserver = jest.fn();
 

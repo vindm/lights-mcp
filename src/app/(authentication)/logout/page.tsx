@@ -1,34 +1,38 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useTransition } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 import { URL_FROM_PARAM } from '#/src/libs/session/consts';
+import { logoutAction } from '#/src/libs/session/logoutAction';
 
 export default function LogoutPage() {
   const analytics = useAnalytics();
   const searchParams = useSearchParams();
   const from = searchParams?.get(URL_FROM_PARAM);
-  const [redirectTo, setRedirectTo] = useState<string | null>(null);
+  const [_, startTransition] = useTransition();
+  const triggeredRef = useRef(false);
 
   useEffect(() => {
-    fetch('/logout/delete-cookies', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      cache: 'no-store'
-    })
-      .then(() => analytics.reset())
-      .then(() => setRedirectTo(`/login?${URL_FROM_PARAM}=${from ?? ''}`));
-  }, [analytics]);
-
-  useEffect(() => {
-    if (redirectTo) {
-      window.location.replace(redirectTo);
+    if (triggeredRef.current) {
+      return;
     }
-  }, [redirectTo]);
+    triggeredRef.current = true;
+
+    startTransition(async () => {
+      await analytics.reset();
+      await logoutAction({});
+
+      window.location.replace(
+        from
+          ? from === '/signup'
+            ? '/signup'
+            : `/login?${URL_FROM_PARAM}=${from ?? ''}`
+          : '/login'
+      );
+    });
+  }, []);
 
   return <AuthRedirecting msg='Logging out...' />;
 }

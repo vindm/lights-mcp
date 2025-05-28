@@ -21,7 +21,9 @@ import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useSessionUserId } from '#/src/libs/session/user/useUser';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
-const useWorkspaceOptions = ({ onAction }: { onAction: (workspace: Workspace) => void }) => {
+const useWorkspaceOptions = (props) => {
+  const { onAction } = props;
+
   const ownWorkspacesQuery = useWorkspacesQuery();
   const allWorkspacesQuery = useAllWorkspacesQuery();
   const { data: ownWorkspaces } = ownWorkspacesQuery;
@@ -87,7 +89,7 @@ export default function AdminWorkspaces() {
   } = useWorkspaceOptions({
     onAction: useCallback((it: Workspace) => {
       setRedirecting(true);
-      setWorkspace(it, { belongsToUser: false });
+      setWorkspace(it, { belongsToUser: false, redirectTo: '/' });
     }, [])
   });
 
@@ -107,17 +109,14 @@ export default function AdminWorkspaces() {
       const item = allWorkspaces.find((it) => it.id === searchParamUuid);
       if (item) {
         setRedirecting(true);
-        setWorkspace(item, { belongsToUser: ownWorkspaces?.some((ow) => ow.id === item.id) });
+        setWorkspace(item, {
+          belongsToUser: ownWorkspaces?.some((ow) => ow.id === item.id),
+          redirectTo: '/'
+        });
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParamUuid, allWorkspaces, ownWorkspaces, isLoading]);
-
-  useEffect(() => {
-    if (redirecting && workspace) {
-      window.location.href = '/';
-    }
-  }, [redirecting]);
 
   if (redirecting && workspace) {
     return <AuthRedirecting />;

@@ -1,22 +1,22 @@
-type ComposedFn = (...args) => any;
-type Enhancer = (fn: ComposedFn) => ComposedFn;
-type EnhancerConfig = Enhancer | [Enhancer, opts: any];
+export type ComposedFn = (...args: any[]) => any;
+export type Enhancer<T = any> = (fn: ComposedFn, opts?: T) => ComposedFn;
+export type EnhancerConfig<T = any> = Enhancer<T> | [Enhancer<T>, opts: T];
 
-export const compose = (...enhancers: EnhancerConfig[]): Enhancer => {
-  const fns: Enhancer[] = enhancers.map(wrap);
+export const compose = (...configs: EnhancerConfig[]): Enhancer => {
+  const enhancers: Enhancer[] = configs.map(wrap);
 
-  if (fns.length === 0) {
+  if (enhancers.length === 0) {
     return (arg) => arg;
   }
 
-  if (fns.length === 1) {
-    return fns[0];
+  if (enhancers.length === 1) {
+    return enhancers[0];
   }
 
-  return (fn) => fns.reduceRight((composed, enhancer) => enhancer(composed), fn);
+  return (fn) => enhancers.reduceRight((composed, enhancer) => enhancer(composed), fn);
 };
 
 const wrap =
-  (fn) =>
-  (...args) =>
+  (fn: EnhancerConfig) =>
+  (...args: any[]) =>
     Array.isArray(fn) ? fn[0](...args, fn[1]) : fn(...args);

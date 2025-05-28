@@ -23,11 +23,13 @@ export const dynamic = 'force-dynamic';
 const DashboardLayout = async (props: LayoutProps) => {
   const queryClient = getQueryClient();
 
-  await Promise.all([
-    fetchSessionUser(queryClient, { mandatory: true }),
-    getSessionSubscription(queryClient, { mandatory: true }),
-    getContentItems(queryClient, { prefetch: true, mandatory: true })
-  ]);
+  await Promise.all(
+    [
+      fetchSessionUser(queryClient, { mandatory: true }),
+      getSessionSubscription(queryClient, { mandatory: true }),
+      getContentItems(queryClient, { prefetch: true, mandatory: true })
+    ].filter(Boolean)
+  );
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

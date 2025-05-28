@@ -2,9 +2,11 @@ import React from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { Button } from '#/packages/ui';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const WorkspaceInviteButton = (props) => {
   const { invite } = props;
+  const setWorkspace = useWorkspace()[1];
   const acceptInvite = useAcceptInviteMutation();
   const analytics = useAnalytics();
 
@@ -15,7 +17,8 @@ export const WorkspaceInviteButton = (props) => {
         color={'primary'}
         isLoading={acceptInvite.isPending}
         onClick={async () => {
-          await acceptInvite.mutateAsync(invite.id);
+          const r = await acceptInvite.mutateAsync(invite.id);
+          setWorkspace(r.workspace);
           analytics.track('members.invite.accept', {
             source: 'workspaces'
           });

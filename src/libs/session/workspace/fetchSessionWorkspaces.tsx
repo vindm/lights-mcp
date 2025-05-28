@@ -15,7 +15,7 @@ type SessionWorkspacesResponse = {
   isUnauthorized: boolean;
 };
 
-export async function getSessionWorkspaces(
+export async function fetchSessionWorkspaces(
   queryClient: QueryClient,
   opts?: { mandatory?: boolean }
 ): Promise<SessionWorkspacesResponse> {

@@ -1,34 +1,56 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useContext } from 'react';
+import { useRouter } from 'next/navigation';
+import { startTransition, useCallback, useContext } from 'react';
 import {
   getWorkspaceQueryKey,
   useWorkspaceQuery
 } from '#/packages/workspace/queries/useWorkspaceQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
+import { setWorkspaceAction } from '#/src/libs/session/workspace/setWorkspaceAction';
 import { WorkspaceContext } from '#/src/libs/session/workspace/WorkspaceProvider';
 
 const useWorkspace = (): [
   Workspace | null | undefined,
-  (workspace: Workspace | null, opts?: { belongsToUser?: boolean }) => void,
+  (
+    workspace: Workspace | null,
+    opts?: { belongsToUser?: boolean; redirectTo?: string; setCookies?: string }
+  ) => void,
   boolean
 ] => {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const { workspaceId, setWorkspaceId, setWorkspaceCreatedAt, setWorkspaceBelongsToUser } =
-    useContext(WorkspaceContext);
+  const { workspaceId, setWorkspaceId } = useContext(WorkspaceContext);
   const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
 
   const setWorkspace = useCallback(
-    (workspace: Workspace | null, opts?: { belongsToUser?: boolean }) => {
+    (
+      workspace: Workspace | null,
+      opts?: { belongsToUser?: boolean; redirectTo?: string; setCookies?: boolean }
+    ) => {
       if (workspace) {
         queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
       }
 
-      setWorkspaceId(workspace?.id ?? null);
-      setWorkspaceCreatedAt(workspace?.createdAt ?? null);
-      setWorkspaceBelongsToUser(opts?.belongsToUser ?? true);
+      startTransition(async () => {
+        // causes server navigation with updated cookie
+        if (opts?.setCookies !== false) {
+          await setWorkspaceAction({
+            workspaceId: workspace?.id ?? null,
+            createdAt: workspace?.createdAt ?? null,
+            belongsToUser: opts?.belongsToUser ?? true
+            // redirectTo: opts?.redirectTo
+          });
+        }
+
+        setWorkspaceId(workspace?.id ?? null);
+
+        if (opts?.redirectTo) {
+          router.replace(opts.redirectTo, { scroll: true });
+        }
+      });
     },
-    [queryClient, setWorkspaceId, setWorkspaceCreatedAt, setWorkspaceBelongsToUser]
+    [queryClient, setWorkspaceId]
   );
 
   return [workspace, setWorkspace, isLoading];

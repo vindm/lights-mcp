@@ -18,15 +18,12 @@ export interface AcceptInviteResponse {
 }
 
 export function useAcceptInviteMutation() {
-  const [workspace, setWorkspace] = useWorkspace();
+  const [workspace] = useWorkspace();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (uuid: string) =>
-      httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {}).then((r) => {
-        setWorkspace(r.workspace);
-        return r;
-      }),
+      httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {}),
     onSuccess: (r) => {
       queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
       queryClient.invalidateQueries({ queryKey: getMembersQueryKey(workspace?.id) });
