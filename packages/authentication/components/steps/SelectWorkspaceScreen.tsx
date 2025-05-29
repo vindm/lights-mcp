@@ -1,4 +1,5 @@
 'use client';
+import { keepPreviousData } from '@tanstack/react-query';
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
@@ -15,7 +16,10 @@ import {
 } from '#/packages/ui';
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { WorkspaceMembersStack } from '#/packages/workspace/components/WorkspaceMembersStack';
-import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
+import {
+  usePendingWorkspacesQuery,
+  useWorkspacesQuery
+} from '#/packages/workspace/queries/useWorkspacesQuery';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
@@ -25,25 +29,27 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
   const analytics = useAnalytics();
   const [workspace, setWorkspace] = useWorkspace();
 
-  const workspaces = props.workspaces;
+  const workspacesQuery = useWorkspacesQuery();
 
-  const {
-    data: pendingData,
-    isLoading: isPendingLoading,
-    isError: isPendingError
-  } = usePendingWorkspacesQuery();
+  const pendingWorkspacesQuery = usePendingWorkspacesQuery({
+    placeholderData: keepPreviousData
+  });
+
+  const isLoading = workspacesQuery.isLoading || pendingWorkspacesQuery.isLoading;
 
   const acceptInvite = useAcceptInviteMutation();
 
   const [redirecting, setRedirecting] = useState(Boolean(workspace));
-  const [processing, setProcessing] = useState(!workspace && workspaces?.length === 1);
+  const [processing, setProcessing] = useState(
+    !workspace && workspacesQuery.data?.length === 1 && pendingWorkspacesQuery.data?.length === 0
+  );
 
-  const pendingIds = pendingData?.map((invite) => invite.workspace.id);
+  const pendingIds = pendingWorkspacesQuery.data?.map((invite) => invite.workspace.id);
 
   const options = useMemo(
     () =>
       [
-        ...(pendingData?.map((invite) => ({
+        ...(pendingWorkspacesQuery.data?.map((invite) => ({
           id: invite.workspace.id,
           buttonProps: { className: 'px-2 py-2.5' },
           searchKey: invite.workspace.name,
@@ -91,17 +97,18 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
             setRedirecting(true);
             try {
               const r = await acceptInvite.mutateAsync(invite.id);
-              setWorkspace(r.workspace, { redirectTo: '/' });
               analytics.track('members.invite.accept', {
                 source: 'auth'
               });
+
+              setWorkspace(r.workspace, { redirectTo: '/' });
             } catch (e) {
               setRedirecting(false);
               console.error(e);
             }
           }
         })) || []),
-        ...(workspaces
+        ...(workspacesQuery.data
           ?.filter((workspace) => !pendingIds || !pendingIds?.includes(workspace.id))
           .map((it) => ({
             id: it.id,
@@ -134,7 +141,7 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
             }
           })) || [])
       ].filter(Boolean),
-    [workspaces, pendingData]
+    [workspacesQuery.data, pendingWorkspacesQuery.data, acceptInvite]
   );
 
   const {
@@ -147,18 +154,28 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
   } = useMenuSearch<IMenuItem>(options);
 
   useEffect(() => {
-    if (!workspace && pendingData?.length === 0 && workspaces?.length === 1) {
-      setWorkspace(workspaces[0], { redirectTo: '/' });
+    if (
+      !workspace &&
+      workspacesQuery.data?.length === 1 &&
+      pendingWorkspacesQuery.data?.length === 0
+    ) {
+      setWorkspace(workspacesQuery.data[0], { redirectTo: '/' });
     } else {
       setProcessing(false);
     }
-  }, [workspaces, pendingData]);
+  }, [workspacesQuery.data, pendingWorkspacesQuery.data]);
 
-  if (isPendingLoading || processing) {
+  if (isLoading || processing) {
     return <AuthRedirecting from={props.from} />;
   }
 
-  if (!workspaces?.length && !isPendingError && !pendingData?.length) {
+  if (
+    !workspace &&
+    workspacesQuery.isSuccess &&
+    !workspacesQuery.data?.length &&
+    pendingWorkspacesQuery.isSuccess &&
+    !pendingWorkspacesQuery.data?.length
+  ) {
     return <CreateWorkspaceScreen from={props.from} />;
   }
 
@@ -170,7 +187,7 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
       isModal
     >
       <div className={'relative flex flex-col flex-1 max-h-full gap-y-2 overflow-hidden'}>
-        <LoaderOverlay isLoading={redirecting || isPendingLoading} />
+        <LoaderOverlay isLoading={redirecting || isLoading} />
         <DropdownMenuSearchField
           autoFocus={true}
           value={filter}
@@ -182,7 +199,7 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
           emptyList={
             filter ? (
               <MenuSearchEmptyResult label={'No workspaces found'} />
-            ) : isPendingLoading ? (
+            ) : isLoading ? (
               ''
             ) : (
               'No workspaces found'

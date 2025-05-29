@@ -53,7 +53,7 @@ describe('useWorkspace', () => {
   });
 
   it('should update query data and context when setWorkspace is called', () => {
-    const mockWorkspace = { id: '123', name: 'Test Workspace' };
+    const mockWorkspace = { id: '123', name: 'Test Workspace', adsAccount: [] };
 
     mockUseWorkspaceQuery.mockReturnValue({ data: mockWorkspace, isLoading: false });
 

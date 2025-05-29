@@ -1,6 +1,5 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { startTransition, useCallback, useContext } from 'react';
 import { IUserInfo, getUseUserQueryKey, useUserQuery } from '#/packages/user/queries/useUserQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
@@ -12,7 +11,6 @@ export const useUser = (): [
   (user: IUserInfo | null, opts?: { redirectTo?: string; setCookies?: string }) => void,
   boolean
 ] => {
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   const { userId, setUserId } = useContext(UserContext);
@@ -25,20 +23,22 @@ export const useUser = (): [
         if (opts?.setCookies !== false) {
           await setUserAction({
             userId: userInfo?.user?.id ?? null,
-            createdAt: userInfo?.user?.createdAt ?? null,
-            redirectTo: opts?.redirectTo
+            createdAt: userInfo?.user?.createdAt ?? null
           });
         }
-      });
 
-      if (!opts?.redirectTo) {
-        if (userInfo) {
-          queryClient.setQueryData(getUseUserQueryKey(), userInfo);
+        if (opts?.redirectTo) {
+          window.location.replace(opts.redirectTo);
+        } else {
+          if (userInfo) {
+            queryClient.setQueryData(getUseUserQueryKey(), userInfo);
+          }
+
+          setUserId(userInfo?.user?.id || null);
         }
-        setUserId(userInfo?.user?.id || null);
-      }
+      });
     },
-    [queryClient, router, setUserId]
+    [queryClient, setUserId]
   );
 
   return [user, setUser, isLoading];

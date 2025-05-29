@@ -1,17 +1,14 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { userCreatedAtCookieName, userIdCookieName } from '#/src/libs/session/consts';
 
 export async function setUserAction({
   userId,
-  createdAt,
-  redirectTo
+  createdAt
 }: {
   userId: string | null;
   createdAt: number | null;
-  redirectTo?: string;
 }) {
   const cookieStore = await cookies();
 
@@ -31,9 +28,5 @@ export async function setUserAction({
     });
   } else {
     cookieStore.delete(userCreatedAtCookieName);
-  }
-
-  if (redirectTo) {
-    redirect(redirectTo); // this will cause a full SSR navigation using updated cookies
   }
 }

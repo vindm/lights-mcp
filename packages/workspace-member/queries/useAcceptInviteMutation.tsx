@@ -24,9 +24,10 @@ export function useAcceptInviteMutation() {
   return useMutation({
     mutationFn: (uuid: string) =>
       httpClient.post<AcceptInviteResponse>(`/invite/${uuid}/accept`, {}),
-    onSuccess: (r) => {
-      queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
-      queryClient.invalidateQueries({ queryKey: getMembersQueryKey(workspace?.id) });
+    onSuccess: async (r) => {
+      await queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
+      await queryClient.invalidateQueries({ queryKey: getMembersQueryKey(workspace?.id) });
+
       return r;
     }
   });

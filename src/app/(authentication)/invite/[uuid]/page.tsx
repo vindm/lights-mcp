@@ -68,7 +68,7 @@ export default function Page(props: PageProps) {
       analytics.track('members.invite.accept', {
         source: 'email'
       });
-      setWorkspace(r.workspace, { redirectTo: '/' });
+      return setWorkspace(r.workspace, { redirectTo: '/' });
     });
   };
 

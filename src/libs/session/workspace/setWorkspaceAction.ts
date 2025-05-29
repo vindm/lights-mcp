@@ -1,7 +1,6 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import {
   workspaceBelongsToUserCookieName,
   workspaceCreatedAtCookieName,
@@ -11,13 +10,11 @@ import {
 export async function setWorkspaceAction({
   workspaceId,
   createdAt,
-  belongsToUser = true,
-  redirectTo
+  belongsToUser = true
 }: {
   workspaceId: string | null;
   createdAt: number | null;
   belongsToUser?: boolean;
-  redirectTo?: string;
 }) {
   const cookieStore = await cookies();
 
@@ -43,8 +40,4 @@ export async function setWorkspaceAction({
     path: '/',
     httpOnly: true
   });
-
-  if (redirectTo) {
-    redirect(redirectTo); // this will cause a full SSR navigation using updated cookies
-  }
 }

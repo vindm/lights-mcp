@@ -1,6 +1,5 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { startTransition, useCallback, useContext } from 'react';
 import {
   getWorkspaceQueryKey,
@@ -18,7 +17,6 @@ const useWorkspace = (): [
   ) => void,
   boolean
 ] => {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { workspaceId, setWorkspaceId } = useContext(WorkspaceContext);
   const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
@@ -28,10 +26,6 @@ const useWorkspace = (): [
       workspace: Workspace | null,
       opts?: { belongsToUser?: boolean; redirectTo?: string; setCookies?: boolean }
     ) => {
-      if (workspace) {
-        queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
-      }
-
       startTransition(async () => {
         // causes server navigation with updated cookie
         if (opts?.setCookies !== false) {
@@ -39,14 +33,17 @@ const useWorkspace = (): [
             workspaceId: workspace?.id ?? null,
             createdAt: workspace?.createdAt ?? null,
             belongsToUser: opts?.belongsToUser ?? true
-            // redirectTo: opts?.redirectTo
           });
         }
 
-        setWorkspaceId(workspace?.id ?? null);
-
         if (opts?.redirectTo) {
-          router.replace(opts.redirectTo, { scroll: true });
+          window.location.replace(opts.redirectTo);
+        } else {
+          if (workspace?.adsAccount) {
+            queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
+          }
+
+          setWorkspaceId(workspace?.id ?? null);
         }
       });
     },

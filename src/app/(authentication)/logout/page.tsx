@@ -22,7 +22,7 @@ export default function LogoutPage() {
 
     startTransition(async () => {
       await analytics.reset();
-      await logoutAction({});
+      await logoutAction();
 
       window.location.replace(
         from
