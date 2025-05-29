@@ -3,10 +3,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { AnalyticsClient } from '#/packages/analytics/types';
 
-export function AnalyticsPageListener(props: {
-  analytics: AnalyticsClient;
-  workspaceId: string | null;
-}) {
+export function AnalyticsPageListener(props: { analytics: AnalyticsClient; workspaceId?: string }) {
   const { analytics, workspaceId } = props;
 
   const pathname = usePathname();

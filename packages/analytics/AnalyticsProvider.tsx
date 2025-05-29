@@ -8,8 +8,6 @@ import cookie from 'js-cookie';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { identifyUser } from '#/packages/analytics/hooks/useIdentifyUser';
 import { AnalyticsPageListener } from '#/packages/analytics/PageListener';
-import { useSessionUserId } from '#/src/libs/session/user/useUser';
-import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 import { AnalyticsClient, AuthEvent, AuthProvider } from './types';
 
 const NO_KEY = 'NO_KEY';
@@ -18,14 +16,15 @@ export const AnalyticsContext = createContext<AnalyticsClient | undefined>(undef
 
 export const AnalyticsProvider = ({
   children,
-  writeKey
+  writeKey,
+  userId,
+  workspaceId
 }: {
   writeKey?: string;
+  userId?: string;
+  workspaceId?: string;
   children: React.ReactNode;
 }) => {
-  const userId = useSessionUserId();
-  const workspaceId = useSessionWorkspaceId();
-
   const client = useMemo<AnalyticsBrowser>(() => {
     return AnalyticsBrowser.load(
       { writeKey: writeKey || NO_KEY },
@@ -115,8 +114,8 @@ export const AnalyticsProvider = ({
 
   return (
     <AnalyticsContext.Provider value={analytics}>
-      <AnalyticsPageListener analytics={analytics} workspaceId={workspaceId} />
       {children}
+      <AnalyticsPageListener analytics={analytics} workspaceId={workspaceId} />
     </AnalyticsContext.Provider>
   );
 };
