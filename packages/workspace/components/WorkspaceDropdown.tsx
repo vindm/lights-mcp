@@ -1,9 +1,11 @@
 'use client';
 
 import { ArrowRightStartOnRectangleIcon, PlusIcon } from '@heroicons/react/20/solid';
-import { ChevronDoubleLeftIcon } from '@heroicons/react/24/outline';
+import { ChevronDoubleLeftIcon, GiftIcon } from '@heroicons/react/24/outline';
+import { useFlag } from '@unleash/nextjs';
 import { useRouter } from 'next/navigation';
 import React, { Key, useCallback, useContext, useMemo, useState } from 'react';
+import userflow from 'userflow.js';
 import {
   AvatarInitials,
   Button,
@@ -34,6 +36,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const navigate = useRouter();
   const { sidebarWidth = 0, setSidebarOpen } = useContext(LayoutContext) || {};
 
+  const isResourceCenterAvailable = useFlag('superads.resource-center');
+
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
 
   const [queryEnabled, setQueryEnabled] = useState(false);
@@ -60,6 +64,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       })) || [],
     [data]
   );
+
+  const openResourceCenter = useCallback(() => {
+    userflow.openResourceCenter();
+  }, []);
 
   const {
     open,
@@ -107,6 +115,15 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               className: 'font-normal'
             }
           },
+          isResourceCenterAvailable && {
+            id: 'whats-new',
+            icon: <GiftIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
+            label: "What's new",
+            onClick: openResourceCenter,
+            buttonProps: {
+              className: 'font-normal'
+            }
+          },
           themeSwitchMenu,
           {
             id: 'sign-out',
@@ -121,10 +138,10 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               className: 'font-normal'
             }
           }
-        ]
+        ].filter(Boolean) as IMenuItem[]
       }
     ],
-    [groups, themeSwitchMenu]
+    [groups, navigate, openResourceCenter, themeSwitchMenu, isResourceCenterAvailable]
   );
 
   const handleAction: (key: Key | Key[]) => void = useCallback(
@@ -133,11 +150,13 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         setCreateWorkspaceModalOpen(true);
       } else if (key === 'sign-out') {
         navigate.push('/logout');
+      } else if (key === 'whats-new') {
+        openResourceCenter();
       } else {
         setValue(key);
       }
     },
-    [setValue, navigate]
+    [setValue, navigate, openResourceCenter]
   );
 
   return (
