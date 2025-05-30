@@ -48,29 +48,13 @@ export const Checkbox: React.FC<CheckboxProps> = memo((props) => {
                 wrapperClassName
               )}
             >
-              <div
-                className={classNames(
-                  checkStyles({
-                    size,
-                    color,
-                    isSelected,
-                    isDisabled
-                  }),
-                  tickClassName
-                )}
-              >
-                {isSelected ? (
-                  <svg
-                    className={classNames('fill-white', {
-                      'w-2 h-2': size === 'sm',
-                      'w-3 h-3': size === 'md'
-                    })}
-                    viewBox='0 0 20 20'
-                  >
-                    <path d='M0 11l2-2 5 5L18 3l2 2L7 18z' />
-                  </svg>
-                ) : null}
-              </div>
+              <CheckboxTick
+                size={size}
+                color={color}
+                isSelected={isSelected}
+                isDisabled={isDisabled}
+                tickClassName={tickClassName}
+              />
 
               {typeof props.children === 'string' ? (
                 <span
@@ -94,5 +78,37 @@ export const Checkbox: React.FC<CheckboxProps> = memo((props) => {
         </Tooltip>
       ) : null}
     </>
+  );
+});
+
+export const CheckboxTick = memo<
+  Pick<CheckboxProps, 'size' | 'color' | 'isSelected' | 'isDisabled' | 'tickClassName'>
+>((props) => {
+  const { size, color, isSelected, isDisabled, tickClassName } = props;
+
+  return (
+    <div
+      className={classNames(
+        checkStyles({
+          size,
+          color,
+          isSelected,
+          isDisabled
+        }),
+        tickClassName
+      )}
+    >
+      {isSelected ? (
+        <svg
+          className={classNames('fill-white', {
+            'w-2 h-2': size === 'sm',
+            'w-3 h-3': size === 'md'
+          })}
+          viewBox='0 0 20 20'
+        >
+          <path d='M0 11l2-2 5 5L18 3l2 2L7 18z' />
+        </svg>
+      ) : null}
+    </div>
   );
 });

@@ -1,5 +1,7 @@
 export * from './types';
 export * from './MenuSearch';
+export * from './MenuItemInfo';
+export * from './MenuItemActions';
 
 export { Menu } from './Menu';
 export type { MenuProps } from './Menu';

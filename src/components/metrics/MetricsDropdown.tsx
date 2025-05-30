@@ -171,6 +171,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
         selectedKeys={selectedKeys}
         disabledKeys={disabledKeys}
         hiddenKeys={hiddenKeys}
+        collapseMode={'single'}
         selectionMode={selectionMode}
         onAction={onAction}
         onSelectionChange={setValue}

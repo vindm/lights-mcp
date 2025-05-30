@@ -1,5 +1,13 @@
 'use client';
-import React, { LegacyRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  LegacyRef,
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import type { Selection } from 'react-aria-components';
 import { Menu as BaseMenu, MenuProps as BaseMenuProps } from 'react-aria-components';
 import { UseMenuSearch } from './MenuSearch/useMenuSearch';
@@ -34,27 +42,11 @@ export interface MenuProps
   onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
 }
 
-export const Menu: React.FC<MenuProps> = (props) => {
-  const {
-    size,
-    items = [],
-    truncate,
-    groups: initialGroups,
-    children,
-    hiddenKeys,
-    emptyList = 'No items',
-    withCheckMark = false,
-    sectionClassName,
-    MenuSectionComponent = MenuSection,
-    MenuSectionHeaderComponent,
-    collapseMode = 'single',
-    dependencies,
-    sortFn,
-    ...rest
-  } = props;
+const useMenu = (props) => {
+  const { items, groups: initialGroups, hiddenKeys, collapseMode = 'single', selectedKeys } = props;
 
   const groups: IMenuItemsGroup[] = useMemo(() => {
-    const groups = initialGroups || buildMenuItemGroups(items);
+    const groups = initialGroups || buildMenuItemGroups(items || []);
 
     return groups.map((group) => {
       if (group === MenuSeparatorPlaceholder) {
@@ -96,34 +88,81 @@ export const Menu: React.FC<MenuProps> = (props) => {
 
   const hasExpanded = groups.some((group) => group?.expanded);
   const hasSelection = groups.some((group) =>
-    group?.items?.some((it) => Array.from(rest.selectedKeys || []).includes(it.id))
+    group?.items?.some((it) => Array.from(selectedKeys || []).includes(it.id))
   );
+
   const [expanded, setExpanded] = useState<number[]>(() =>
     collapseMode === 'single'
       ? [
           hasExpanded || hasSelection
             ? groups.findIndex(
-                (group, i) =>
+                (group) =>
                   group !== MenuSeparatorPlaceholder &&
                   (group.expanded ??
-                    group.items.some((it) => Array.from(rest.selectedKeys || []).includes(it.id)))
+                    group.items.some((it) => Array.from(selectedKeys || []).includes(it.id)))
               )
-            : groups.findIndex((group, i) => group !== MenuSeparatorPlaceholder)
+            : groups.findIndex((group) => group !== MenuSeparatorPlaceholder)
         ]
       : groups.map((group, i) =>
           group !== MenuSeparatorPlaceholder &&
           (group.expanded ??
-            group.items.some((it) => Array.from(rest.selectedKeys || []).includes(it.id)))
+            group.items.some((it) => Array.from(selectedKeys || []).includes(it.id)))
             ? i
             : -1
         )
   );
 
+  return {
+    groups,
+    allHidden,
+    hasExpanded,
+    hasSelection,
+    firstNonHiddenGroupIndex,
+    lastNonHiddenGroupIndex,
+    expanded,
+    setExpanded
+  };
+};
+
+export const Menu: React.FC<MenuProps> = memo((props) => {
+  const {
+    size,
+    items = [],
+    truncate,
+    groups: initialGroups,
+    children,
+    hiddenKeys,
+    emptyList = 'No items',
+    withCheckMark = false,
+    sectionClassName,
+    MenuSectionComponent = MenuSection,
+    MenuSectionHeaderComponent,
+    collapseMode,
+    dependencies,
+    sortFn,
+    ...rest
+  } = props;
+
+  const {
+    groups,
+    allHidden,
+    expanded,
+    setExpanded,
+    firstNonHiddenGroupIndex,
+    lastNonHiddenGroupIndex
+  } = useMenu({
+    items,
+    groups: initialGroups,
+    hiddenKeys,
+    collapseMode,
+    selectedKeys: rest.selectedKeys
+  });
+
   const ref = useRef<HTMLDivElement>();
   const expandedRef = useRef(-1);
   useLayoutEffect(() => {
     if (expanded !== null && expandedRef.current >= 0) {
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         if (expandedRef.current === 0) {
           return;
         }
@@ -137,10 +176,28 @@ export const Menu: React.FC<MenuProps> = (props) => {
           left: 0
         });
       }, 10);
-    }
-  }, [expanded, ref.current]);
 
-  const sectionScrollable = collapseMode === 'single' && groups.length < 7 ? 'flex flex-col' : '';
+      return () => clearTimeout(timeout);
+    }
+  }, [expanded]);
+
+  const sectionScrollable = collapseMode === 'single' && groups.length < 7;
+
+  const setSectionExpanded = useCallback(
+    (index: number) => {
+      expandedRef.current = index;
+      setExpanded((prev) =>
+        collapseMode === 'single'
+          ? prev.includes(index)
+            ? prev.filter((p) => p !== index)
+            : [index]
+          : index > -1 && !prev.includes(index)
+            ? [...prev, index]
+            : prev.filter((p) => p !== index)
+      );
+    },
+    [collapseMode, setExpanded]
+  );
 
   return (
     <>
@@ -161,88 +218,55 @@ export const Menu: React.FC<MenuProps> = (props) => {
         dependencies={dependencies}
         selectionMode={rest.selectionMode === 'group-multiple' ? 'multiple' : rest.selectionMode}
       >
-        {children || (
-          <>
-            {groups.map((group, i) => {
-              const sectionExpanded = Boolean(
-                expanded.includes(i) || [...(hiddenKeys || [])].length
-              );
-              const setSectionExpanded = (index: number) => {
-                expandedRef.current = index;
-                setExpanded((prev) =>
-                  collapseMode === 'single'
-                    ? prev.includes(index)
-                      ? prev.filter((p) => p !== index)
-                      : [index]
-                    : index > -1 && !prev.includes(index)
-                      ? [...prev, index]
-                      : prev.filter((p) => p !== index)
-                );
-              };
+        {children ||
+          groups.map((group, i) => {
+            const sectionExpanded = Boolean(expanded.includes(i) || [...(hiddenKeys || [])].length);
 
-              const nextGroup = groups[i + 1];
-              const nextWithSeparator = nextGroup
-                ? nextGroup === MenuSeparatorPlaceholder ||
-                  shouldGroupHasSeparator(nextGroup, i + 1) ||
-                  nextGroup.className?.includes('border-t')
-                : false;
+            const sectionSelectedKeys = Array.from(rest.selectedKeys || [])?.filter((key) =>
+              group.items.some((item) => item.id === key)
+            );
 
-              const sectionSelectedKeys = Array.from(rest.selectedKeys || [])?.filter((key) =>
-                group.items.some((item) => item.id === key)
-              );
-
-              return group === MenuSeparatorPlaceholder ? (
-                <MenuSeparator key={i} />
-              ) : (
-                <React.Fragment key={i}>
-                  {shouldGroupHasSeparator(group, i) ? <MenuSeparator /> : null}
-                  <MenuSectionComponent
-                    size={size}
-                    index={i}
-                    first={i === firstNonHiddenGroupIndex}
-                    last={i === lastNonHiddenGroupIndex}
-                    truncate={
-                      truncate
-                        ? typeof truncate === 'function'
-                          ? truncate(group)
-                          : truncate
-                        : null
-                    }
-                    nextWithSeparator={nextWithSeparator}
-                    items={group.items}
-                    header={group.header}
-                    multiple={group.multiple}
-                    collapsible={group.collapsible}
-                    hiddenKeys={hiddenKeys}
-                    selectedKeys={sectionSelectedKeys}
-                    selectionMode={rest.selectionMode}
-                    withCheckMark={withCheckMark}
-                    MenuSectionHeaderComponent={MenuSectionHeaderComponent}
-                    expanded={sectionExpanded}
-                    scrollable={sectionScrollable}
-                    setExpanded={setSectionExpanded}
-                    className={classNames(
-                      sectionClassName,
-                      group.className,
-                      i === firstNonHiddenGroupIndex
-                        ? group.header
-                          ? '[&>header]:pt-3'
-                          : 'pt-2'
-                        : '',
-                      i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-3' : 'pb-2') : ''
-                    )}
-                    sortFn={group.static ? undefined : sortFn}
-                    minHeight={group.minHeight}
-                  />
-                </React.Fragment>
-              );
-            })}
-          </>
-        )}
+            return group === MenuSeparatorPlaceholder ? (
+              <MenuSeparator key={i} />
+            ) : (
+              <React.Fragment key={i}>
+                {shouldGroupHasSeparator(group, i) ? <MenuSeparator /> : null}
+                <MenuSectionComponent
+                  size={size}
+                  index={i}
+                  first={i === firstNonHiddenGroupIndex}
+                  last={i === lastNonHiddenGroupIndex}
+                  truncate={
+                    truncate ? (typeof truncate === 'function' ? truncate(group) : truncate) : null
+                  }
+                  items={group.items}
+                  header={group.header}
+                  multiple={group.multiple}
+                  collapsible={group.collapsible}
+                  hiddenKeys={hiddenKeys}
+                  selectedKeys={sectionSelectedKeys}
+                  selectionMode={rest.selectionMode}
+                  withCheckMark={withCheckMark}
+                  MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+                  expanded={sectionExpanded}
+                  scrollable={Boolean(sectionScrollable)}
+                  setExpanded={setSectionExpanded}
+                  className={classNames(
+                    sectionClassName,
+                    group.className,
+                    i === firstNonHiddenGroupIndex ? (group.header ? 'pt-0' : 'pt-2') : '',
+                    i === lastNonHiddenGroupIndex ? (group.collapsible ? 'pb-2' : 'pb-2') : ''
+                  )}
+                  sortFn={group.static ? undefined : sortFn}
+                  minHeight={group.minHeight}
+                />
+              </React.Fragment>
+            );
+          })}
       </BaseMenu>
     </>
   );
-};
+});
 
 const shouldGroupHasSeparator = (group, i) =>
   i !== 0 && !group.header && !group.hidden && group.separator !== null;

@@ -255,6 +255,7 @@ export function DimensionValueDefinition(props: {
             )}
           >
             <DropdownMenu
+              collapseMode={'single'}
               selectedKeys={[]}
               items={[
                 {

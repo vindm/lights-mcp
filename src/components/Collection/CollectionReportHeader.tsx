@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { contentItemName, isFolderContentItem } from '#/packages/content-item';
+import { contentItemName } from '#/packages/content-item';
 import { ContentItemShareButton } from '#/packages/content-item/components/ContentItemShareButton';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';

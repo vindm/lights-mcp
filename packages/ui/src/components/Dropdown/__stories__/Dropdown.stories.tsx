@@ -54,6 +54,7 @@ const Template: StoryFn<typeof Dropdown> = (props) => {
     <Dropdown {...props}>
       <DropdownMenuSearchField value={filter} onChange={handleFilterChange} autoFocus />
       <DropdownMenu
+        collapseMode={'single'}
         selectionMode={'single'}
         selectedKeys={selectedKeys}
         hiddenKeys={hiddenFieldKeys}

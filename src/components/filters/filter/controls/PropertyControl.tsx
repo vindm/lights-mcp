@@ -116,6 +116,7 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
       />
       <DropdownMenu
         groups={groups}
+        collapseMode={'single'}
         selectionMode={'single'}
         selectedKeys={selectedKeys}
         disabledKeys={disabledKeys}

@@ -133,7 +133,7 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
       withChevron
     >
       <DropdownMenu groups={groups} />
-      <MenuSeparator className='-mt-1' />
+      <MenuSeparator />
       <div className='text-xs px-4 pt-1.5 pb-2.5 max-w-[220px] text-gray-500'>
         Add more metrics to the report to see more sorting options
       </div>

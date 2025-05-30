@@ -64,10 +64,10 @@ describe('Menu Component', () => {
         expanded: true
       }
     ];
-    render(<Menu groups={groups} />);
+    render(<Menu groups={groups} collapseMode={'single'} />);
     // Initially, items should be visible
-    expect(screen.getByRole('menuitem', { name: 'Item 1' })).not.toHaveClass('hidden');
-    expect(screen.getByRole('menuitem', { name: 'Item 2' })).not.toHaveClass('hidden');
+    expect(screen.getByRole('menuitem', { name: 'Item 1' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Item 2' })).toBeInTheDocument();
 
     // Simulate clicking on the group header to collapse
     await act(async () => {
@@ -76,8 +76,8 @@ describe('Menu Component', () => {
 
     // Now, items should not be visible
     await waitFor(() => {
-      expect(screen.getByRole('menuitem', { name: 'Item 1' })).toHaveClass('hidden');
-      expect(screen.getByRole('menuitem', { name: 'Item 2' })).toHaveClass('hidden');
+      expect(screen.queryByRole('menuitem', { name: 'Item 1' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: 'Item 2' })).not.toBeInTheDocument();
     });
 
     // Click again to expand
@@ -87,8 +87,8 @@ describe('Menu Component', () => {
 
     // Items should be visible again
     await waitFor(() => {
-      expect(screen.getByRole('menuitem', { name: 'Item 1' })).not.toHaveClass('hidden');
-      expect(screen.getByRole('menuitem', { name: 'Item 2' })).not.toHaveClass('hidden');
+      expect(screen.getByRole('menuitem', { name: 'Item 1' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: 'Item 2' })).toBeInTheDocument();
     });
   });
 
@@ -108,10 +108,10 @@ describe('Menu Component', () => {
     ];
     render(<Menu groups={groups} collapseMode='single' />);
     await waitFor(() => {
-      expect(screen.getByRole('menuitem', { name: 'Item 1' })).not.toHaveClass('hidden');
+      expect(screen.getByRole('menuitem', { name: 'Item 1' })).toBeInTheDocument();
     });
     await waitFor(() => {
-      expect(screen.getByRole('menuitem', { name: 'Item 2' })).toHaveClass('hidden');
+      expect(screen.queryByRole('menuitem', { name: 'Item 2' })).not.toBeInTheDocument();
     });
 
     // Expand Group 2
@@ -119,11 +119,11 @@ describe('Menu Component', () => {
       await userEvent.click(screen.getByText('Group 2'));
     });
     await waitFor(() => {
-      expect(screen.getByRole('menuitem', { name: 'Item 2' })).not.toHaveClass('hidden');
+      expect(screen.getByRole('menuitem', { name: 'Item 2' })).toBeInTheDocument();
     });
 
     // Group 1 should now be collapsed
-    expect(screen.getByRole('menuitem', { name: 'Item 1' })).toHaveClass('hidden');
+    expect(screen.queryByRole('menuitem', { name: 'Item 1' })).not.toBeInTheDocument();
   });
 
   it('allows multiple sections expanded when collapseMode is multiple', async () => {

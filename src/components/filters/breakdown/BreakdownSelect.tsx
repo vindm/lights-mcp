@@ -215,7 +215,7 @@ export const BreakdownSelect = memo(
           onChange={(e) => onFilterChange(e?.target?.value)}
         />
         {withCreate ? (
-          <div className={'mx-2 mt-3 gap-2 flex flex-grow flex-col'}>
+          <div className={'mx-2 mt-1 gap-2 flex flex-grow flex-col'}>
             <Button
               data-testid={'create-breakdown-button'}
               className={classNames(
@@ -241,7 +241,7 @@ export const BreakdownSelect = memo(
               {customBreakdown?.name || 'Create custom breakdown'}
               <MaximizeIcon className={'w-4 h-4 text-gray-500 group-hover/button:text-gray-600'} />
             </Button>
-            <hr className={'h-px mx-2 bg-gray-100'} />
+            <hr className={'h-0 mx-2 border-t border-px border-gray-100'} />
           </div>
         ) : null}
 
@@ -250,6 +250,7 @@ export const BreakdownSelect = memo(
           autoFocus={false}
           selectionMode={selectionMode}
           selectedKeys={selectedKeys}
+          collapseMode={'single'}
           disabledKeys={disabledKeys}
           hiddenKeys={hiddenKeys}
           emptyList={filter ? <MenuSearchEmptyResult /> : 'No groupings found'}
