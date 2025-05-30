@@ -133,6 +133,7 @@ export const CustomDimensionsListItem: React.FC<{
                   onOpenChange={setDropdownOpen}
                 >
                   <DropdownMenu
+                    collapseMode={'single'}
                     items={dropdown.map((v) => ({
                       ...v,
                       onClick: (e) => {

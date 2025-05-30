@@ -41,15 +41,13 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     index,
     header,
     items,
-    hiddenKeys = [],
+    hiddenKeys,
     selectedKeys,
     selectionMode,
     withCheckMark = false,
     size,
     first,
-    last,
     truncate,
-    nextWithSeparator,
     className,
     scrollable = false,
     multiple = false,
@@ -61,17 +59,22 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     minHeight
   } = props;
 
-  const isHidden = items.every(
-    (item) =>
-      item !== MenuSeparatorPlaceholder && Array.from(hiddenKeys).includes(item.id as MenuKey)
-  );
-
   const [limit, setLimit] = useState(truncate || Infinity);
+
+  const isHidden = useMemo(
+    () =>
+      items.every(
+        (item) =>
+          item !== MenuSeparatorPlaceholder &&
+          Array.from(hiddenKeys || []).includes(item.id as MenuKey)
+      ),
+    [items, hiddenKeys]
+  );
 
   const totalLength = items.length;
 
   const hidden = totalLength - limit;
-  const limitable = collapsible && !hiddenKeys?.length && hidden > 1;
+  const limitable = false && collapsible && !hiddenKeys?.length && hidden > 1;
   const limited = limit > -1 && limitable && items.length > 8;
 
   const selectedItems = useMemo(
@@ -83,7 +86,6 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
     const visibleItems = [...items].sort(sortFn).slice(0, limited ? limit : Infinity);
 
     let c1 = visibleItems;
-
     const c2 = selectedItems.slice(0, limited ? limit : Infinity).filter((it) => !c1.includes(it));
 
     if (c2.length) {
@@ -113,9 +115,9 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       className={classNames(
         'flex flex-col',
         isHidden ? 'hidden' : 'px-2',
-        scrollable ? 'overflow-y-auto scrollbar' : '',
-        scrollable && expanded ? '' : 'shrink-0',
-        expanded ? 'pb-1' : '',
+        scrollable && expanded ? 'overflow-y-auto scrollbar' : '',
+        scrollable ? '' : 'shrink-0',
+        header ? 'pb-1' : '',
         className
       )}
       style={
@@ -128,7 +130,7 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
       }
       dependencies={[limit, hiddenKeys, visibleItems, items, limited]}
     >
-      {collapsible && !hiddenKeys?.length && !first && expanded && !scrollable ? (
+      {collapsible && !header && !hiddenKeys?.length && !first && expanded && !scrollable ? (
         <MenuSeparator />
       ) : null}
       {header ? (
@@ -137,64 +139,70 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           // itemsCount={items.filter((item) => item !== MenuSeparatorPlaceholder).length}
           expanded={expanded}
           selectedItems={selectedItems}
+          className={collapsible && index > 0 ? 'border-t border-px border-gray-100' : ''}
           onExpanded={collapsible ? () => setExpanded(index) : undefined}
         />
       ) : null}
-      {visibleItems.map((item, i) =>
-        item === MenuSeparatorPlaceholder ? (
-          <MenuSeparator key={i} />
-        ) : item.submenu ? (
-          <SubmenuTrigger key={item.id}>
-            <MenuButtonItem
-              size={size}
-              key={item.id}
-              item={{
-                ...item,
-                label: (
-                  <div className='flex justify-between w-full items-center'>
-                    <span>{item.label}</span>
-                    <ChevronRightIcon className='w-4 h-4' />
-                  </div>
-                )
-              }}
-              className={'mb-px'}
-              hidden={
-                (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-              }
-            />
-            <Popover
-              className={classNames(
-                'overflow-y-auto bg-white rounded shadow-lg border border-black/2 max-w-[calc(100vw-2rem)]',
-                'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
-              )}
-            >
-              <Menu items={item.submenu} />
-            </Popover>
-          </SubmenuTrigger>
-        ) : item.onClick || item.to || item.href ? (
-          <MenuButtonItem
-            key={item.id}
-            item={item}
-            size={size}
-            className={'mb-px'}
-            hidden={
-              (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-            }
-          />
-        ) : (
-          <MenuItem
-            key={item.id}
-            item={item}
-            size={size}
-            className={'mb-px'}
-            hidden={
-              (collapsible && !expanded) || Array.from(hiddenKeys).includes(item.id as MenuKey)
-            }
-            selectionMode={selectionMode}
-            withCheckMark={withCheckMark || multiple}
-          />
-        )
-      )}
+      {!collapsible || expanded
+        ? visibleItems.map((item, i) =>
+            item === MenuSeparatorPlaceholder ? (
+              <MenuSeparator key={i} />
+            ) : item.submenu ? (
+              <SubmenuTrigger key={item.id}>
+                <MenuButtonItem
+                  size={size}
+                  key={item.id}
+                  item={{
+                    ...item,
+                    label: (
+                      <div className='flex justify-between w-full items-center'>
+                        <span>{item.label}</span>
+                        <ChevronRightIcon className='w-4 h-4' />
+                      </div>
+                    )
+                  }}
+                  className={'mb-px'}
+                  hidden={
+                    (collapsible && !expanded) ||
+                    Array.from(hiddenKeys || []).includes(item.id as MenuKey)
+                  }
+                />
+                <Popover
+                  className={classNames(
+                    'overflow-y-auto bg-white rounded shadow-lg border border-black/2 max-w-[calc(100vw-2rem)]',
+                    'entering:animate-in entering:fade-in entering:zoom-in-95 exiting:animate-out exiting:fade-out exiting:zoom-out-95 fill-mode-forwards'
+                  )}
+                >
+                  <Menu items={item.submenu} />
+                </Popover>
+              </SubmenuTrigger>
+            ) : item.onClick || item.to || item.href ? (
+              <MenuButtonItem
+                key={item.id}
+                item={item}
+                size={size}
+                className={'mb-px'}
+                hidden={
+                  (collapsible && !expanded) ||
+                  Array.from(hiddenKeys || []).includes(item.id as MenuKey)
+                }
+              />
+            ) : (
+              <MenuItem
+                key={item.id}
+                item={item}
+                size={size}
+                className={'mb-px'}
+                hidden={
+                  (collapsible && !expanded) ||
+                  Array.from(hiddenKeys || []).includes(item.id as MenuKey)
+                }
+                selectionMode={selectionMode}
+                withCheckMark={withCheckMark || multiple}
+              />
+            )
+          )
+        : null}
       {limitable && truncate > -1 && (!collapsible || expanded) ? (
         <ShowMoreMenuItem
           key={`${header}-more`}
@@ -205,9 +213,9 @@ export const MenuSection: React.FC<MenuSectionProps> = (props) => {
           onClick={() => setLimit((prev) => (prev === truncate ? -1 : truncate))}
         />
       ) : null}
-      {collapsible && !nextWithSeparator && !last && expanded && !scrollable ? (
-        <MenuSeparator className={'mb-0'} />
-      ) : null}
+      {/*{collapsible && !nextWithSeparator && !last && expanded && !scrollable ? (*/}
+      {/*  <MenuSeparator className={'mb-0'} />*/}
+      {/*) : null}*/}
     </BaseMenuSection>
   );
 };

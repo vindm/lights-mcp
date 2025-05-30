@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import { Key } from 'react-aria-components';
 import { IMenuItem, IMenuItemsGroup, MenuKey } from '../Menu';
 import { UseMenuSearch, useMenuSearch } from '../Menu/MenuSearch/useMenuSearch';
 
@@ -63,7 +62,9 @@ export const useDropdownMenu = (props: {
   }, [options, initialGroups]);
 
   const disabledKeys = useMemo<MenuKey[]>(
-    () => initialDisabledKeys || options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
+    () =>
+      (initialDisabledKeys && Array.from(initialDisabledKeys)) ||
+      options.filter((it) => it.disabled).map((it) => it.id as MenuKey),
     [options, initialDisabledKeys]
   );
 
@@ -77,18 +78,20 @@ export const useDropdownMenu = (props: {
     [initialSelectedKeys, withMultiple]
   );
 
+  const selectedKeysSet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
+
   const selectedProperties = useMemo(
-    () => options?.filter((it) => it.id && selectedKeys.includes(it.id)),
-    [options, selectedKeys]
+    () => options.filter((it) => selectedKeysSet.has(it.id)),
+    [options, selectedKeysSet]
   );
+
   const [multiple, setMultiple] = useState<boolean>(withMultiple && selectedProperties?.length > 1);
 
-  const value = selectedKeys;
   const setValue = useCallback(
     (selection) => {
-      onChange?.(multiple ? Array.from(selection || []) : selection, value);
+      onChange?.(multiple ? Array.from(selection || []) : selection, selectedKeys);
     },
-    [value, onChange, multiple]
+    [selectedKeys, onChange, multiple]
   );
 
   const handleOpenChange = useCallback(
@@ -105,7 +108,7 @@ export const useDropdownMenu = (props: {
 
   return {
     groups,
-    value,
+    value: selectedKeys,
     setValue,
     open,
     setOpen,

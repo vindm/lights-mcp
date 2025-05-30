@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React from 'react';
-import { MenuItemButton, MenuItemContainer } from './MenuItem';
+import { MenuItemButton } from '#/packages/ui/src/components/Menu/MenuItemButton';
+import { MenuItemContainer } from '#/packages/ui/src/components/Menu/MenuItemContainer';
 import { classNames } from '../../utils';
 import { Tooltip } from '../Tooltip';
 

@@ -1,7 +1,7 @@
 import { tv } from 'tailwind-variants';
 
 export const checkStyles = tv({
-  base: 'border rounded flex justify-center items-center text-white transition-all',
+  base: 'border rounded flex justify-center items-center text-white transition-all bg-white/50',
   variants: {
     size: {
       sm: 'w-4 h-4',

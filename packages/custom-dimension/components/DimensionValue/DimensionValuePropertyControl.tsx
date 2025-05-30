@@ -33,6 +33,7 @@ export const DimensionValuePropertyControl = ({
           label,
           id: key
         }))}
+        collapseMode={'single'}
         selectionMode={'single'}
         onAction={(key) => onChange(key as Breakdown)}
       />

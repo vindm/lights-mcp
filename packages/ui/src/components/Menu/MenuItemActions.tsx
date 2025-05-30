@@ -1,9 +1,7 @@
-import React from 'react';
-import { MenuItemProps } from '#/packages/ui';
+import React, { memo } from 'react';
+import { MenuItemInfo, MenuItemProps } from '#/packages/ui';
 
-import { MenuItemInfo } from '#/packages/ui/src/components/Menu/MenuItemInfo';
-
-export const MenuItemActions: React.FC<MenuItemProps> = (props) => {
+export const MenuItemActions: React.FC<MenuItemProps> = memo((props) => {
   const { item } = props;
 
   return (
@@ -12,4 +10,4 @@ export const MenuItemActions: React.FC<MenuItemProps> = (props) => {
       {item.actions}
     </div>
   );
-};
+});

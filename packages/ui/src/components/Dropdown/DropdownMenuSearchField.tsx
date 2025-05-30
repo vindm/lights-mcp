@@ -21,5 +21,7 @@ export const DropdownMenuSearchField: React.FC<DropdownMenuSearchFieldProps> = (
     );
   }
 
-  return <MenuSearchField {...rest} className={classNames('bg-white p-2 pb-0', rest.className)} />;
+  return (
+    <MenuSearchField {...rest} className={classNames('bg-white p-2 pb-0  mb-1', rest.className)} />
+  );
 };

@@ -186,6 +186,7 @@ export const Select: React.FC<
           style={dropdownMenuStyle}
           className={classNames('max-h-[auto]', dropdownMenuClassName)}
           emptyList={emptyList}
+          collapseMode={'single'}
           selectionMode={multiple ? 'multiple' : 'single'}
           selectedKeys={selectedKeys}
           disabledKeys={disabledKeys}

@@ -51,7 +51,6 @@ let reportsSteps: ReportsSteps;
 let reportsPage: ReportsPage;
 let customDimensionsSteps: CustomDimensionsSteps;
 let settingsAndMembersSteps: SettingsAndMembersSteps;
-let isTestingUrl: boolean;
 let boardsArray: string[];
 let customDimensionsArray: [string, string][];
 
@@ -80,7 +79,6 @@ test.describe(`${specName}`, () => {
       await page.goto(config.previewURL);
     }
 
-    isTestingUrl = await loginSteps.checkIfTestingUrl();
     await loginSteps.fillLoginForm(reportsTestUser.userEmail, reportsTestUser.userPassword);
     await loginSteps.clickOnSignInButton();
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
@@ -212,7 +210,7 @@ test.describe(`${specName}`, () => {
   test(`${UserShouldBeAbleToCreateUntitledReportAndChangeAdAccount}`, async () => {
     Logger.log(`Start test: ${UserShouldBeAbleToCreateUntitledReportAndChangeAdAccount}`);
     await reportsSteps.clickOnUIButtonByStringLocator(reportsPage.createBoardButtonLocator);
-    await reportsSteps.clickOnUIButtonByStringLocator(reportsPage.createBoardGlobally);
+    await reportsSteps.clickOnUIButton('Create board');
     await reportsSteps.itemShouldBeDisplayedInTable(labels.UntitledBoard);
     await reportsSteps.UIElementShouldBeDisplayed(messages.ThereNothingYet);
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
