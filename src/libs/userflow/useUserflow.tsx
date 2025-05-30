@@ -16,6 +16,7 @@ export const useUserflow = () => {
   useEffect(() => {
     if (config.userflowToken && userInfo?.user.id) {
       userflow.init(config.userflowToken);
+      userflow.setResourceCenterLauncherHidden(true);
 
       try {
         const createdAtISO = fromUnixTime(userInfo.user.createdAt);
