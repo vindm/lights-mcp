@@ -28,6 +28,7 @@ export function usePendingWorkspacesQuery(opts?: any): UseQueryResult<WorkspaceI
   return useQuery<WorkspaceInvite[]>({
     queryKey: ['getWorkspaces', 'pending'],
     queryFn: () => httpClient.get<WorkspaceInvite[]>('/invite/pending?include_members=true'),
+
     ...opts
   });
 }

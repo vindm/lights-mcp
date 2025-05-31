@@ -25,6 +25,7 @@ export default function Page() {
 
   const timeoutRef = useRef<any>(null);
 
+  const router = useRouter();
   const identifyUser = useIdentifyUser();
   const trackUserAuth = useTrackUserAuth();
 
@@ -68,14 +69,12 @@ export default function Page() {
       hasHandled.current = true;
       identifyUser()
         .then(() =>
-          trackUserAuth(
-            {
-              provider: customState?.provider,
-              source: customState?.source
-            },
-            { redirectTo: customState?.nextUrl || '/' }
-          )
+          trackUserAuth({
+            provider: customState?.provider,
+            source: customState?.source
+          })
         )
+        .then(() => router.replace(customState?.nextUrl || '/'))
         .catch((err) => {
           console.error(err);
           setError(err);
