@@ -3,13 +3,15 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import React, { useEffect } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';
+import { normalizeSize } from '#/packages/ui';
+import { UiSize } from '../../types/UISize';
 import { classNames } from '../../utils/classNames';
 import { IconProps } from '../Icon';
 
 export type TextInputProps = Omit<InputProps, 'size'> & {
   className?: string;
   side?: 'left' | 'middle' | 'right';
-  size?: 'small' | 'medium' | 'large';
+  size?: UiSize;
   color?: 'default' | 'neutral';
   invalid?: boolean;
   truncate?: boolean;
@@ -24,13 +26,13 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
 export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
   const {
     side,
-    size = 'medium',
+    size: _size = 'medium',
     color = 'default',
     width,
     withClose,
     unit,
     icon: Icon,
-    invalid,
+    // invalid,
     truncate,
     disabled,
     autoFocusDelay,
@@ -40,6 +42,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     ...rest
   } = props;
 
+  const size = normalizeSize(_size);
   const localRef = React.useRef<HTMLInputElement>();
 
   useEffect(() => {
@@ -66,10 +69,10 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
             'rounded-r': side === 'right'
           },
           { 'leading-4 h-7 px-2 text-xs': size === 'xs' },
-          { 'leading-4 py-[5px] px-2 text-sm': size === 'small' },
-          { 'leading-4 py-[7px] px-3 text-md sm:text-sm sm:leading-6': size === 'medium' },
-          { 'pr-6': withClose && (size === 'small' || size === 'xs') },
-          { 'pl-8': Icon && (size === 'small' || size === 'xs') },
+          { 'leading-4 py-[5px] px-2 text-sm': size === 'sm' },
+          { 'leading-4 py-[7px] px-3 text-md sm:text-sm sm:leading-6': size === 'md' },
+          { 'pr-6': withClose && (size === 'sm' || size === 'xs') },
+          { 'pl-8': Icon && (size === 'sm' || size === 'xs') },
           {
             'bg-neutral-300 hover:bg-neutral-400 focus:bg-neutral-300 border border-neutral-300 dark:bg-gray-100 dark:border-gray-100 text-gray-750 placeholder:text-gray-600':
               color === 'neutral'
@@ -114,14 +117,14 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
             localRef.current?.focus();
           }}
           className={classNames('absolute top-1/2 right-1.5 -translate-y-1/2', {
-            'right-2': size === 'small'
+            'right-2': size === 'sm'
           })}
         >
           <XMarkIcon
             className={classNames('text-gray-500 hover:text-gray-900 ', {
-              'w-4 h-4': size === 'md' || size === 'medium',
-              'w-4 h-4': size === 'sm' || size === 'small',
-              'w-4 h-4': size === 'xs' || size === 'xsmall'
+              'w-4 h-4': size === 'md',
+              'w-4 h-4': size === 'sm',
+              'w-4 h-4': size === 'xs'
             })}
           />
         </Button>
@@ -130,7 +133,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
       {unit ? (
         <span
           className={classNames('absolute top-1/2 -translate-y-1/2 text-gray-700 font-mono', {
-            'right-2 text-xs': size === 'small' || size === 'xs'
+            'right-2 text-xs': size === 'sm' || size === 'xs'
           })}
         >
           {unit}

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { DropPosition } from 'react-aria-components';
-import { IMenuItem, MenuKey, useImmediateItemState } from '#/packages/ui';
+import { IMenuItem, MenuKey } from '#/packages/ui';
 
 export type UseChipsProps<T extends MenuKey> = {
   value: T[];
@@ -9,7 +9,7 @@ export type UseChipsProps<T extends MenuKey> = {
 };
 
 export const useChips = <T extends MenuKey = MenuKey>(props: UseChipsProps<T>) => {
-  const { value: initialValue, options: initialOptions, onChange: initialOnChange } = props;
+  const { options: initialOptions, value, onChange } = props;
 
   const options = useMemo(
     () =>
@@ -27,8 +27,6 @@ export const useChips = <T extends MenuKey = MenuKey>(props: UseChipsProps<T>) =
       ),
     [initialOptions]
   );
-
-  const [value, onChange] = useImmediateItemState<T[]>(initialValue, initialOnChange);
 
   const valueAsSet = useMemo(() => new Set<T>(value || []), [value]);
   const valueAsArray = useMemo<IMenuItem<T>[]>(

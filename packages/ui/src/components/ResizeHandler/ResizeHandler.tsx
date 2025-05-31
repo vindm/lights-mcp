@@ -6,11 +6,12 @@ export const ResizeHandler = memo(
   React.forwardRef<
     HTMLDivElement,
     React.ComponentProps<'div'> & {
+      visible?: boolean;
       isResizing: boolean;
       orientation: 'horizontal' | 'vertical';
     }
   >((props, ref) => {
-    const { isResizing, orientation = 'horizontal', className, ...rest } = props;
+    const { isResizing, orientation = 'horizontal', visible = false, className, ...rest } = props;
 
     return (
       <div
@@ -22,6 +23,7 @@ export const ResizeHandler = memo(
             : orientation === 'vertical'
               ? styles.resizer_vertical
               : '',
+          visible ? styles.resizer_visible : '',
           isResizing && styles.resizer_resizing,
           className
         )}

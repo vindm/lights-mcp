@@ -95,7 +95,6 @@ export const useResizableElement = (props: UseResizableElementProps) => {
 
   const [isResizing, setIsResizing] = useState(false);
 
-  const staticValueRef = useRef(value);
   const [staticValue, setStaticValue] = useState<number | undefined>(value);
 
   const elemOffsetRef = useRef(0);

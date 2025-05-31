@@ -13,7 +13,7 @@ import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensions
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { IMenuItem, Skeleton, classNames, useChips } from '#/packages/ui';
+import { IMenuItem, Skeleton, classNames, useChips, useImmediateItemState } from '#/packages/ui';
 import { NAMING_CONVENTION_TAG_LABELS } from '#/src/app/(dashboard)/adgen/adNamingTags/enums';
 import { BreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSelect';
 import { BreakdownsListBox } from '#/src/components/filters/breakdown/BreakdownsListBox';
@@ -78,6 +78,11 @@ export const BreakdownControl: React.FC<{
     exclude
   });
 
+  const [_chipsValue, _onChangeChips] = useImmediateItemState<Breakdown[]>(
+    initialValue as Breakdown[],
+    initialOnChange
+  );
+
   const {
     value,
     onChange: onChangeChips,
@@ -85,8 +90,8 @@ export const BreakdownControl: React.FC<{
     onRemove
   } = useChips<Breakdown>({
     options: dimensionsOptions,
-    value: initialValue as Breakdown[],
-    onChange: initialOnChange
+    value: _chipsValue as Breakdown[],
+    onChange: _onChangeChips
   });
 
   const valueAsArray = useMemo<IMenuItem<Breakdown>[]>(
@@ -133,7 +138,6 @@ export const BreakdownControl: React.FC<{
   const {
     editing,
     primaryCustomBreakdown,
-    primaryEditingBreakdown,
     secondaryEditingBreakdown,
     editingDimensionIdx,
     handleClose,
