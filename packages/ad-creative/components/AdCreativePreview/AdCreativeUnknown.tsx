@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { InstagramEmbed } from 'react-social-media-embed';
 import { AdCreativeUnknownAsset } from '#/packages/ad-creative/types/AdCreative';
 import { AdBlockerUnknownCreative } from './AdBlockerUnknownCreative';
 import { NavButton } from '../../../../src/components/NavButton';
@@ -59,11 +58,7 @@ export const AdCreativeUnknown: React.FC<{
   }
 
   if (isInstagram && asset?.permalinkUrl) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <InstagramEmbed url={asset?.permalinkUrl} width={'100%'} placeholderDisabled />
-      </div>
-    );
+    return <iframe src={asset?.permalinkUrl + 'embed'} className='w-full h-full min-h-[500px]' />;
   }
 
   return (
