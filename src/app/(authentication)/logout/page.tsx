@@ -1,7 +1,7 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useTransition } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 import { URL_FROM_PARAM } from '#/src/libs/session/consts';
@@ -13,6 +13,10 @@ export default function LogoutPage() {
   const from = searchParams?.get(URL_FROM_PARAM);
   const [_, startTransition] = useTransition();
   const triggeredRef = useRef(false);
+  const [redirecting, setRedirecting] = useState<string | null>(null);
+
+  const triggered = useRef(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (triggeredRef.current) {
@@ -24,7 +28,7 @@ export default function LogoutPage() {
       await analytics.reset();
       await logoutAction();
 
-      window.location.replace(
+      setRedirecting(
         from
           ? from === '/signup'
             ? '/signup'
@@ -33,6 +37,16 @@ export default function LogoutPage() {
       );
     });
   }, []);
+
+  useEffect(() => {
+    if (redirecting && !triggered.current) {
+      if (redirecting === pathname) {
+        window.location.reload();
+      } else {
+        window.location.replace(redirecting);
+      }
+    }
+  }, [redirecting, pathname]);
 
   return <AuthRedirecting msg='Logging out...' />;
 }

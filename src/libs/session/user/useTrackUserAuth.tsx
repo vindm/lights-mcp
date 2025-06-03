@@ -29,7 +29,7 @@ export const useTrackUserAuth = () => {
           tolt.signup(authData.user.email);
         }
 
-        setWorkspace(null);
+        setWorkspace(null, { setCookies: false });
         setUser(authData, opts);
 
         return authData;
