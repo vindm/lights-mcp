@@ -2,7 +2,6 @@
 
 import { cookies } from 'next/headers';
 import { userCreatedAtCookieName, userIdCookieName } from '#/src/libs/session/consts';
-import { setWorkspaceAction } from '#/src/libs/session/workspace/setWorkspaceAction';
 
 export async function setUserAction({
   userId,
@@ -30,6 +29,4 @@ export async function setUserAction({
   } else {
     cookieStore.delete(userCreatedAtCookieName);
   }
-
-  await setWorkspaceAction({ workspaceId: null, createdAt: null, belongsToUser: false });
 }
