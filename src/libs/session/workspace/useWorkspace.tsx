@@ -1,7 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePathname, useRouter } from 'next/navigation';
-import { startTransition, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useContext } from 'react';
 import {
   getWorkspaceQueryKey,
   useWorkspaceQuery
@@ -19,53 +18,37 @@ const useWorkspace = (): [
   boolean
 ] => {
   const queryClient = useQueryClient();
-  const pathname = usePathname();
   const { workspaceId, setWorkspaceId } = useContext(WorkspaceContext);
   const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
-  const [redirecting, setRedirecting] = useState<string | null>(null);
 
   const setWorkspace = useCallback(
     (
       workspace: Workspace | null,
-      opts?: { belongsToUser?: boolean; setCookies?: boolean; redirectTo?: string }
+      opts?: { belongsToUser?: boolean; redirectTo?: string; setCookies?: boolean }
     ) => {
-      if (workspace?.adsAccount) {
-        queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
-      }
+      startTransition(async () => {
+        // causes server navigation with updated cookie
+        if (opts?.setCookies !== false) {
+          await setWorkspaceAction({
+            workspaceId: workspace?.id ?? null,
+            createdAt: workspace?.createdAt ?? null,
+            belongsToUser: opts?.belongsToUser ?? true
+          });
+        }
 
-      setWorkspaceId(workspace?.id ?? null);
-
-      if (opts?.redirectTo || opts?.setCookies !== false) {
-        startTransition(async () => {
-          // causes server navigation with updated cookie
-          if (opts?.setCookies !== false) {
-            await setWorkspaceAction({
-              workspaceId: workspace?.id ?? null,
-              createdAt: workspace?.createdAt ?? null,
-              belongsToUser: opts?.belongsToUser ?? true
-            });
+        if (opts?.redirectTo) {
+          window.location.replace(opts.redirectTo);
+        } else {
+          if (workspace?.adsAccount) {
+            queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
           }
 
-          if (opts?.redirectTo) {
-            setRedirecting(opts?.redirectTo);
-          }
-        });
-      }
+          setWorkspaceId(workspace?.id ?? null);
+        }
+      });
     },
     [queryClient, setWorkspaceId]
   );
-
-  const router = useRouter();
-  const triggered = useRef(false);
-  useEffect(() => {
-    if (redirecting && !triggered.current) {
-      if (redirecting === pathname) {
-        router.refresh();
-      } else {
-        router.replace(redirecting);
-      }
-    }
-  }, [redirecting, pathname]);
 
   return [workspace, setWorkspace, isLoading];
 };

@@ -1,7 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePathname, useRouter } from 'next/navigation';
-import { startTransition, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useContext } from 'react';
 import { IUserInfo, getUseUserQueryKey, useUserQuery } from '#/packages/user/queries/useUserQuery';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { setUserAction } from '#/src/libs/session/user/setUserAction';
@@ -16,47 +15,31 @@ export const useUser = (): [
 
   const { userId, setUserId } = useContext(UserContext);
   const { data: user, isLoading } = useUserQuery({ enabled: Boolean(userId) });
-  const [redirecting, setRedirecting] = useState<string | null>(null);
-
-  const router = useRouter();
-  const triggered = useRef(false);
-  const pathname = usePathname();
 
   const setUser = useCallback(
     (userInfo: IUserInfo | null, opts?: { redirectTo?: string; setCookies?: boolean }) => {
-      if (userInfo) {
-        queryClient.setQueryData(getUseUserQueryKey(), userInfo);
-      }
+      startTransition(async () => {
+        // causes server navigation with updated cookie
+        if (opts?.setCookies !== false) {
+          await setUserAction({
+            userId: userInfo?.user?.id ?? null,
+            createdAt: userInfo?.user?.createdAt ?? null
+          });
+        }
 
-      setUserId(userInfo?.user?.id || null);
+        if (opts?.redirectTo) {
+          window.location.replace(opts.redirectTo);
+        } else {
+          if (userInfo) {
+            queryClient.setQueryData(getUseUserQueryKey(), userInfo);
+          }
 
-      if (opts?.redirectTo || opts?.setCookies !== false) {
-        startTransition(async () => {
-          // causes server navigation with updated cookie
-          if (opts?.setCookies !== false) {
-            await setUserAction({
-              userId: userInfo?.user?.id ?? null,
-              createdAt: userInfo?.user?.createdAt ?? null
-            });
-          }
-          if (opts?.redirectTo) {
-            setRedirecting(opts?.redirectTo);
-          }
-        });
-      }
+          setUserId(userInfo?.user?.id || null);
+        }
+      });
     },
     [queryClient, setUserId]
   );
-
-  useEffect(() => {
-    if (redirecting && !triggered.current) {
-      if (redirecting === pathname) {
-        router.refresh();
-      } else {
-        router.replace(redirecting);
-      }
-    }
-  }, [redirecting, pathname]);
 
   return [user, setUser, isLoading];
 };
