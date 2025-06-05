@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton, TooltipProps, classNames } from '#/packages/ui';
 import { useImmediateItemState } from '#/packages/ui/src/hooks/useImmediateItemState';
@@ -28,7 +28,7 @@ export const MeasurementSelectionCheckbox: React.FC<
 
   const [selected, setSelected] = useImmediateItemState<boolean>(
     initialSelected,
-    (isSelected: boolean) => onChange(itemId, isSelected)
+    useCallback((isSelected: boolean) => onChange(itemId, isSelected), [onChange, itemId])
   );
 
   const isNotAllowed = !selected && isOverLimit;
