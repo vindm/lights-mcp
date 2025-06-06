@@ -45,7 +45,15 @@ export const useGroupedDimensionModelFields = (
         }),
         {}
       );
-  }, [modelFields, opts.include, opts.exclude, opts.includeDynamic, opts.includeNonVisible]);
+  }, [
+    modelFields,
+    opts.excludeTypes,
+    opts.excludeGroups,
+    opts.exclude,
+    opts.include,
+    opts.includeDynamic,
+    opts.includeNonVisible
+  ]);
 
   return dimensionsByGroups;
 };

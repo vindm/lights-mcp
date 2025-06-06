@@ -19,6 +19,7 @@ import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { useSelectedColumns } from '#/src/components/visualizations/useSelectedColumnsState';
 import { useTableData } from '#/src/components/visualizations/useVisualizationData/useTableData';
 import { normalizeKey } from '#/src/components/visualizations/utils';
+import { ReportStatus } from './ReportStatus';
 
 export interface ReportVisualizationsProps {
   id: string;
@@ -122,6 +123,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
         layoutMode === AdBreakdownSpecsLayoutMode.CHART ? 'flex flex-col flex-1' : ''
       )}
     >
+      <ReportStatus status={data?.status} completed={data?.completed} />
       {!isReportLoading && (
         <div
           ref={wrapRef}

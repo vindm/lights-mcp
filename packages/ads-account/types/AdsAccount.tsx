@@ -24,4 +24,5 @@ export type AdsAccount = {
     workflowId: string;
   };
   failedSync?: number;
+  creativeSyncLastSync?: number;
 };

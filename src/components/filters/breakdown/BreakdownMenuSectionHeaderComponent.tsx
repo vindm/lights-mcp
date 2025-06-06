@@ -2,6 +2,7 @@ import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Platform, PlatformDeclaration } from '#/packages/ads-account/constants/Platform';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ModelFieldGroupName } from '#/packages/model-field';
 import {
   AvatarStack,
@@ -18,13 +19,20 @@ export type BreakdownMenuSectionHeaderComponentProps = MenuSectionHeaderProps & 
   platforms: Map<Platform, PlatformDeclaration>;
   usedPlatforms: Platform[];
   onOpenChange?: (isOpen: boolean) => void;
+  adsAccounts?: AdsAccount[];
 };
 
 export const BreakdownMenuSectionHeaderComponent: React.FC<
   BreakdownMenuSectionHeaderComponentProps
 > = (props) => {
-  const { platform, platforms, usedPlatforms, onOpenChange, ...menuSectionHeaderComponentProps } =
-    props;
+  const {
+    platform,
+    platforms,
+    usedPlatforms,
+    onOpenChange,
+    adsAccounts,
+    ...menuSectionHeaderComponentProps
+  } = props;
   const navigate = useRouter();
 
   const isMultiplePlatformsUsed = usedPlatforms?.length > 1;
@@ -95,7 +103,10 @@ export const BreakdownMenuSectionHeaderComponent: React.FC<
       }
     />
   ) : menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
-    <MenuSectionHeader {...menuSectionHeaderComponentProps} group={<AICreativeBreakdowsHeader />} />
+    <MenuSectionHeader
+      {...menuSectionHeaderComponentProps}
+      group={<AICreativeBreakdowsHeader adsAccounts={adsAccounts} />}
+    />
   ) : (
     <MenuSectionHeader
       {...menuSectionHeaderComponentProps}
