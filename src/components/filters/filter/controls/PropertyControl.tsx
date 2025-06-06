@@ -169,7 +169,7 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
               {...menuSectionHeaderComponentProps}
               group={
                 menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
-                  <AICreativeBreakdowsHeader />
+                  <AICreativeBreakdowsHeader adsAccounts={adsAccounts} />
                 ) : (
                   menuSectionHeaderComponentProps.group
                 )

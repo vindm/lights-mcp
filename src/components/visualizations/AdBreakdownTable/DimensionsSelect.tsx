@@ -92,7 +92,7 @@ export const DimensionsSelect: React.FC<{
               {...menuSectionHeaderComponentProps}
               group={
                 menuSectionHeaderComponentProps.group === ModelFieldGroupName.AI_DIMENSION ? (
-                  <AICreativeBreakdowsHeader />
+                  <AICreativeBreakdowsHeader adsAccounts={adsAccounts} />
                 ) : (
                   menuSectionHeaderComponentProps.group
                 )

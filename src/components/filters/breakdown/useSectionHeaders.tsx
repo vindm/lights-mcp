@@ -27,13 +27,14 @@ export const useSectionHeaders = (props: {
     (menuSectionHeaderComponentProps: MenuSectionHeaderProps) => (
       <BreakdownMenuSectionHeaderComponent
         {...menuSectionHeaderComponentProps}
+        adsAccounts={adsAccounts}
         platform={platform}
         platforms={platforms}
         usedPlatforms={usedPlatforms}
         onOpenChange={onOpenChange}
       />
     ),
-    [platform, platforms, usedPlatforms, onOpenChange]
+    [platform, platforms, usedPlatforms, onOpenChange, adsAccounts]
   );
 
   return {
