@@ -1,10 +1,11 @@
 import debounce from 'lodash/debounce';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import sanitizeHtml from 'sanitize-html';
 import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemDescriptionMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '../types';
+import { useReportContext } from './ReportContextProvider';
 
 const sanitizeConfig = {
   allowedTags: ['b', 'i', 'em', 'strong', 'a'],
@@ -16,7 +17,13 @@ const sanitizeConfig = {
 export const ContentItemDescriptionInput: React.FC<{
   contentItem?: ContentItem;
   disabled?: boolean;
-}> = ({ contentItem, disabled }) => {
+}> = ({ contentItem: savedContentItem, disabled }) => {
+  const { isDraft, draftContentItem, setDraftContentItem } = useReportContext();
+  const contentItem = useMemo(
+    () => (isDraft ? draftContentItem : savedContentItem),
+    [isDraft, draftContentItem, savedContentItem]
+  );
+
   const analytics = useAnalytics();
   const updateDescription = useUpdateContentItemDescriptionMutation(contentItem?.id);
 
@@ -32,12 +39,18 @@ export const ContentItemDescriptionInput: React.FC<{
 
   const debouncedUpdateDescription = useRef(
     debounce((newValue) => {
-      analytics.track('contentItem.updateDescription', contentItem);
-      updateDescription.mutate(newValue, {
-        onSettled: () => {
-          isEditing.current = false;
-        }
-      });
+      if (isDraft) {
+        return setDraftContentItem(
+          (prevContentItem) => ({ ...prevContentItem, description: newValue }) as ContentItem
+        );
+      } else {
+        analytics.track('contentItem.updateDescription', contentItem);
+        updateDescription.mutate(newValue, {
+          onSettled: () => {
+            isEditing.current = false;
+          }
+        });
+      }
     }, 500)
   ).current;
 

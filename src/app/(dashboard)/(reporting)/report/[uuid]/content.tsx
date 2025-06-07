@@ -1,14 +1,13 @@
 'use client';
 
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import React, { FC, useCallback, useEffect } from 'react';
-import { useAnalytics } from '#/packages/analytics';
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { ContentItemBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
 import { ContentItemDescriptionInput } from '#/packages/content-item/components/ContentItemDescriptionInput';
 import { ContentItemNameInput } from '#/packages/content-item/components/ContentItemNameInput';
 import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
+import { ReportContextProvider } from '#/packages/content-item/components/ReportContextProvider';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
-import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import type { ContentItem } from '#/packages/content-item/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
@@ -20,34 +19,19 @@ import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 type PageProps = {
   uuid: string;
+  latestSelectedAdsAccountId?: string;
 };
 
-export const DashboardReport: FC<PageProps> = (props) => {
-  const uuid = props.uuid;
+export const DashboardReport: FC<PageProps> = ({ uuid, latestSelectedAdsAccountId }) => {
   const [workspace] = useWorkspace();
-  const { data: report, isError, error } = useContentItemQuery(uuid);
-
-  const updateData = useUpdateContentItemSpecsMutation(uuid);
-  const analytics = useAnalytics();
-
-  const isLoading = !report;
-  const data = (
-    !report?.specs || Array.isArray(report?.specs) ? {} : report?.specs
-  ) as AdBreakdownSpecs;
+  const { data: report, isError, isLoading: isLoadingReport, error } = useContentItemQuery(uuid);
+  const isLoading = !report || isLoadingReport;
 
   useEffect(() => {
     if (report) {
       document.title = [report?.name || 'Untitled report', 'Superads'].filter(Boolean).join(' | ');
     }
   }, [report]);
-
-  const updateDataWithAnalytics = useCallback(
-    (data: AdBreakdownSpecs) =>
-      updateData.mutateAsync(data).then(() => {
-        analytics.track('contentItem.updateData', report);
-      }),
-    [analytics, report, updateData]
-  );
 
   if (isError || error || report?.workspaceId !== workspace?.id) {
     return (
@@ -67,67 +51,97 @@ export const DashboardReport: FC<PageProps> = (props) => {
     <DashboardReportContent
       isLoading={isLoading}
       report={report}
-      data={data}
-      updateFunction={updateDataWithAnalytics}
+      latestSelectedAdsAccountId={latestSelectedAdsAccountId}
     />
   );
 };
 
-const DashboardReportContent: FC<{
+export const DashboardReportContent: FC<{
   isLoading: boolean;
   report?: ContentItem;
-  data?: AdBreakdownSpecs;
-  updateFunction?: (data: AdBreakdownSpecs) => void;
-}> = ({ isLoading, report, data, updateFunction }) => {
+  isDraft?: boolean;
+  parentId?: string;
+  latestSelectedAdsAccountId?: string;
+  childIdAfter?: string;
+}> = ({ isLoading, report, isDraft, parentId, latestSelectedAdsAccountId, childIdAfter }) => {
+  const data = useMemo(
+    () => (!report?.specs || Array.isArray(report?.specs) ? {} : report?.specs) as AdBreakdownSpecs,
+    [report]
+  );
+
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   const { contentItemsMap } = useContentItems();
   const blocked = contentItemsMap.get(report?.id as ContentItem['id'])?.blocked;
 
+  const [candidateForSave, setCandidateForSave] = useState<AdBreakdownSpecs | null>(data);
+  const updateFunction = useCallback(
+    (data: AdBreakdownSpecs) => {
+      setCandidateForSave(data);
+    },
+    [setCandidateForSave]
+  );
+
+  const finalData = useMemo(() => {
+    return candidateForSave || data;
+  }, [candidateForSave, data]);
+
   const model = useReportModel({
     id: report?.id,
-    block: isLoading ? undefined : data,
-    updateFunction
+    block: isLoading ? undefined : finalData,
+    updateFunction,
+    latestSelectedAdsAccountId
   });
 
   return (
-    <div className='flex flex-1 flex-col relative -mb-[72px]' data-updated-at={updatedAt}>
-      <PageHeader
-        breadcrumbs={
-          <div className={'flex items-start justify-between min-h-8 gap-4 w-full'}>
-            <ContentItemBreadcrumbs id={report?.id} />
-            {!blocked && (
-              <ContentItemTopBar
-                contentItem={report}
-                isLoading={isLoading}
-                undo={model.undo}
-                undoAvailable={model.undoAvailable}
-              />
-            )}
-          </div>
-        }
-        title={
-          <Skeleton active={isLoading} width={'250px'}>
-            <div className={'flex-1 max-w-full'}>
-              <ContentItemNameInput contentItem={report} disabled={blocked} />
+    <ReportContextProvider
+      uuid={report?.id as ContentItem['id']}
+      candidateForSave={candidateForSave}
+      setCandidateForSave={setCandidateForSave}
+      data={data}
+      resetModelValue={model.resetModelValue}
+      isDraft={isDraft}
+      parentId={parentId}
+      childIdAfter={childIdAfter}
+    >
+      <div className='flex flex-1 flex-col relative -mb-[72px]' data-updated-at={updatedAt}>
+        <PageHeader
+          breadcrumbs={
+            <div className={'flex items-start justify-between min-h-8 gap-4 w-full'}>
+              <ContentItemBreadcrumbs id={report?.id} />
+              {!blocked && (
+                <ContentItemTopBar
+                  contentItem={report}
+                  isLoading={isLoading}
+                  undo={model.undo}
+                  undoAvailable={model.undoAvailable}
+                />
+              )}
             </div>
-          </Skeleton>
-        }
-        subtitle={
-          <Skeleton active={isLoading} width={'400px'}>
-            <ContentItemDescriptionInput contentItem={report} disabled={blocked} />
-          </Skeleton>
-        }
-      />
+          }
+          title={
+            <Skeleton active={isLoading} width={'250px'}>
+              <div className={'flex-1 max-w-full'}>
+                <ContentItemNameInput contentItem={report} disabled={blocked} />
+              </div>
+            </Skeleton>
+          }
+          subtitle={
+            <Skeleton active={isLoading} width={'400px'}>
+              <ContentItemDescriptionInput contentItem={report} disabled={blocked} />
+            </Skeleton>
+          }
+        />
 
-      <Report
-        key={report?.id}
-        model={model}
-        id={report?.id as ContentItem['id']}
-        loading={isLoading}
-        updateFunction={updateFunction}
-        blocked={blocked}
-      />
-    </div>
+        <Report
+          key={report?.id}
+          model={model}
+          id={report?.id as ContentItem['id']}
+          loading={isLoading}
+          updateFunction={updateFunction}
+          blocked={blocked}
+        />
+      </div>
+    </ReportContextProvider>
   );
 };

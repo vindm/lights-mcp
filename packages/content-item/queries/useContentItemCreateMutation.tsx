@@ -51,7 +51,7 @@ export function useContentItemCreateMutation(props: {
 
         // fixme: should be moved to BE
         if (parent && !parent.children.includes(createdItem.id)) {
-          const updatedChildren = [...parent.children];
+          let updatedChildren = [...parent.children];
 
           if (childIdAfter) {
             const index = updatedChildren.indexOf(childIdAfter);
@@ -63,6 +63,8 @@ export function useContentItemCreateMutation(props: {
           } else {
             updatedChildren.push(createdItem.id);
           }
+
+          updatedChildren = updatedChildren.filter((childId) => childId !== 'draft');
 
           return Promise.all([
             createdItem,

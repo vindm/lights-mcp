@@ -39,9 +39,7 @@ export const useSummaryQuery = (props: {
     queryKey: ['summary', model.id, requestData, isPublic, report?.specs?.config?.filters],
     queryFn: ({ queryKey }) => {
       return httpClient.post(
-        queryKey[3]
-          ? `/content-item/public-key/${queryKey[1]}/summary`
-          : `/content-item/${queryKey[1]}/summary`,
+        queryKey[3] ? `/content-item/public-key/${queryKey[1]}/summary` : `/content-item/summary`,
         queryKey[2]
       );
     },

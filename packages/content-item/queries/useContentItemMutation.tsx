@@ -19,7 +19,7 @@ export function useUpdateContentItemNameMutation(id: string | undefined) {
   return useMutation<ContentItem, AxiosError, { name: string }, ItemMutateContext | null>({
     mutationFn: (data) =>
       id == null
-        ? Promise.reject('No report uuid')
+        ? Promise.reject('Update name: No report uuid')
         : httpClient.post(`/content-item/${id}/name`, data),
     onMutate: (data) => onItemOptimisticMutate(id, data, { workspaceId, queryClient }),
     onError: (_err, _newData, context) =>
@@ -36,7 +36,7 @@ export function useUpdateContentItemDescriptionMutation(id: string | undefined) 
   return useMutation<ContentItem, AxiosError, string, ItemMutateContext | null>({
     mutationFn: (description) =>
       id == null
-        ? Promise.reject('No report uuid')
+        ? Promise.reject('Update description: No report uuid')
         : httpClient.post<ContentItem>(`/content-item/${id}/description`, { description }),
     onMutate: (description) =>
       onItemOptimisticMutate(id, { description }, { workspaceId, queryClient }),
@@ -103,7 +103,7 @@ export function useUpdateContentItemSpecsMutation(id: string | undefined) {
     mutationKey: getUpdateContentItemSpecsMutationQueryKey(id),
     mutationFn: (specs) =>
       id == null
-        ? Promise.reject('No report uuid')
+        ? Promise.reject('Update specs: No report uuid')
         : httpClient.post(`/content-item/${id}/specs`, { specs }),
     onSuccess: (contentItem) => setItem(id || null, contentItem, { workspaceId, queryClient })
   });

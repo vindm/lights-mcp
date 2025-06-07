@@ -10,14 +10,16 @@ export function useAdBreakdownModel(
   id: ContentItem['id'] | ContentItemPublicKey,
   modelData: Partial<AdBreakdownSpecs> | undefined,
   updateFunction?: (model: AdBreakdownSpecs) => void,
-  initSpecs?: any
+  initSpecs?: any,
+  latestSelectedAdsAccountId?: string
 ): AdBreakdownModel {
   const allAdsAccounts = useModelAdsAccounts(id);
 
-  const [modelValue, setModelValue] = useModelValue({
+  const [modelValue, setModelValue, resetModelValue] = useModelValue({
     modelData,
     allAdsAccounts,
-    initSpecs: initSpecs || initModelSpecs
+    initSpecs: initSpecs || initModelSpecs,
+    latestSelectedAdsAccountId
   });
 
   useModalUpdater(modelData, modelValue, setModelValue, updateFunction);
@@ -25,6 +27,7 @@ export function useAdBreakdownModel(
   return useModel({
     id,
     value: modelValue,
-    setValue: setModelValue
+    setValue: setModelValue,
+    resetModelValue
   });
 }

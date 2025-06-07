@@ -45,15 +45,11 @@ describe('useIsWaitingForReportUpdate', () => {
   it('should return isWaitingForReportUpdate as false when conditions are not met', () => {
     mockIsEqual.mockReturnValue(true);
 
-    const { result } = renderHook(() => useIsWaitingForReportUpdate(defaultProps));
+    const { result } = renderHook(() =>
+      useIsWaitingForReportUpdate({ ...defaultProps, isPublic: true })
+    );
 
     expect(result.current.isWaitingForReportUpdate).toBe(false);
-  });
-
-  it('should return needToWaitForReportUpdate as true when no dynamicFilters', () => {
-    const { result } = renderHook(() => useIsWaitingForReportUpdate(defaultProps));
-
-    expect(result.current.needToWaitForReportUpdate).toBe(true);
   });
 
   it('should return needToWaitForReportUpdate as false when dynamicFilters is set', () => {

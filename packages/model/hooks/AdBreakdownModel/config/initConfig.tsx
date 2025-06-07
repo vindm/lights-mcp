@@ -112,7 +112,10 @@ export const initConfig = (
     config.compareTo = COMPARE_RANGE_TYPE.PREVIOUS_PERIOD;
     config.comparePeriod = createComparePeriod(period, config.compareTo);
   } else {
-    config.comparePeriod = null;
+    if (config.comparePeriod) {
+      config.comparePeriod = null;
+    }
+
     config.compareTo = config.compareTo ?? null;
   }
 };

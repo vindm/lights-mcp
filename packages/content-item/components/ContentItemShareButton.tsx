@@ -102,7 +102,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
         <div
           className={classNames(
             'w-3 h-3 my-0.5 rounded-full',
-            published ? 'border bg-constructive-600 border-constructive-700 ' : 'bg-gray-400'
+            published ? 'bg-constructive-600' : 'bg-gray-400'
           )}
         />
       }
@@ -123,6 +123,10 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       }
       {...rest}
       buttonProps={{
+        noBorder: true,
+        className: published
+          ? 'bg-primary-100 hover:bg-primary-200 text-primary-800'
+          : 'bg-neutral-100 hover:bg-neutral-200 text-primary-800',
         tipProps: {
           style: { maxWidth: '240px' }
         },
@@ -195,7 +199,8 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
             className={'mt-3 ml-auto'}
             onClick={() => handleMenuClick(ShareActions.UNPUBLISH)}
             size='md'
-            color='default'
+            color='neutral'
+            weight='outline'
             isLoading={unpublishReport.isPending}
           >
             {unpublishReport.isPending ? 'Unpublishing...' : `Unpublish ${textType}`}

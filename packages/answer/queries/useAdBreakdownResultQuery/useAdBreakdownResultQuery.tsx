@@ -115,7 +115,7 @@ export function useAdBreakdownResultQuery(
         .post(
           queryKey[3]
             ? getAdBreakdownResultQueryUrlByPublicKey(queryKey[1], finalSelectedChart)
-            : getAdBreakdownResultQueryUrl(queryKey[1], finalSelectedChart),
+            : getAdBreakdownResultQueryUrl(finalSelectedChart),
           queryKey[2],
           { signal }
         )

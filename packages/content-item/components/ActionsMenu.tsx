@@ -16,7 +16,7 @@ export const ActionsMenu: React.FC<{
   id: string;
   name: string;
   published?: boolean;
-  publicKey?: string;
+  publicKey?: string | null;
   undo: () => void;
   undoAvailable: boolean;
 }> = ({ id, name, isFolder, published, publicKey, undo, undoAvailable }) => {
@@ -26,8 +26,6 @@ export const ActionsMenu: React.FC<{
     isDuplicating,
     isContentItemCreating,
     hiddenKeys,
-    isBoardParents,
-    setBoardParents,
     duplicateContentItemMutate,
     setActionAndContentItem
   } = useContentItemDropMenu({
@@ -45,10 +43,6 @@ export const ActionsMenu: React.FC<{
       isLoading={isDuplicating || isContentItemCreating}
       open={dropOpened}
       onOpenChange={(open) => {
-        if (open && isBoardParents) {
-          setBoardParents(false);
-        }
-
         if (currentKey.current === ContentItemDropMenuItems.MOVE_TO) {
           setDropOpened(true);
           currentKey.current = '';
@@ -74,7 +68,7 @@ export const ActionsMenu: React.FC<{
         setActionAndContentItem={setActionAndContentItem}
         selectedKeys={[]}
         hiddenKeys={hiddenKeys}
-        onAction={(key) => {
+        onAction={(key: string) => {
           currentKey.current = key.toString();
 
           if (key.toString() !== ContentItemDropMenuItems.MOVE_TO) {

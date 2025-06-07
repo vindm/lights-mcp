@@ -62,7 +62,7 @@ export const useContentItemDropMenu = ({
             onClick: () => {
               openFolder(id, true);
               setDropOpened?.(false);
-              createContentItem({ isFolder: false, parentId: id });
+              navigate.push(`/report/draft?parentId=${id}`);
             }
           },
           {
@@ -85,13 +85,8 @@ export const useContentItemDropMenu = ({
     folderActionItems,
     isDuplicating,
     isContentItemCreating,
-    isBoardParents: false,
     duplicateContentItemMutate,
     setActionAndContentItem,
-    setBoardParents: () => {
-      // eslint-disable-next-line no-console
-      console.log('setBoardParents');
-    },
     hiddenKeys: []
   };
 };

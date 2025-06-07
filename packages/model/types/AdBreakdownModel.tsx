@@ -139,6 +139,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   tableConfigHash: number;
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
+  resetModelValue: (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => void;
 }
 
 export interface AdBreakdownModelSetters {

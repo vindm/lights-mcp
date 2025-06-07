@@ -1,6 +1,7 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
+import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { useAdBreakdownResultInfiniteScroll } from '#/packages/answer/queries/useAdBreakdownResultInfiniteScroll';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -16,8 +17,14 @@ import { TIME_RANGE_TYPE } from '../../../../packages/model/types/TimeRangeType'
 import { mockAdBreakdownModelData } from '../../../utils/test-utils/mocks/mockAdBreakdownModelData';
 import { ReportFilters as BaseReportFilters } from '../ReportFilters';
 
-const ReportFilters = (props) => (
-  <AICopilotContext.Provider value={{}}>
+interface ReportFiltersTestProps {
+  model: AdBreakdownModel;
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+const ReportFilters = (props: ReportFiltersTestProps) => (
+  <AICopilotContext.Provider value={{ toggleChat: jest.fn(), init: jest.fn() }}>
     <BaseReportFilters {...props} />
   </AICopilotContext.Provider>
 );
@@ -42,6 +49,7 @@ jest.mock('../../../../src/libs/session/workspace/useWorkspace');
 jest.mock('../../../../packages/model-field/hooks/useModelFieldsByAdsAccountIds');
 jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 jest.mock('../../../../packages/answer/queries/useAdBreakdownResultInfiniteScroll');
+jest.mock('../../../../packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId');
 jest.mock('framer-motion', () => ({
   useInView: jest.fn(() => ({
     ref: jest.fn(),
@@ -50,14 +58,16 @@ jest.mock('framer-motion', () => ({
       target: null
     }
   })),
-  AnimatePresence: (props) => props.children,
-  motion: { div: (props) => <div>{props.children}</div> }
+  AnimatePresence: (props: any) => props.children,
+  motion: { div: (props: any) => <div>{props.children}</div> }
 }));
 
 const mockUseWorkspace = useWorkspace as jest.Mock;
 const mockUseModelFields = useModelFieldsByAdsAccountIds as jest.Mock;
 const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
 const mockUseAdBreakdownResultInfiniteScroll = useAdBreakdownResultInfiniteScroll as jest.Mock;
+const mockUseWorkspaceLatestSelectedAdsAccountId =
+  useWorkspaceLatestSelectedAdsAccountId as jest.Mock;
 
 describe('ReportFilters', () => {
   // @ts-expect-error mock data
@@ -73,6 +83,7 @@ describe('ReportFilters', () => {
     mockUseWorkspace.mockReturnValue([mockWorkspaceData]);
     mockUseModelFields.mockReturnValue(mockUseModelFieldsReturnValue);
     mockUseDimensionsOptions.mockReturnValue(mockUseDimensionsOptionsReturnValue);
+    mockUseWorkspaceLatestSelectedAdsAccountId.mockReturnValue(jest.fn());
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [

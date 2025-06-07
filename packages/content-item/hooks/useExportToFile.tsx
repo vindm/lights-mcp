@@ -64,7 +64,7 @@ const fetchData = async (
   breakdowns?: Breakdown[]
 ) => {
   const response = await httpClient.post<AdBreakdownResult>(
-    getAdBreakdownResultQueryUrl(queryKey[1], ChartType.TABLE),
+    getAdBreakdownResultQueryUrl(ChartType.TABLE),
     queryKey[2]
   );
   if (response?.status === 'NOT_SET') throw new Error('Report is not ready');

@@ -1,9 +1,9 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
-import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
+import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
@@ -21,8 +21,7 @@ import {
   MenuSectionHeader,
   MenuSectionHeaderProps,
   Switch,
-  useDropdownMenu,
-  useLocalStorage
+  useDropdownMenu
 } from '#/packages/ui';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { NavButton } from '../NavButton';
@@ -42,10 +41,7 @@ export const AdAccountSelect = React.forwardRef<
 
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
-  const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
-    `${LATEST_SELECTED_ADS_ACCOUNT_ID}-${workspace?.id}`,
-    null
-  );
+  const setLatestSelectedAdsAccountId = useWorkspaceLatestSelectedAdsAccountId();
 
   const handleChange = useCallback(
     (adsAccountIds: Key[]) => {

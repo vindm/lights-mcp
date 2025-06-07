@@ -20,7 +20,7 @@ export function useContentItemQuery(
   fallbackWorkspaceId?: Workspace['id']
 ): UseQueryResult<ContentItem> {
   const queryClient = useQueryClient();
-  const workspaceId = useSessionWorkspaceId() || fallbackWorkspaceId;
+  const workspaceId = useSessionWorkspaceId() || fallbackWorkspaceId || '';
 
   const initialData = workspaceId
     ? (queryClient.getQueryData(getContentItemsQueryKey(workspaceId)) as ContentItem[])?.find(
@@ -30,7 +30,29 @@ export function useContentItemQuery(
 
   return useQuery<ContentItem, AxiosError, ContentItem, ContentItemQueryKey>({
     queryKey: getContentItemQueryKey(id),
-    queryFn: ({ queryKey }) => httpClient.get(getContentItemQueryUrl(queryKey[1])),
+    queryFn: ({ queryKey }) => {
+      if (queryKey[1] === 'draft') {
+        return Promise.resolve({
+          id: 'draft',
+          name: 'Draft',
+          description: 'Draft',
+          createdAt: Number(new Date().toISOString()),
+          updatedAt: Number(new Date().toISOString()),
+          deletedAt: null,
+          children: [],
+          workspaceId,
+          specs: {},
+          isRoot: false,
+          isFolder: false,
+          parentId: null,
+          type: 'BREAKDOWN_REPORT',
+          published: false,
+          publicKey: null,
+          isDraft: true
+        });
+      }
+      return httpClient.get(getContentItemQueryUrl(queryKey[1]));
+    },
     enabled: Boolean(id),
     retry: defaultAxiosRetry,
     initialData

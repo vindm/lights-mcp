@@ -1,12 +1,11 @@
 import { ChevronLeftIcon } from '@heroicons/react/20/solid';
 import { useRouter } from 'next/navigation';
-import { Dispatch, SetStateAction, useCallback, useMemo, useState } from 'react';
+import { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Button } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItems } from './useContentItems';
-import { contentItemName, findParentPath, isFolderContentItem } from '../utils';
-import { useCreateContentItems } from './useCreateContentItems';
 import { useUpdateContentItemsChildren } from '../queries/useUpdateContentItemsChildren';
+import { contentItemName, findParentPath, isFolderContentItem } from '../utils';
 
 export const useBoardParentsDropMenu = ({
   defaultHiddenKeys,
@@ -22,15 +21,6 @@ export const useBoardParentsDropMenu = ({
   const navigate = useRouter();
   const { contentItems, itemsParentMap, contentItemsMap } = useContentItems({});
   const { openFolder } = useOpenFolder();
-  const { createContentItem } = useCreateContentItems({
-    source: 'boards-dropmenu',
-    onCreated: useCallback((data) => {
-      navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
-    }, []),
-    onReject: useCallback(() => {
-      setDropOpened?.(false);
-    }, [])
-  });
   const { mutate: updateChildrens } = useUpdateContentItemsChildren();
 
   const [isBoardParents, setBoardParents] = useState(false);
@@ -84,7 +74,8 @@ export const useBoardParentsDropMenu = ({
 
                 setDropOpened?.(false);
               } else {
-                createContentItem({ isFolder: false, parentId: it.id });
+                // createContentItem({ isFolder: false, parentId: it.id });
+                navigate.push(`/report/draft?parentId=${it.id}`);
               }
             }
           };
@@ -99,7 +90,7 @@ export const useBoardParentsDropMenu = ({
       moveTo,
       updateChildrens,
       setDropOpened,
-      createContentItem
+      navigate
     ]
   );
 

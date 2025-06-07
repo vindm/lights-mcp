@@ -2,7 +2,6 @@
 import { useRouter } from 'next/navigation';
 import React, { useCallback } from 'react';
 import { Key } from 'react-aria-components';
-import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Board } from '#/src/components/Collection/Board/Board/Board';
@@ -42,19 +41,11 @@ export const CollectionReports: React.FC<{
 
   const boardState = useBoardLayoutState();
 
-  const { createContentItem, isContentItemCreating } = useCreateContentItems({
-    source: 'board-layout',
-    onCreated: useCallback((data) => {
-      return navigate.push(isFolderContentItem(data) ? `/board/${data.id}` : `/report/${data.id}`);
-    }, [])
-  });
-
   const { tree } = useBoardTreeData<ContentItem>({
     initialItems: isLoading ? undefined : items,
     initialLayout: layout,
     enabledSync: !(
       isLoading ||
-      isContentItemCreating ||
       boardState.draggingKeys?.length ||
       boardState.resizingCellKey ||
       boardState.resizingRowKey
@@ -81,8 +72,11 @@ export const CollectionReports: React.FC<{
       boardId={boardId}
       disabled={publicMode}
       publicMode={publicMode}
-      createItem={createContentItem}
-      isItemCreating={isContentItemCreating}
+      createItem={(args) => {
+        return navigate.push(
+          `/report/draft?parentId=${boardId}${args.childIdAfter ? `&childIdAfter=${args.childIdAfter}` : ''}`
+        );
+      }}
       forceShowPublicStatus={forceShowPublicStatus}
     >
       <Board

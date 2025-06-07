@@ -8,14 +8,12 @@ export const AddReport: React.FC<{
   boardId: ContentItem['id'];
   childIdAfter?: ContentItem['id'];
 }> = ({ boardId, childIdAfter }) => {
-  const { createItem, isItemCreating } = useContext(BoardContext);
+  const { createItem } = useContext(BoardContext);
 
   const isVerticalButton = Boolean(childIdAfter);
 
   return (
     <Button
-      isStatic={isItemCreating}
-      isLoading={isItemCreating}
       className={
         isVerticalButton
           ? 'hidden lg:block h-full w-full px-1 group-hover:opacity-100 bg-transparent hover:bg-primary-100 text-gray-500 hover:text-primary-500'

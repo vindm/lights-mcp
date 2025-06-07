@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
-import Link, { LinkProps } from 'next/link';
+import { LinkProps } from 'next/link';
 import React, { ReactNode } from 'react';
 import {
   Breadcrumb as AriaBreadcrumb,
@@ -8,6 +8,7 @@ import {
   BreadcrumbsProps
 } from 'react-aria-components';
 import { twMerge } from 'tailwind-merge';
+import { NavButton } from '#/src/components/NavButton';
 import { classNames } from '../../utils';
 
 export type BreadcrumbProps = AriaBreadcrumbProps &
@@ -35,15 +36,15 @@ export function Breadcrumb(props: BreadcrumbProps) {
       className={classNames(className, 'flex items-center gap-1 leading-4')}
     >
       {props.href ? (
-        <Link
+        <NavButton
           {...linkProps}
-          href={props.href as LinkProps['href']}
+          to={props.href}
           className={
-            'text-xs text-gray-500 whitespace-nowrap font-medium hover:text-gray-700 transition-colors max-w-96 truncate'
+            'text-xs p-0 text-gray-500 whitespace-nowrap font-medium hover:text-gray-700 transition-colors max-w-96 truncate'
           }
         >
           {props.children as ReactNode}
-        </Link>
+        </NavButton>
       ) : typeof props.children === 'string' ? (
         <span
           className={

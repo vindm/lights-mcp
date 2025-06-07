@@ -26,8 +26,6 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
     isDuplicating,
     isContentItemCreating,
     hiddenKeys,
-    isBoardParents,
-    setBoardParents,
     duplicateContentItemMutate,
     setActionAndContentItem
   } = useContentItemDropMenu({
@@ -48,10 +46,6 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
       open={dropOpened}
       isLoading={isDuplicating || isContentItemCreating}
       onOpenChange={(open) => {
-        if (open && isBoardParents) {
-          setBoardParents(false);
-        }
-
         if (currentKey.current === ContentItemDropMenuItems.MOVE_TO) {
           setDropOpened(true);
           currentKey.current = '';
@@ -79,7 +73,7 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
         setActionAndContentItem={setActionAndContentItem}
         selectedKeys={[]}
         hiddenKeys={hiddenKeys}
-        onAction={(key) => {
+        onAction={(key: string) => {
           currentKey.current = key.toString();
 
           if (key.toString() !== ContentItemDropMenuItems.MOVE_TO) {

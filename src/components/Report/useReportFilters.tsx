@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
-import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
 import { Platform } from '#/packages/ads-account/constants/Platform';
+import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
@@ -23,21 +23,15 @@ import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { useLocalStorage } from '#/packages/ui';
-import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { model } = props;
   const config = model.modelData.config;
-  const [workspace] = useWorkspace();
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
-  const [, setLatestSelectedAdsAccountId] = useLocalStorage<string | null>(
-    `${LATEST_SELECTED_ADS_ACCOUNT_ID}-${workspace?.id}`,
-    null
-  );
+  const setLatestSelectedAdsAccountId = useWorkspaceLatestSelectedAdsAccountId();
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
 
   const state = useMemo(

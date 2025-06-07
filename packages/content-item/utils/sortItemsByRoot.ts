@@ -33,5 +33,5 @@ export const sortItemsByRoot = (root?: string[], contentItemsMap?: Map<Key, Cont
     }
   });
 
-  return sidebarItems;
+  return sidebarItems.filter((item) => !item.isDraft);
 };

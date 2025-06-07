@@ -1,7 +1,6 @@
 'use client';
 
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import Link from 'next/link';
 import React, { useMemo } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
@@ -17,6 +16,7 @@ import {
   classNames
 } from '#/packages/ui';
 import { SuperAdsIcon } from '#/packages/ui/src/icons/SuperAdsIcon';
+import { NavButton } from '#/src/components/NavButton';
 import { Logo } from '#/src/components/Page/Logo/Logo';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { findParentPath } from '../utils';
@@ -103,12 +103,12 @@ export const ContentItemBreadcrumbs: React.FC<{ id?: string; withLogo?: boolean 
                 items={itemsExceptLast?.map(({ id, name, isFolder }) => ({
                   id,
                   label: (
-                    <Link
-                      href={`/${isFolder ? 'board' : 'report'}/${id}`}
-                      className={'truncate max-w-96 min-w-full text-left'}
+                    <NavButton
+                      to={`/${isFolder ? 'board' : 'report'}/${id}`}
+                      className={'truncate max-w-96 min-w-full text-left p-0'}
                     >
                       {name}
-                    </Link>
+                    </NavButton>
                   )
                 }))}
               />

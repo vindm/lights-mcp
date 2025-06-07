@@ -4,7 +4,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAdBreakdownResultInfiniteScroll } from '#/packages/answer/queries/useAdBreakdownResultInfiniteScroll';
 import { getAdBreakdownResultQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryKeyByPublicKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKeyByPublicKey';
-import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
+import { useReportContext } from '#/packages/content-item/components/ReportContextProvider';
 import { createBaseColumn } from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
 import { compileRequestParams } from '#/packages/model/hooks/AdBreakdownModel/utils/compileRequestParams';
 import {
@@ -77,8 +77,7 @@ export const AutoCompleteStringValueControl: React.FC<
     500
   );
 
-  const { data: report } = useContentItemQuery(reportId);
-  const modelData = report?.specs;
+  const { candidateForSave: modelData } = useReportContext();
   const requestData = compileRequestParams({
     columns: [createBaseColumn(propertyName) as AdBreakdownSpecsColumn].filter(Boolean),
     config: {
@@ -92,10 +91,10 @@ export const AutoCompleteStringValueControl: React.FC<
       ],
       ...(modelData
         ? {
-            period: modelData?.config.period || null,
-            timeRangeType: modelData?.config.timeRangeType,
-            customLast: modelData?.config.customLast,
-            customSince: modelData?.config.customSince
+            period: modelData?.config?.period || null,
+            timeRangeType: modelData?.config?.timeRangeType,
+            customLast: modelData?.config?.customLast,
+            customSince: modelData?.config?.customSince
           }
         : {
             period: null,
