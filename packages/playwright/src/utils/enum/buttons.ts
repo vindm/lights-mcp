@@ -69,6 +69,8 @@ export const buttons = {
   ResetPassword: 'Reset password',
   ResendInvite: 'Resend invite',
   // S
+  Save: 'Save',
+  SaveReport: 'Save report',
   SetNewPassword: 'Set new password',
   SignIn: 'Log in to your account',
   StartAFreeAccountHere: 'Start a free account here',

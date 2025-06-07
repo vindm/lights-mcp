@@ -14,6 +14,7 @@ export const deepDiffMapper = (function () {
         const comparison = this.compareValues(obj1, obj2);
         return {
           type: comparison,
+          oldData: obj1,
           data: obj2
         };
       }

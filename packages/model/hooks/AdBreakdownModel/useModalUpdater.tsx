@@ -1,7 +1,7 @@
 import isEqual from 'lodash.isequal';
 import { Dispatch, SetStateAction, useEffect } from 'react';
-import { compareModelsValue } from '#/packages/model/hooks/AdBreakdownModel/compareModelsValue';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '../../types/TimeRangeType';
 
 export const useModalUpdater = (
   modelData: Partial<AdBreakdownSpecs> | undefined,
@@ -10,6 +10,10 @@ export const useModalUpdater = (
   updateFunction?: (model: AdBreakdownSpecs) => void
 ) => {
   useEffect(() => {
+    const bothModelsHaveCustomPeriod =
+      modelData?.config?.timeRangeType === TIME_RANGE_TYPE.CUSTOM &&
+      modelValue?.config?.timeRangeType === TIME_RANGE_TYPE.CUSTOM;
+
     const isSame =
       !updateFunction ||
       !modelData ||
@@ -22,7 +26,8 @@ export const useModalUpdater = (
             accountId: undefined,
             breakdown: undefined,
             selectedRows: undefined,
-            comparePeriod: undefined
+            comparePeriod: undefined,
+            ...(!bothModelsHaveCustomPeriod && { period: undefined })
           },
           pagination: undefined,
           visualizations: undefined
@@ -34,7 +39,8 @@ export const useModalUpdater = (
             accountId: undefined,
             breakdown: undefined,
             selectedRows: undefined,
-            comparePeriod: undefined
+            comparePeriod: undefined,
+            ...(!bothModelsHaveCustomPeriod && { period: undefined })
           },
           pagination: undefined,
           visualizations: undefined
@@ -45,13 +51,15 @@ export const useModalUpdater = (
       return;
     }
 
+    // todo: ignore period if time range is custom
+
     updateFunction({
       config: {
         ...modelValue.config,
-        accountId: undefined,
-        breakdown: undefined,
-        selectedRows: undefined,
-        comparePeriod: undefined
+        ...(modelValue?.config?.accountId && { accountId: undefined }),
+        ...(modelValue?.config?.breakdown && { breakdown: undefined }),
+        ...(modelValue?.config?.selectedRows && { selectedRows: undefined }),
+        ...(modelValue?.config?.comparePeriod && { comparePeriod: undefined })
       },
       layout: modelValue.layout,
       columns: modelValue.columns,

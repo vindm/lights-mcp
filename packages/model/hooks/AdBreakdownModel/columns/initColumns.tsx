@@ -28,26 +28,37 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitMode
   const breakdowns = specs.config?.breakdowns;
   const selectedVisualization = specs.config?.selectedVisualization;
   const decl =
-    tablesConfig[selectedVisualization || ChartType.TABLE] || tablesConfig[ChartType.TABLE];
+    tablesConfig[(selectedVisualization || ChartType.TABLE) as keyof typeof tablesConfig] ||
+    tablesConfig[ChartType.TABLE];
 
   let columns = (specs.columns || decl.defaultColumns)
     .map((field) => createBaseColumn(field || ''))
-    .filter(
-      (column) =>
+    .filter((column) => {
+      return (
         column &&
-        (column.customBreakdown || !modelFieldsMap || modelFieldsMap.has(column.propertyName))
-    ) as AdBreakdownSpecsColumn[];
+        (column.customBreakdown ||
+          !modelFieldsMap ||
+          modelFieldsMap.has(column.propertyName) ||
+          (decl.requiredColumns as string[])?.includes(column.propertyName))
+      );
+    }) as AdBreakdownSpecsColumn[];
 
   const customBreakdownColumns = (specs.columns || decl.defaultColumns).filter(
-    (c) => c.customBreakdown
+    (c) => (c as AdBreakdownSpecsColumn).customBreakdown
   );
 
   columns = updateSpecsColumnsByBreakdown(
     (breakdowns || []).map((br) => {
-      const custom = customBreakdownColumns.find((cbr) => cbr.propertyName === br);
+      const custom = customBreakdownColumns.find(
+        (cbr) => (cbr as AdBreakdownSpecsColumn).propertyName === br
+      );
 
       return custom
-        ? { ...custom, expressions: custom.customBreakdown, customBreakdown: null }
+        ? {
+            ...custom,
+            expressions: (custom as AdBreakdownSpecsColumn).customBreakdown,
+            customBreakdown: null
+          }
         : br;
     }),
     columns,
@@ -59,12 +70,21 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitMode
     .forEach((column) => appendColumn(columns, column));
 
   if (selectedVisualization && visualizationsConfig[selectedVisualization]) {
-    getVisualizationColumns(specs as AdBreakdownSpecs)
-      .filter((column) => column.axisAssignment === AxisAssignment.Y)
-      .forEach((field) => {
+    const visualizationColumns = getVisualizationColumns(specs as AdBreakdownSpecs);
+
+    visualizationColumns
+      ?.filter((column) => column.axisAssignment === AxisAssignment.Y)
+      ?.forEach((field) => {
         appendColumn(columns, createBaseColumn(field));
       });
   }
+
+  // todo: remove this
+  columns = columns.sort((a, b) => {
+    const aIndex = specs.columns?.findIndex((c) => c.propertyName === a.propertyName) || 0;
+    const bIndex = specs.columns?.findIndex((c) => c.propertyName === b.propertyName) || 0;
+    return aIndex - bIndex;
+  });
 
   specs.columns = columns;
 };

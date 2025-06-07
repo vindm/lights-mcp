@@ -31,7 +31,7 @@ export interface ContentItem {
   publicKey?: ContentItemPublicKey | null;
   published?: boolean;
   parentId: string | null;
-
+  isDraft?: boolean;
   temp?: boolean; // fixme
   type: ContentItemType;
   blocked?: boolean;

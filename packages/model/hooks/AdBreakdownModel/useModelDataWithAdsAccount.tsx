@@ -1,15 +1,7 @@
 import { useMemo } from 'react';
-import { LATEST_SELECTED_ADS_ACCOUNT_ID } from '#/packages/ads-account/constants/latestSelectedAdsAccountId';
-import { useLocalStorage } from '#/packages/ui';
-import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useModelDataWithAdsAccount = (props) => {
-  const [workspace] = useWorkspace();
-  const { modelData: initialModelData, allAdsAccounts } = props;
-  const [latestSelectedAdsAccountId] = useLocalStorage<string | null>(
-    `${LATEST_SELECTED_ADS_ACCOUNT_ID}-${workspace?.id}`,
-    null
-  );
+  const { modelData: initialModelData, allAdsAccounts, latestSelectedAdsAccountId } = props;
 
   return useMemo(() => {
     const finalData = structuredClone(initialModelData || {});

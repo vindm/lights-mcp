@@ -18,9 +18,9 @@ export const getLimitedVisualizationConfigColumns = (
   axis: AxisAssignment,
   viz: ChartType = specs.config.selectedVisualization
 ): AdBreakdownSpecsColumn[] => {
-  const keys: AdBreakdownSpecsColumn['propertyName'][] = specs.visualization?.config[axis]
-    ? Object.values(specs.visualization.config[axis])
-        .map((group) => group.keys as string[])
+  const keys: AdBreakdownSpecsColumn['propertyName'][] = specs?.visualization?.config?.[axis]
+    ? Object.values(specs?.visualization?.config?.[axis])
+        .map((group) => group?.keys as string[])
         .flat()
         .filter(Boolean)
     : [];
@@ -31,9 +31,8 @@ export const getLimitedVisualizationConfigColumns = (
     axis
   );
 
-  const columns = specs.visualization?.columns.filter((c) =>
-    limitedKeys.includes(c.propertyName)
-  ) as AdBreakdownSpecsColumn[];
+  const columns =
+    specs?.visualization?.columns?.filter((c) => limitedKeys?.includes(c?.propertyName)) || [];
 
   return columns;
 };

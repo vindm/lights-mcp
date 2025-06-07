@@ -32,7 +32,8 @@ export const ReportMenuDropdownCreateIn: React.FC<{
           onClick: () => {
             openFolder(id, true);
             setDropOpened?.(false);
-            createContentItem({ isFolder: false, parentId: id });
+            // createContentItem({ isFolder: false, parentId: id });
+            navigate.push(`/report/draft?parentId=${id}`);
           }
         },
         {

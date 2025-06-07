@@ -1,7 +1,6 @@
 import isEqual from 'lodash.isequal';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 type UseIsWaitingForReportUpdateProps = {
   report: any;
@@ -12,7 +11,7 @@ type UseIsWaitingForReportUpdateProps = {
 };
 
 export const useIsWaitingForReportUpdate = (props: UseIsWaitingForReportUpdateProps) => {
-  const { report, modelData, enabled, isPublic, onFiltersChange } = props;
+  const { report, enabled, isPublic, onFiltersChange } = props;
 
   const lastUpdatedAt = useRef<number | undefined>(report?.updatedAt);
 
@@ -20,14 +19,17 @@ export const useIsWaitingForReportUpdate = (props: UseIsWaitingForReportUpdatePr
     report?.specs?.config?.filters
   );
 
-  const isFiltersChanged = useMemo(() => {
-    return enabled && !isEqual(modelData.config.filters || [], lastFilters || []);
-  }, [enabled, modelData.config.filters, lastFilters]);
+  // const isFiltersChanged = useMemo(() => {
+  //   return enabled && !isEqual(modelData.config.filters || [], lastFilters || []);
+  // }, [enabled, modelData.config.filters, lastFilters]);
 
   const isWaitingForReportUpdate =
-    !isPublic && isFiltersChanged && lastUpdatedAt.current === report?.updatedAt;
+    !isPublic &&
+    // && isFiltersChanged
+    lastUpdatedAt.current === report?.updatedAt;
 
-  const needToWaitForReportUpdate = !modelData.config.dynamicFilters;
+  const needToWaitForReportUpdate = false;
+  //  !modelData.config.dynamicFilters;
 
   useEffect(() => {
     lastUpdatedAt.current = report?.updatedAt;

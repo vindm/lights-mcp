@@ -1,5 +1,4 @@
 import { ChevronRightIcon, LockClosedIcon } from '@heroicons/react/20/solid';
-import Link from 'next/link';
 import React, { useContext, useState } from 'react';
 import { GridListItem } from 'react-aria-components';
 import { contentItemName } from '#/packages/content-item';
@@ -11,6 +10,7 @@ import { useScrollToContentItem } from './hooks/useScrollToContentItem';
 import { ReportMenuDropdown } from './ReportMenuDropdown';
 import { ReportMenuDropdownCreateIn } from './ReportMenuDropdownCreateIn';
 import styles from './styles.module.css';
+import { NavButton } from '../NavButton';
 import { LayoutContext } from '../Page/PageLayout/PageLayout';
 import { VIEWS_DECL } from '../visualizations/Chart/ChartSwitcher';
 
@@ -26,6 +26,7 @@ export const ReportItem: React.FC<
   id,
   isFolder,
   temp,
+
   selectedVisualization,
   name,
   children,
@@ -121,9 +122,13 @@ export const ReportItem: React.FC<
                 <Button size={'xs'} slot='drag' onClick={(e) => e.stopPropagation()} />
               </div>
 
-              <Link href={url} onClick={() => setSidebarOpen?.(false)}>
+              <NavButton
+                className='p-0 border-none'
+                to={url}
+                onClick={() => setSidebarOpen?.(false)}
+              >
                 <span className='absolute inset-0'></span>
-              </Link>
+              </NavButton>
 
               <span className='truncate'>{value}</span>
 

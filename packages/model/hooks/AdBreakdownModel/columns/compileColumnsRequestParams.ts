@@ -30,7 +30,7 @@ export const compileColumnsRequestParams = (
     fields: finalColumns || [],
     config: {
       adsAccountIds: modelData.config?.adsAccountIds,
-      filters: modelData.config?.dynamicFilters || [],
+      filters: modelData.config?.dynamicFilters || modelData.config?.filters || [],
       sort: modelData.config?.sort || [],
       dateRange: modelData.config?.period || null,
       timeRangeType: modelData.config?.timeRangeType,

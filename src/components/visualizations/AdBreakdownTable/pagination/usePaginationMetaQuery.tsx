@@ -29,7 +29,7 @@ export const usePaginationMetaQuery = (props: PaginationMetaQueryProps) => {
       return httpClient.post(
         queryKey[3]
           ? `/content-item/public-key/${queryKey[1]}/pagination-meta`
-          : `/content-item/${queryKey[1]}/pagination-meta`,
+          : `/content-item/pagination-meta`,
         queryKey[2]
       );
     },

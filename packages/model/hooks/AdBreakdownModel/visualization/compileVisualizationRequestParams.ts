@@ -35,7 +35,7 @@ export const compileVisualizationRequestParams = (
     fields: finalColumns,
     config: {
       adsAccountIds: config?.adsAccountIds,
-      filters: [...(config?.dynamicFilters || [])].filter(Boolean),
+      filters: [...(config?.dynamicFilters || config?.filters || [])].filter(Boolean),
       sort: config?.sort || [],
       dateRange: config?.period || null,
       timeRangeType: config?.timeRangeType,

@@ -5,6 +5,7 @@ import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { getContentItems } from '#/src/libs/session/contentItems';
 import { WithAnalyticsProvider } from '#/src/libs/session/enhancers/WithAnalyticsProvider';
 import { WithFlagProvider } from '#/src/libs/session/enhancers/WithFlagProvider';
+import { WithNavigationDefender } from '#/src/libs/session/enhancers/WithNavigationDefender';
 import { WithQueryClientProvider } from '#/src/libs/session/enhancers/WithQueryClientProvider';
 import { WithToastProvider } from '#/src/libs/session/enhancers/WithToastProvider';
 import { WithUserProvider } from '#/src/libs/session/enhancers/WithUserProvider';
@@ -42,6 +43,7 @@ const DashboardLayout = async (props: LayoutProps) => {
 };
 
 const ComposedDashboardLayout = compose(
+  WithNavigationDefender,
   WithUserProvider,
   WithQueryClientProvider,
   WithAnalyticsProvider,

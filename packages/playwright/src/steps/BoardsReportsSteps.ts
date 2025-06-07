@@ -149,7 +149,7 @@ export class ReportsSteps extends BaseSteps {
     const reportToShow = this.page.locator(
       await this.reportsPage.getPublishedReportLocatorByName(reportName)
     );
-    await reportToShow.click();
+    await reportToShow.first().click();
     await BaseSteps.waitForMiliseconds(1000);
   }
 
@@ -196,6 +196,8 @@ export class ReportsSteps extends BaseSteps {
     );
     await BaseSteps.waitForMiliseconds(3000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await this.clickOnUIButton(buttons.SaveReport);
+    await BaseSteps.waitForMiliseconds(1000);
   }
 
   async createReportInBoardUsingMainPlusButton(
@@ -220,8 +222,10 @@ export class ReportsSteps extends BaseSteps {
       this.reportsPage.report_board_DescriptionInputFieldLocator,
       reportDescription
     );
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
+    await this.clickOnUIButton(buttons.SaveReport);
+    await BaseSteps.waitForMiliseconds(1000);
   }
 
   async duplicateReportInBoardFromSidebar(boardName: string, reportName: string) {
@@ -855,6 +859,8 @@ export class ReportsSteps extends BaseSteps {
   async SwitchReportToPublicAndReturnLink(): Promise<string> {
     Logger.log(`Switch active report to public`);
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.reportsPagePulse, false);
+    await this.clickOnUIButton(buttons.Save);
+    await BaseSteps.waitForMiliseconds(1000);
     await this.UIElementShouldBeDisplayed(buttons.Unpublished);
     await this.clickOnUIButtonByStringLocator(buttons.UnpublishedLocator);
     await this.clickOnUIButton(buttons.PublishReport);

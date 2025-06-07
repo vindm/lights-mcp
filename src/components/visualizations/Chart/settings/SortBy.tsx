@@ -36,6 +36,8 @@ const setSortDirection = (sortConfig: SortingState, propertyName: Breakdown, rem
   return [...sortConfig, { id: propertyName, desc: true }];
 };
 
+// TODO: Try to avoid using model
+
 export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
   const { adsAccountIds, breakdowns } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -86,6 +88,7 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
           place: 'left'
         },
         buttonProps: {
+          component: 'div',
           className: '[&>div]:gap-6 max-w-[220px] truncate font-normal'
         },
         onClick: () => handleSortItemClick(field)

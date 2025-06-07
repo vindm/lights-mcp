@@ -79,6 +79,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
 
   const isImporting = !isLoading && !isError && !data?.completed;
   const showPlaceholder = isModelFieldsLoading || isLoading || isImporting;
+
   const showHeaderPlaceholder = isModelFieldsLoading || isImporting || (isLoading && !data?.result);
 
   const focusedExternally = focusedAxes?.focusedAxisSource !== VisualizationFocusedSource.TABLE;

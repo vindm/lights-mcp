@@ -1,5 +1,5 @@
 import { useFlag } from '@unleash/nextjs';
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
 import { useModelDataWithAdsAccount } from '#/packages/model/hooks/AdBreakdownModel/useModelDataWithAdsAccount';
@@ -15,12 +15,26 @@ export const useModelValue = (props: {
     specs: Partial<AdBreakdownSpecs> | undefined,
     context: InitModelContext
   ) => AdBreakdownSpecs;
-}): [AdBreakdownSpecs, Dispatch<SetStateAction<AdBreakdownSpecs>>] => {
-  const { modelData: initialModelData, initSpecs, allAdsAccounts } = props;
+  latestSelectedAdsAccountId?: string;
+}): [
+  AdBreakdownSpecs,
+  Dispatch<SetStateAction<AdBreakdownSpecs>>,
+  (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => void
+] => {
+  const {
+    modelData: initialModelData,
+    initSpecs,
+    allAdsAccounts,
+    latestSelectedAdsAccountId
+  } = props;
 
   const withCompare = useFlag('superads.report.compare.dates');
   const withMultipleBreakdowns = useFlag('superads.report.breakdown.multiple');
-  const modelData = useModelDataWithAdsAccount({ modelData: initialModelData, allAdsAccounts });
+  const modelData = useModelDataWithAdsAccount({
+    modelData: initialModelData,
+    allAdsAccounts,
+    latestSelectedAdsAccountId
+  });
 
   const workspace = useWorkspace()[0] as Workspace;
   const modelDataRef = useRef(modelData);
@@ -71,5 +85,21 @@ export const useModelValue = (props: {
     }
   }, [modelData, workspace, allAdsAccounts, modelFieldsMap, withCompare, withMultipleBreakdowns]);
 
-  return [modelValue, setModelValue];
+  const resetModelValue = useCallback(
+    (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => {
+      if (initialModelData)
+        setModelValue(
+          initSpecs(initialModelData, {
+            adsAccounts: allAdsAccounts,
+            workspace,
+            modelFieldsMap,
+            withCompare,
+            withMultipleBreakdowns
+          }) as AdBreakdownSpecs
+        );
+    },
+    [allAdsAccounts, initSpecs, modelFieldsMap, withCompare, withMultipleBreakdowns, workspace]
+  );
+
+  return [modelValue, setModelValue, resetModelValue];
 };

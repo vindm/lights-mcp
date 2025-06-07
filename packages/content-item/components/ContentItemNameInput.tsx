@@ -1,16 +1,23 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemNameMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { NameInput } from '#/packages/ui';
 import { contentItemName } from '../utils';
+import { useReportContext } from './ReportContextProvider';
 
 export const ContentItemNameInput: React.FC<{
   contentItem?: ContentItem;
   disabled?: boolean;
-}> = ({ contentItem, disabled }) => {
+}> = ({ contentItem: savedContentItem, disabled }) => {
+  const { isDraft, draftContentItem, setDraftContentItem } = useReportContext();
+  const contentItem = useMemo(
+    () => (isDraft ? draftContentItem : savedContentItem),
+    [isDraft, draftContentItem, savedContentItem]
+  );
+
   const analytics = useAnalytics();
   const updateReportInfo = useUpdateContentItemNameMutation(contentItem?.id);
 
@@ -28,9 +35,19 @@ export const ContentItemNameInput: React.FC<{
       placeholder={contentItemName(contentItem)}
       className={'text-2xl md:text-3xl'}
       onChange={(newValue) => {
-        analytics.track('contentItem.updateName', contentItem);
+        if (isDraft) {
+          return setDraftContentItem(
+            (prevContentItem) =>
+              ({
+                ...prevContentItem,
+                name: newValue
+              }) as ContentItem
+          );
+        } else {
+          analytics.track('contentItem.updateName', contentItem);
 
-        return updateReportInfo.mutateAsync({ name: newValue });
+          return updateReportInfo.mutateAsync({ name: newValue });
+        }
       }}
       buttonProps={{
         iconProps: {

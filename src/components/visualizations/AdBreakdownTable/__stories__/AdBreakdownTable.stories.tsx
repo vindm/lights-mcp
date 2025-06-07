@@ -27,7 +27,7 @@ const meta = {
         http.get('/api/content-item/:id', () => {
           return HttpResponse.json(mockContentItem);
         }),
-        http.post('/api/content-item/:id/answer', () => {
+        http.post('/api/content-item/answer', () => {
           return HttpResponse.json(mockAdBreakdownResultQueryRes);
         }),
         http.get('/api/workspace/:id', () => {

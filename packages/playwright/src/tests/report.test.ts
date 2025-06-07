@@ -237,6 +237,8 @@ test.describe(`${specName}`, () => {
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
+    await reportsSteps.clickOnUIButton(buttons.SaveReport);
+    await BaseSteps.waitForMiliseconds(1000);
 
     Logger.log(`End test: ${UserShouldBeAbleToCreateUntitledReportAndChangeAdAccount}`);
   });
@@ -389,6 +391,8 @@ test.describe(`${specName}`, () => {
       [reportPipes.spend]: 10
     });
     await reportsSteps.addGroupByDimensionFilter(reportsTestUser.customDimensionName);
+    await reportsSteps.clickOnUIButton(buttons.SaveReport);
+    await BaseSteps.waitForMiliseconds(1000);
 
     // todo uncomment when bug is fixed
     // await reportsSteps.verifyPipesCount({
@@ -495,6 +499,7 @@ test.describe(`${specName}`, () => {
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
+
     Logger.log(
       `End test: ${UserShouldBeAbleToRemoveFilterFromAReportAndDoNotSeeItOnThePublishedReport}`
     );
@@ -529,6 +534,8 @@ test.describe(`${specName}`, () => {
       [reportPipes.clicks]: 10,
       [reportPipes.spend]: 10
     });
+    await reportsSteps.clickOnUIButton(buttons.Save);
+    await BaseSteps.waitForMiliseconds(1000);
 
     let primaryDimension: CustomBreakdown = {
       groups: [

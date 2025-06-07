@@ -18,8 +18,9 @@ export const useModel = (props: {
   id: ContentItem['id'] | ContentItemPublicKey;
   value: AdBreakdownSpecs;
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
+  resetModelValue: (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => void;
 }): AdBreakdownModel => {
-  const { id, value, setValue } = props;
+  const { id, value, setValue, resetModelValue } = props;
   const { undo, undoAvailable } = useUndo({ value, setValue });
   const allAdsAccounts = useModelAdsAccounts(id);
   const adsAccounts = useModelAdsAccounts(id, value?.config?.adsAccountIds);
@@ -121,7 +122,8 @@ export const useModel = (props: {
       includeThumbnail,
       isProcessing: isProcessingAdsAccountUpdate,
       undo,
-      undoAvailable
+      undoAvailable,
+      resetModelValue
     };
   }, [
     id,
@@ -132,6 +134,7 @@ export const useModel = (props: {
     includeThumbnail,
     isProcessingAdsAccountUpdate,
     undo,
-    undoAvailable
+    undoAvailable,
+    resetModelValue
   ]);
 };
