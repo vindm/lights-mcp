@@ -1,16 +1,48 @@
 'use client';
+
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-aria-components';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
-import { classNames } from '#/packages/ui';
+import { classNames, useCopyToClipboard } from '#/packages/ui';
 import { AssetTypeBadge } from '#/src/components/AdBreakdown/AssetTypeBadge';
+
+const InsightsMetricsListItemValueBasic: React.FC<{
+  value: string;
+  label: string | React.ReactNode;
+  truncate?: boolean;
+  handleCopy: () => void;
+  preFinalLabel: any;
+}> = ({ value, label, truncate, handleCopy, preFinalLabel }) => {
+  const { copy } = useCopyToClipboard({
+    text: value,
+    onCopy: handleCopy,
+    hoverTooltipText: null
+  });
+
+  // TODO: add a button to copy the value
+  return (
+    <span
+      className={classNames(
+        'text-sm font-normal leading-6 gap-x-1',
+        truncate
+          ? 'truncate'
+          : typeof preFinalLabel === 'string' && preFinalLabel?.includes(' ')
+            ? 'break-words'
+            : 'break-all',
+        typeof value === 'undefined' || value === null ? 'text-gray-700' : 'text-black'
+      )}
+      onClick={() => copy()}
+    >
+      {label}
+    </span>
+  );
+};
 
 export const InsightsMetricsListItemValue: React.FC<{
   value: any;
-  icon;
+  icon?: React.ElementType;
   label: string;
   renderFormat?: FieldRenderFormat | 'assetType';
   currency?: string;
@@ -56,11 +88,15 @@ export const InsightsMetricsListItemValue: React.FC<{
     return;
   }
 
-  const renderURL = (value, label) => (
+  const renderURL = (value: string, label: string | React.ReactNode) => (
     <div
       className={classNames(
         'group relative flex items-start gap-x-1.5 leading-6',
-        truncate ? 'truncate' : preFinalLabel?.includes(' ') ? 'break-words' : 'break-all'
+        truncate
+          ? 'truncate'
+          : typeof preFinalLabel === 'string' && preFinalLabel?.includes(' ')
+            ? 'break-words'
+            : 'break-all'
       )}
     >
       <Link
@@ -68,7 +104,11 @@ export const InsightsMetricsListItemValue: React.FC<{
         href={value}
         className={classNames(
           'text-sm font-medium text-gray-800 group-hover:text-primary-900 after:absolute after:inset-0 leading-5 mt-0.5 max-w-full',
-          truncate ? 'truncate' : preFinalLabel?.includes(' ') ? 'break-words' : 'break-all'
+          truncate
+            ? 'truncate'
+            : typeof preFinalLabel === 'string' && preFinalLabel?.includes(' ')
+              ? 'break-words'
+              : 'break-all'
         )}
       >
         {label}
@@ -81,22 +121,14 @@ export const InsightsMetricsListItemValue: React.FC<{
     </div>
   );
 
-  const renderBasic = (value, label) => (
-    <CopyToClipboard text={value} onCopy={handleCopy}>
-      <span
-        className={classNames(
-          'text-sm leading-6',
-          truncate
-            ? 'truncate'
-            : typeof preFinalLabel === 'string' && preFinalLabel?.includes(' ')
-              ? 'break-words'
-              : 'break-all',
-          typeof value === 'undefined' || value === null ? 'text-gray-700' : 'text-black'
-        )}
-      >
-        {label}
-      </span>
-    </CopyToClipboard>
+  const renderBasic = (value: string, label: string | React.ReactNode) => (
+    <InsightsMetricsListItemValueBasic
+      value={value}
+      label={label}
+      truncate={truncate}
+      handleCopy={handleCopy}
+      preFinalLabel={preFinalLabel}
+    />
   );
 
   const finalRender = renderFormat === FieldRenderFormat.URL ? renderURL : render || renderBasic;

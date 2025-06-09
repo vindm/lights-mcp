@@ -8,6 +8,7 @@ import cookie from 'js-cookie';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { identifyUser } from '#/packages/analytics/hooks/useIdentifyUser';
 import { AnalyticsPageListener } from '#/packages/analytics/PageListener';
+import { initMixpanel } from './mixpanelClient';
 import { AnalyticsClient, AuthEvent, AuthProvider } from './types';
 
 const NO_KEY = 'NO_KEY';
@@ -111,6 +112,10 @@ export const AnalyticsProvider = ({
       }
     });
   }, [analytics, writeKey, userId]);
+
+  useEffect(() => {
+    initMixpanel();
+  }, []);
 
   return (
     <AnalyticsContext.Provider value={analytics}>

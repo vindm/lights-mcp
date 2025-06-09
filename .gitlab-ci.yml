@@ -1,5 +1,5 @@
 default:
-  image: node:21-bullseye
+  image: node:22-bullseye
 
 variables:
   HIGH_PRIORITY_CI_COMMIT_REGEX: /^(hotfix|revert|noci)[-\/].+/
