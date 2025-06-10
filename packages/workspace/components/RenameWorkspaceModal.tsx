@@ -44,11 +44,11 @@ export function RenameWorkspaceModal(props: { workspace?: Workspace; onClose: ()
       if (workspace?.id && name) {
         return updateWorkspace({
           workspaceId: workspace.id,
-          workspaceData: { name, isWhitelabel }
+          workspaceData: { name, isWhitelabel: whiteLabelEnabled ? isWhitelabel : undefined }
         });
       }
     },
-    [updateWorkspace, workspace]
+    [updateWorkspace, workspace, whiteLabelEnabled]
   );
 
   return (
