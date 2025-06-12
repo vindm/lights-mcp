@@ -11,10 +11,11 @@ import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace
 export const useWorkspaceActions = (props: {
   workspace?: Workspace;
   workspaceInvite?: WorkspaceInvite;
-  onDelete: () => void;
+  onLeave: () => void;
   onRename: () => void;
+  onDeleteWorkspace: () => void;
 }): MenuItems => {
-  const { workspace, workspaceInvite, onDelete, onRename } = props;
+  const { workspace, workspaceInvite, onLeave, onRename, onDeleteWorkspace } = props;
   const currentWorkspaceId = useSessionWorkspaceId();
 
   return [
@@ -29,7 +30,7 @@ export const useWorkspaceActions = (props: {
           id: 'leave',
           label: 'Reject invite',
           icon: TrashIcon,
-          onClick: () => onDelete()
+          onClick: () => onLeave()
         }
       : {
           id: 'leave',
@@ -45,7 +46,13 @@ export const useWorkspaceActions = (props: {
                   }
                 : null
           },
-          onClick: () => onDelete()
-        }
-  ].filter(Boolean);
+          onClick: () => onLeave()
+        },
+    {
+      id: 'delete',
+      label: 'Delete workspace',
+      icon: TrashIcon,
+      onClick: () => onDeleteWorkspace()
+    }
+  ].filter(Boolean) as MenuItems;
 };

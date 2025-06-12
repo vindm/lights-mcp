@@ -1,6 +1,6 @@
 import React from 'react';
 import { classNameByAvatarSize } from './consts';
-import { AvatarInitialsSize, AvatarSize } from './types';
+import { AvatarSize } from './types';
 import { classNames } from '../../utils/classNames';
 import { generateBackgroundColor } from '../../utils/generateBackgroundColor';
 
@@ -33,10 +33,10 @@ export interface AvatarInitialsProps {
   /**
    * Size of the avatar
    * @default 'md'
-   * @type 'xs' | 'sm' | 'md' | 'lg'
+   * @type AvatarSize
    * @optional
    */
-  size?: AvatarInitialsSize;
+  size?: AvatarSize;
 }
 
 export interface AvatarProps {
