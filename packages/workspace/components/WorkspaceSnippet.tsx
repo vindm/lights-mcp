@@ -2,6 +2,7 @@ import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import React, { useState } from 'react';
 import { Dropdown, DropdownButtonProps, DropdownMenu, IMenuItem, Skeleton } from '#/packages/ui';
 import { DeleteWorkspaceModal } from '#/packages/workspace/components/DeleteWorkspaceModal';
+import { LeaveWorkspaceModal } from '#/packages/workspace/components/LeaveWorkspaceModal';
 import { useWorkspaceActions } from '#/packages/workspace/components/useWorkspaceActions';
 import { WorkspaceAdsAccountsStack } from '#/packages/workspace/components/WorkspaceAdsAccountsStack';
 import { WorkspaceInfo } from '#/packages/workspace/components/WorkspaceInfo';
@@ -18,18 +19,27 @@ import { RenameWorkspaceModal } from './RenameWorkspaceModal';
 
 const WorkspaceDropdown: React.FC<{
   buttonProps: Partial<DropdownButtonProps>;
-  setDeleteModal: React.Dispatch<React.SetStateAction<boolean>>;
+  setLeaveModal: React.Dispatch<React.SetStateAction<boolean>>;
   setRenameModal: React.Dispatch<React.SetStateAction<boolean>>;
+  setDeleteWorkspaceModal: React.Dispatch<React.SetStateAction<boolean>>;
   workspace?: WorkspaceWithMembers;
   workspaceInvite?: WorkspaceInvite;
-}> = ({ buttonProps, setDeleteModal, setRenameModal, workspace, workspaceInvite }) => {
+}> = ({
+  buttonProps,
+  setLeaveModal,
+  setRenameModal,
+  setDeleteWorkspaceModal,
+  workspace,
+  workspaceInvite
+}) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const dropdown = useWorkspaceActions({
     workspace,
     workspaceInvite,
-    onDelete: () => setDeleteModal(true),
-    onRename: () => setRenameModal(true)
+    onLeave: () => setLeaveModal(true),
+    onRename: () => setRenameModal(true),
+    onDeleteWorkspace: () => setDeleteWorkspaceModal(true)
   });
 
   return (
@@ -71,8 +81,9 @@ export const WorkspaceSnippet: React.FC<{
     Component = isLoading ? 'div' : Snippet
   } = props;
 
-  const [deleteModal, setDeleteModal] = useState(false);
+  const [leaveModal, setLeaveModal] = useState(false);
   const [renameModal, setRenameModal] = useState(false);
+  const [deleteWorkspaceModal, setDeleteWorkspaceModal] = useState(false);
   const workspaceId = useSessionWorkspaceId();
 
   const isActiveWorkspace = workspaceId === workspace?.id;
@@ -94,16 +105,23 @@ export const WorkspaceSnippet: React.FC<{
       }
       className={'relative flex flex-col md:flex-row md:items-center rounded border'}
     >
-      {deleteModal && (
-        <DeleteWorkspaceModal
+      {leaveModal && (
+        <LeaveWorkspaceModal
           workspaceMember={member}
           workspace={workspace}
-          onClose={() => setDeleteModal(false)}
+          onClose={() => setLeaveModal(false)}
         />
       )}
 
       {renameModal && (
         <RenameWorkspaceModal workspace={workspace} onClose={() => setRenameModal(false)} />
+      )}
+
+      {deleteWorkspaceModal && (
+        <DeleteWorkspaceModal
+          workspace={workspace}
+          onClose={() => setDeleteWorkspaceModal(false)}
+        />
       )}
 
       <div
@@ -118,8 +136,9 @@ export const WorkspaceSnippet: React.FC<{
             className: 'md:hidden',
             ['data-test-id']: 'workspace-action-btn-sm'
           }}
-          setDeleteModal={setDeleteModal}
+          setLeaveModal={setLeaveModal}
           setRenameModal={setRenameModal}
+          setDeleteWorkspaceModal={setDeleteWorkspaceModal}
           workspace={workspace}
           workspaceInvite={workspaceInvite}
         />
@@ -162,8 +181,9 @@ export const WorkspaceSnippet: React.FC<{
         <Skeleton active={isLoading}>
           <WorkspaceDropdown
             buttonProps={{ noBorder: true, ['data-test-id']: 'workspace-action-btn' }}
-            setDeleteModal={setDeleteModal}
+            setLeaveModal={setLeaveModal}
             setRenameModal={setRenameModal}
+            setDeleteWorkspaceModal={setDeleteWorkspaceModal}
             workspace={workspace}
             workspaceInvite={workspaceInvite}
           />
