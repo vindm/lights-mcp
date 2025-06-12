@@ -105,12 +105,12 @@ export const Initials: React.FC<
     picture?: string | null;
   }
 > = (props) => {
-  const { picture, size = 'md', name } = props;
+  const { picture, name } = props;
   const initial = name?.length ? name.substring(0, 1).toUpperCase() : '';
 
   return picture ? (
     <img src={picture} alt={'Your picture'} />
   ) : (
-    <span className='font-medium leading-none text-inherit'>{initial}</span>
+    <span className='font-medium leading-none text-white'>{initial}</span>
   );
 };
