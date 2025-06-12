@@ -1,10 +1,12 @@
 'use client';
 import { PlusIcon, SignalIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { useFlag } from '@unleash/nextjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { InsightsRow } from '#/packages/homepage-insights';
 import { UpgradeAlert } from '#/packages/subscription/components/UpgradeAlert';
 import { Skeleton, classNames } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
@@ -15,6 +17,7 @@ import { PageSection } from '#/src/components/Page/PageSection';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export default function DashboardHome() {
+  const isHomepageWidgetsEnabled = useFlag('superads.homepage.widgets');
   const [workspace, , isLoading] = useWorkspace();
   const data = workspace?.adsAccount;
 
@@ -29,6 +32,8 @@ export default function DashboardHome() {
 
       {isLoading || data?.length ? (
         <>
+          {isHomepageWidgetsEnabled ? <InsightsRow /> : null}
+
           <PageSection title={'Quick actions'}>
             <QuickActions hasAccounts={Boolean(data?.length)} isLoading={isLoading} />
           </PageSection>

@@ -29,6 +29,7 @@ export type MetricsDropdownContentProps = Omit<DropdownProps, 'children'> &
       'selectedKeys' | 'selectionMode' | 'onAction' | 'onSelectionChange'
     >;
     extra?: React.ReactNode;
+    withSearch?: boolean;
   };
 
 export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (props) => {
@@ -41,7 +42,8 @@ export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (pr
     placeholder = 'Search metric...',
     onAction,
     onSelectionChange,
-    extra
+    extra,
+    withSearch = true
   } = props;
 
   const items = useMemo<MetricsDropdownOption[]>(
@@ -113,15 +115,17 @@ export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (pr
 
   return (
     <div className='relative flex max-h-[460px] flex-col bg-white'>
-      <div className='w-full shrink-0'>
-        <DropdownMenuSearchField
-          autoFocus={open}
-          value={filter}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          onChange={(e) => onFilterChange(e?.target?.value)}
-        />
-      </div>
+      {withSearch && (
+        <div className='w-full shrink-0'>
+          <DropdownMenuSearchField
+            autoFocus={open}
+            value={filter}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            onChange={(e) => onFilterChange(e?.target?.value)}
+          />
+        </div>
+      )}
 
       <div className='max-h-[360px] h-[360px] min-h-[360px] overflow-y-auto w-full'>
         <DropdownMenu

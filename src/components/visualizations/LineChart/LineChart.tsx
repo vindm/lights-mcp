@@ -9,7 +9,13 @@ import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { useVisualizationData } from '../useVisualizationData/useVisualizationData';
 
-export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked?: boolean }) => {
+export const LineChart = (
+  props: ChartProps & {
+    model: AdBreakdownModel;
+    stacked?: boolean;
+    gradient?: boolean;
+  }
+) => {
   const {
     id,
     model,
@@ -19,6 +25,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     openData,
     countAdId,
     stacked,
+    gradient,
     publicMode,
     data: initialData,
     isDataEmpty,
@@ -35,7 +42,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     chartViewportRef,
     layoutMode,
     focusedSeriesAxisKey,
-    setFocusedAxisKey
+    setFocusedAxisKey,
+    shouldUseInitialData
   } = props;
 
   const {
@@ -67,7 +75,8 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
     enabled: !disabled,
     disabled: !isDataLoading && (isDataEmpty || isDataError),
     selectedColumns: initialSelectedColumns,
-    disableLoaderWithoutTable: disableScales || isWidget
+    disableLoaderWithoutTable: disableScales || isWidget,
+    shouldUseInitialData
   });
 
   const { setChartType, setTimeBucket } = model;
@@ -118,6 +127,7 @@ export const LineChart = (props: ChartProps & { model: AdBreakdownModel; stacked
         height={height}
         countAdId={countAdId}
         stacked={stacked}
+        gradient={gradient}
         data={data}
         isLoading={isLoading}
         isProcessing={isProcessing}

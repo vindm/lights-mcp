@@ -23,7 +23,7 @@ export const useVisualizationColorScales = (props: {
   const finalColumns = useMemo<string[]>(
     () =>
       columns
-        .map((c) => {
+        ?.map((c) => {
           const field = modelFieldsMap?.get(c);
 
           if (

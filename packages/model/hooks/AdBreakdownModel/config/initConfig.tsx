@@ -26,7 +26,7 @@ export const initConfig = (
     modelFieldsMap &&
     (!config.breakdowns.length ||
       config.breakdowns.some((breakdown) =>
-        value.columns.some((col) => col.propertyName === breakdown && col.customBreakdown)
+        value?.columns?.some((col) => col.propertyName === breakdown && col.customBreakdown)
           ? false
           : !modelFieldsMap.has(breakdown) ||
             !(

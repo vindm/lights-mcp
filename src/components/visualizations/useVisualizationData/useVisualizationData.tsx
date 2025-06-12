@@ -42,6 +42,7 @@ export interface IUseVisualizationDataProps {
   type?: ChartType;
   disabled?: boolean;
   publicMode?: boolean;
+  shouldUseInitialData?: boolean;
   disableLoaderWithoutTable?: boolean;
 }
 
@@ -52,6 +53,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     publicMode,
     enabled = true,
     disabled = false,
+    shouldUseInitialData = false,
     data: initialData,
     isDataLoading: isInitialLoading = !enabled && !initialData,
     selectedColumns: initialSelectedColumns
@@ -71,9 +73,11 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
       : undefined
   );
 
-  const canUseInitialData = model.modelData.visualization?.columns.every((c) =>
-    model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
-  );
+  const canUseInitialData =
+    shouldUseInitialData ||
+    model.modelData.visualization?.columns.every((c) =>
+      model.modelData.columns.some((cc) => cc.propertyName === c.propertyName)
+    );
 
   const needToLoadData = !canUseInitialData || (!initialData && !isInitialLoading);
   const requestEnabled = Boolean(enabled && needToLoadData && !model.isProcessing);
