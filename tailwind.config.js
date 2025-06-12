@@ -18,6 +18,7 @@ const packages = [
   'user',
   'workspace',
   'workspace-member',
+  'homepage-insights',
   'metrics-presets'
 ];
 

@@ -25,6 +25,7 @@ export const LineChartBody = memo(
         height: number;
         xBandwidth: number;
         stacked?: boolean;
+        gradient?: boolean;
         tooltipData?: TooltipData;
       }
   ) => {
@@ -47,6 +48,7 @@ export const LineChartBody = memo(
       adsAccountIds,
       currency,
       disableScales,
+      gradient,
       ...rest
     } = props;
 
@@ -78,14 +80,27 @@ export const LineChartBody = memo(
         {...rest}
       >
         {stacked ? (
-          <AreaSeries
-            id={id}
-            series={series}
-            ancestors={ancestors}
-            scales={scales}
-            focusedKey={finalFocusedKey}
-            colorScale={colorScale}
-          />
+          <>
+            <AreaSeries
+              id={id}
+              series={series}
+              ancestors={ancestors}
+              scales={scales}
+              focusedKey={finalFocusedKey}
+              colorScale={colorScale}
+              gradient={gradient}
+            />
+            {gradient ? (
+              <LineSeries
+                id={id}
+                series={series}
+                ancestors={ancestors}
+                scales={scales}
+                focusedKey={finalFocusedKey}
+                colorScale={colorScale}
+              />
+            ) : null}
+          </>
         ) : (
           <LineSeries
             id={id}

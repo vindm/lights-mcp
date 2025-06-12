@@ -12,7 +12,7 @@ export type SvgElementProps = {
 };
 
 export interface ChartProps {
-  id: string;
+  id?: string;
   disabled?: boolean;
   isStatic?: boolean;
   publicMode?: boolean;
@@ -29,9 +29,10 @@ export interface ChartProps {
   isDataLoading?: boolean;
   isDataSyncCompleted?: boolean;
   dataSyncPercentage?: number;
+  shouldUseInitialData?: boolean;
 
   selectedColumns?: UseSelectedColumnsState[0];
-  setSelectedColumns: UseSelectedColumnsState[1];
+  setSelectedColumns?: UseSelectedColumnsState[1];
 
   width: number;
   height: number;

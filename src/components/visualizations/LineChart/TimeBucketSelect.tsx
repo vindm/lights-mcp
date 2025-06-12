@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import { Key } from 'react-aria-components';
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
-import { Select } from '#/packages/ui';
+import { DropdownMenuProps, Select } from '#/packages/ui';
 
-const timeBucketOptions = [
+export const timeBucketOptions = [
   {
     label: 'Daily',
     value: TimeBucket.DAILY
@@ -18,11 +18,13 @@ const timeBucketOptions = [
   }
 ];
 
-export const TimeBucketSelect: React.FC<{
-  value?: TimeBucket | null;
-  onChange: (value: TimeBucket | null) => void;
-}> = (props) => {
-  const { value, onChange } = props;
+export const TimeBucketSelect: React.FC<
+  {
+    value?: TimeBucket | null;
+    onChange: (value: TimeBucket | null) => void;
+  } & DropdownMenuProps
+> = (props) => {
+  const { value, onChange, ...rest } = props;
   const [_, startTransition] = useTransition();
 
   const [timeBucket, setTimeBucket] = useState(value || TimeBucket.DAILY);
@@ -45,6 +47,7 @@ export const TimeBucketSelect: React.FC<{
       value={timeBucket}
       options={timeBucketOptions}
       onChange={handleChange}
+      {...rest}
     />
   );
 };

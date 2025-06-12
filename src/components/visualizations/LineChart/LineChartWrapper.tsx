@@ -16,6 +16,7 @@ export const LineChartWrapper = (
   props: Omit<ChartProps, 'data'> &
     Omit<IVisualizationData, 'visualization' | 'keys' | 'measurements'> & {
       stacked?: boolean;
+      gradient?: boolean;
       selectedVisualization: ChartType;
       setChartType: AdBreakdownModel['setChartType'];
       timeBucket?: TimeBucket | null;
@@ -29,6 +30,7 @@ export const LineChartWrapper = (
     height,
     countAdId,
     stacked,
+    gradient,
     isDataEmpty,
     isDataError,
     isDataLoading,
@@ -120,6 +122,7 @@ export const LineChartWrapper = (
       <LineChartLayout
         id={id}
         data={data}
+        gradient={gradient}
         stacked={stacked}
         settingsModel={settingsModel}
         measurementOptions={measurementOptions}

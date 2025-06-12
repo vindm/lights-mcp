@@ -15,7 +15,7 @@ export function createPeriod(
   const finalPeriod =
     period || createPeriodFromRangeType(timeRangeType ?? TIME_RANGE_TYPE.LAST_14_DAYS, opts);
 
-  if (!finalPeriod) {
+  if (!finalPeriod || Object.keys(finalPeriod).length === 0) {
     return null;
   }
 

@@ -48,6 +48,7 @@ export const LineChartContent = forwardRef(
         dynamicHeight: number;
         xDomain: number[];
         stacked?: boolean;
+        gradient?: boolean;
         timeBucket?: TimeBucket;
         xScale: ScaleTime<number, number, never>;
         colorScale: ColorScale;
@@ -92,6 +93,7 @@ export const LineChartContent = forwardRef(
       seriesKeys,
       seriesAxisSettings,
       stacked,
+      gradient,
       width,
       height,
       margin,
@@ -247,6 +249,7 @@ export const LineChartContent = forwardRef(
                     height={yMax}
                     offset={offset}
                     stacked={stacked}
+                    gradient={gradient}
                     xKey={xKey}
                     yKey={yKey}
                     xBandwidth={dynamicWidth / xDomain.length}

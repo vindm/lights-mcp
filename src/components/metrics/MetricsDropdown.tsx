@@ -32,6 +32,7 @@ export type MetricsDropdownProps = Omit<DropdownProps, 'children'> &
       DropdownMenuProps,
       'selectedKeys' | 'selectionMode' | 'onAction' | 'onSelectionChange'
     >;
+    withSearch?: boolean;
   };
 
 export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
@@ -47,6 +48,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
     onAction,
     onSelectionChange,
     buttonProps,
+    withSearch = true,
     ...rest
   } = props;
 
@@ -91,6 +93,7 @@ export const MetricsDropdown: React.FC<MetricsDropdownProps> = memo((props) => {
         onAction={onAction}
         onSelectionChange={onSelectionChange}
         placeholder={placeholder}
+        withSearch={withSearch}
       />
     </Dropdown>
   );

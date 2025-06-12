@@ -59,6 +59,8 @@ export const LayoutContext = createContext<{
   toggleScroll?(enabled: boolean): void;
   openedFolders?: Record<string, boolean>;
   setOpenedFolders?: Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  hiddenSidebar?: boolean;
+  initialInsightsConfig?: any;
 } | null>(null);
 
 export const AICopilotContext = createContext<{
@@ -98,7 +100,8 @@ export default function PageLayout(props: PageLayoutProps) {
     desktopSidebar,
     mobileSidebar = desktopSidebar,
     initialHiddenSidebar,
-    workspaceBelongsToUser
+    workspaceBelongsToUser,
+    initialInsightsConfig
   } = props;
 
   const {
@@ -143,9 +146,18 @@ export default function PageLayout(props: PageLayoutProps) {
       openedFolders,
       setOpenedFolders,
       toggleSidebar,
-      hiddenSidebar: isHiddenSidebar
+      hiddenSidebar: isHiddenSidebar,
+      initialInsightsConfig
     }),
-    [sidebarWidth, rightSidebarWidth, sidebarOpen, openedFolders, toggleSidebar, isHiddenSidebar]
+    [
+      sidebarWidth,
+      rightSidebarWidth,
+      sidebarOpen,
+      openedFolders,
+      toggleSidebar,
+      isHiddenSidebar,
+      initialInsightsConfig
+    ]
   );
 
   const analytics = useAnalytics();

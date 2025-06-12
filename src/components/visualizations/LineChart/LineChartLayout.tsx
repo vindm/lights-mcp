@@ -38,6 +38,7 @@ export const LineChartLayout = (
       | 'settingsModel'
     > & {
       stacked?: boolean;
+      gradient?: boolean;
       timeBucket?: TimeBucket;
       colorScale: ColorScale;
       xColorScale: ColorScale;
@@ -50,6 +51,7 @@ export const LineChartLayout = (
     data: loadedData,
     settingsModel,
     stacked,
+    gradient,
     width,
     height,
     measurementOptions,
@@ -275,6 +277,7 @@ export const LineChartLayout = (
       yKey={yKey}
       seriesKeys={seriesKeys}
       stacked={stacked}
+      gradient={gradient}
       yMax={yMax}
       xScale={xScale}
       xDomain={xDomain}
