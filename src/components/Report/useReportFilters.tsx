@@ -70,6 +70,16 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const handleAdAccountChange = useCallback(
     (adsAccountIds: Key[]) => {
       adsAccountIds = Array.from(adsAccountIds) as string[];
+
+      const currentAdsAccountIds = model.modelData.config.adsAccountIds || [];
+      if (
+        currentAdsAccountIds.length === adsAccountIds.length &&
+        currentAdsAccountIds.every((id) => adsAccountIds.includes(id)) &&
+        adsAccountIds.every((id) => currentAdsAccountIds.includes(id as string))
+      ) {
+        return;
+      }
+
       model.setAdsAccountId(adsAccountIds as string[]);
       setLatestSelectedAdsAccountId(adsAccountIds[0] as string);
 

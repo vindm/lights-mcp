@@ -38,6 +38,11 @@ export const setVisualizationColumns = (
 
   const nextModelData = {
     ...modelData,
+    config: {
+      ...modelData.config,
+      metricPreset: null,
+      metricPresetMetrics: undefined
+    },
     columns: nextColumns,
     visualization: nextVisualization
   };

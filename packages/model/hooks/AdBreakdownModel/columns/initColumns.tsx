@@ -23,7 +23,10 @@ import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
-export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitModelContext) => {
+export const initColumns = (
+  specs: Partial<AdBreakdownSpecs>,
+  context?: Pick<InitModelContext, 'modelFieldsMap'>
+) => {
   const { modelFieldsMap } = context || {};
   const breakdowns = specs.config?.breakdowns;
   const selectedVisualization = specs.config?.selectedVisualization;
@@ -31,7 +34,19 @@ export const initColumns = (specs: Partial<AdBreakdownSpecs>, context?: InitMode
     tablesConfig[(selectedVisualization || ChartType.TABLE) as keyof typeof tablesConfig] ||
     tablesConfig[ChartType.TABLE];
 
-  let columns = (specs.columns || decl.defaultColumns)
+  let columns: AdBreakdownSpecsColumn[] = [];
+
+  if (
+    specs.config?.metricPreset &&
+    specs.config?.metricPresetMetrics &&
+    specs.config?.metricPresetMetrics?.length > 0
+  ) {
+    specs.columns = specs.config?.metricPresetMetrics?.map((metric) =>
+      createBaseColumn(metric)
+    ) as AdBreakdownSpecsColumn[];
+  }
+
+  columns = (specs.columns || decl.defaultColumns)
     .map((field) => createBaseColumn(field || ''))
     .filter((column) => {
       return (

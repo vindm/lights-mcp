@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Header } from 'react-aria-components';
-import { Tooltip, classNames } from '#/packages/ui';
+import { IMenuItem, Tooltip, classNames } from '#/packages/ui';
 
 export type MenuSectionHeaderProps = {
   group: React.ReactNode | string;
@@ -12,6 +12,7 @@ export type MenuSectionHeaderProps = {
   onExpanded?: (expanded: boolean) => void;
   itemsCount?: number;
   className?: string;
+  selectedItems?: IMenuItem[];
 };
 export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
   const {
@@ -32,7 +33,7 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
     ) : (
       <div className={'flex items-center gap-x-2'}>
         {group}
-        {!expanded && itemsCount > 0 ? (
+        {!expanded && itemsCount && itemsCount > 0 ? (
           <div className={'flex justify-center items-center p-2'}>
             <span className={'text-gray-400 text-[10px] font-normal'}>{itemsCount}</span>
           </div>

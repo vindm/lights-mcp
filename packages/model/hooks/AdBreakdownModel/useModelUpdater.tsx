@@ -3,7 +3,7 @@ import { Dispatch, SetStateAction, useEffect } from 'react';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '../../types/TimeRangeType';
 
-export const useModalUpdater = (
+export const useModelUpdater = (
   modelData: Partial<AdBreakdownSpecs> | undefined,
   modelValue: AdBreakdownSpecs,
   setModelValue: Dispatch<SetStateAction<AdBreakdownSpecs>>,
@@ -27,6 +27,7 @@ export const useModalUpdater = (
             breakdown: undefined,
             selectedRows: undefined,
             comparePeriod: undefined,
+            metricPresetMetrics: undefined,
             ...(!bothModelsHaveCustomPeriod && { period: undefined })
           },
           pagination: undefined,
@@ -40,6 +41,7 @@ export const useModalUpdater = (
             breakdown: undefined,
             selectedRows: undefined,
             comparePeriod: undefined,
+            metricPresetMetrics: undefined,
             ...(!bothModelsHaveCustomPeriod && { period: undefined })
           },
           pagination: undefined,
@@ -50,8 +52,6 @@ export const useModalUpdater = (
     if (isSame) {
       return;
     }
-
-    // todo: ignore period if time range is custom
 
     updateFunction({
       config: {

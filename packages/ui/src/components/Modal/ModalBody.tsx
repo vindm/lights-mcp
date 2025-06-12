@@ -6,6 +6,7 @@ export interface ModalBodyProps {
   noPadding?: ModalProps['noPadding'];
   overflowHidden?: ModalProps['overflowHidden'];
   children: ReactNode;
+  className?: string;
 }
 
 export const ModalBody = React.forwardRef<HTMLDivElement, ModalBodyProps>((props, ref) => {

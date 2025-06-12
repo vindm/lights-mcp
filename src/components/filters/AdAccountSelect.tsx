@@ -21,6 +21,7 @@ import {
   MenuSectionHeader,
   MenuSectionHeaderProps,
   Switch,
+  pluralize,
   useDropdownMenu
 } from '#/packages/ui';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
@@ -224,6 +225,7 @@ export const AdAccountSelect = React.forwardRef<
       placeholder={'Select ad account'}
       multiple
       open={open}
+      prefix={`${pluralize(selectedProperties.length, 'Account')}:`}
     />
   );
 

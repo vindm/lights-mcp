@@ -325,18 +325,17 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(1000);
     await this.page.click(this.reportsPage.deleteContentItemLocator);
     await BaseSteps.waitForMiliseconds(1000);
-    await this.clickOnUIButton(buttons.Delete);
-    await BaseSteps.waitForMiliseconds(1000);
 
     const deleteButtonLocator = this.page.locator(
       await this.basePage.getUiButtonLocator(buttons.Delete)
     );
     try {
-      // Optional: wait up to 3s for the element to become visible
-      await deleteButtonLocator.waitFor({ state: 'visible', timeout: 1000 });
-      this.clickOnUIButton(buttons.Delete);
+      await deleteButtonLocator.waitFor({ state: 'visible', timeout: 3000 });
+      await this.clickOnUIButton(buttons.Delete);
     } catch (e) {
-      console.warn('Delete button not visible or timed out');
+      Logger.log('Delete button not visible or timed out, trying alternative approach');
+      // Try clicking any visible delete button
+      await this.page.click('button:has-text("Delete")', { timeout: 3000 });
     }
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
   }
@@ -1041,7 +1040,10 @@ export class ReportsSteps extends BaseSteps {
     try {
       await BaseSteps.forceWaitFor(async () => {
         const content = await this.page.textContent(locator);
-        return content === accountName;
+
+        Logger.log(`\tContent: ${content}`);
+
+        return content === `Account:${accountName}`;
       });
     } catch (error) {
       throw new Error(`${error}\n\tExpected account name '${accountName}' not found in dropdown`);

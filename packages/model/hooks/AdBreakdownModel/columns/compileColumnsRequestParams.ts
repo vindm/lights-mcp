@@ -38,6 +38,7 @@ export const compileColumnsRequestParams = (
       pageSize: modelData.pagination?.pageSize || 20,
       currentDate,
       convertToCurrency: modelData.config?.convertToCurrency,
+      metricPreset: modelData.config?.metricPreset,
       customSince: modelData.config?.customSince,
       customLast: modelData.config?.customLast,
       compareTo: modelData.config?.compareTo

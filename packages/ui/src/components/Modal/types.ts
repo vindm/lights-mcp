@@ -21,7 +21,9 @@ export interface ModalProps {
   absoluteHeader?: boolean;
   dialogClassName?: string;
   headerClassName?: string;
+  bodyClassName?: string;
   onClose?: () => void;
   children: ReactNode | ReactNode[] | ((opts: { close: () => void }) => ReactNode);
   ariaLabel?: string;
+  extraNearCloseButton?: ReactNode;
 }

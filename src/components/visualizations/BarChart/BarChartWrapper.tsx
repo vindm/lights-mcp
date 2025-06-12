@@ -107,6 +107,7 @@ export const BarChartWrapper = (
           onChange={setSelectedColumns}
           disabled={disabled}
           readOnly={disabled}
+          modelFieldsMap={modelFieldsMap}
         />
       }
       currency={data?.[0]?.currency}

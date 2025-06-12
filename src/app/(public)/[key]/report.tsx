@@ -7,10 +7,7 @@ import { AuthLoading } from '#/packages/authentication/components/AuthLoading';
 import { ContentItemPublicBreadcrumbs } from '#/packages/content-item/components/ContentItemBreadcrumbs';
 import { ContentItemPublicTopBar } from '#/packages/content-item/components/ContentItemPublicTopBar';
 import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
-import type {
-  ContentItem,
-  ContentItemByPublicKey
-} from '#/packages/content-item/types/ContentItem';
+import type { ContentItemByPublicKey } from '#/packages/content-item/types/ContentItem';
 import { PDF_EXPORT_SOURCE, PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';

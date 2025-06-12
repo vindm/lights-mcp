@@ -17,7 +17,7 @@ export const ModalDialog: React.FC<ModalDialogProps> = (props) => {
       role={role}
       className={classNames(
         'flex flex-col items-stretch outline-none relative min-h-full bg-white shadow-lg',
-        position === 'center' ? 'rounded-lg' : '',
+        position === 'center' ? 'rounded' : '',
         'overflow-y-auto',
         overflowHidden ? 'sm:overflow-hidden' : '',
         'max-h-[100vh] max-w-[100vw]',

@@ -58,6 +58,16 @@ export const buildVisualization = (
     (column) => !modelFieldsMap || (column && !clearColumns.includes(column.propertyName))
   ) as AdBreakdownSpecsColumn[];
 
+  if (
+    specs?.config?.metricPreset &&
+    specs?.config?.metricPresetMetrics &&
+    specs?.config?.metricPresetMetrics?.length > 0
+  ) {
+    columns = columns.filter((column) =>
+      specs?.config?.metricPresetMetrics?.includes(column.propertyName)
+    );
+  }
+
   (Object.entries(visualizationDeclaration?.axes || {}) as [AxisAssignment, AxisDecl][]).forEach(
     ([axis, axisDecl]) => {
       axisDecl.requiredColumns
