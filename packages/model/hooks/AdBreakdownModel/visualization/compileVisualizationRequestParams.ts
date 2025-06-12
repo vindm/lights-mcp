@@ -45,6 +45,7 @@ export const compileVisualizationRequestParams = (
         DEFAULT_SELECTED_ITEMS_COUNT,
       currentDate,
       convertToCurrency: config?.convertToCurrency,
+      metricPreset: config?.metricPreset,
       customSince: config?.customSince,
       customLast: config?.customLast,
       compareTo: config?.compareTo

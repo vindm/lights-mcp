@@ -17,7 +17,8 @@ const packages = [
   'subscription',
   'user',
   'workspace',
-  'workspace-member'
+  'workspace-member',
+  'metrics-presets'
 ];
 
 module.exports = {

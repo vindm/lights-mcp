@@ -34,7 +34,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
       isDismissable={isDismissable}
       className={'p-4'}
       position={position}
-      onOpenChange={(isOpen) => !isOpen && onClose()}
+      onOpenChange={(isOpen) => !isOpen && onClose?.()}
     >
       <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>
         <ModalDialog
@@ -71,9 +71,11 @@ const ModelContent = (
     withClose = true,
     overflowHidden,
     noPadding,
+    bodyClassName,
     children,
     close,
-    headerClassName
+    headerClassName,
+    extraNearCloseButton
   } = props;
 
   if (type === 'announcement') {
@@ -84,15 +86,19 @@ const ModelContent = (
     <>
       {title || subtitle || withClose ? (
         <ModalHeader absolute={absoluteHeader} className={headerClassName}>
-          <div className={'flex flex-col gap-y-4 overflow-hidden'}>
+          <div className={'flex flex-col gap-y-2 overflow-hidden'}>
             {title ? <ModalHeading>{title}</ModalHeading> : null}
             {subtitle ? <ModalSubHeading>{subtitle}</ModalSubHeading> : null}
           </div>
-          {withClose ? <ModalCloseButton onPress={close} /> : null}
+
+          <div className='flex flex-row gap-x-4 items-center'>
+            {extraNearCloseButton}
+            {withClose ? <ModalCloseButton onPress={close} /> : null}
+          </div>
         </ModalHeader>
       ) : null}
 
-      <ModalBody overflowHidden={overflowHidden} noPadding={noPadding}>
+      <ModalBody overflowHidden={overflowHidden} noPadding={noPadding} className={bodyClassName}>
         {typeof children === 'function' ? children({ close }) : children}
       </ModalBody>
     </>

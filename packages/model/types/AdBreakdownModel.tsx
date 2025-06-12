@@ -2,6 +2,7 @@ import { CalendarDate } from '@internationalized/date';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
 import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
+import { MetricPreset } from '#/packages/metrics-presets/types';
 import { AxisConfig } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -33,6 +34,8 @@ interface AdBreakdownSpecsConfig {
   selectedVisualization: ChartType;
   selectedRows?: AdBreakdownSpecsColumn['propertyName'][];
   convertToCurrency?: string;
+  metricPreset: MetricPreset['id'] | null;
+  metricPresetMetrics?: MetricPreset['metrics'];
   customSince?: { start: string };
   customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
 }
@@ -68,6 +71,7 @@ export interface DynamicAdBreakdownSpecs {
     sort: AdBreakdownSpecsSort[];
     currentDate: string;
     convertToCurrency?: string;
+    metricPreset?: MetricPreset['id'] | null;
     customSince?: { start: string };
     customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
   };
@@ -206,6 +210,8 @@ export interface AdBreakdownModelSetters {
   setVisualizationYColumns(propertyNames: string[]): void;
 
   setConvertToCurrency(convertToCurrency: string): void;
+
+  setMetricPreset(metricPreset: MetricPreset): void;
 
   revertToState(previousState: AdBreakdownSpecs): void;
 }

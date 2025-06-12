@@ -66,6 +66,8 @@ export const Table: React.FC<TableProps> = (props) => {
     setFocusedKey,
     disableUI,
     isWidget,
+    metricPreset,
+    setMetricPreset,
     disabled
   } = props;
 
@@ -182,6 +184,8 @@ export const Table: React.FC<TableProps> = (props) => {
             table={table}
             loading={showHeaderPlaceholder}
             setBreakdown={setBreakdown}
+            metricPreset={metricPreset}
+            setMetricPreset={setMetricPreset}
             disabled={disabled}
           />
         ) : null}

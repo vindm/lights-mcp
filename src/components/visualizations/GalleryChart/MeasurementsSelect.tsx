@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
+import { ModelFieldType, ModelFieldsMap } from '#/packages/model-field';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags } from '#/src/components/metrics/MetricsTags';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
@@ -13,11 +14,29 @@ export const MeasurementsSelect: React.FC<{
   disabled?: boolean;
   selectedColumns?: UseSelectedColumnsState[0];
   setSelectedColumns: UseSelectedColumnsState[1];
+  modelFieldsMap?: ModelFieldsMap;
 }> = (props) => {
-  const { selectedColumns, setSelectedColumns, options, disabled } = props;
+  const { selectedColumns, setSelectedColumns, options, disabled, modelFieldsMap } = props;
+
+  const finalColumns = useMemo<string[]>(
+    () =>
+      selectedColumns
+        ?.map((c) => {
+          const field = modelFieldsMap?.get(c);
+
+          if (
+            field?.visible &&
+            [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
+          ) {
+            return c;
+          }
+        })
+        .filter(Boolean) as string[],
+    [selectedColumns, modelFieldsMap]
+  );
 
   const selectedColumnColorScale = useColumnsColorScale({
-    columns: selectedColumns
+    columns: finalColumns
   });
 
   return options ? (

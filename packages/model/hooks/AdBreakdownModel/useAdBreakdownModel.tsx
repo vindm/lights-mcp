@@ -2,8 +2,8 @@ import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { initModelSpecs } from './initModelSpecs';
-import { useModalUpdater } from './useModalUpdater';
 import { useModel } from './useModel';
+import { useModelUpdater } from './useModelUpdater';
 import { useModelValue } from './useModelValue';
 
 export function useAdBreakdownModel(
@@ -22,7 +22,7 @@ export function useAdBreakdownModel(
     latestSelectedAdsAccountId
   });
 
-  useModalUpdater(modelData, modelValue, setModelValue, updateFunction);
+  useModelUpdater(modelData, modelValue, setModelValue, updateFunction);
 
   return useModel({
     id,

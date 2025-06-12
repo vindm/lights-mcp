@@ -1,5 +1,6 @@
 import { CalendarDate } from '@internationalized/date';
 import type { Dispatch, SetStateAction } from 'react';
+import { MetricPreset } from '#/packages/metrics-presets/types';
 import { setAdsAccountId } from '#/packages/model/hooks/AdBreakdownModel/api/setAdsAccountId';
 import { setBreakdown } from '#/packages/model/hooks/AdBreakdownModel/api/setBreakdown';
 import { setChartType } from '#/packages/model/hooks/AdBreakdownModel/api/setChartType';
@@ -29,6 +30,7 @@ import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { setMetricPreset } from '#/src/hooks/AdBreakdownModel/api/setMetricPreset';
 import { getVisualizationAxisColumns } from './visualization/columns/getVisualizationAxisColumns';
 
 type Action = AdBreakdownSpecs | ((modelData: AdBreakdownSpecs) => AdBreakdownSpecs);
@@ -174,6 +176,10 @@ export function createModel(
       exec((modelData) => {
         return {
           ...modelData,
+          config: {
+            ...modelData.config,
+            metricPreset: null
+          },
           columns
         };
       });
@@ -298,6 +304,17 @@ export function createModel(
           }
         };
       });
+    },
+
+    setMetricPreset(metricPreset: MetricPreset) {
+      exec((modelData) =>
+        setMetricPreset(
+          metricPreset,
+          modelData,
+          { axisColumns: metricPreset?.metrics, axis: AxisAssignment.Y },
+          { modelFieldsMap }
+        )
+      );
     },
 
     revertToState(previousState: AdBreakdownSpecs) {

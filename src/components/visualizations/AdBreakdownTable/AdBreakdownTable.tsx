@@ -75,6 +75,9 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const breakdowns = modelData.config.breakdowns;
   const currency = modelData.config.convertToCurrency ?? adsAccounts?.[0]?.currency;
 
+  const metricPreset = modelData.config.metricPreset;
+  const setMetricPreset = model.setMetricPreset;
+
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const isImporting = !isLoading && !isError && !data?.completed;
@@ -197,6 +200,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         setFocusedKey={setFocusedKey}
         disableUI={disableUI}
         isWidget={isWidget}
+        metricPreset={metricPreset}
+        setMetricPreset={setMetricPreset}
       />
     </AdBreakdownTableContext.Provider>
   );

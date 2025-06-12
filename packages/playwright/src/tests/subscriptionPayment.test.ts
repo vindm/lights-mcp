@@ -59,28 +59,6 @@ test.describe(`${specName}`, () => {
     await cleanUpBoards(page, loginSteps, reportsSteps, boardsArray);
     Logger.log(`Cleanup process completed in afterEach hook`);
     Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-      `);
-
-    Logger.log(`Starting cleanup process in afterEach hook`);
-    await page.goto(config.previewURL);
-    await loginSteps.shouldHaveLabel(labels.Home);
-    await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    Logger.log(`\tItems stored in boards array:`);
-    boardsArray.forEach((name) => {
-      Logger.log(`\t\t${name}`);
-    });
-    Logger.log(`-\t-\t-\t-\t-\t-\t-\t-\t`);
-    for (let i = boardsArray.length - 1; i >= 0; i--) {
-      const boardName = boardsArray[i];
-      if (await reportsSteps.checkIfBoardIsDisplayedInTable(boardName)) {
-        await reportsSteps.deleteBoard(boardName);
-        await reportsSteps.checkNotificationIsDisplayedAndCloseIt(`Board ${boardName} deleted`);
-        boardsArray.splice(i, 1);
-      }
-    }
-
-    Logger.log(`Cleanup process completed in afterEach hook`);
-    Logger.log(`\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         `);
   });
 
