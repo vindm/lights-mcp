@@ -11,6 +11,7 @@ import React, {
   useRef,
   useState
 } from 'react';
+import { useStopSyncingNotification } from '#/packages/ads-account/hooks/useStopSyncingNotification';
 import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { CopilotType } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
@@ -214,6 +215,7 @@ export default function PageLayout(props: PageLayoutProps) {
 
   useWorkspaceListener();
   useUserflow();
+  useStopSyncingNotification();
 
   const [isReportBlocked, setIsReportBlocked] = useState(false);
 
