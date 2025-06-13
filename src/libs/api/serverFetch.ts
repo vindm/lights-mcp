@@ -39,9 +39,13 @@ export async function serverFetch(
   const apiUrl = url.pathname.replace(/^\/api/, config.apiUrl) + url.search;
   const method = request.method;
 
+  const isMultipart =
+    request.headers.get('Content-Type')?.includes('multipart/form-data') &&
+    request.method === 'POST';
+
   let headers;
   try {
-    headers = await getApiRequestHeaders();
+    headers = await getApiRequestHeaders({ isMultipart });
   } catch (e) {
     if (e !== 'No current user') {
       console.error(e);
@@ -51,7 +55,11 @@ export async function serverFetch(
   }
 
   const isGetHead = ['GET', 'HEAD'].includes(method);
-  const body = isGetHead ? undefined : await request.text();
+  const body = isGetHead
+    ? undefined
+    : isMultipart
+      ? await request.formData()
+      : await request.text();
 
   const newRequest = new Request(apiUrl, {
     method,
@@ -87,11 +95,13 @@ export async function serverFetch(
     });
 }
 
-const getApiRequestHeaders = async () => {
+const getApiRequestHeaders = async ({ isMultipart }: { isMultipart?: boolean }) => {
   const headers = new Headers();
 
-  headers.set('Content-Type', 'application/json');
-  headers.set('Accept', 'application/json');
+  if (!isMultipart) {
+    headers.set('Content-Type', 'application/json');
+    headers.set('Accept', 'application/json');
+  }
 
   if (config.apiUrl.includes('localhost') || config.apiUrl.includes('127.0.0.1')) {
     const user = await runWithAmplifyServerContext({
