@@ -43,13 +43,13 @@ const useWorkspace = (): [
         }
 
         setWorkspaceId(workspace?.id ?? null);
-      });
 
-      if (opts?.redirectTo) {
-        setTimeout(() => {
-          router.replace(opts.redirectTo!);
-        }, 0);
-      }
+        if (opts?.redirectTo) {
+          setTimeout(() => {
+            router.replace(opts.redirectTo!);
+          }, 0);
+        }
+      });
     },
     [queryClient, setWorkspaceId, router]
   );
