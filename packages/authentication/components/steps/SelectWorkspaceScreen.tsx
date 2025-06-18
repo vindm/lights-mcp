@@ -20,12 +20,13 @@ import {
   usePendingWorkspacesQuery,
   useWorkspacesQuery
 } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import AuthenticationLayout from '../AuthenticationLayout';
 
-export default function SelectWorkspaceScreen(props: { from?: string; workspaces }) {
+export default function SelectWorkspaceScreen(props: { from?: string; workspaces: Workspace[] }) {
   const analytics = useAnalytics();
   const [workspace, setWorkspace] = useWorkspace();
 
