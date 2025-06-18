@@ -141,7 +141,14 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
             }
           })) || [])
       ].filter(Boolean),
-    [workspacesQuery.data, pendingWorkspacesQuery.data, acceptInvite]
+    [
+      pendingWorkspacesQuery.data,
+      workspacesQuery.data,
+      acceptInvite,
+      analytics,
+      setWorkspace,
+      pendingIds
+    ]
   );
 
   const {

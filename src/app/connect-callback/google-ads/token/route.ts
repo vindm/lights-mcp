@@ -99,8 +99,8 @@ async function fetchCustomerDetails(
   }
 
   const filteredResults = data.results
-    .map((result: any) => ({ ...result.customer, loginAccountId: customerId }))
-    .filter((resource: any) => resource.descriptiveName && !resource.manager);
+    ?.map((result: any) => ({ ...result.customer, loginAccountId: customerId }))
+    ?.filter((resource: any) => resource.descriptiveName && !resource.manager);
 
   // console.log('[CUSTOMER]', filteredResults);
 
@@ -142,11 +142,11 @@ async function fetchCustomerClients(
   }
 
   const filteredResults = data.results
-    .map((result: any) => ({
+    ?.map((result: any) => ({
       ...result.customerClient,
       loginAccountId: customerId
     }))
-    .filter((account: any) => !account.manager);
+    ?.filter((account: any) => !account.manager);
 
   // console.log('[CLIENTS]', filteredResults);
 
@@ -168,11 +168,11 @@ export async function POST(request: NextRequest) {
     }
 
     const accessibleCustomers = await fetchAccessibleCustomers(tokens.access_token);
-    const customerIds = accessibleCustomers.map((resourceName) => resourceName.split('/')[1]);
+    const customerIds = accessibleCustomers?.map((resourceName) => resourceName.split('/')[1]);
 
     const [customerDetails, customerClients] = await Promise.all([
-      Promise.all(customerIds.map((id) => fetchCustomerDetails(id, tokens.access_token))),
-      Promise.all(customerIds.map((id) => fetchCustomerClients(id, tokens.access_token)))
+      Promise.all(customerIds?.map((id) => fetchCustomerDetails(id, tokens.access_token))),
+      Promise.all(customerIds?.map((id) => fetchCustomerClients(id, tokens.access_token)))
     ]);
 
     const finalCustomersDetails = [...customerDetails.flat(), ...customerClients.flat()];

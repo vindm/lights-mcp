@@ -1,5 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { startTransition, useCallback, useContext } from 'react';
 import {
   getWorkspaceQueryKey,
@@ -13,11 +14,12 @@ const useWorkspace = (): [
   Workspace | null | undefined,
   (
     workspace: Workspace | null,
-    opts?: { belongsToUser?: boolean; redirectTo?: string; setCookies?: string }
+    opts?: { belongsToUser?: boolean; redirectTo?: string; setCookies?: boolean }
   ) => void,
   boolean
 ] => {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { workspaceId, setWorkspaceId } = useContext(WorkspaceContext);
   const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
 
@@ -36,18 +38,20 @@ const useWorkspace = (): [
           });
         }
 
-        if (opts?.redirectTo) {
-          window.location.replace(opts.redirectTo);
-        } else {
-          if (workspace?.adsAccount) {
-            queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
-          }
-
-          setWorkspaceId(workspace?.id ?? null);
+        if (workspace?.adsAccount) {
+          queryClient.setQueryData(getWorkspaceQueryKey(workspace.id), workspace);
         }
+
+        setWorkspaceId(workspace?.id ?? null);
       });
+
+      if (opts?.redirectTo) {
+        setTimeout(() => {
+          router.replace(opts.redirectTo!);
+        }, 0);
+      }
     },
-    [queryClient, setWorkspaceId]
+    [queryClient, setWorkspaceId, router]
   );
 
   return [workspace, setWorkspace, isLoading];

@@ -31,10 +31,10 @@ export async function generateMetadata(
   props: PageProps,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
-  const params = await props.params;
-  const id = params.key;
+  const params = await props?.params;
+  const id = params?.key;
 
-  const previousTitle = (await parent).title?.absolute || '';
+  const previousTitle = (await parent)?.title?.absolute || '';
   const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id));
 
   return {
