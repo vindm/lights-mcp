@@ -34,7 +34,7 @@ export const useUserQuery = (opts?: { enabled?: boolean }) =>
 export const useSetUserMutation = () =>
   useMutation({
     mutationKey: getUseUserSessionQueryKey(),
-    mutationFn: () => httpClient.put<IUserInfo>(getUseUserQueryUrl()),
+    mutationFn: () => httpClient.put<IUserInfo>(getUseUserQueryUrl(), {}),
     retry: 5,
     retryDelay: 500
   });
