@@ -30,7 +30,7 @@ export function useContentItemQuery(
 
   return useQuery<ContentItem, AxiosError, ContentItem, ContentItemQueryKey>({
     queryKey: getContentItemQueryKey(id),
-    queryFn: ({ queryKey }) => {
+    queryFn: async ({ queryKey }) => {
       if (queryKey[1] === 'draft') {
         return Promise.resolve({
           id: 'draft',
@@ -51,7 +51,10 @@ export function useContentItemQuery(
           isDraft: true
         });
       }
-      return httpClient.get(getContentItemQueryUrl(queryKey[1]));
+
+      const data = await httpClient.get(getContentItemQueryUrl(queryKey[1]));
+
+      return data;
     },
     enabled: Boolean(id),
     retry: defaultAxiosRetry,

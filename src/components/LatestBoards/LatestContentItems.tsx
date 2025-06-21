@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { isRootContentItem } from '#/packages/content-item/utils/type';
+import { isRootContentItem, isTextContentItem } from '#/packages/content-item/utils/type';
 import { Skeleton } from '#/packages/ui';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { LatestContentItem } from './LatestContentItem';
@@ -14,7 +14,7 @@ export const LatestContentItems: React.FC = () => {
 
   const latestContentItems = useMemo<ContentItem[]>(() => {
     return contentItems
-      .filter((item) => !isRootContentItem(item))
+      .filter((item) => !isRootContentItem(item) && !isTextContentItem(item))
       .sort((a, b) => (b.updatedAt > a.updatedAt ? 1 : -1))
       .slice(0, 20);
   }, [contentItems]);

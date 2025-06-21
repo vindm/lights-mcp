@@ -1,6 +1,6 @@
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { isFolderContentItem, isReportContentItem } from '#/packages/content-item/utils/type';
 import { pluralize } from '#/packages/ui';
 
 export const useAmountOfFoldersAndReports = ({
@@ -22,7 +22,7 @@ export const useAmountOfFoldersAndReports = ({
       if (contentItem) {
         if (isFolderContentItem(contentItem)) {
           acc.folders++;
-        } else {
+        } else if (isReportContentItem(contentItem)) {
           acc.reports++;
         }
       }

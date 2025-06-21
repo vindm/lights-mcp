@@ -3,7 +3,11 @@ import { v4 as uuid } from 'uuid';
 import { useAnalytics } from '#/packages/analytics';
 import { getContentItemQueryKey } from '#/packages/content-item/queries/useContentItemQuery';
 import { getContentItemsQueryKey } from '#/packages/content-item/queries/useContentItemsQuery';
-import { ContentItem, ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
+import {
+  ContentItem,
+  ContentItemType,
+  ContentItemWithParentId
+} from '#/packages/content-item/types/ContentItem';
 import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
@@ -36,6 +40,7 @@ export function useContentItemCreateMutation(props: {
       name?: string;
       description?: string;
       children?: string[];
+      type?: ContentItemType;
     }) => {
       const { childIdAfter, ...item } = data;
 

@@ -5,13 +5,17 @@ import { toast } from 'react-toastify';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useContentItemCreateMutation } from '#/packages/content-item/queries/useContentItemCreateMutation';
-import { ContentItemWithParentId } from '#/packages/content-item/types/ContentItem';
+import {
+  ContentItemType,
+  ContentItemWithParentId
+} from '#/packages/content-item/types/ContentItem';
 import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';
 
 export type CreateContentItemArgs = {
+  type?: ContentItemType;
   isRoot?: boolean;
   isFolder?: boolean;
   parentId?: string;
@@ -81,7 +85,8 @@ export const useCreateContentItems = (props: {
         specs,
         name,
         description,
-        childIdAfter
+        childIdAfter,
+        type
       } = opts || {};
 
       return mutateAsync({
@@ -92,15 +97,18 @@ export const useCreateContentItems = (props: {
         name,
         description,
         children: [],
-        childIdAfter
+        childIdAfter,
+        type
       });
     },
     [
+      analytics,
       contentItemsRootId,
       mutateAsync,
       paywallTrigger,
-      props.onReject,
+      props,
       subscription?.flags.contentItemsCreation,
+      subscription?.type,
       withContentItemLimit
     ]
   );

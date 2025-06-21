@@ -2,8 +2,9 @@
 import { useRouter } from 'next/navigation';
 import React, { useCallback } from 'react';
 import { Key } from 'react-aria-components';
-import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { isFolderContentItem, isTextContentItem } from '#/packages/content-item/utils/type';
 import { Board } from '#/src/components/Collection/Board/Board/Board';
 import { BoardContextProvider } from '#/src/components/Collection/Board/BoardContext/BoardContext';
 import { IBoardItem, IBoardRow } from '#/src/components/Collection/Board/types';
@@ -12,6 +13,7 @@ import { useBoardTreeData } from '#/src/components/Collection/Board/useBoardTree
 import { CollectionFolder } from '#/src/components/Collection/CollectionFolders';
 import { CollectionReport } from '#/src/components/Collection/CollectionReport';
 import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
+import { CollectionText } from './CollectionText';
 
 export const CollectionReports: React.FC<{
   boardId: ContentItem['id'];
@@ -38,7 +40,7 @@ export const CollectionReports: React.FC<{
 
   const navigate = useRouter();
   const pageWidth = usePageMainSize().width;
-
+  const { createContentItem } = useCreateContentItems({});
   const boardState = useBoardLayoutState();
 
   const { tree } = useBoardTreeData<ContentItem>({
@@ -58,6 +60,8 @@ export const CollectionReports: React.FC<{
     (renderProps: IBoardItem) => {
       return isFolderContentItem(renderProps.data) ? (
         <CollectionFolder {...renderProps} />
+      ) : isTextContentItem(renderProps.data) ? (
+        <CollectionText {...renderProps} width={renderProps.width} />
       ) : (
         <CollectionReport {...renderProps} width={renderProps.width} />
       );
@@ -73,6 +77,10 @@ export const CollectionReports: React.FC<{
       disabled={publicMode}
       publicMode={publicMode}
       createItem={(args) => {
+        if (args.type === ContentItemType.TEXT) {
+          return createContentItem(args);
+        }
+
         return navigate.push(
           `/report/draft?parentId=${boardId}${args.childIdAfter ? `&childIdAfter=${args.childIdAfter}` : ''}`
         );

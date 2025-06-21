@@ -11,6 +11,8 @@ import { BoardRow } from '#/src/components/Collection/Board/BoardRow/BoardRow';
 import { columnsGap } from '#/src/components/Collection/constants';
 import { resizeRow } from '#/src/components/Collection/utils/resizeRow';
 
+const MIN_HEIGHT_TEXT = 50;
+
 export const Board: React.FC<{
   boardId: string;
   width: number;
@@ -66,8 +68,8 @@ const BoardChunk: React.FC<{
   } = useResizableElement({
     offset: -columnsGap / 2,
     enabled: !disabled,
-    minValue: 300,
-    defaultValue: row?.value.height || 400,
+    minValue: row?.value.wholeRowIsText ? MIN_HEIGHT_TEXT : 300,
+    defaultValue: row?.value.height || (row?.value.wholeRowIsText ? MIN_HEIGHT_TEXT : 400),
     maxValue: row?.value.wholeRowIsTable ? 1480 : 600,
     orientation: 'vertical',
     direction: 'bottom',

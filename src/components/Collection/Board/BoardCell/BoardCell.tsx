@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { GridListItem } from 'react-aria-components';
+import { isTextContentItem } from '#/packages/content-item';
 import { ResizeHandler, Skeleton, classNames } from '#/packages/ui';
 import { useMobileDetect } from '#/packages/ui/src/hooks/useMobileDetect';
 import cellStyles from '#/src/components/Collection/Board/BoardCell/cell.module.css';
@@ -35,7 +36,8 @@ export const BoardCell: React.FC<{
       className={classNames(
         cellStyles.cell,
         isResizing && cellStyles.cell_resizing,
-        'max-lg:!w-full'
+        'max-lg:!w-full',
+        isTextContentItem(data) && '!border-none'
       )}
       style={{
         width: width ? `${width}px` : defaultWrapperWidth
