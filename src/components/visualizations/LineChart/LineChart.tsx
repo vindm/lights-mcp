@@ -66,7 +66,8 @@ export const LineChart = (
     selectedColumns,
     settingsModel,
     adsAccountIds,
-    onExclude
+    onExclude,
+    onExcludeOthers
   } = useVisualizationData({
     model,
     publicMode: Boolean(publicMode),
@@ -157,6 +158,7 @@ export const LineChart = (
         openMedia={openMedia}
         openData={openData}
         onExclude={onExclude}
+        onExcludeOthers={onExcludeOthers}
         onTimeBucketChange={setTimeBucket}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
         setFocusedAxisKey={setFocusedAxisKey}

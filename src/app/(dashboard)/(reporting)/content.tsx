@@ -32,11 +32,13 @@ export default function DashboardHome() {
 
       {isLoading || data?.length ? (
         <>
-          {isHomepageWidgetsEnabled ? <InsightsRow /> : null}
-
-          <PageSection title={'Quick actions'}>
-            <QuickActions hasAccounts={Boolean(data?.length)} isLoading={isLoading} />
-          </PageSection>
+          {isHomepageWidgetsEnabled ? (
+            <InsightsRow />
+          ) : (
+            <PageSection title={'Quick actions'}>
+              <QuickActions hasAccounts={Boolean(data?.length)} isLoading={isLoading} />
+            </PageSection>
+          )}
 
           <LatestContentItems />
         </>

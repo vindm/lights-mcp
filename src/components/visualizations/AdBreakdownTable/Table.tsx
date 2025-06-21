@@ -59,6 +59,7 @@ export const Table: React.FC<TableProps> = (props) => {
     openData,
     openMedia,
     excludeData,
+    includeData,
     setBreakdown,
     expandedState,
     setExpandedState,
@@ -230,6 +231,7 @@ export const Table: React.FC<TableProps> = (props) => {
               openMedia={openMedia}
               openData={openData}
               excludeData={excludeData}
+              includeData={includeData}
               onScroll={handleScroll}
               disableUI={disableUI}
             />

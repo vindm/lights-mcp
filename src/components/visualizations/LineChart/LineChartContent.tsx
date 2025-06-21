@@ -28,7 +28,10 @@ import { ColorScale } from '#/src/components/visualizations/utils';
 
 export const LineChartContent = forwardRef(
   (
-    props: Pick<ChartProps, 'id' | 'width' | 'height' | 'openMedia' | 'openData' | 'onExclude'> &
+    props: Pick<
+      ChartProps,
+      'id' | 'width' | 'height' | 'openMedia' | 'openData' | 'onExclude' | 'onExcludeOthers'
+    > &
       Pick<
         IVisualizationData,
         | 'data'
@@ -40,7 +43,7 @@ export const LineChartContent = forwardRef(
       > &
       SeriesConfig<number> & {
         xKey?: string;
-        yKey?: string;
+        yKeys?: string;
         seriesKeys?: string[];
         yMax: number;
         tickWidth?: number;
@@ -55,6 +58,7 @@ export const LineChartContent = forwardRef(
         xColorScale: ColorScale;
         leftAxisSettings: YAxisConfig;
         leftAxisKeyGroupIndex: number;
+        rightAxisKeyGroupIndex: number;
         bottomAxisSettings: XAxisConfig;
         seriesAxisSettings: SeriesAxisConfig;
         firstMeasurementLabel?: string;
@@ -77,6 +81,9 @@ export const LineChartContent = forwardRef(
         focusedSeriesAxisKey;
         setFocusedAxisKey;
         setDisableToolTip;
+        leftAxisConfigs;
+        rightAxisConfigs;
+        withRightYAxis;
       },
     sidebarRef
   ) => {
@@ -88,8 +95,9 @@ export const LineChartContent = forwardRef(
       xScale,
       xDomain,
       bottomAxisSettings,
-      yKey,
+      yKeys,
       leftAxisKeyGroupIndex,
+      rightAxisKeyGroupIndex,
       seriesKeys,
       seriesAxisSettings,
       stacked,
@@ -114,6 +122,7 @@ export const LineChartContent = forwardRef(
       openMedia,
       openData,
       onExclude,
+      onExcludeOthers,
       series,
       scales,
       ancestors,
@@ -124,7 +133,10 @@ export const LineChartContent = forwardRef(
       isSidebarResizing,
       onSidebarHandlerMouseDown,
       focusedSeriesAxisKey,
-      setFocusedAxisKey
+      setFocusedAxisKey,
+      leftAxisConfigs,
+      rightAxisConfigs,
+      withRightYAxis
     } = props;
 
     const {
@@ -139,11 +151,25 @@ export const LineChartContent = forwardRef(
     } = useContext(ChartContext);
 
     const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][leftAxisKeyGroupIndex];
+    const rightAxisSettings = settingsModel.modelValue[AxisAssignment.Y][rightAxisKeyGroupIndex];
 
     const setFocusedSeriesAxisKey = useCallback(
       (focusedKey: string | null) => setFocusedAxisKey?.(AxisAssignment.SERIES, focusedKey),
       [setFocusedAxisKey]
     );
+
+    const focusedLeftAxisKeyGroup =
+      focusedSeriesAxisKey &&
+      leftAxisConfigs.find((group) => group?.keys?.includes(focusedSeriesAxisKey?.split(' - ')[0]));
+
+    const focusedRightAxisKeyGroup =
+      focusedSeriesAxisKey &&
+      rightAxisConfigs.find((group) =>
+        group?.keys?.includes(focusedSeriesAxisKey?.split(' - ')[0])
+      );
+
+    const leftAxisKeyGroup = focusedLeftAxisKeyGroup || leftAxisConfigs[0];
+    const rightAxisKeyGroup = focusedRightAxisKeyGroup || rightAxisConfigs[0];
 
     const {
       containerRef,
@@ -178,15 +204,29 @@ export const LineChartContent = forwardRef(
             {disableScales ? null : (
               <ChartAxisHeader
                 type={0}
-                axisKeys={yKey}
-                colorScale={colorScale}
-                xColorScale={xColorScale}
-                columnColorScale={xColorScale}
-                rowColorScale={colorScale}
+                axisKeys={leftAxisKeyGroup?.keys}
+                columnColorScale={colorScale}
+                rowColorScale={xColorScale}
                 settingsModel={settingsModel}
                 width={width}
-                focusedXAxisKey={focusedSeriesAxisKey ? yKey : undefined}
+                focusedXAxisKey={focusedSeriesAxisKey?.replace('-prev', '')}
                 showPlaceholder={showPlaceholder}
+                isStatic={!openData}
+                setDisableToolTip={setDisableToolTip}
+                adsAccountIds={adsAccountIds}
+              />
+            )}
+            {disableScales || !withRightYAxis ? null : (
+              <ChartAxisHeader
+                type={1}
+                axisKeys={rightAxisKeyGroup?.keys}
+                columnColorScale={colorScale}
+                rowColorScale={xColorScale}
+                settingsModel={settingsModel}
+                width={width}
+                focusedXAxisKey={focusedSeriesAxisKey?.replace('-prev', '')}
+                showPlaceholder={showPlaceholder}
+                isStatic={!openData}
                 setDisableToolTip={setDisableToolTip}
                 adsAccountIds={adsAccountIds}
               />
@@ -203,7 +243,7 @@ export const LineChartContent = forwardRef(
                 offset={offset}
                 height={dynamicHeight - margin.top + 5}
                 parentWidth={width}
-                focusedXAxisKey={focusedSeriesAxisKey ? yKey : undefined}
+                focusedXAxisKey={focusedSeriesAxisKey ? yKeys?.[0] : undefined}
                 scale={leftAxisSettings?.keys?.length ? axisScale : null}
                 settingsModel={settingsModel}
                 tickFormat={tickFormat}
@@ -211,6 +251,7 @@ export const LineChartContent = forwardRef(
                 columnColorScale={xColorScale}
                 rowColorScale={colorScale}
                 showPlaceholder={showPlaceholder}
+                type={0}
               />
             )}
 
@@ -251,7 +292,7 @@ export const LineChartContent = forwardRef(
                     stacked={stacked}
                     gradient={gradient}
                     xKey={xKey}
-                    yKey={yKey}
+                    yKeys={yKeys}
                     xBandwidth={dynamicWidth / xDomain.length}
                     seriesKeys={seriesKeys}
                     focusedKey={focusedSeriesAxisKey}
@@ -293,7 +334,7 @@ export const LineChartContent = forwardRef(
                   colorScale={colorScale}
                   focusedKey={focusedSeriesAxisKey}
                   setFocusedKey={setFocusedSeriesAxisKey}
-                  includeThumbnail={includeThumbnail}
+                  includeThumbnail={Boolean(includeThumbnail && seriesAxisSettings.thumbnails)}
                   countByBreakdown={countByBreakdown}
                   openMedia={openMedia}
                   openData={openData}
@@ -306,6 +347,27 @@ export const LineChartContent = forwardRef(
               ) : null}
             </div>
 
+            {disableScales || !withRightYAxis ? null : (
+              <ChartYAxis
+                className={'absolute right-0 -mt-[6px]'}
+                type={rightAxisKeyGroupIndex}
+                top={6}
+                type={1}
+                width={45}
+                offset={offset}
+                height={dynamicHeight - margin.top + 5}
+                parentWidth={width}
+                focusedXAxisKey={focusedSeriesAxisKey ? yKeys?.[0] : undefined}
+                scale={rightAxisSettings?.keys?.length ? axisScale : null}
+                settingsModel={settingsModel}
+                tickFormat={tickFormat}
+                tickValues={tickValues}
+                columnColorScale={xColorScale}
+                rowColorScale={colorScale}
+                showPlaceholder={showPlaceholder}
+              />
+            )}
+
             {disableScales || showPlaceholder ? null : (
               <LineChartTooltip
                 tooltipOpen={tooltipOpen}
@@ -315,7 +377,7 @@ export const LineChartContent = forwardRef(
                 timeBucket={timeBucket}
                 breakdowns={breakdowns}
                 xKey={xKey}
-                yKey={yKey}
+                yKeys={yKeys}
                 xScale={xScale}
                 series={series}
                 label={firstMeasurementLabel}
@@ -328,6 +390,7 @@ export const LineChartContent = forwardRef(
                 currency={currency}
                 dateRange={dateRange}
                 compareDateRange={compareDateRange}
+                focusedKey={focusedSeriesAxisKey}
               />
             )}
           </div>
@@ -354,6 +417,7 @@ export const LineChartContent = forwardRef(
             openMedia={openMedia}
             openData={openData}
             onExclude={onExclude}
+            onExcludeOthers={onExcludeOthers}
             onHandlerMouseDown={onSidebarHandlerMouseDown}
             id={id}
           />

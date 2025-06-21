@@ -29,7 +29,7 @@ export const neutralColorsRange = Array(4)
 
 export const buildDataAxisKey = (
   datum: Record<string, any>,
-  props: (Breakdown | CustomDimension)[]
+  props: (Breakdown | CustomDimension | string)[]
 ) => {
   return datum
     ? props

@@ -18,6 +18,7 @@ import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import { useTableSummary } from './useTableSummary';
 import { getPlaceholderData } from './utils';
+import { useIncludeData } from '../useIncludeData';
 import { DEFAULT_SELECTED_ITEMS_COUNT, buildDataAxisKey } from '../utils';
 
 export interface AdBreakdownTableProps {
@@ -154,6 +155,11 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     setFilters: model.setFilters
   });
 
+  const includeData = useIncludeData({
+    filters: model.modelData.config.filters,
+    setFilters: model.setFilters
+  });
+
   if (!isLoading && !data?.result) {
     return null;
   }
@@ -193,6 +199,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
         openData={openData}
         openMedia={openMedia}
         excludeData={excludeData}
+        includeData={includeData}
         onSortChange={handleSortChange}
         onPaginationChange={handlePaginationChange}
         expandedState={expandedState}

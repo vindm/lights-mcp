@@ -40,7 +40,7 @@ export const useVisualizationColorScales = (props: {
   const rowColorScale = useRowsColorScale({
     rows,
     showPlaceholder,
-    useBaseColor: !config?.useColumnsBaseColor
+    useBaseColor: false
   });
 
   const columnColorScale = useColumnsColorScale({

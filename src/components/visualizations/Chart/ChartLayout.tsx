@@ -56,7 +56,7 @@ export interface ChartLayoutProps extends React.ComponentProps<'div'> {
 
 export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
   const {
-    id,
+    // id,
     adsAccountIds,
     settingsModel,
     settingsComponent,
@@ -83,7 +83,8 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     isInitialLoading = !(width && width > 0),
     className,
     children,
-    currency,
+    // currency,
+    timeBucket,
     model,
     ...rest
   } = props;
@@ -94,7 +95,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     disableScales,
     disableUI = disableScales,
     isWidget,
-    isStatic = isWidget,
+    // isStatic = isWidget,
     setDisableToolTip
   } = useContext(ChartContext);
 
@@ -162,6 +163,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
               model={model}
               isModelFieldsLoading={isModelFieldsLoading}
               isDataLoading={isLoading || isProcessing || isDataLoading}
+              timeBucket={timeBucket}
             />
           </motion.div>
         ) : null}

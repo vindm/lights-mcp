@@ -1,11 +1,12 @@
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/solid';
 import React, { Dispatch, SetStateAction, memo } from 'react';
-import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
+import { AdBreakdownModel, TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { Button, DropdownButton, Skeleton } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { SortBy } from './settings/SortBy';
+import { TimeBucketSelect } from '../LineChart/TimeBucketSelect';
 
 export const ChartLayoutSettingButtons: React.FC<{
   view: SideScreen | null;
@@ -14,11 +15,23 @@ export const ChartLayoutSettingButtons: React.FC<{
   withSettings?: boolean;
   isModelFieldsLoading?: boolean;
   model: AdBreakdownModel;
+  timeBucket?: TimeBucket | null;
 }> = memo((props) => {
-  const { view, setView, selectedChartType, withSettings, model, isModelFieldsLoading } = props;
+  const {
+    view,
+    setView,
+    selectedChartType,
+    withSettings,
+    model,
+    isModelFieldsLoading,
+    timeBucket
+  } = props;
 
   return (
     <div className={'flex items-center gap-x-2'} data-userflow-id={'change-vizualization'}>
+      {selectedChartType === ChartType.LINE || selectedChartType === ChartType.LINE_STACKED ? (
+        <TimeBucketSelect value={timeBucket} onChange={model.setTimeBucket} />
+      ) : null}
       <Skeleton active={!selectedChartType || isModelFieldsLoading}>
         <SortBy model={model} />
       </Skeleton>

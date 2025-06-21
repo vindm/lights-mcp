@@ -7,10 +7,9 @@ import { ChartLayout } from '#/src/components/visualizations/Chart/ChartLayout';
 import { AxesSettings } from '#/src/components/visualizations/Chart/settings/AxisSettings';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { LineChartLayout } from '#/src/components/visualizations/LineChart/LineChartLayout';
-import { LineChartMeasurementSelect } from '#/src/components/visualizations/LineChart/LineChartMeasurementSelect';
-import { TimeBucketSelect } from '#/src/components/visualizations/LineChart/TimeBucketSelect';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
+import { LineChartOptions } from './LineChartOptions';
 
 export const LineChartWrapper = (
   props: Omit<ChartProps, 'data'> &
@@ -48,7 +47,7 @@ export const LineChartWrapper = (
     yAxisColumns,
     seriesAxisColumns,
     selectedRows,
-    selectedColumns,
+    selectedColumns: initialSelectedColumns,
     selectedVisualization,
     countByBreakdown,
     setChartType,
@@ -58,13 +57,18 @@ export const LineChartWrapper = (
     setSelectedColumns,
     openMedia,
     openData,
-    onTimeBucketChange,
     onExclude,
+    onExcludeOthers,
     focusedSeriesAxisKey,
     setFocusedAxisKey,
     model,
     publicMode
   } = props;
+
+  const multipleLineMetricsMode = Boolean(selectedRows?.length && selectedRows?.length > 1);
+  const selectedColumns = multipleLineMetricsMode
+    ? initialSelectedColumns?.slice(0, 1)
+    : initialSelectedColumns;
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = useMemo(
@@ -105,16 +109,17 @@ export const LineChartWrapper = (
       setChartType={setChartType}
       settingsModel={settingsModel}
       settingsComponent={AxesSettings}
+      timeBucket={timeBucket}
       chartOptions={
-        <div className={'flex flex-1 items-center justify-start gap-x-2'}>
-          <LineChartMeasurementSelect
-            selectedColumns={selectedColumns}
-            setSelectedColumns={setSelectedColumns}
-            options={measurementOptions}
-            disabled={publicMode}
-          />
-          <TimeBucketSelect value={timeBucket} onChange={onTimeBucketChange} />
-        </div>
+        <LineChartOptions
+          selectedColumns={selectedColumns}
+          setSelectedColumns={setSelectedColumns}
+          measurementOptions={measurementOptions}
+          publicMode={publicMode}
+          modelFieldsMap={modelFieldsMap}
+          columnColorScale={columnColorScale}
+          multipleLineMetricsMode={multipleLineMetricsMode}
+        />
       }
       currency={data?.[0]?.currency}
       model={model}
@@ -137,12 +142,15 @@ export const LineChartWrapper = (
         countByBreakdown={countByBreakdown}
         selectedRows={selectedRows}
         selectedColumns={selectedColumns}
-        colorScale={rowColorScale}
+        colorScale={
+          selectedColumns?.length && selectedColumns?.length > 1 ? columnColorScale : rowColorScale
+        }
         xColorScale={columnColorScale}
         timeBucket={timeBucket || undefined}
         openData={openData}
         openMedia={openMedia}
         onExclude={onExclude}
+        onExcludeOthers={onExcludeOthers}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
         setFocusedAxisKey={setFocusedAxisKey}
       />

@@ -23,6 +23,7 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
   openMedia;
   openData;
   onExclude;
+  onExcludeOthers;
 }> = React.memo((props) => {
   const {
     data,
@@ -38,6 +39,7 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
     openMedia,
     openData,
     onExclude,
+    onExcludeOthers,
     className
   } = props;
 
@@ -54,7 +56,11 @@ export const LineChartSeriesVerticalAxisTick: React.FC<{
     openData,
     onExclude: useCallback(
       () => onExclude(breakdowns, firstValue),
-      [onExclude, breakdowns, dataKey]
+      [onExclude, breakdowns, firstValue]
+    ),
+    onExcludeOthers: useCallback(
+      () => onExcludeOthers(breakdowns, firstValue),
+      [onExcludeOthers, breakdowns, firstValue]
     )
   });
 

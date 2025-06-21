@@ -10,12 +10,14 @@ export const FirstTDDropdown: React.FC<{
   openMedia?: (item: any) => void;
   openData?: (item: any) => void;
   onExclude: () => void;
-}> = memo(({ item, hidden = true, focused, openMedia, openData, onExclude }) => {
+  onExcludeOthers: () => void;
+}> = memo(({ item, hidden = true, focused, openMedia, openData, onExclude, onExcludeOthers }) => {
   const { items, isOpen, setIsOpen } = useReportItemActions({
     item,
     openMedia,
     openData,
-    onExclude
+    onExclude,
+    onExcludeOthers
   });
 
   return items?.length ? (

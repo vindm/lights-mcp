@@ -1,44 +1,37 @@
 import { CalendarIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
+import { AnimatePresence } from 'framer-motion';
 import React, { useContext, useMemo } from 'react';
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import {
-  FieldGoalDirection,
-  FieldRenderFormat,
-  ModelField
-} from '#/packages/model-field/types/ModelField';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
-import {
-  ChartTooltip,
-  SummaryItem,
-  SummaryItemDiff
-} from '#/src/components/visualizations/Chart/ChartTooltip';
-import { DatumSummary, SummaryField } from '#/src/components/visualizations/LineChart/utils';
+import { ChartTooltip } from '#/src/components/visualizations/Chart/ChartTooltip';
+import { LineChartTooltipSummary } from '../Chart/ChartTooltipSummary';
 
-export const LineChartTooltip = (props) => {
-  const {
-    tooltipOpen,
-    tooltipData,
-    tooltipLeft,
-    tooltipTop,
-    breakdowns,
-    xKey,
-    yKey,
-    series,
-    timeBucket,
-    colorScale,
-    xColorScale,
-    includeThumbnail
-  } = props;
-
+export const LineChartTooltip = ({
+  tooltipOpen,
+  tooltipData,
+  tooltipLeft,
+  tooltipTop,
+  breakdowns,
+  yKeys,
+  series,
+  timeBucket,
+  colorScale,
+  xColorScale,
+  includeThumbnail,
+  focusedKey
+}) => {
   const { id, adsAccountIds, currency, dateRange, compareDateRange } = useContext(ChartContext);
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
+
+  const withCompare = Boolean(compareDateRange);
+  const collapsible = !withCompare && yKeys.filter((key) => !key.includes('-prev')).length >= 3;
 
   const nextData = series.find((s) => s.key === tooltipData?.key)?.[tooltipData?.index + 1];
 
@@ -67,25 +60,48 @@ export const LineChartTooltip = (props) => {
       : format(tooltipData?.prev?.x, 'EEE MMM dd, yyyy'));
 
   const items = useMemo(() => {
-    const prevValue = tooltipData?.prev?.y;
+    if (!tooltipData) return [];
 
-    return tooltipData
-      ? [
-          {
-            key: yKey,
-            value: tooltipData.y,
-            compareValue: prevValue,
-            children: compareDateRange ? null : (
-              <Summary
-                field={modelFieldsMap?.get(yKey)}
-                summary={tooltipData.summary}
+    // Find all data points at the same x position across all series
+    const allDataAtPosition = series.flatMap((seriesData) =>
+      seriesData.filter((point) => point.x === tooltipData.x)
+    );
+
+    return yKeys.map((key) => {
+      // Find the data point for this specific metric (yKey)
+      const dataForMetric = allDataAtPosition.find((point) => point.yKey === key);
+
+      return {
+        key: key,
+        value: dataForMetric?.y ?? tooltipData.y,
+        compareValue: dataForMetric?.prev?.y ?? tooltipData?.prev?.y,
+        children: withCompare ? null : (
+          <AnimatePresence>
+            {!collapsible || key === focusedKey ? (
+              <LineChartTooltipSummary
+                field={modelFieldsMap?.get(key)}
+                summary={dataForMetric?.summary ?? tooltipData.summary}
                 timeBucket={timeBucket}
+                collapsible={collapsible}
               />
-            )
-          }
-        ]
-      : [];
-  }, [tooltipData, yKey, compareDateRange, modelFieldsMap, timeBucket]);
+            ) : null}
+          </AnimatePresence>
+        )
+      };
+    });
+  }, [
+    tooltipData,
+    series,
+    yKeys,
+    withCompare,
+    collapsible,
+    focusedKey,
+    modelFieldsMap,
+    timeBucket
+  ]);
+
+  // Use the metric key from tooltipData instead of the series-focused key
+  const focusedMetricKey = tooltipData?.yKey;
 
   return (
     <ChartTooltip
@@ -100,7 +116,6 @@ export const LineChartTooltip = (props) => {
       breakDown={tooltipData?.key}
       adsCount={tooltipData?.countAdId}
       thumbnailUrl={tooltipData?.thumbnailUrl}
-      data={tooltipData}
       label={normalizeBreakdownTitle({
         keys: breakdowns,
         data: tooltipData,
@@ -108,6 +123,7 @@ export const LineChartTooltip = (props) => {
       })}
       includeThumbnail={includeThumbnail}
       colorScale={colorScale}
+      contentClassName={withCompare ? 'w-[350px]' : ''}
     >
       <div className={'pt-1'}>
         <div className={'flex items-center gap-x-1.5'}>
@@ -124,58 +140,14 @@ export const LineChartTooltip = (props) => {
         <MetricsList
           className={'[&>*:first-child]:pt-2'}
           items={items}
-          focusedKey={items[0]?.key}
+          focusedKey={focusedMetricKey}
           currency={currency}
           modelFieldsMap={modelFieldsMap}
           colorScale={xColorScale}
           size={'sm'}
+          collapsible={collapsible}
         />
       </div>
     </ChartTooltip>
   );
 };
-
-const Summary: React.FC<{
-  field?: ModelField;
-  summary: DatumSummary;
-  timeBucket: TimeBucket;
-}> = React.memo((props) => {
-  const { field, summary, timeBucket } = props;
-
-  return (
-    <div className={'pl-4 space-y-1 mt-1'}>
-      {typeof summary?.[SummaryField.FROM_COMPARE] === 'number' ? (
-        <SummaryItemDiff
-          label={`Change`}
-          value={summary[SummaryField.FROM_COMPARE]}
-          format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
-        />
-      ) : null}
-      {typeof summary?.[SummaryField.FROM_PREV_FRAME] === 'number' ? (
-        <SummaryItemDiff
-          label={`${timeBucket === TimeBucket.DAILY ? 'Day' : timeBucket === TimeBucket.WEEKLY ? 'Week' : 'Month'} Change`}
-          value={summary[SummaryField.FROM_PREV_FRAME]}
-          format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
-        />
-      ) : null}
-
-      {typeof summary?.[SummaryField.OF_FRAME_TOTAL] === 'number' ? (
-        <SummaryItem
-          label={`Of ${timeBucket === TimeBucket.DAILY ? 'Daily' : timeBucket === TimeBucket.WEEKLY ? 'Weekly' : 'Monthly'}'s Total`}
-          value={summary[SummaryField.OF_FRAME_TOTAL]}
-          format={FieldRenderFormat.PERCENTAGE}
-        />
-      ) : null}
-
-      {typeof summary?.[SummaryField.OF_GROUP_TOTAL] === 'number' ? (
-        <SummaryItem
-          label={`Of Group's Total`}
-          value={summary[SummaryField.OF_GROUP_TOTAL]}
-          format={FieldRenderFormat.PERCENTAGE}
-        />
-      ) : null}
-    </div>
-  );
-});

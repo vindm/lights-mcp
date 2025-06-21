@@ -32,6 +32,7 @@ export const TableBody: React.FC<
     openMedia,
     openData,
     excludeData,
+    includeData,
     focusedKey,
     setFocusedKey,
     disableUI,
@@ -115,6 +116,7 @@ export const TableBody: React.FC<
                     openData={openData}
                     openMedia={openMedia}
                     excludeData={excludeData}
+                    includeData={includeData}
                     setFocusedKey={setFocusedKey}
                   />
                 ) : (

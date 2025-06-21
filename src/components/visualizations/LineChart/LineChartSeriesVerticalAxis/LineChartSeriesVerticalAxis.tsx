@@ -13,7 +13,7 @@ import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/ut
 import verticalAxisStyles from './vertcal-axis.module.css';
 
 export const LineChartSeriesVerticalAxis: React.FC<
-  Pick<ChartProps, 'openData' | 'openMedia' | 'onExclude'> & {
+  Pick<ChartProps, 'openData' | 'openMedia' | 'onExclude' | 'onExcludeOthers'> & {
     data: AdBreakdownResult['result'];
     keys: string[];
     left?: number;
@@ -48,6 +48,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
       openData,
       openMedia,
       onExclude,
+      onExcludeOthers,
       onHandlerMouseDown
     } = props;
 
@@ -152,6 +153,7 @@ export const LineChartSeriesVerticalAxis: React.FC<
                 openData={openData}
                 openMedia={openMedia}
                 onExclude={onExclude}
+                onExcludeOthers={onExcludeOthers}
                 className={classNames(
                   focusedKey === k ? 'bg-gray-100 rounded' : 'hover:bg-gray-100 hover:rounded',
                   openData ? 'cursor-pointer' : ''

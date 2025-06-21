@@ -21,6 +21,7 @@ import { usePlaceholder } from '#/src/components/visualizations/LineChart/usePla
 import { normalizeData } from '#/src/components/visualizations/LineChart/utils';
 import { IVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
+import { getKeysBySide } from '../BarChart/utils';
 
 export const LineChartLayout = (
   props: Omit<ChartProps, 'data' | 'setSelectedColumns' | 'selectedColumns' | 'disableUI'> &
@@ -58,6 +59,7 @@ export const LineChartLayout = (
     openMedia,
     openData,
     onExclude,
+    onExcludeOthers,
     countAdId,
     countByBreakdown,
     showPlaceholder,
@@ -82,7 +84,7 @@ export const LineChartLayout = (
   );
 
   const xKey = xAxisColumns?.[0];
-  const yKey = selectedColumns?.[0];
+  const yKeys = selectedColumns as string[];
   const seriesKeys = useMemo(
     () => seriesAxisColumns?.filter((key) => breakdowns.includes(key)) || breakdowns,
     [breakdowns, seriesAxisColumns]
@@ -91,6 +93,7 @@ export const LineChartLayout = (
   const yAxesSettings = settingsModel.modelValue[AxisAssignment.Y];
 
   const leftAxisKeyGroupIndex = 0;
+  const rightAxisKeyGroupIndex = 1;
   const leftAxisSettings = yAxesSettings[leftAxisKeyGroupIndex];
   const relative = yAxesSettings[0]?.relative as boolean;
   const scaleType = yAxesSettings[0]?.scale as AxisScaleType;
@@ -98,7 +101,8 @@ export const LineChartLayout = (
   const bottomAxisSettings = settingsModel.modelValue[AxisAssignment.X]?.[0] || {};
   const seriesAxisSettings = settingsModel.modelValue[AxisAssignment.SERIES]?.[0] || {};
 
-  const { breakdownAxisOrientation = width < 640 ? 'horizontal' : 'vertical' } = seriesAxisSettings;
+  const { breakdownAxisOrientation = width < 640 || yKeys.length > 1 ? 'horizontal' : 'vertical' } =
+    seriesAxisSettings;
 
   const placeholder = usePlaceholder({
     count: countAdId || selectedRows?.length || 8,
@@ -107,12 +111,12 @@ export const LineChartLayout = (
   });
 
   const normalizedLoadedData = useMemo(
-    () => normalizeData(loadedData || [], yKey),
-    [loadedData, yKey]
+    () => normalizeData(loadedData || [], yKeys),
+    [loadedData, yKeys]
   );
   const normalizedLoadingData = useMemo(
-    () => normalizeData(placeholder.data || [], yKey),
-    [placeholder.data, yKey]
+    () => normalizeData(placeholder.data || [], yKeys),
+    [placeholder.data, yKeys]
   );
 
   const keys = (showPlaceholder ? placeholder.keys : loadedKeys) as string[];
@@ -146,6 +150,15 @@ export const LineChartLayout = (
     onEnd: useCallback(() => setDisableToolTip(false), [setDisableToolTip])
   });
 
+  const [leftAxisConfigs, rightAxisConfigs] = useMemo(
+    () => getKeysBySide(yAxesSettings),
+    [yAxesSettings]
+  );
+
+  const withRightYAxis = Boolean(
+    !disableScales && rightAxisConfigs[0]?.keys?.length && keys.length === 1
+  );
+
   const margin = useMemo(
     () => ({
       top: disableScales ? 16 : 46,
@@ -153,9 +166,13 @@ export const LineChartLayout = (
       left: disableScales ? 0 : 55,
       right: disableScales
         ? 0
-        : (breakdownAxisOrientation === 'vertical' && staticSidebarWidth) || 0
+        : breakdownAxisOrientation === 'vertical'
+          ? staticSidebarWidth
+          : withRightYAxis
+            ? 55
+            : 0
     }),
-    [staticSidebarWidth, breakdownAxisOrientation, disableScales]
+    [staticSidebarWidth, breakdownAxisOrientation, disableScales, withRightYAxis]
   );
 
   const offset = useMemo(
@@ -212,11 +229,11 @@ export const LineChartLayout = (
         ? [
             ...data,
             ...data.map((d) =>
-              d.previousPeriod ? { ...d, [yKey]: d.previousPeriod[yKey], y: d.prev?.y } : d
+              d.previousPeriod ? { ...d, [yKeys[0]]: d.previousPeriod[yKeys[0]], y: d.prev?.y } : d
             )
           ]
         : data,
-      keys: [yKey],
+      keys: yKeys,
       type: scaleType,
       yMin: offset.top,
       yMax: yMax - offset.bottom,
@@ -225,7 +242,7 @@ export const LineChartLayout = (
     });
 
     return scale;
-  }, [stacked, xKey, yKey, data, yMax, scaleType, offset, compareDateRange]);
+  }, [stacked, xKey, yKeys, data, yMax, scaleType, offset, compareDateRange]);
 
   const yScaleBySeries = useMemo<Record<number, any>>(() => {
     return xDomain.reduce<Record<string, number>>((acc, series) => {
@@ -236,14 +253,18 @@ export const LineChartLayout = (
     }, {});
   }, [yScale, xDomain]);
 
-  const firstMeasurementLabel = measurementOptions?.find((it) => it.value === yKey)?.label || '';
+  const firstMeasurementLabel =
+    measurementOptions?.find((it) => it.value === yKeys[0])?.label || '';
+
+  // Use focused series axis key to determine which metric to format Y-axis for
+  const focusedMetricKey = focusedSeriesAxisKey || yKeys[0];
 
   const {
     scale: axisScale,
     tickFormat,
     tickValues
   } = useAxisScale({
-    key: !showPlaceholder ? yKey : '',
+    key: !showPlaceholder ? focusedMetricKey : '',
     scale: yScaleBySeries[xDomain[0]],
     scaleType,
     relative,
@@ -257,13 +278,13 @@ export const LineChartLayout = (
         keys,
         data,
         xKey: xKey as string,
-        yKey: yKey as string,
+        yKeys: yKeys as string[],
         seriesKeys: seriesKeys as string[],
         xScale,
         yScale: yScaleBySeries,
         relative
       }),
-    [keys, data, xKey, xScale, yKey, yScaleBySeries, seriesKeys, relative, buildSeries]
+    [keys, data, xKey, xScale, yKeys, yScaleBySeries, seriesKeys, relative, buildSeries]
   );
 
   return (
@@ -274,7 +295,7 @@ export const LineChartLayout = (
       data={data}
       keys={keys}
       xKey={xKey}
-      yKey={yKey}
+      yKeys={yKeys}
       seriesKeys={seriesKeys}
       stacked={stacked}
       gradient={gradient}
@@ -283,6 +304,8 @@ export const LineChartLayout = (
       xDomain={xDomain}
       margin={margin}
       offset={offset}
+      leftAxisConfigs={leftAxisConfigs}
+      rightAxisConfigs={rightAxisConfigs}
       width={width}
       height={height}
       tickWidth={tickWidth}
@@ -291,6 +314,8 @@ export const LineChartLayout = (
       settingsModel={settingsModel}
       leftAxisSettings={leftAxisSettings}
       leftAxisKeyGroupIndex={leftAxisKeyGroupIndex}
+      rightAxisKeyGroupIndex={rightAxisKeyGroupIndex}
+      withRightYAxis={withRightYAxis}
       seriesAxisSettings={seriesAxisSettings}
       bottomAxisSettings={bottomAxisSettings}
       firstMeasurementLabel={firstMeasurementLabel}
@@ -304,6 +329,7 @@ export const LineChartLayout = (
       openMedia={openMedia}
       openData={openData}
       onExclude={onExclude}
+      onExcludeOthers={onExcludeOthers}
       series={series}
       scales={scales}
       ancestors={ancestors}

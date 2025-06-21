@@ -79,7 +79,7 @@ export const LineChartLabels: React.FC<
     return res;
   }, [series, scales.x, scales.y, xBandwidth]);
 
-  return items.map((props) => {
+  return items.map((props, index) => {
     const { key, datum, x, y, prevY, side, yOffset, withoutLabel } = props;
 
     const xFocused = focusedXKey === datum?.x;
@@ -90,7 +90,7 @@ export const LineChartLabels: React.FC<
 
     return (
       <LineChartLabelItem
-        key={`${normalizeKey(key)}-${normalizeKey(datum?.x)}-group`}
+        key={`${normalizeKey(key)}-${normalizeKey(datum?.x)}-${index}-group`}
         x={x}
         y={y}
         yMin={-(offset?.top || 0)}

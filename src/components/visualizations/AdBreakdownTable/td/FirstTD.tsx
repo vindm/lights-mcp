@@ -25,7 +25,8 @@ export const FirstTD: React.FC<
       left?: string;
       focused?: boolean;
       setFocusedKey?(datum: any): void;
-      excludeData;
+      excludeData?: (breakdowns: Breakdown[], data: any) => void;
+      includeData?: (breakdowns: Breakdown[], data: any) => void;
     }
 > = memo((props) => {
   const {
@@ -43,6 +44,7 @@ export const FirstTD: React.FC<
     openMedia,
     openData,
     excludeData,
+    includeData,
     labelClassName,
     isFirstFirst,
     isLastFirst,
@@ -88,8 +90,13 @@ export const FirstTD: React.FC<
   const handleContentClick = useCallback(() => openData?.(data), [data, openData]);
 
   const handleExclude = useCallback(
-    () => excludeData(breakdowns, data),
+    () => excludeData?.(breakdowns, data),
     [breakdowns, data, excludeData]
+  );
+
+  const handleExcludeOthers = useCallback(
+    () => includeData?.(breakdowns, data),
+    [breakdowns, data, includeData]
   );
 
   return (
@@ -178,6 +185,7 @@ export const FirstTD: React.FC<
               openMedia={openMedia}
               openData={openData}
               onExclude={handleExclude}
+              onExcludeOthers={handleExcludeOthers}
             />
           ) : null}
         </div>

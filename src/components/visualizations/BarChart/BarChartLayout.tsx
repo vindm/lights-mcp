@@ -157,7 +157,7 @@ export const BarChartLayout = (
       top: disableScales ? 16 : 46,
       bottom: disableScales ? 0 : barSize
     }),
-    [xAxisMargin, barSize]
+    [xAxisMargin, disableScales, barSize]
   );
 
   const offset = useMemo(

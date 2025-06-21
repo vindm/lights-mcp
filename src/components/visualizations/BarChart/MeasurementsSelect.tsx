@@ -13,8 +13,9 @@ export const MeasurementsSelect: React.FC<{
   options?: MetricsDropdownOption[];
   value?: AdBreakdownSpecsColumn['propertyName'][];
   readOnly?: boolean;
-  colorScale: (key: string) => string;
+  colorScale?: (key: string) => string;
   onChange: (v: MenuKey[]) => void;
+  extraStart?: React.ReactNode;
 }> = React.memo((props) => {
   const { value: initialValue, onChange: initialOnChange, options, readOnly, colorScale } = props;
 
@@ -34,7 +35,7 @@ export const MeasurementsSelect: React.FC<{
       options={options}
       readOnly={readOnly}
       disabled={limited}
-      tooltipMsg={limited ? `Bar chart is limited to ${limited} columns` : undefined}
+      tooltipMsg={limited ? `Chart is limited to ${limited} columns` : undefined}
       colorScale={colorScale}
       onChange={onChange}
     />
