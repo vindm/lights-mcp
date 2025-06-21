@@ -13,6 +13,10 @@ export const isReportContentItem = (item?: ContentItem | null) => {
   return item?.type === ContentItemType.BREAKDOWN_REPORT;
 };
 
+export const isTextContentItem = (item?: ContentItem | null) => {
+  return item?.type === ContentItemType.TEXT;
+};
+
 export const UNTITLED_BOARD = 'Untitled board';
 export const UNTITLED_REPORT = 'Untitled report';
 

@@ -10,6 +10,7 @@ export type IBoardCell = {
   ratio: number;
   type?: string;
   mode?: AdBreakdownSpecsLayoutMode;
+  isText?: boolean;
 };
 
 export type IBoardRow = {
@@ -18,6 +19,7 @@ export type IBoardRow = {
   hidden: boolean;
   cells: IBoardCell[];
   wholeRowIsTable: boolean;
+  wholeRowIsText: boolean;
 };
 
 export type IBoardItem = IBoardCell & {

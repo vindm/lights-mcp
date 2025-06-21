@@ -25,8 +25,8 @@ describe('useAmountOfFoldersAndReports', () => {
   it('should return null if no matching content items are found', () => {
     mockUseContentItems.mockReturnValue({
       contentItemsMap: new Map([
-        ['1', { id: '1', isFolder: true }],
-        ['2', { id: '2', isFolder: false }]
+        ['1', { id: '1', isFolder: true, type: 'BOARD' }],
+        ['2', { id: '2', isFolder: false, type: 'BREAKDOWN_REPORT' }]
       ])
     });
 
@@ -37,8 +37,8 @@ describe('useAmountOfFoldersAndReports', () => {
   it('should return correct amount of reports and folders', () => {
     mockUseContentItems.mockReturnValue({
       contentItemsMap: new Map([
-        ['1', { id: '1', isFolder: true }],
-        ['2', { id: '2', isFolder: false }]
+        ['1', { id: '1', isFolder: true, type: 'BOARD' }],
+        ['2', { id: '2', isFolder: false, type: 'BREAKDOWN_REPORT' }]
       ])
     });
 
@@ -49,10 +49,10 @@ describe('useAmountOfFoldersAndReports', () => {
   it('should handle multiple reports and folders correctly', () => {
     mockUseContentItems.mockReturnValue({
       contentItemsMap: new Map([
-        ['1', { id: '1', isFolder: true }],
-        ['2', { id: '2', isFolder: true }],
-        ['3', { id: '3', isFolder: false }],
-        ['4', { id: '4', isFolder: false }]
+        ['1', { id: '1', isFolder: true, type: 'BOARD' }],
+        ['2', { id: '2', isFolder: true, type: 'BOARD' }],
+        ['3', { id: '3', isFolder: false, type: 'BREAKDOWN_REPORT' }],
+        ['4', { id: '4', isFolder: false, type: 'BREAKDOWN_REPORT' }]
       ])
     });
 
@@ -65,8 +65,8 @@ describe('useAmountOfFoldersAndReports', () => {
   it('should return correct singular and plural forms', () => {
     mockUseContentItems.mockReturnValue({
       contentItemsMap: new Map([
-        ['1', { id: '1', isFolder: true }],
-        ['2', { id: '2', isFolder: false }]
+        ['1', { id: '1', isFolder: true, type: 'BOARD' }],
+        ['2', { id: '2', isFolder: false, type: 'BREAKDOWN_REPORT' }]
       ])
     });
 

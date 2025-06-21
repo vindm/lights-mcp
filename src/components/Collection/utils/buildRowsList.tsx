@@ -1,6 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { isFolderContentItem, isTextContentItem } from '#/packages/content-item/utils/type';
 import { AdBreakdownSpecsLayoutMode } from '#/packages/model/types/AdBreakdownModel';
 import { IBoardCell, IBoardItemData, IBoardRow } from '#/src/components/Collection/Board/types';
 import { normalizeRatios } from '#/src/components/Collection/Board/utils/normalizeRatios/normalizeRatios';
@@ -51,6 +51,7 @@ export const buildRowsList = (
             ...cell,
             index: itemData ? itemData.index : -1,
             isFolder: itemData ? isFolderContentItem(itemData as ContentItem) : false,
+            isText: itemData ? isTextContentItem(itemData as ContentItem) : false,
             mode: itemData?.specs?.layout?.mode
           };
         })
@@ -71,7 +72,8 @@ export const buildRowsList = (
           id: savedRowItems[k].id,
           ratio: savedRowItems[k].ratio,
           type: getType(savedRowItems[k].type),
-          mode: savedRowItems[k].mode
+          mode: savedRowItems[k].mode,
+          isText: savedRowItems[k].isText
         });
         j++;
         k++;
@@ -157,7 +159,8 @@ export const buildRowsList = (
       height: savedRow ? savedRow.height : null,
       hidden: currentIsFolder || (savedRow ? savedRow.hidden : false) || false,
       cells: rowCells,
-      wholeRowIsTable: rowCells.every((cell) => cell.mode === AdBreakdownSpecsLayoutMode.TABLE)
+      wholeRowIsTable: rowCells.every((cell) => cell.mode === AdBreakdownSpecsLayoutMode.TABLE),
+      wholeRowIsText: rowCells.every((cell) => cell.isText)
     };
 
     finalRows.push(row);

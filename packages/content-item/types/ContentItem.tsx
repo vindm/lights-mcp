@@ -5,13 +5,15 @@ export enum ContentItemType {
   ROOT = 'ROOT',
   BOARD = 'BOARD',
   BREAKDOWN_REPORT = 'BREAKDOWN_REPORT',
-  ADGEN_CHAT = 'ADGEN_CHAT'
+  ADGEN_CHAT = 'ADGEN_CHAT',
+  TEXT = 'TEXT'
 }
 export const ContentItemTypeLabels: Record<ContentItemType, string> = {
   ROOT: 'Root',
   BOARD: 'Board',
   BREAKDOWN_REPORT: 'Report',
-  ADGEN_CHAT: 'AdGen Chat'
+  ADGEN_CHAT: 'AdGen Chat',
+  TEXT: 'Text'
 };
 
 export interface ContentItem {
