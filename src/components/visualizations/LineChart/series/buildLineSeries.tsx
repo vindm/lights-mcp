@@ -12,18 +12,12 @@ export const buildLineSeries = (props: {
   data: Data[];
   keys: string[];
   xKey: string;
-  yKey: string;
+  yKeys: string[];
   seriesKeys: string[];
   xScale(key: any): number;
   yScale: Record<string, AnyYScale>;
 }): SeriesConfig<number> => {
-  const { keys, data, xKey, xScale, yKey, yScale, seriesKeys } = props;
-
-  const getters = {
-    x: (d: Data) => d?.[xKey] as number,
-    y: (d: Data) => d?.[yKey] as number,
-    series: (d: Data) => buildDataAxisKey(d, seriesKeys)
-  };
+  const { keys, data, xKey, xScale, yKeys, yScale, seriesKeys } = props;
 
   const ancestors = {
     x: (d: Datum) => d.x as number,
@@ -32,59 +26,73 @@ export const buildLineSeries = (props: {
 
   const scales = {
     x: (d: Datum) => xScale(ancestors.x(d)) ?? 0,
-    y: (d: Datum) => yScale[ancestors.x(d) || '']?.(ancestors.y(d) || 0) ?? 0
+    y: (d: Datum) => {
+      const scale = d.yKey && yScale[d.yKey] ? yScale[d.yKey] : Object.values(yScale)[0];
+      return scale?.(ancestors.y(d) || 0) ?? 0;
+    }
   };
 
-  const frameTotals = data.reduce((acc, d) => {
-    return { ...acc, [getters.x(d)]: (acc[getters.x(d)] || 0) + getters.y(d) };
-  }, {});
+  const series = yKeys?.flatMap<SeriesPointWithKey>((yKey) => {
+    const getters = {
+      x: (d: Data) => d?.[xKey] as number,
+      y: (d: Data) => d?.[yKey] as number,
+      series: (d: Data) => buildDataAxisKey(d, seriesKeys as any)
+    };
+    const frameTotals = data.reduce((acc, d) => {
+      return { ...acc, [getters.x(d)]: (acc[getters.x(d)] || 0) + getters.y(d) };
+    }, {});
 
-  const groupTotals = data.reduce((acc, d) => {
-    return { ...acc, [getters.series(d)]: (acc[getters.series(d)] || 0) + getters.y(d) };
-  }, {});
+    const groupTotals = data.reduce((acc, d) => {
+      return { ...acc, [getters.series(d)]: (acc[getters.series(d)] || 0) + getters.y(d) };
+    }, {});
 
-  const series = keys.map<SeriesPointWithKey>((key) => {
-    const values: Data[] = seriesKeys?.length
-      ? data.filter((d) => getters.series(d) === key)
-      : data;
+    const newKeys = keys.length ? keys : [yKey];
 
-    const sortedValues = values.sort((a, b) => Number(getters.x(a)) - Number(getters.x(b)));
+    return newKeys.map<SeriesPointWithKey>((key) => {
+      const values: Data[] = seriesKeys?.length
+        ? data.filter((d) => getters.series(d) === key)
+        : data;
 
-    const res: Datum[] = sortedValues.map<Datum>((d, index) => {
-      const x = getters.x(d);
-      const y = getters.y(d);
+      const sortedValues = values.sort((a, b) => Number(getters.x(a)) - Number(getters.x(b)));
 
-      const summary = buildSummary({
-        datum: d as Datum,
-        previousPeriod: d.previousPeriod && getters.y(d.previousPeriod),
-        frameTotal: frameTotals[x],
-        groupTotal: groupTotals[getters.series(d)],
-        prevY: getters.y(sortedValues[index - 1]),
-        getters,
-        yKey
+      const res: Datum[] = sortedValues.map<Datum>((d, index) => {
+        const x = getters.x(d);
+        const y = getters.y(d);
+
+        const summary = buildSummary({
+          datum: d as Datum,
+          frameTotal: frameTotals[x],
+          groupTotal: groupTotals[getters.series(d)],
+          prevY: getters.y(sortedValues[index - 1]),
+          getters
+        });
+
+        const prev = d.previousPeriod
+          ? {
+              x: getters.x(d.previousPeriod),
+              y: getters.y(d.previousPeriod)
+            }
+          : null;
+
+        const seriesKey = keys?.length > 1 ? key : yKey;
+
+        return {
+          ...d,
+          key: seriesKey,
+          yKey,
+          index,
+          x,
+          y,
+          prev,
+          summary
+        };
       });
 
-      const prev = d.previousPeriod
-        ? {
-            x: getters.x(d.previousPeriod),
-            y: getters.y(d.previousPeriod)
-          }
-        : null;
+      const resWithKey = res as SeriesPointWithKey;
+      resWithKey.key = keys?.length > 1 ? key : yKey;
 
-      return {
-        ...d,
-        key,
-        index,
-        x,
-        y,
-        prev,
-        summary
-      };
+      return resWithKey;
     });
-
-    res.key = key;
-
-    return res as SeriesPointWithKey;
   });
 
   return {

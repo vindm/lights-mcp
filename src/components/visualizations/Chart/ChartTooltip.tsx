@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Tooltip, TooltipProps, classNames } from '#/packages/ui';
 import { ChangeLabel } from '#/src/components/metrics/ChangeLabel';
@@ -15,6 +16,7 @@ export type ChartTooltipProps = TooltipProps & {
   colorScale: ColorScale;
   colorOpacity?: number;
   contentClassName?: string;
+  label?: string;
 };
 
 export const ChartTooltip: React.FC<ChartTooltipProps> = memo((props) => {
@@ -27,7 +29,6 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = memo((props) => {
     children,
     colorScale,
     colorOpacity,
-    data,
     label = breakDown,
     contentClassName,
     ...rest
@@ -41,7 +42,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = memo((props) => {
       className={'pointer-events-none z-50 p-0'}
       {...rest}
     >
-      {isOpen ? (
+      {isOpen && breakDown ? (
         <div className={classNames('flex flex-col gap-y-2 w-[300px]', contentClassName)}>
           <ChartSeriesSnippet
             className={classNames(
@@ -50,7 +51,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = memo((props) => {
             )}
             color={colorScale?.(breakDown)}
             colorOpacity={colorOpacity}
-            label={label}
+            label={label || ''}
             breakdown={breakDown}
             countAdId={adsCount}
             thumbnailUrl={thumbnailUrl}
@@ -63,14 +64,18 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = memo((props) => {
   );
 });
 
-export const SummaryItemDiff = memo((props) => {
-  const { label, value, format, shouldBePositive } = props;
-
+export const SummaryItemDiff: React.FC<{
+  label: string;
+  value: number;
+  format: FieldRenderFormat;
+  shouldBePositive: boolean;
+  className?: string;
+}> = memo(({ label, value, format, shouldBePositive, className }) => {
   return (
     <div
       className={classNames(
         'flex items-center gap-x-4 justify-between truncate transition-all text-xs text-gray-600',
-        props.className
+        className
       )}
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
@@ -84,9 +89,11 @@ export const SummaryItemDiff = memo((props) => {
   );
 });
 
-export const SummaryItem = memo((props) => {
-  const { label, value, format } = props;
-
+export const SummaryItem: React.FC<{
+  label: string;
+  value: number;
+  format: FieldRenderFormat;
+}> = memo(({ label, value, format }) => {
   return (
     <div
       className={

@@ -1,14 +1,17 @@
 import { CalendarIcon } from '@heroicons/react/24/outline';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import React, { memo, useMemo } from 'react';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { AdBreakdownSpecsPeriod } from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
+import { Breakdown } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { FieldGoalDirection, FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { classNames, formatDateRange } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { BarGroup } from '#/src/components/visualizations/BarChart/series/types';
 import { ColorScale, buildDataAxisKey } from '#/src/components/visualizations/utils';
-import { ChartTooltip, SummaryItem, SummaryItemDiff } from '../Chart/ChartTooltip';
+import { ChartTooltip } from '../Chart/ChartTooltip';
+import { BarChartTooltipSummary } from '../Chart/ChartTooltipSummary';
 
 export const BarChartTooltip: React.FC<{
   data: AdBreakdownResult['result'];
@@ -24,6 +27,10 @@ export const BarChartTooltip: React.FC<{
   barGroup?: BarGroup;
   focusedKey?: any;
   focusedSeriesAxisKey?: any;
+  adsAccountIds: string[];
+  currency: string;
+  dateRange: { period: AdBreakdownSpecsPeriod; timeRangeType: TIME_RANGE_TYPE };
+  compareDateRange: { period: AdBreakdownSpecsPeriod; timeRangeType: TIME_RANGE_TYPE };
 }> = memo((props) => {
   const {
     isOpen,
@@ -76,8 +83,6 @@ export const BarChartTooltip: React.FC<{
     [metrics]
   );
 
-  const finalMetrics = metricsWithCompare;
-
   const dateLabel = dateRange?.period
     ? formatDateRange(new Date(dateRange.period.start), new Date(dateRange.period.end), {
         month: 'short',
@@ -98,18 +103,17 @@ export const BarChartTooltip: React.FC<{
 
   const items = useMemo(
     () =>
-      finalMetrics.map((item) => ({
-        key: item.key,
-        value: item.value,
-        compareValue: item.compareValue,
-        countAdId: item.countAdId,
+      metricsWithCompare.map((item) => ({
+        key: item?.key,
+        value: item?.value,
+        compareValue: item?.compareValue,
+        countAdId: item?.countAdId,
         children: withCompare ? null : (
           <AnimatePresence>
-            {!collapsible || item.key === focusedKey ? (
-              <Summary
-                key={item.key}
-                bar={item}
-                field={modelFieldsMap?.get(item.key)}
+            {(!collapsible || item?.key === focusedKey) && item ? (
+              <BarChartTooltipSummary
+                key={item?.key}
+                field={modelFieldsMap?.get(item?.key)}
                 collapsible={collapsible}
                 diffFromCompare={
                   item?.compareValue === 0
@@ -118,15 +122,25 @@ export const BarChartTooltip: React.FC<{
                       ? (item?.value - item?.compareValue) / item?.compareValue
                       : null
                 }
-                diffFromTotal={summary.totals[item.key]}
-                diffFromStack={stacked ? summary.totalsByGroup[item.key] : null}
-                diffFromAverage={summary.averages[item.key]}
+                diffFromTotal={summary?.totals?.[item.key]}
+                diffFromStack={stacked ? summary?.totalsByGroup?.[item.key] : null}
+                diffFromAverage={summary?.averages?.[item.key]}
               />
             ) : null}
           </AnimatePresence>
         )
       })),
-    [collapsible, focusedKey, summary, finalMetrics]
+    [
+      metricsWithCompare,
+      withCompare,
+      collapsible,
+      focusedKey,
+      modelFieldsMap,
+      summary?.totals,
+      summary?.totalsByGroup,
+      summary?.averages,
+      stacked
+    ]
   );
 
   return (
@@ -160,7 +174,7 @@ export const BarChartTooltip: React.FC<{
           '-mt-2 -mb-2 [&>*:first-child]:pt-2 [&>*:last-child]:pb-2',
           !collapsible ? 'gap-y-1' : 'gap-y-1'
         )}
-        items={items}
+        items={items as { key: Breakdown; value: any }[]}
         size={'sm'}
         currency={currency}
         modelFieldsMap={modelFieldsMap}
@@ -169,72 +183,5 @@ export const BarChartTooltip: React.FC<{
         colorScale={colorScale}
       />
     </ChartTooltip>
-  );
-});
-
-const Summary = React.memo((props) => {
-  const {
-    field,
-    diffFromTotal,
-    diffFromStack,
-    diffFromAverage,
-    diffFromCompare,
-    className,
-    collapsible = false
-  } = props;
-
-  return (
-    <motion.div
-      className={classNames('pl-4 space-y-1 overflow-hidden', className)}
-      transition={{
-        delay: 0.5,
-        duration: 0.3
-      }}
-      initial={{
-        height: collapsible ? 0 : 'auto',
-        opacity: collapsible ? 0 : 1,
-        marginTop: collapsible ? 0 : '4px',
-        marginBottom: collapsible ? 0 : '4px'
-      }}
-      exit={collapsible ? { height: 0, opacity: 0, marginTop: 0, marginBottom: 0 } : undefined}
-      animate={{
-        height: collapsible ? 'auto' : undefined,
-        opacity: 1,
-        marginTop: '4px',
-        marginBottom: '4px'
-      }}
-    >
-      {typeof diffFromCompare === 'number' ? (
-        <SummaryItemDiff
-          label={'Change'}
-          value={diffFromCompare}
-          format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
-          previousPeriodValue={diffFromCompare}
-        />
-      ) : null}
-      {typeof diffFromAverage === 'number' ? (
-        <SummaryItemDiff
-          label={'From Average'}
-          value={diffFromAverage}
-          format={FieldRenderFormat.PERCENTAGE}
-          shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
-        />
-      ) : null}
-      {typeof diffFromTotal === 'number' ? (
-        <SummaryItem
-          label={'Of Total'}
-          value={diffFromTotal}
-          format={FieldRenderFormat.PERCENTAGE}
-        />
-      ) : null}
-      {typeof diffFromStack === 'number' ? (
-        <SummaryItem
-          label={'Of Stack'}
-          value={diffFromStack}
-          format={FieldRenderFormat.PERCENTAGE}
-        />
-      ) : null}
-    </motion.div>
   );
 });

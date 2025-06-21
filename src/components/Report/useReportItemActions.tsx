@@ -1,4 +1,9 @@
-import { FunnelIcon, InformationCircleIcon, Square2StackIcon } from '@heroicons/react/24/outline';
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  InformationCircleIcon,
+  Square2StackIcon
+} from '@heroicons/react/24/outline';
 import { useMemo, useState } from 'react';
 import { BarChartIcon } from '#/packages/ui/src/icons/BarChartIcon';
 
@@ -6,7 +11,8 @@ enum ItemDropdownActions {
   VIEW_DETAILS = 'view-details',
   VIEW_BREAKDOWN = 'view-breakdown',
   COPY_TO_CLIPBOARD = 'copy-to-clipboard',
-  EXCLUDE = 'exclude'
+  EXCLUDE = 'exclude',
+  EXCLUDE_OTHERS = 'exclude-others'
 }
 
 export const useReportItemActions = (props: {
@@ -15,8 +21,9 @@ export const useReportItemActions = (props: {
   openData?: (item: any) => void;
   onCopyToClipboard?: (item: any) => void;
   onExclude?: (item: any) => void;
+  onExcludeOthers?: (item: any) => void;
 }) => {
-  const { item, openMedia, openData, onExclude, onCopyToClipboard } = props;
+  const { item, openMedia, openData, onExclude, onCopyToClipboard, onExcludeOthers } = props;
 
   const isSubReport = openData === openMedia;
 
@@ -32,7 +39,7 @@ export const useReportItemActions = (props: {
               if (openMedia) {
                 openMedia(item);
               } else {
-                openData(item);
+                openData?.(item);
               }
               setIsOpen(false);
             }
@@ -63,16 +70,27 @@ export const useReportItemActions = (props: {
       onExclude && !isSubReport
         ? {
             id: ItemDropdownActions.EXCLUDE,
-            label: 'Hide from report',
-            icon: FunnelIcon,
+            label: 'Hide this item',
+            icon: EyeSlashIcon,
             onPress: () => {
               onExclude(item);
               setIsOpen(false);
             }
           }
+        : null,
+      onExcludeOthers && !isSubReport
+        ? {
+            id: ItemDropdownActions.EXCLUDE_OTHERS,
+            label: 'Show only this item',
+            icon: EyeIcon,
+            onPress: () => {
+              onExcludeOthers(item);
+              setIsOpen(false);
+            }
+          }
         : null
     ].filter(Boolean);
-  }, [item, openMedia, openData, onExclude, onCopyToClipboard, isSubReport]);
+  }, [item, openMedia, openData, onExclude, onCopyToClipboard, isSubReport, onExcludeOthers]);
 
   return {
     items,

@@ -7,6 +7,7 @@ export type Bar = {
   width: number;
   height: number;
   color: string;
+  countAdId: number;
 };
 
 export type BarGroup = {

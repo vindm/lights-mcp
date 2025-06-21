@@ -17,7 +17,7 @@ export const LineChartMeasurementSelect: React.FC<{
 
   const handleMeasurementChange = useCallback(
     (menuKey?: MenuKey) => {
-      setSelectedColumns((selectedColumns) =>
+      setSelectedColumns?.((selectedColumns) =>
         Array.from(
           new Set([menuKey as AdBreakdownSpecsColumn['propertyName'], ...(selectedColumns || [])])
         )

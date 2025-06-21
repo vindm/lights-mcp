@@ -32,7 +32,7 @@ export const LineChartBody = memo(
     const {
       id,
       xKey,
-      yKey,
+      yKeys,
       seriesKeys,
       width,
       height,
@@ -59,9 +59,13 @@ export const LineChartBody = memo(
     const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
     const getPointLabel = useCallback(
-      (datum: Datum) =>
-        (datum && yKey && getFieldLabel(yKey, datum.y, modelFieldsMap, currency)) || '',
-      [currency, modelFieldsMap, yKey]
+      (datum: Datum) => {
+        const metricKey = datum.yKey || yKeys?.[0];
+        return (
+          (datum && metricKey && getFieldLabel(metricKey, datum.y, modelFieldsMap, currency)) || ''
+        );
+      },
+      [currency, modelFieldsMap, yKeys]
     );
 
     const x = tooltipData ? scales.x(tooltipData as Datum) : 0;

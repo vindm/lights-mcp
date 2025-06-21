@@ -67,7 +67,7 @@ export const LineChartSeriesHorizontalAxis = memo((props) => {
   return (
     <div
       ref={contentRef}
-      className='max-w-full flex flex-1 justify-evenly overflow-x-auto scrollbar'
+      className='max-w-full w-fit mx-auto flex flex-1 justify-evenly overflow-x-auto scrollbar'
       style={{
         paddingLeft: 0,
         paddingRight: margin.right,
@@ -102,6 +102,7 @@ export const LineChartSeriesHorizontalAxis = memo((props) => {
             includeThumbnail={includeThumbnail}
             adsAccounts={adsAccounts}
             countByBreakdown={countByBreakdown}
+            singleColumn={keys.length === 1}
           />
         );
       })}
@@ -128,7 +129,8 @@ const LineChartSeriesHorizontalAxisTick = memo((props) => {
     colorScale,
     includeThumbnail,
     adsAccounts,
-    countByBreakdown
+    countByBreakdown,
+    singleColumn
   } = props;
 
   const focused = focusedKey === k;
@@ -157,7 +159,7 @@ const LineChartSeriesHorizontalAxisTick = memo((props) => {
       <div
         className={classNames(
           'inline-block relative rounded transition-all',
-          `border-[2px] border-solid border-${color}`,
+          { 'border-[2px] border-solid border-${color}': !(singleColumn && !includeThumbnail) },
           `outline outline-${color}`,
           focused ? `outline-2` : 'outline-0',
           { 'w-full': !includeThumbnail }

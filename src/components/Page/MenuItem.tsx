@@ -31,6 +31,7 @@ export default function MenuItem(props: {
   badge?: React.ReactNode;
   target?: string;
   onClick?: () => void;
+  isLoading?: boolean;
 }) {
   const pathname = usePathname();
   const { sidebarOpen, setSidebarOpen } = useContext(LayoutContext) || {};
@@ -75,6 +76,7 @@ export default function MenuItem(props: {
     replace,
     target,
     onClick,
+    isLoading,
     ...rest
   } = props;
 
@@ -101,6 +103,7 @@ export default function MenuItem(props: {
           !current && 'hover:bg-black/5'
         )}
         target={target}
+        isLoading={isLoading}
       >
         <div className={'flex flex-1 justify-between items-center truncate gap-2 pr-2'}>
           <span className={'truncate text-sm text-black'}>{name}</span>

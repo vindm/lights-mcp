@@ -22,6 +22,7 @@ import {
   DEFAULT_SELECTED_ITEMS_COUNT,
   buildDataAxisKey
 } from '#/src/components/visualizations/utils';
+import { useIncludeData } from '../useIncludeData';
 
 export interface IVisualizationData extends VisualizationState {
   isEmpty: boolean;
@@ -186,6 +187,11 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     setFilters: model.setFilters
   });
 
+  const onExcludeOthers = useIncludeData({
+    filters: model.modelData.config.filters,
+    setFilters: model.setFilters
+  });
+
   return {
     ...state,
     includeThumbnail: shouldIncludeThumbnail(state.loadedBreakdowns, modelFieldsMap),
@@ -202,6 +208,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     settingsModel,
     isDataSyncCompleted,
     dataSyncPercentage,
-    onExclude
+    onExclude,
+    onExcludeOthers
   };
 };
