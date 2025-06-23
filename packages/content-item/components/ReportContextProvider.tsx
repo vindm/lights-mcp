@@ -76,6 +76,7 @@ export const ReportContextProvider = ({
   const navigate = useRouter();
   // TODO: Replace with Query Client provider
   const [draftContentItem, setDraftContentItem] = useState<ContentItem | null>(null);
+  const [hasUserClicked, setHasUserClicked] = useState<boolean>(false);
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'report-context-provider',
@@ -96,8 +97,19 @@ export const ReportContextProvider = ({
 
   const noChangesMadeRef = useRef<boolean>(true);
 
+  useEffect(() => {
+    const handleClick = () => {
+      setHasUserClicked(true);
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => {
+      document.removeEventListener('click', handleClick);
+    };
+  }, []);
+
   const noChangesMade = useMemo(() => {
-    if (!candidateForSave) {
+    if (!candidateForSave || !hasUserClicked) {
       const result = true;
       noChangesMadeRef.current = result;
       return result;
@@ -116,7 +128,7 @@ export const ReportContextProvider = ({
 
     noChangesMadeRef.current = result;
     return result;
-  }, [data, candidateForSave]);
+  }, [data, candidateForSave, hasUserClicked]);
 
   useEffect(() => {
     if (!candidateForSave) {
