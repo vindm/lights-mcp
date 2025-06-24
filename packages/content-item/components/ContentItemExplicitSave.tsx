@@ -21,7 +21,7 @@ export const ContentItemExplicitSave = ({ contentItem }: { contentItem?: Content
     mutationKey: getContentItemQueryKey(contentItem?.id)
   });
 
-  if (noChangesMade || isFolderContentItem(contentItem)) {
+  if ((noChangesMade && !isDraft) || isFolderContentItem(contentItem)) {
     return isSavingContentItem || contentItem?.updatedAt !== contentItem?.createdAt ? (
       <div
         className={classNames(

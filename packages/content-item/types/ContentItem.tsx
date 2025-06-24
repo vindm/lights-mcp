@@ -25,7 +25,7 @@ export interface ContentItem {
   workspaceId: string;
   description: string;
   data?: AdBreakdownSpecs;
-  specs: AdBreakdownSpecs;
+  specs: AdBreakdownSpecs | { content: string };
   isRoot: boolean;
   isFolder: boolean;
   name: string;

@@ -9,8 +9,9 @@ import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/
 import type { ContentItemByPublicKey } from '#/packages/content-item/types/ContentItem';
 import { PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import { classNames } from '#/packages/ui';
+import { RichTextEditor } from '#/packages/ui/src/components/RichTextEditor';
 import { Collection } from '#/src/components/Collection/Collection';
-import { CollectionDescription } from '#/src/components/Collection/CollectionDescription';
+
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
 import { ReportProps } from '#/src/components/Report/Report';
@@ -90,11 +91,14 @@ export const PublicBoard = (props: { uuid: string; publicChildren: string[] }) =
         }
         title={board?.name || 'Untitled board'}
         subtitle={
-          <CollectionDescription
-            description={board?.description}
-            children={board?.children}
-            publicChildren={publicChildren}
-          />
+          board?.description && board?.description !== '<br>' ? (
+            <RichTextEditor
+              content={board?.description || ''}
+              setContent={() => undefined} // No-op since it's disabled
+              disabled={true}
+              editorClassName='p-0 text-sm text-gray-500'
+            />
+          ) : null
         }
       />
       {reportComponent()}
