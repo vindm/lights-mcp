@@ -10,6 +10,7 @@ import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/
 import type { ContentItemByPublicKey } from '#/packages/content-item/types/ContentItem';
 import { PDF_EXPORT_SOURCE, PUBLIC_CONTENT_SOURCE } from '#/packages/content-item/utils/utm';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
+import { RichTextEditor } from '#/packages/ui/src/components/RichTextEditor';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
@@ -96,9 +97,11 @@ export const PublicReport = (props: { uuid: string; isExport?: boolean }) => {
         title={report?.name || 'Untitled report'}
         subtitle={
           report?.description && report?.description !== '<br>' ? (
-            <div
-              dangerouslySetInnerHTML={{ __html: report?.description || '' }}
-              className='outline-none text-sm text-gray-500'
+            <RichTextEditor
+              content={report?.description || ''}
+              setContent={() => undefined} // No-op since it's disabled
+              disabled={true}
+              editorClassName='p-0 text-sm text-gray-500'
             />
           ) : null
         }

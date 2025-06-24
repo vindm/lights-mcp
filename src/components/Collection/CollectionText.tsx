@@ -1,6 +1,4 @@
-import debounce from 'lodash/debounce';
-import { JSONContent } from 'novel';
-import React, { useMemo } from 'react';
+import React, { memo, useCallback } from 'react';
 import { Key } from 'react-aria-components';
 import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
@@ -15,16 +13,16 @@ export const CollectionText: React.FC<{
   allowsDragging?: boolean;
   resizingRowKey?: Key | null;
   resizingCellKey: Key | null;
-}> = ({ id, data }) => {
+}> = memo(({ id, data }) => {
+  const content = (data?.specs as { content: string })?.content || '';
   const { mutate: updateSpecs } = useUpdateContentItemSpecsMutation(id as string);
 
-  const debouncedUpdateSpecs = useMemo(
-    () =>
-      debounce((content: JSONContent) => {
-        updateSpecs({
-          content: JSON.stringify(content)
-        });
-      }, 500),
+  const handleContentChange = useCallback(
+    (content: string) => {
+      updateSpecs({
+        content
+      } as any);
+    },
     [updateSpecs]
   );
 
@@ -36,10 +34,7 @@ export const CollectionText: React.FC<{
         'group/report w-full flex flex-col rounded relative z-10 hover:z-[60] max-h-full bg-white justify-start'
       }
     >
-      <RichTextEditor
-        content={JSON.parse(data?.specs?.content || '{}') as JSONContent}
-        setContent={debouncedUpdateSpecs}
-      />
+      <RichTextEditor content={content} setContent={handleContentChange} debounceMs={1000} />
     </div>
   );
-};
+});

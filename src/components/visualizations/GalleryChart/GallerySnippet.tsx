@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { memo, useCallback } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
@@ -29,7 +29,7 @@ interface GallerySnippetProps {
   galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
 }
 
-export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
+export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
   const {
     item,
     xKeys,
@@ -132,4 +132,4 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = (props) => {
       </div>
     </div>
   );
-};
+});
