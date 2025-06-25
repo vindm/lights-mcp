@@ -10,7 +10,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState
 } from 'react';
 import { useAnalytics } from '#/packages/analytics';
@@ -95,23 +94,24 @@ export const ReportContextProvider = ({
   const { setIsBlocked } = useNavigationDefender();
   const updateData = useUpdateContentItemSpecsMutation(uuid);
 
-  const noChangesMadeRef = useRef<boolean>(true);
-
   useEffect(() => {
     const handleClick = () => {
       setHasUserClicked(true);
     };
 
-    document.addEventListener('click', handleClick);
-    return () => {
-      document.removeEventListener('click', handleClick);
-    };
+    const mainElement = document.querySelector('main');
+    if (mainElement) {
+      mainElement.addEventListener('click', handleClick);
+      return () => {
+        mainElement.removeEventListener('click', handleClick);
+      };
+    }
   }, []);
 
   const noChangesMade = useMemo(() => {
     if (!candidateForSave || !hasUserClicked) {
       const result = true;
-      noChangesMadeRef.current = result;
+
       return result;
     }
 
@@ -126,7 +126,6 @@ export const ReportContextProvider = ({
       );
     }
 
-    noChangesMadeRef.current = result;
     return result;
   }, [data, candidateForSave, hasUserClicked]);
 
@@ -135,9 +134,9 @@ export const ReportContextProvider = ({
       setIsBlocked(false);
       return;
     }
-    const changesMade = !isEqual(data, candidateForSave);
-    setIsBlocked(changesMade);
-  }, [data, candidateForSave, setIsBlocked]);
+
+    setIsBlocked(!noChangesMade);
+  }, [noChangesMade, candidateForSave, setIsBlocked]);
 
   const saveDataWithAnalytics = useCallback(() => {
     if (isDraft && candidateForSave) {
