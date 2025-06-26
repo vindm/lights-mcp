@@ -5,6 +5,7 @@ import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import { FieldRenderFormat } from '#/packages/model-field';
+import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import { Button, Skeleton, Tooltip } from '#/packages/ui';
 import { TRIAL_DAYS } from '../constants/subscription-info';
@@ -61,7 +62,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
           <Skeleton active={isLoading} width={'90px'}>
             <span className='text-lg font-normal'>
               {typeof estimatedPrice === 'number'
-                ? `${formatValueShort(estimatedPrice, FieldRenderFormat.USD)}/month`
+                ? `${formatValueFull(estimatedPrice, FieldRenderFormat.USD)}/month`
                 : estimatedPrice}
             </span>
           </Skeleton>

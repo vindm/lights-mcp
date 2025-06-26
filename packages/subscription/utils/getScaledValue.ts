@@ -2,7 +2,12 @@ import { PROFESSIONAL_PRICE_SCALE } from '../constants/subscription-info';
 
 // Accepts ad spends, returns percentage and price
 export const getScaledValue = (linearValue: number) => {
-  const index = PROFESSIONAL_PRICE_SCALE.findIndex(({ value }) => linearValue < value);
+  let index = PROFESSIONAL_PRICE_SCALE.findIndex(({ value }) => linearValue < value);
+
+  if (index === -1) {
+    index = PROFESSIONAL_PRICE_SCALE.length - 1;
+  }
+
   const currentScale = PROFESSIONAL_PRICE_SCALE[index];
 
   if (index === -1) {
