@@ -41,6 +41,8 @@ export type Subscriber = {
   currentAdsSpent: number;
   cancelAtPeriodEnd?: boolean;
   subscriptionOwnerId: string;
+  stripeCustomerId: string;
+  stripeSubscriptionId: string;
 };
 
 export enum PAYWALL_TYPE {

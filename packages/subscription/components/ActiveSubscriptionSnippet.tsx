@@ -4,12 +4,16 @@ import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useAnalytics } from '#/packages/analytics';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
-import { DropdownButton, Progressbar, Skeleton, Tooltip, classNames } from '#/packages/ui';
+import { Button, DropdownButton, Progressbar, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { Snippet } from '#/src/components/Snippet';
+import { initChurnkey } from '#/src/libs/churnkey/initChurnkey';
+import { useUser } from '#/src/libs/session/user/useUser';
 import { ActiveSubscriptionHeader } from './ActiveSubscriptionHeader';
+import { UpgradeButton } from './UpgradeButton';
 import { STRIPE_MANAGE_SUBSCRIPTION_URL } from '../constants/stripe';
 import { useSubscription } from '../hooks/useSubscription';
 import { SubscriberStatus } from '../types/Checkout';
@@ -24,6 +28,8 @@ const formatInvoiceDate = (date?: string, formatMask = 'MMM d') => {
 
 export const ActiveSubscriptionSnippet = () => {
   const router = useRouter();
+  const analytics = useAnalytics();
+  const [user] = useUser();
   const { subscription, isLoading } = useSubscription();
 
   const invoiceDateStart = formatInvoiceDate(subscription?.invoiceDateStart);
@@ -173,29 +179,60 @@ export const ActiveSubscriptionSnippet = () => {
             size={'xl'}
             color={'primary'}
             wFull
-            data-testid={'manage-payment-method'}
-            className='justify-center'
-            isDisabled={notEligibleToManageSubscription}
-          >
-            Manage subscription
-          </NavButton>
-          <NavButton
-            to={notEligibleToManageSubscription ? undefined : STRIPE_MANAGE_SUBSCRIPTION_URL}
-            target={'_blank'}
-            size={'xl'}
-            color={'secondary'}
-            weight={'outline'}
-            wFull
             data-testid={'see-invoices'}
             className='justify-center'
             isDisabled={notEligibleToManageSubscription}
+            tip={
+              notEligibleToManageSubscription
+                ? 'Only the user who subscribed to Superads has access to these'
+                : "You'll be redirected to Stripe.com"
+            }
           >
             See invoices
           </NavButton>
+
+          {!subscription.cancelAtPeriodEnd ? (
+            <Button
+              weight={'outline'}
+              size={'xl'}
+              color={'neutral'}
+              wFull
+              data-testid={'cancel-subscription'}
+              className='justify-center'
+              isDisabled={notEligibleToManageSubscription}
+              onClick={async () => {
+                if (notEligibleToManageSubscription || !user?.user?.id) {
+                  return;
+                }
+
+                router.push('/');
+
+                await initChurnkey(
+                  subscription.stripeSubscriptionId,
+                  subscription.stripeCustomerId
+                );
+
+                analytics.track('subscription.cancel.click', {
+                  subscriptionId: subscription.id
+                });
+              }}
+            >
+              Cancel subscription
+            </Button>
+          ) : (
+            <UpgradeButton
+              weight={'outline'}
+              size={'xl'}
+              color={'neutral'}
+              wFull
+              className='justify-center min-w-40'
+            />
+          )}
+
           <span className='text-xs text-gray-500 text-center'>
             {notEligibleToManageSubscription
               ? 'Only the user who subscribed to Superads has access to these'
-              : "You'll be redirected to Stripe.com"}
+              : null}
           </span>
         </div>
       </div>

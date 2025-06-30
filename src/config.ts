@@ -14,6 +14,7 @@ export type Config = {
   analyticsApiKey: string;
   userflowToken: string;
   siteshotToken: string;
+  churnkeyAppId: string;
 
   pusherAppKey: string;
   pusherCluster: string;
@@ -57,6 +58,7 @@ config.analyticsApiKey = process.env.NEXT_PUBLIC_SEGMENT_WRITE_KEY || 'NO_KEY';
 config.userflowToken = process.env.NEXT_PUBLIC_USERFLOW_TOKEN || '';
 config.siteshotToken = process.env.SITESHOT_API_KEY || '';
 config.stripeOrgId = process.env.NEXT_PUBLIC_STRIPE_ORG_ID || '';
+config.churnkeyAppId = process.env.NEXT_PUBLIC_CHURNKEY_APP_ID || '';
 
 config.pusherAppKey = process.env.NEXT_PUBLIC_PUSHER_APP_KEY || 'd536fb6ce309647bd276';
 config.pusherCluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER || 'us2';

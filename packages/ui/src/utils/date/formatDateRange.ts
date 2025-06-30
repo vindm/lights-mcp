@@ -43,8 +43,8 @@ export function formatDateRange<DateType extends Date>(
     toFormattedParts.map((i) => i.value).join('')
   ) {
     return datePartsType
-      .map((type) => [
-        type === 'year' ? ', ' : ' ',
+      .map((type, index) => [
+        index === 0 ? '' : type === 'year' ? ', ' : ' ',
         getDatePartValueByType(type, fromFormattedParts)
       ])
       .flat()
@@ -57,8 +57,8 @@ export function formatDateRange<DateType extends Date>(
     const toFormat = getDatePartValueByType('day', toFormattedParts);
 
     return datePartsType
-      .map((type) => [
-        type === 'year' ? ', ' : ' ',
+      .map((type, index) => [
+        index === 0 ? '' : type === 'year' ? ', ' : ' ',
         type === 'day'
           ? `${fromFormat} - ${toFormat}`
           : getDatePartValueByType(type, fromFormattedParts)
@@ -74,9 +74,9 @@ export function formatDateRange<DateType extends Date>(
 
     datePartsType
       .filter((type) => type !== 'year')
-      .forEach((type) => {
-        fromFormat.push(' ', getDatePartValueByType(type, fromFormattedParts));
-        toFormat.push(' ', getDatePartValueByType(type, toFormattedParts));
+      .forEach((type, index) => {
+        fromFormat.push(index === 0 ? '' : ' ', getDatePartValueByType(type, fromFormattedParts));
+        toFormat.push(index === 0 ? '' : ' ', getDatePartValueByType(type, toFormattedParts));
       });
 
     return `${fromFormat.filter(Boolean).join('')} - ${toFormat.filter(Boolean).join('')}, ${getDatePartValueByType('year', fromFormattedParts)}`;
@@ -85,9 +85,15 @@ export function formatDateRange<DateType extends Date>(
   const fromFormat: string[] = [];
   const toFormat: string[] = [];
 
-  datePartsType.forEach((type) => {
-    fromFormat.push(type === 'year' ? ', ' : ' ', getDatePartValueByType(type, fromFormattedParts));
-    toFormat.push(type === 'year' ? ', ' : ' ', getDatePartValueByType(type, toFormattedParts));
+  datePartsType.forEach((type, index) => {
+    fromFormat.push(
+      index === 0 ? '' : type === 'year' ? ', ' : ' ',
+      getDatePartValueByType(type, fromFormattedParts)
+    );
+    toFormat.push(
+      index === 0 ? '' : type === 'year' ? ', ' : ' ',
+      getDatePartValueByType(type, toFormattedParts)
+    );
   });
 
   return `${fromFormat.filter(Boolean).join('')} - ${toFormat.filter(Boolean).join('')}`;

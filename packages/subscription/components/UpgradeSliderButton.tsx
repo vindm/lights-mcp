@@ -7,23 +7,17 @@ import React from 'react';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
-import { Button, Skeleton, Tooltip } from '#/packages/ui';
-import { TRIAL_DAYS } from '../constants/subscription-info';
-import { useShyCheckout } from '../hooks/useShyCheckout';
-import { useSubscription } from '../hooks/useSubscription';
-import { SubscriberStatus } from '../types/Checkout';
+import { Skeleton, Tooltip } from '#/packages/ui';
+import { UpgradeButton } from './UpgradeButton';
 import { getScaledValue } from '../utils/getScaledValue';
 
 export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }> = ({
   sum,
-  isLoading: isLoadingSpend
+  isLoading
 }) => {
   const pathname = usePathname();
-  const { subscription } = useSubscription();
-  const { shyLoading, handleClick } = useShyCheckout();
-  const estimatedPrice = getScaledValue(sum).price;
 
-  const isLoading = isLoadingSpend || shyLoading;
+  const estimatedPrice = getScaledValue(sum).price;
 
   if (pathname !== '/settings/upgrade') {
     return null;
@@ -70,19 +64,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
       </div>
 
       <div className='flex flex-col gap-3 items-center mt-4'>
-        <Button
-          wFull
-          color={'primary'}
-          weight={'solid'}
-          size={'lg'}
-          className={'justify-center'}
-          isLoading={shyLoading}
-          onClick={handleClick}
-        >
-          {subscription?.status === SubscriberStatus.CANCELLED
-            ? 'Upgrade now'
-            : `Start ${TRIAL_DAYS}-day free trial`}
-        </Button>
+        <UpgradeButton />
       </div>
     </>
   );

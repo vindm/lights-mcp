@@ -43,7 +43,20 @@ export const InsightsRow: React.FC = () => {
   const { subscription } = useSubscription();
 
   const { data: widgets = [] } = useWorkspaceWidgetsQuery(workspace?.id);
-  const { mutate: updateWidgets } = useWorkspaceWidgetsMutation(workspace?.id);
+  const { mutate } = useWorkspaceWidgetsMutation(workspace?.id);
+
+  const updateWidgets = useCallback(
+    (updates: WorkspaceWidget) => {
+      mutate({
+        ...updates,
+        periodSpec: {
+          start: updates.periodSpec?.start?.toString() || '',
+          end: updates.periodSpec?.end?.toString() || ''
+        }
+      });
+    },
+    [mutate]
+  );
 
   const currentWidget = useMemo(() => {
     if (widgets.length > 0) {
@@ -123,11 +136,12 @@ export const InsightsRow: React.FC = () => {
         </div>
       }
       containerClassName={'flex-col xs:flex-row items-start xs:items-center gap-2'}
+      className='gap-y-2'
       actions={
         <Dropdown
           placement={'bottom right'}
           crossOffset={8}
-          buttonProps={{ weight: 'outline' }}
+          buttonProps={{ weight: 'outline', color: 'white', className: 'border-none' }}
           icon={EditIcon}
           open={isOpen}
           onOpenChange={setIsOpen}
@@ -152,6 +166,7 @@ export const InsightsRow: React.FC = () => {
               isLoading={isLoading}
               adsAccountIds={currentWidget.adAccountIds}
               timeBucket={currentWidget.timeBucket}
+              dateEnd={currentWidget.periodSpec?.end}
             />
           ))}
         </div>

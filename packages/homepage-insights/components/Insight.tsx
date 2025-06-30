@@ -21,14 +21,14 @@ import {
   Skeleton,
   Tooltip,
   classNames,
+  formatDateRange,
   useImmediateItemState
 } from '#/packages/ui';
+import { ErrorMessage } from '#/src/components/ErrorMessage';
 import { ChangeLabel } from '#/src/components/metrics/ChangeLabel';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
 import { useReportModel } from '#/src/components/Report/Report';
 import { LineChartGradient } from '#/src/components/visualizations/LineChart/LineChartGradient';
-
-const NOOP = () => null;
 
 export const Insight: React.FC<{
   results?: AdBreakdownResult['result'];
@@ -38,16 +38,8 @@ export const Insight: React.FC<{
   metrics?: string[];
   adsAccountIds?: string[];
   timeBucket?: TimeBucket;
-}> = ({
-  results,
-  metric,
-  setMetrics,
-  metrics,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  isLoading,
-  adsAccountIds,
-  timeBucket
-}) => {
+  dateEnd?: string;
+}> = ({ results, metric, setMetrics, metrics, isLoading, adsAccountIds, timeBucket, dateEnd }) => {
   const model = useReportModel({
     id: undefined,
     block: {
@@ -55,7 +47,7 @@ export const Insight: React.FC<{
         selectedVisualization: 'LINE_STACKED'
       }
     },
-    updateFunction: NOOP
+    updateFunction: () => null
   });
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -79,7 +71,6 @@ export const Insight: React.FC<{
     (menuKey?: MenuKey) => {
       setSelectedMetric(menuKey as string);
       setMetrics((preValue) => {
-        // Array.from(new Set([menuKey, ...(preValue || [])]))
         const newValue = [...preValue];
         const previousIndex = newValue.findIndex((it) => it === metric);
         newValue[previousIndex] = menuKey as string;
@@ -95,8 +86,15 @@ export const Insight: React.FC<{
     handleMeasurementChange
   );
 
-  const value = results?.[results?.length - 1]?.[selectedMetric];
-  const comparingValue = results?.[results?.length - 2]?.[selectedMetric];
+  const data = results?.[results?.length - 1];
+  const previousData = results?.[results?.length - 2];
+
+  const dateStart = data?.dateStart;
+  const value = data?.[selectedMetric];
+
+  const comparingValueDate = previousData?.dateStart;
+  const comparingValue = previousData?.[selectedMetric];
+
   const difference = (value - comparingValue) / comparingValue;
   const metricModelField = modelFieldsMap?.get(selectedMetric);
 
@@ -113,11 +111,30 @@ export const Insight: React.FC<{
       window.removeEventListener('resize', updateReportWidth);
     };
   }, []);
-  // console.log(results);
-  const dateStart = results?.[results?.length - 1]?.dateStart;
-  const dateStartString = dateStart ? format(dateStart, 'MMM d, yyyy') : '';
 
-  const tipContent = `${dateStartString}${timeBucket !== TimeBucket.DAILY ? ` - Today` : ''}`;
+  const dateStartString = dateStart ? format(dateStart, 'MMM d, yyyy') : '';
+  const comparingValueDateString = comparingValueDate
+    ? format(comparingValueDate, 'MMM d, yyyy')
+    : '';
+
+  const tipContent =
+    timeBucket !== TimeBucket.DAILY && dateEnd && dateStart
+      ? formatDateRange(new Date(dateStart), new Date(dateEnd), {
+          month: 'short',
+          day: 'numeric'
+        })
+      : dateStartString;
+
+  const compareTipContent = `Compared to ${
+    timeBucket !== TimeBucket.DAILY && dateStart && comparingValueDate
+      ? formatDateRange(new Date(comparingValueDate), new Date(dateStart), {
+          month: 'short',
+          day: 'numeric'
+        })
+      : comparingValueDateString
+  }`;
+
+  const isEmpty = !value && !isLoading;
 
   return (
     <div
@@ -152,50 +169,60 @@ export const Insight: React.FC<{
           </div>
         </Skeleton>
 
-        <Skeleton active={isLoading} width='50%' height='40px'>
-          <Tooltip
-            title={formatValueFull(value, metricModelField?.renderFormat)}
-            content={tipContent}
-            id={`${selectedMetric}-tooltip`}
-          />
-
-          <div className='flex items-center gap-x-2 mt-1'>
-            <h2
-              data-tooltip-id={`${selectedMetric}-tooltip`}
-              className='font-medium text-2xl w-fit'
-            >
-              {formatValueShort(value, metricModelField?.renderFormat)}
-            </h2>
-            <ChangeLabel
-              diff={difference}
-              indicator={'icon'}
-              previousPeriodValue={comparingValue}
+        {isEmpty ? (
+          <ErrorMessage title='No data' size='xs' className='pb-12 pt-10' />
+        ) : (
+          <Skeleton active={isLoading} width='50%' height='40px'>
+            <Tooltip
+              title={formatValueFull(value, metricModelField?.renderFormat)}
+              content={tipContent}
+              id={`${selectedMetric}-tooltip`}
             />
-          </div>
-        </Skeleton>
+
+            <Tooltip content={compareTipContent} id={`${selectedMetric}-compared-to-tooltip`} />
+
+            <div className='flex items-center gap-x-2 mt-1'>
+              <h2
+                data-tooltip-id={`${selectedMetric}-tooltip`}
+                className='font-medium text-2xl w-fit'
+              >
+                {formatValueShort(value, metricModelField?.renderFormat)}
+              </h2>
+              <div data-tooltip-id={`${selectedMetric}-compared-to-tooltip`}>
+                <ChangeLabel
+                  diff={difference}
+                  indicator={'icon'}
+                  previousPeriodValue={comparingValue}
+                />
+              </div>
+            </div>
+          </Skeleton>
+        )}
       </div>
 
-      <div className={classNames('h-full w-full flex items-end')} style={{ width: reportWidth }}>
-        <LineChartGradient
-          width={reportWidth}
-          height={72}
-          size={'sm'}
-          disableScales
-          disableUI
-          stacked
-          model={model}
-          isDataLoading={isLoading}
-          shouldUseInitialData={true}
-          selectedColumns={[selectedKey as string]}
-          data={{
-            result:
-              results?.map((it) => ({
-                ...it,
-                platform: 'ALL'
-              })) || []
-          }}
-        />
-      </div>
+      {isEmpty ? null : (
+        <div className={classNames('h-full w-full flex items-end')} style={{ width: reportWidth }}>
+          <LineChartGradient
+            width={reportWidth}
+            height={72}
+            size={'sm'}
+            disableScales
+            disableUI
+            stacked
+            model={model}
+            isDataLoading={isLoading}
+            shouldUseInitialData={true}
+            selectedColumns={[selectedKey as string]}
+            data={{
+              result:
+                results?.map((it) => ({
+                  ...it,
+                  platform: 'ALL'
+                })) || []
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };
