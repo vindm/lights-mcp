@@ -24,7 +24,7 @@ export interface ChartProps {
   onExclude?: (key: string, value: any) => void;
   onExcludeOthers?: () => void;
 
-  data?: AdBreakdownResult;
+  data?: Pick<AdBreakdownResult, 'result'>;
   isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;

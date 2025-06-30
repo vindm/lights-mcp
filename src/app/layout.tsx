@@ -6,6 +6,7 @@ import { getThemeFromCookies } from '#/packages/ui/src/utils/getThemeFromCookies
 import '../styles/globals.css';
 import { config } from '#/src/config';
 import AmplifyInit from '#/src/libs/amplify/AmplifyInit';
+import ChurnkeyInit from '#/src/libs/churnkey/ChurnkeyInit';
 import DatadogInit from '#/src/libs/datadog/DatadogInit';
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <AmplifyInit />
         <DatadogInit />
+        <ChurnkeyInit />
 
         {children}
 
@@ -45,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           async
           src='https://cdn.tolt.io/tolt.js'
           data-tolt='pk_y2pxRyXFjEecqYhBtCjWpzGS'
-        ></Script>
+        />
 
         <Script
           key={'fbapi-script'}
@@ -55,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           src={`https://connect.facebook.net/nb_NO/sdk.js#xfbml=1&version=v21.0&appId=${config.fbAppId}&autoLogAppEvents=1`}
           nonce='XrwMQcwR'
           strategy={'lazyOnload'}
-        ></Script>
+        />
       </body>
     </html>
   );

@@ -58,8 +58,8 @@ export const InsightsEdit: React.FC<{
       const end = dateRange.period.end;
 
       periodSpec = {
-        start: `${start.year}-${String(start.month).padStart(2, '0')}-${String(start.day).padStart(2, '0')}`,
-        end: `${end.year}-${String(end.month).padStart(2, '0')}-${String(end.day).padStart(2, '0')}`
+        start: start.toString(),
+        end: end.toString()
       };
     }
 
@@ -77,26 +77,30 @@ export const InsightsEdit: React.FC<{
   return (
     <div className='flex flex-col gap-4 p-4'>
       <h2 className='font-medium text-base'>Edit widget</h2>
-      <div className='flex gap-2 h-fit flex-col sm:flex-row w-full xs:w-fit'>
+      <div className='flex gap-2 h-fit flex-col w-full xs:w-fit'>
         <AdAccountSelect
           size={'sm'}
           value={adsAccountIds}
           onChange={(keys) => {
             setAdsAccountIds(keys as string[]);
           }}
+          containerClassName='w-full'
+          buttonClassName='w-full'
         />
 
-        <DateRangeFilter size={'sm'} value={dateRange} onChange={handleDateRangeChange} />
+        <div className='flex xs:flex-row flex-col gap-2 w-full'>
+          <DateRangeFilter size={'sm'} value={dateRange} onChange={handleDateRangeChange} />
 
-        <TimeBucketSelect
-          value={timeBucket}
-          onChange={(value) => {
-            if (value) {
-              setTimeBucket(value);
-            }
-          }}
-          size='sm'
-        />
+          <TimeBucketSelect
+            value={timeBucket}
+            onChange={(value) => {
+              if (value) {
+                setTimeBucket(value);
+              }
+            }}
+            size='sm'
+          />
+        </div>
       </div>
 
       <div className='flex items-center justify-end gap-2'>

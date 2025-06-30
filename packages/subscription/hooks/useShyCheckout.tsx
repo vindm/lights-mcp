@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useCheckout } from './useCheckout';
 
-export const useShyCheckout = () => {
-  const { checkoutURL, isLoadingCheckoutURL } = useCheckout();
+export const useShyCheckout = ({ enabled }: { enabled?: boolean }) => {
+  const { checkoutURL, isLoadingCheckoutURL } = useCheckout({ enabled });
   const [shyLoading, setShyLoading] = useState(false);
   const analytics = useAnalytics();
 
