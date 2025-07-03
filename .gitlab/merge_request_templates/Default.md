@@ -1,22 +1,20 @@
-#### **Feature Description** 🚀
-
-_What was required to do?_
-
----
-
-#### **Proposed Solution** 🙂
-
-_How it is achieved?_
+<!--
+  Please fill in the context, motivation, and any details reviewers need to know.
+-->
 
 ---
 
-#### **How to Test** 👀
+## Summary
 
-_What are the steps to test this?_
+<!--
+  (This section will be auto-populated by your AI integration.
+   Do not edit directly—your CI/bot will replace this block. 
+   If you don't want to use AI summary, remove the block <!-- AI_START -->…<!-- AI_END -->)
 
----
+-->
 
-#### **Notes** 🗒
+<!-- AI_START -->
+<!-- AI_END -->
 
 /assign me
 
