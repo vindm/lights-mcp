@@ -8,7 +8,7 @@ export const labels = {
   DataSources: 'Data sources',
   Facebook: 'Facebook',
   Home: 'Home',
-  ManageSubscription: 'Manage subscription',
+  CancelSubscription: 'Cancel subscription',
   Members: 'Members',
   MultiAccountAnalysis: 'Get multi-account analysis',
   Professional: 'Professional',

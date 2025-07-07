@@ -1,8 +1,6 @@
 import { Page } from '@playwright/test';
 import { BaseSteps } from './BaseSteps';
 import { SubscriptionPage } from '../pages/SubscriptionPage';
-import { config } from '../utils/config';
-import { buttons } from '../utils/enum/buttons';
 import { labels } from '../utils/enum/labels';
 import { Logger } from '../utils/logger';
 
@@ -33,7 +31,7 @@ export class SubscriptionSteps extends BaseSteps {
       await this.subscriptionPage.getSubscriptionTypeLocatorByName(subscriptionName)
     );
     await this.UIElementByLocatorShouldBeDisplayed(subscriptionType, displayed);
-    await this.UIElementShouldBeDisplayed(labels.ManageSubscription, displayed);
+    await this.UIElementShouldBeDisplayed(labels.CancelSubscription, displayed);
     await this.UIElementShouldBeDisplayed(labels.SeeInvoices, displayed);
   }
 
