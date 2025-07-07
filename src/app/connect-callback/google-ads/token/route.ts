@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { config } from '#/src/config';
 
-const GOOGLE_ADS_API_VERSION = 'v17';
+const GOOGLE_ADS_API_VERSION = 'v20';
 
 interface GoogleAdsTokenResponse {
   access_token: string;
@@ -171,8 +171,8 @@ export async function POST(request: NextRequest) {
     const customerIds = accessibleCustomers?.map((resourceName) => resourceName.split('/')[1]);
 
     const [customerDetails, customerClients] = await Promise.all([
-      Promise.all(customerIds?.map((id) => fetchCustomerDetails(id, tokens.access_token))),
-      Promise.all(customerIds?.map((id) => fetchCustomerClients(id, tokens.access_token)))
+      Promise.all(customerIds?.map((id) => fetchCustomerDetails(id, tokens.access_token)) || []),
+      Promise.all(customerIds?.map((id) => fetchCustomerClients(id, tokens.access_token)) || [])
     ]);
 
     const finalCustomersDetails = [...customerDetails.flat(), ...customerClients.flat()];
