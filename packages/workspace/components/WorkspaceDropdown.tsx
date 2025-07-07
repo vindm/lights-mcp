@@ -1,7 +1,11 @@
 'use client';
 
 import { ArrowRightStartOnRectangleIcon, PlusIcon } from '@heroicons/react/20/solid';
-import { ChevronDoubleLeftIcon, GiftIcon } from '@heroicons/react/24/outline';
+import {
+  ChevronDoubleLeftIcon,
+  GiftIcon,
+  QuestionMarkCircleIcon
+} from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import { useRouter } from 'next/navigation';
 import React, { Key, useCallback, useContext, useMemo, useState } from 'react';
@@ -115,6 +119,18 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               className: 'font-normal'
             }
           },
+          {
+            id: 'help-center',
+            icon: (
+              <QuestionMarkCircleIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />
+            ),
+            label: 'Help center',
+            href: 'https://help.superads.ai',
+            target: '_blank',
+            buttonProps: {
+              className: 'font-normal'
+            }
+          },
           isResourceCenterAvailable && {
             id: 'whats-new',
             icon: <GiftIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
@@ -152,6 +168,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         navigate.push('/logout');
       } else if (key === 'whats-new') {
         openResourceCenter();
+      } else if (key === 'help-center') {
+        return;
       } else {
         setValue(key);
       }
