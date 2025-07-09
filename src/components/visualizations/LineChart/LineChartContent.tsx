@@ -204,7 +204,7 @@ export const LineChartContent = forwardRef(
             {disableScales ? null : (
               <ChartAxisHeader
                 type={0}
-                axisKeys={leftAxisKeyGroup?.keys}
+                axisKeys={stacked ? yKeys?.[0] : leftAxisKeyGroup?.keys}
                 columnColorScale={colorScale}
                 rowColorScale={xColorScale}
                 settingsModel={settingsModel}

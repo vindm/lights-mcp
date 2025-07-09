@@ -130,7 +130,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
     breakdownAxis: AxisAssignment.SERIES,
     rowAxis: AxisAssignment.SERIES,
     columnAxis: AxisAssignment.X,
-    useColumnsBaseColor: false,
+    useColumnsBaseColor: true,
     axes: {
       [AxisAssignment.Y]: {
         settings: {
@@ -140,7 +140,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
           relative: true
         },
         min: 0,
-        max: Infinity,
+        max: 1,
         sides: [0],
         defaultColumns: ['spend']
       },
