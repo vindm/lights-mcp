@@ -65,7 +65,9 @@ export const LineChartWrapper = (
     publicMode
   } = props;
 
-  const multipleLineMetricsMode = Boolean(selectedRows?.length && selectedRows?.length > 1);
+  const multipleLineMetricsMode =
+    selectedVisualization === ChartType.LINE_STACKED ||
+    (selectedRows?.length && selectedRows?.length > 1);
   const selectedColumns = multipleLineMetricsMode
     ? initialSelectedColumns?.slice(0, 1)
     : initialSelectedColumns;
