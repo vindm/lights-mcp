@@ -156,7 +156,7 @@ export const LineChartLayout = (
   );
 
   const withRightYAxis = Boolean(
-    !disableScales && rightAxisConfigs[0]?.keys?.length && keys.length === 1
+    !disableScales && rightAxisConfigs[0]?.keys?.length && keys.length === 1 && !stacked
   );
 
   const margin = useMemo(
