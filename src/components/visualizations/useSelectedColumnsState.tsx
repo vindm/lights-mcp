@@ -1,11 +1,13 @@
 import { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { getLimitedVisualizationColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
 import {
   AdBreakdownModel,
   AdBreakdownSpecsColumn,
   AxisAssignment
 } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { isSuperadsMetric } from '#/packages/model-field';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 
@@ -18,8 +20,11 @@ export type UseSelectedColumnsState = [
   ) => void
 ];
 
-export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelectedColumnsState => {
-  const { model } = props;
+export const useSelectedColumns = (props: {
+  model: AdBreakdownModel;
+  data: AdBreakdownResult;
+}): UseSelectedColumnsState => {
+  const { model, data } = props;
   const { modelData } = model;
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
@@ -29,9 +34,10 @@ export const useSelectedColumns = (props: { model: AdBreakdownModel }): UseSelec
       getLimitedVisualizationColumns(
         modelData,
         AxisAssignment.Y,
-        modelData.config.selectedVisualization
+        modelData.config.selectedVisualization,
+        !(modelData.config.selectedVisualization === ChartType.LINE && data?.result?.length === 1)
       ).map((column) => column.propertyName),
-    [modelData.visualization?.columns, modelData.config.selectedVisualization]
+    [modelData, data?.result?.length]
   );
 
   const setSelectedColumns = useCallback(

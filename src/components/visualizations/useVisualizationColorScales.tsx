@@ -37,16 +37,20 @@ export const useVisualizationColorScales = (props: {
     [columns, modelFieldsMap]
   );
 
+  const useColumnsBaseColor =
+    !(selectedVisualization === ChartType.LINE && rows?.length === 1) &&
+    config?.useColumnsBaseColor;
+
   const rowColorScale = useRowsColorScale({
     rows,
     showPlaceholder,
-    useBaseColor: false
+    useBaseColor: !useColumnsBaseColor
   });
 
   const columnColorScale = useColumnsColorScale({
     columns: finalColumns,
     showPlaceholder,
-    useBaseColor: Boolean(config?.useColumnsBaseColor)
+    useBaseColor: Boolean(useColumnsBaseColor)
   });
 
   return {

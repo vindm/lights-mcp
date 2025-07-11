@@ -19,8 +19,6 @@ export const useTableData = (props: {
 
   const selectedRowsLimit = Infinity;
   const selectedVisualization = config?.selectedVisualization;
-  const selectedColumnsLimit =
-    visualizationsConfig[selectedVisualization]?.axes[AxisAssignment.Y].max ?? Infinity;
 
   const [isDataPending, setIsDataPending] = useState(false);
 
@@ -34,6 +32,12 @@ export const useTableData = (props: {
       keepPreviousData: true
     }
   );
+
+  const selectedColumnsLimit =
+    selectedVisualization === ChartType.LINE &&
+    (data?.result?.length === 1 || model.modelData.config.selectedRows?.length === 1)
+      ? Infinity
+      : (visualizationsConfig[selectedVisualization]?.axes[AxisAssignment.Y].max ?? Infinity);
 
   const pageNumber = model.modelData.pagination?.pageNumber || 0;
 

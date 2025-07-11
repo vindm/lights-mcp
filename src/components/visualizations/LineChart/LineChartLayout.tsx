@@ -45,6 +45,7 @@ export const LineChartLayout = (
       xColorScale: ColorScale;
       datePeriod: AdBreakdownSpecsPeriod | null;
       countByBreakdown?: Map<string, number>;
+      multipleLineMetricsMode?: boolean;
     }
 ) => {
   const {
@@ -72,7 +73,8 @@ export const LineChartLayout = (
     xColorScale,
     timeBucket,
     focusedSeriesAxisKey,
-    setFocusedAxisKey
+    setFocusedAxisKey,
+    multipleLineMetricsMode
   } = props;
 
   const { breakdowns, disableScales, setDisableToolTip, compareDateRange } =
@@ -322,6 +324,7 @@ export const LineChartLayout = (
       breakdownAxisOrientation={breakdownAxisOrientation}
       showPlaceholder={showPlaceholder}
       countByBreakdown={countByBreakdown}
+      multipleLineMetricsMode={multipleLineMetricsMode}
       includeThumbnail={includeThumbnail}
       colorScale={colorScale}
       xColorScale={xColorScale}

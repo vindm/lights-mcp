@@ -73,6 +73,7 @@ export const LineChartContent = forwardRef(
         onSidebarHandlerMouseDown(e: React.SyntheticEvent): void;
         datePeriod: AdBreakdownSpecsPeriod | null;
         countByBreakdown?: Map<string, number>;
+        multipleLineMetricsMode?: boolean;
         currency;
         adsAccountIds;
         disableToolTip;
@@ -118,6 +119,7 @@ export const LineChartContent = forwardRef(
       xColorScale,
       timeBucket,
       countByBreakdown,
+      multipleLineMetricsMode,
       breakdownAxisOrientation,
       openMedia,
       openData,
@@ -204,8 +206,8 @@ export const LineChartContent = forwardRef(
             {disableScales ? null : (
               <ChartAxisHeader
                 type={0}
-                axisKeys={stacked ? yKeys?.[0] : leftAxisKeyGroup?.keys}
-                columnColorScale={colorScale}
+                axisKeys={multipleLineMetricsMode ? yKeys?.[0] : leftAxisKeyGroup?.keys}
+                columnColorScale={multipleLineMetricsMode ? xColorScale : colorScale}
                 rowColorScale={xColorScale}
                 settingsModel={settingsModel}
                 width={width}

@@ -10,15 +10,14 @@ import { ChartType } from '#/packages/model/types/ChartType';
 export const getLimitedVisualizationColumns = (
   specs: AdBreakdownSpecs,
   axis: AxisAssignment,
-  viz: ChartType = specs.config.selectedVisualization
+  viz: ChartType = specs.config.selectedVisualization,
+  limited = true
 ): AdBreakdownSpecsColumn[] => {
   const axisColumns = getVisualizationAxisColumns(specs?.visualization?.columns, axis);
 
-  const limitedAxisColumns = limitVisualizationColumns<AdBreakdownSpecsColumn>(
-    axisColumns,
-    viz,
-    axis
-  );
+  const limitedAxisColumns = limited
+    ? limitVisualizationColumns<AdBreakdownSpecsColumn>(axisColumns, viz, axis)
+    : axisColumns;
 
   return limitedAxisColumns;
 };
