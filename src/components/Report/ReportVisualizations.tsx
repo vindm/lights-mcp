@@ -64,7 +64,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
     disabled
   });
 
-  const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model });
+  const [selectedColumns, setSelectedColumns] = useSelectedColumns({ model, data });
 
   const focusedAxes = useVisualizationFocusedAxesState();
 

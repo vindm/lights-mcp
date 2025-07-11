@@ -68,6 +68,7 @@ export const LineChartWrapper = (
   const multipleLineMetricsMode =
     selectedVisualization === ChartType.LINE_STACKED ||
     (selectedRows?.length && selectedRows?.length > 1);
+
   const selectedColumns = multipleLineMetricsMode
     ? initialSelectedColumns?.slice(0, 1)
     : initialSelectedColumns;
@@ -155,6 +156,7 @@ export const LineChartWrapper = (
         onExcludeOthers={onExcludeOthers}
         focusedSeriesAxisKey={focusedSeriesAxisKey}
         setFocusedAxisKey={setFocusedAxisKey}
+        multipleLineMetricsMode={multipleLineMetricsMode}
       />
     </ChartLayout>
   );

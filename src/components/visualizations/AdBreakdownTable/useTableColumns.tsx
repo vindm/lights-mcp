@@ -59,6 +59,7 @@ export const useTableColumns = (props) => {
   });
 
   const { columnColorScale } = useVisualizationColorScales({
+    rows: data?.result,
     columns: selectedColumns,
     showPlaceholder,
     selectedVisualization,
