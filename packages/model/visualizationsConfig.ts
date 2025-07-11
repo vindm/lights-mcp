@@ -173,7 +173,7 @@ export const visualizationsConfig: Partial<Record<ChartType, VisualizationConfig
     axes: {
       [AxisAssignment.Y]: {
         min: 0,
-        max: 8,
+        max: Infinity,
         sides: [0],
         defaultColumns: ['spend', 'clicks', 'impressions']
       },

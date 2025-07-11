@@ -1,8 +1,12 @@
 import React, { useMemo } from 'react';
-import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import {
+  type AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { ModelFieldType, ModelFieldsMap } from '#/packages/model-field';
+import { useImmediateItemState } from '#/packages/ui';
 import type { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { MetricsTags } from '#/src/components/metrics/MetricsTags';
 import { MetricsTagsPlaceholder } from '#/src/components/metrics/MetricsTagsPlaceholder';
@@ -18,9 +22,14 @@ export const MeasurementsSelect: React.FC<{
 }> = (props) => {
   const { selectedColumns, setSelectedColumns, options, disabled, modelFieldsMap } = props;
 
+  const [value, onChange] = useImmediateItemState<AdBreakdownSpecsColumn['propertyName'][]>(
+    selectedColumns,
+    setSelectedColumns
+  );
+
   const finalColumns = useMemo<string[]>(
     () =>
-      selectedColumns
+      value
         ?.map((c) => {
           const field = modelFieldsMap?.get(c);
 
@@ -32,7 +41,7 @@ export const MeasurementsSelect: React.FC<{
           }
         })
         .filter(Boolean) as string[],
-    [selectedColumns, modelFieldsMap]
+    [value, modelFieldsMap]
   );
 
   const selectedColumnColorScale = useColumnsColorScale({
@@ -42,12 +51,12 @@ export const MeasurementsSelect: React.FC<{
   return options ? (
     <MetricsTags
       className='flex-1'
-      value={selectedColumns}
+      value={value}
       options={options}
       disabled={disabled}
       limit={visualizationsConfig[ChartType.GALLERY].axes[AxisAssignment.Y].max ?? Infinity}
       colorScale={selectedColumnColorScale}
-      onChange={setSelectedColumns}
+      onChange={onChange}
     />
   ) : (
     <MetricsTagsPlaceholder />
