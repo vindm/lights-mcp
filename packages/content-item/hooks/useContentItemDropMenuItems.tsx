@@ -12,9 +12,11 @@ import { IMenuItem, IMenuItemsGroup } from '#/packages/ui';
 import CsvExtensionIcon from '#/packages/ui/src/icons/CsvExtensionIcon';
 import PdfExtensionIcon from '#/packages/ui/src/icons/PdfExtensionIcon';
 import XlsxExtensionIcon from '#/packages/ui/src/icons/XlsxExtensionIcon';
+import { ContentItemType } from '../types';
 
 export const useContentItemDropMenuItems = ({
   isFolder,
+  type,
   id,
   name,
   setDropOpened,
@@ -28,6 +30,7 @@ export const useContentItemDropMenuItems = ({
   setActionAndContentItem
 }: {
   isFolder: boolean;
+  type: ContentItemType;
   id: string;
   name: string;
   setDropOpened?: Dispatch<SetStateAction<boolean>>;
@@ -50,7 +53,7 @@ export const useContentItemDropMenuItems = ({
             icon: InboxArrowDownIcon,
             label: 'Move to...',
             onClick: () => {
-              setActionAndContentItem({ action: 'move', id, name, isFolder });
+              setActionAndContentItem({ action: 'move', id, name, isFolder, type });
               setDropOpened?.(false);
             }
           },
@@ -60,7 +63,7 @@ export const useContentItemDropMenuItems = ({
             icon: PencilSquareIcon,
             label: 'Rename',
             onClick: () => {
-              setActionAndContentItem({ action: 'rename', id, name, isFolder });
+              setActionAndContentItem({ action: 'rename', id, name, isFolder, type });
               setDropOpened?.(false);
             }
           },
@@ -145,7 +148,8 @@ export const useContentItemDropMenuItems = ({
                 action: 'delete',
                 id,
                 name,
-                isFolder
+                isFolder,
+                type
               });
               setDropOpened?.(false);
             }
@@ -163,7 +167,9 @@ export const useContentItemDropMenuItems = ({
     name,
     setActionAndContentItem,
     setDropOpened,
-    undo
+    type,
+    undo,
+    undoAvailable
   ]) as IMenuItemsGroup[];
 
   return items;

@@ -4,6 +4,7 @@ import { DropdownMenu } from '#/packages/ui';
 
 export const ActionsDropdownMenu = (props) => {
   const {
+    type,
     isFolder,
     id,
     published,
@@ -24,6 +25,7 @@ export const ActionsDropdownMenu = (props) => {
   });
 
   const dropdownItemGroups = useContentItemDropMenuItems({
+    type,
     isFolder,
     id,
     name,
