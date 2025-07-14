@@ -6,10 +6,12 @@ import { ContentItemUpdateModal } from '#/packages/content-item/components/Conte
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { ContentItemLimitModalV2 } from './ContentItemLimitModalV2';
 import { ContentItemMoveModal } from './ContentItemMoveModal';
+import { ContentItemType } from '../types';
 
 type ActionAndContentItemType = {
   name: string;
   id: string;
+  type: ContentItemType;
   isFolder: boolean;
   action: 'rename' | 'delete' | 'move';
   description?: string;

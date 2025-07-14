@@ -1,1 +1,1 @@
-export type * from './ContentItem';
+export * from './ContentItem';

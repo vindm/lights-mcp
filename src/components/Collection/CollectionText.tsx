@@ -1,8 +1,10 @@
 import React, { memo, useCallback } from 'react';
 import { Key } from 'react-aria-components';
+import { ContentItemDropMenuItems } from '#/packages/content-item/hooks/useContentItemDropMenu';
 import { useUpdateContentItemSpecsMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { RichTextEditor } from '#/packages/ui/src/components/RichTextEditor';
+import { CollectionReportDropdown } from './CollectionReportDropdown';
 
 export const CollectionText: React.FC<{
   id: Key;
@@ -34,6 +36,16 @@ export const CollectionText: React.FC<{
         'group/report w-full flex flex-col rounded relative z-10 hover:z-[60] max-h-full bg-white justify-start'
       }
     >
+      <div className='absolute top-0 right-0 z-[9999]'>
+        <CollectionReportDropdown
+          data={data}
+          initialHiddenKeys={[
+            ContentItemDropMenuItems.EXPORT_SUBMENU,
+            ContentItemDropMenuItems.MOVE_TO,
+            ContentItemDropMenuItems.RENAME
+          ]}
+        />
+      </div>
       <RichTextEditor content={content} setContent={handleContentChange} debounceMs={1000} />
     </div>
   );

@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import React, { useRef, useState } from 'react';
 import { Dropdown, Spinner } from '#/packages/ui';
 import { ContentItemDropMenuItems, useContentItemDropMenu } from '../hooks/useContentItemDropMenu';
+import { ContentItemType } from '../types';
 
 const LazyActionsDropdownMenu = dynamic(
   () => import('#/packages/content-item/components/ActionsDropdownMenu'),
@@ -14,12 +15,13 @@ const LazyActionsDropdownMenu = dynamic(
 export const ActionsMenu: React.FC<{
   isFolder: boolean;
   id: string;
+  type: ContentItemType;
   name: string;
   published?: boolean;
   publicKey?: string | null;
   undo: () => void;
   undoAvailable: boolean;
-}> = ({ id, name, isFolder, published, publicKey, undo, undoAvailable }) => {
+}> = ({ id, type, name, isFolder, published, publicKey, undo, undoAvailable }) => {
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
   const {
@@ -56,6 +58,7 @@ export const ActionsMenu: React.FC<{
       }}
     >
       <LazyActionsDropdownMenu
+        type={type}
         isFolder={isFolder}
         id={id}
         published={published}

@@ -7,10 +7,11 @@ import { toast } from 'react-toastify';
 import { useDeleteContentItemMutation } from '#/packages/content-item/queries/useDeleteContentItemMutation';
 import { Button, Modal } from '#/packages/ui';
 import { useContentItemsActionsContext } from './ContentItemActionsProvider';
+import { ContentItemType } from '../types';
 
 export const ContentItemDeleteModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { actionAndContentItem } = useContentItemsActionsContext();
-  const { id, name, isFolder } = actionAndContentItem ?? {};
+  const { type, id, name, isFolder } = actionAndContentItem ?? {};
 
   const {
     handleSubmit,
@@ -23,7 +24,7 @@ export const ContentItemDeleteModal: React.FC<{ onClose: () => void }> = ({ onCl
   const { uuid } = useParams();
   const deleteItem = useDeleteContentItemMutation();
 
-  const contentType = isFolder ? 'Board' : 'Report';
+  const contentType = type === ContentItemType.TEXT ? 'text' : isFolder ? 'board' : 'report';
   const title = `Delete ${name}`;
   const message = `Are you sure you want to delete this ${contentType}?`;
 

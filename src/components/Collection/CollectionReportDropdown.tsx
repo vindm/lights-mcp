@@ -18,7 +18,10 @@ const LazyActionsDropdownMenu = dynamic(
   }
 );
 
-export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ data }) => {
+export const CollectionReportDropdown: React.FC<{
+  data?: ContentItem;
+  initialHiddenKeys?: any[];
+}> = ({ data, initialHiddenKeys = [] }) => {
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
 
@@ -30,12 +33,14 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
     setActionAndContentItem
   } = useContentItemDropMenu({
     id: data?.id || '',
-    setDropOpened
+    setDropOpened,
+    hiddenKeys: initialHiddenKeys
   });
 
   const isFolder = isFolderContentItem(data as ContentItem);
   const id = data?.id || '';
   const name = data?.name || '';
+  const type = data?.type || '';
 
   return (
     <Dropdown
@@ -65,6 +70,7 @@ export const CollectionReportDropdown: React.FC<{ data?: ContentItem }> = ({ dat
       icon={EllipsisHorizontalIcon}
     >
       <LazyActionsDropdownMenu
+        type={type}
         isFolder={isFolder}
         id={id}
         name={name}

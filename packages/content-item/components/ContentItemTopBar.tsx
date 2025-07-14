@@ -54,6 +54,7 @@ export const ContentItemTopBar = ({
 
         {contentItem && !isDraft ? (
           <ActionsMenu
+            type={contentItem?.type}
             id={contentItem?.id}
             name={contentItem?.name}
             published={contentItem?.published}

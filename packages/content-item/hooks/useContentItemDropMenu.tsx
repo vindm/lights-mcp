@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction, useCallback, useMemo } from 'react';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
-import { isFolderContentItem } from '#/packages/content-item/utils/type';
+import { isFolderContentItem, isTextContentItem } from '#/packages/content-item/utils/type';
 import { IMenuItemsGroup } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useCreateContentItems } from './useCreateContentItems';
@@ -25,10 +25,12 @@ export enum ContentItemDropMenuItems {
 
 export const useContentItemDropMenu = ({
   id,
-  setDropOpened
+  setDropOpened,
+  hiddenKeys = []
 }: {
   id: string;
   setDropOpened?: Dispatch<SetStateAction<boolean>>;
+  hiddenKeys?: any[];
 }) => {
   const navigate = useRouter();
   const { openFolder } = useOpenFolder();
@@ -36,6 +38,10 @@ export const useContentItemDropMenu = ({
   const { mutate: duplicateContentItemMutate, isPending: isDuplicating } =
     useDuplicateContentItemMutation({
       onCreated: (data) => {
+        if (isTextContentItem(data)) {
+          return;
+        }
+
         return navigate.push(
           isFolderContentItem(data) ? `/board/${data.id}` : `/report/${data.id}`
         );
@@ -87,6 +93,6 @@ export const useContentItemDropMenu = ({
     isContentItemCreating,
     duplicateContentItemMutate,
     setActionAndContentItem,
-    hiddenKeys: []
+    hiddenKeys: hiddenKeys || []
   };
 };
