@@ -39,7 +39,7 @@ const useWorkspaceOptions = (props) => {
         if (!uniqueItems.has(it.id)) {
           uniqueItems.set(it.id, {
             id: it.id,
-            searchKey: it.name,
+            searchKey: `${it.name} ${it.id}`,
             label: (
               <div className={'flex flex-1 justify-between items-center gap-x-4'}>
                 <div className='flex flex-1 flex-col max-w-full truncate justify-start'>
@@ -92,6 +92,8 @@ export default function AdminWorkspaces() {
       setWorkspace(it, { belongsToUser: false, redirectTo: '/' });
     }, [])
   });
+
+  console.log('allItems', allItems);
 
   const {
     menuItems,
