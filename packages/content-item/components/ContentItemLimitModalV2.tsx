@@ -1,3 +1,4 @@
+import { ArrowUpOnSquareIcon } from '@heroicons/react/24/outline';
 import { useAnalytics } from '#/packages/analytics';
 import {
   BOOK_A_DEMO_LOWEST_ADSPENT,
@@ -58,7 +59,7 @@ export const ContentItemLimitModalV2: React.FC<{
         }
       />
 
-      <div className='flex flex-col md:flex-row rounded-lg overflow-hidden'>
+      <div className='flex flex-col md:flex-row rounded-sm overflow-hidden'>
         <div className='w-full md:hidden'>
           <PaywallMobileImage className='w-full h-full min-h-36' />
         </div>
@@ -94,6 +95,13 @@ export const ContentItemLimitModalV2: React.FC<{
                 <b>multi-channel and multi-account analysis</b>, all in one place
               </span>
             </div>
+
+            <div className='flex gap-3'>
+              <ArrowUpOnSquareIcon className='min-w-6 min-h-6 w-6 h-6' />
+              <span>
+                Export results as <b>PDF</b>, <b>CSV</b> or <b>XLS</b>
+              </span>
+            </div>
           </div>
 
           <NavButton
@@ -118,7 +126,7 @@ export const ContentItemLimitModalV2: React.FC<{
             <NavButton
               href={'https://calendly.com/andres-levinton/30min'}
               target={'_blank'}
-              color={'secondary'}
+              color={'primary'}
               weight={'outline'}
               className={'justify-center mb-2'}
               size={'xl'}
@@ -127,7 +135,7 @@ export const ContentItemLimitModalV2: React.FC<{
                 analytics.track('upgrade.paywall.book-a-demo');
               }}
             >
-              Book a demo
+              Book a call
             </NavButton>
           ) : null}
         </div>
