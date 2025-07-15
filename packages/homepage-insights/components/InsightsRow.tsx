@@ -42,6 +42,8 @@ export const InsightsRow: React.FC = () => {
   const [workspace] = useWorkspace();
   const { subscription } = useSubscription();
 
+  const insightsDisabled = workspace?.adsAccount.every((acc) => acc.lastSync === null);
+
   const { data: widgets = [] } = useWorkspaceWidgetsQuery(workspace?.id);
   const { mutate } = useWorkspaceWidgetsMutation(workspace?.id);
 
@@ -127,6 +129,10 @@ export const InsightsRow: React.FC = () => {
     },
     [currentWidget, updateWidgets]
   );
+
+  if (insightsDisabled) {
+    return null;
+  }
 
   return (
     <PageSection
