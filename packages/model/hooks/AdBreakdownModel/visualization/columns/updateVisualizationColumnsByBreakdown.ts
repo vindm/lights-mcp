@@ -12,7 +12,7 @@ import { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel'
 import { ChartType } from '#/packages/model/types/ChartType';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ModelFieldType } from '#/packages/model-field/types/ModelField';
+import { ModelFieldType, SuperadsMetrics } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 
 export const updateVisualizationColumnsByBreakdown = (
@@ -36,6 +36,16 @@ export const updateVisualizationColumnsByBreakdown = (
           field.fieldType as ModelFieldType
         ))
     );
+  });
+
+  columns = columns.filter((column) => {
+    if (
+      !(breakdowns?.includes(Breakdown.AD_NAME) || breakdowns?.includes(Breakdown.CREATIVE)) &&
+      Object.values(SuperadsMetrics).includes(column.propertyName as SuperadsMetrics)
+    ) {
+      return false;
+    }
+    return true;
   });
 
   visualizationsConfig[visualizationType] &&
