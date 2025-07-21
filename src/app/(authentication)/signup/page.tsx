@@ -36,7 +36,7 @@ export default function Page(props: PageProps) {
             Create account
           </h2>
           <h2 className='md:hidden text-gray-800 text-xl font-semibold'>
-            Join 4,000+ teams using Superads to win in paid social!
+            Join 7,000+ teams using Superads to win in paid social!
           </h2>
           <div className='flex min-[1368px]:items-center items-start gap-x-2 2xl:gap-x-6 flex-col min-[1368px]:flex-row max-w-[660px] flex-wrap'>
             <Advantage title='No credit card needed' />
