@@ -38,7 +38,7 @@ export default function AuthenticationLayoutV2(props: AuthenticationLayoutProps)
             <div className='flex justify-center items-start flex-grow flex-col max-w-[652px] w-full'>
               <div className='flex flex-col gap-16'>
                 <h3 className='text-gray-800 text-4xl font-semibold leading-10'>
-                  {leftBlockTitle ?? 'Join 4,000+ teams using Superads to win in paid social!'}
+                  {leftBlockTitle ?? 'Join 7,000+ teams using Superads to win in paid social!'}
                 </h3>
 
                 <TestimonialCard
