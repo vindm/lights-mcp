@@ -37,6 +37,12 @@ export interface AvatarInitialsProps {
    * @optional
    */
   size?: AvatarSize;
+  /**
+   * Click handler for the avatar
+   * @type () => void
+   * @optional
+   */
+  onClick?: () => void;
 }
 
 export interface AvatarProps {
@@ -48,6 +54,7 @@ export interface AvatarProps {
   size?: AvatarSize;
   Component?: string | React.FC<AvatarProps>;
   children?: React.ReactNode;
+  onClick?: () => void;
 }
 
 export const Avatar: React.FC<AvatarProps> = (props) => {
@@ -91,10 +98,16 @@ export const AvatarInitials: React.FC<
     picture?: string | null;
   }
 > = (props) => {
-  const { id, picture, size = 'md', name, className } = props;
+  const { id, picture, size = 'md', name, className, onClick, ...rest } = props;
 
   return (
-    <Avatar size={size} id={id} className={classNames('text-white', className)}>
+    <Avatar
+      size={size}
+      id={id}
+      className={classNames('text-white', className)}
+      onClick={onClick}
+      {...rest}
+    >
       <Initials size={size} picture={picture} name={name} />
     </Avatar>
   );
@@ -109,7 +122,7 @@ export const Initials: React.FC<
   const initial = name?.length ? name.substring(0, 1).toUpperCase() : '';
 
   return picture ? (
-    <img src={picture} alt={'Your picture'} />
+    <img src={picture} alt={'Your picture'} className='object-cover w-full h-full' />
   ) : (
     <span className='font-medium leading-none text-white'>{initial}</span>
   );

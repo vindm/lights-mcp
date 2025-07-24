@@ -108,7 +108,7 @@ export const ContentItemLimitModalV2: React.FC<{
             size={'xl'}
             color={'primary'}
             wFull
-            to={`/settings/upgrade?utm_source=${paywallType}`}
+            to={`/settings/upgrade?source=${paywallType}`}
             className={'justify-center mb-2'}
             onClick={() => {
               analytics.track(

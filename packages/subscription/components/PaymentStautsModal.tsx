@@ -13,7 +13,7 @@ export const PaymentStautsModal = () => {
   const analytics = useAnalytics();
   const searchParams = useSearchParams();
   const paymentParam = searchParams.get('payment');
-  const utm_source = searchParams.get('utm_source');
+  const source = searchParams.get('source');
   const { subscription } = useSubscription();
   const [open, setOpen] = useState(Boolean(paymentParam));
 
@@ -22,7 +22,7 @@ export const PaymentStautsModal = () => {
       analytics.track(`subscription.checkout.${paymentParam}`, {
         subscriptionType: SubscriptionType.PROFESSIONAL,
         subscriptionCost: subscription?.subscriptionCost,
-        paywallType: utm_source
+        paywallType: source
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

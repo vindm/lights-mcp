@@ -24,7 +24,7 @@ export const ContentItemDeleteModal: React.FC<{ onClose: () => void }> = ({ onCl
   const { uuid } = useParams();
   const deleteItem = useDeleteContentItemMutation();
 
-  const contentType = type === ContentItemType.TEXT ? 'text' : isFolder ? 'board' : 'report';
+  const contentType = type === ContentItemType.TEXT ? 'Text' : isFolder ? 'Board' : 'Report';
   const title = `Delete ${name}`;
   const message = `Are you sure you want to delete this ${contentType}?`;
 

@@ -18,7 +18,7 @@ export const useCheckoutMutation = (props: {
   const [workspace] = useWorkspace();
   const searchParams = useSearchParams();
 
-  const utm_source = searchParams.get('utm_source') || PAYWALL_TYPE.GENERAL;
+  const source = searchParams.get('source') || PAYWALL_TYPE.GENERAL;
 
   return useMutation<CheckoutResponse, AxiosError>({
     mutationFn: async () => {
@@ -31,8 +31,8 @@ export const useCheckoutMutation = (props: {
       return httpClient.post<CheckoutResponse>('/stripe/checkout', {
         workspaceUuid: workspace.id,
         toltReferral: tolt_referral || workspace.toltReferral,
-        successUrl: `${baseDomain}/settings/subscription?utm_source=${utm_source}&payment=${PaymentParams.SUCCESS}`,
-        cancelUrl: `${baseDomain}/settings/upgrade?utm_source=${utm_source}&payment=${PaymentParams.CANCEL}`
+        successUrl: `${baseDomain}/settings/subscription?source=${source}&payment=${PaymentParams.SUCCESS}`,
+        cancelUrl: `${baseDomain}/settings/upgrade?source=${source}&payment=${PaymentParams.CANCEL}`
       });
     },
     onSuccess: async (checkout: CheckoutResponse) => {

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import httpClient from '#/src/libs/api/backendHttpClient';
 
 export type IUserInfo = {
@@ -45,3 +45,19 @@ export const useUpdateUserMutation = () =>
     mutationFn: (userInfo: IUserInfo['user']) =>
       httpClient.put<IUserInfo>(getUseUpdateUserMutationUrl(), userInfo)
   });
+
+export const useUserProfilePictureMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      return httpClient.post<IUserInfo>('/user/me/profile-picture', formData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getUseUserQueryKey() });
+    }
+  });
+};
