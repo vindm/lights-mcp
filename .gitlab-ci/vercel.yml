@@ -46,7 +46,7 @@ deploy_preview:
     - yarn vercel build --token=$VERCEL_TOKEN
     - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
     - |
-      yarn datadog-ci sourcemaps upload ./.next \
+      yarn datadog-ci sourcemaps upload ./.next/static \
         --service $APP_NAME \
         --release-version $APP_VERSION \
         --minified-path-prefix https://$CDN_DOMAIN/ \
@@ -95,7 +95,7 @@ deploy_production:
     - yarn vercel build --prod --token=$VERCEL_TOKEN
     - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
     - |
-      yarn datadog-ci sourcemaps upload ./.next \
+      yarn datadog-ci sourcemaps upload ./.next/static \
         --service $APP_NAME \
         --release-version $APP_VERSION \
         --minified-path-prefix https://$CDN_DOMAIN/ \
