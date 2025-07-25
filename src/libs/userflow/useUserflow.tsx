@@ -35,5 +35,11 @@ export const useUserflow = () => {
         console.error(e);
       }
     }
-  }, [userInfo]);
+  }, [
+    userInfo?.user.id,
+    userInfo?.user.createdAt,
+    userInfo?.user.email,
+    userInfo?.user.firstName,
+    userInfo?.user.lastName
+  ]);
 };
