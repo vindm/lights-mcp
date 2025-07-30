@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import React from 'react';
 import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import { SidebarMenu } from '#/src/app/(dashboard)/(reporting)/SidebarMenu';
+import { SidebarMenu } from '#/src/app/(dashboard)/(reporting)/menu';
 import PageLayout from '#/src/components/Page/PageLayout';
 import { workspaceBelongsToUserCookieName } from '#/src/libs/session/consts';
 

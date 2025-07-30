@@ -18,13 +18,21 @@ export const CopilotTypeProvider: React.FC<{ children: ReactNode; copilotType: C
 
 export const useCopilotType = () => {
   const context = useContext(CopilotTypeContext);
+
   if (context === undefined) {
     throw new Error('useCopilotType must be used within a CopilotTypeProvider');
   }
+
   return {
     copilotType: context.copilotType,
     isReportCopilot: context.copilotType === CopilotType.REPORT,
     isAdCopilot: context.copilotType === CopilotType.AD,
-    copilotApiSlug: context.copilotType === CopilotType.REPORT ? 'report' : 'ad'
+    isGlobalCopilot: context.copilotType === CopilotType.GLOBAL,
+    copilotApiSlug:
+      context.copilotType === CopilotType.GLOBAL
+        ? 'global'
+        : context.copilotType === CopilotType.REPORT
+          ? 'report'
+          : 'ad'
   };
 };

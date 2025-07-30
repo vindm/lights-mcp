@@ -3,7 +3,16 @@ import { workspaceLatestSelectedAdsAccountIdCookieName } from '#/src/libs/sessio
 import { getSessionWorkspaceId } from './workspaceId';
 
 export async function getWorkspaceLatestSelectedAdsAccountId(): Promise<string | undefined> {
+  const value = await getWorkspaceLatestSelectedAdsAccountIds();
+
+  return value?.[0];
+}
+
+export async function getWorkspaceLatestSelectedAdsAccountIds(): Promise<string[] | undefined> {
   const workspaceId = await getSessionWorkspaceId();
-  return (await cookies()).get(`${workspaceLatestSelectedAdsAccountIdCookieName}-${workspaceId}`)
-    ?.value;
+  const value = (await cookies()).get(
+    `${workspaceLatestSelectedAdsAccountIdCookieName}-${workspaceId}`
+  )?.value;
+
+  return value?.split(', ');
 }

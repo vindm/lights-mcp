@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { toast } from 'react-toastify';
-import { SubscriptionValidationError } from '#/packages/ai-copilot/handleModelAction';
+import { SubscriptionValidationError } from '#/packages/ai-copilot/utils/handleModelAction';
 import { useChatActions } from '../useChatActions';
 
 jest.mock('react-toastify', () => ({
@@ -14,7 +14,7 @@ jest.mock('../../../analytics', () => ({
   })
 }));
 
-jest.mock('../../handleModelAction', () => ({
+jest.mock('../../utils/handleModelAction', () => ({
   handleModelAction: jest.fn(),
   SubscriptionValidationError: class SubscriptionValidationError extends Error {}
 }));
@@ -23,7 +23,7 @@ jest.mock('../../../subscription/hooks/useSubscription', () => ({
   useSubscription: () => ({ subscription: {} })
 }));
 
-jest.mock('../useReportAICopilotContext', () => ({
+jest.mock('../../type/report/useReportAICopilotContext', () => ({
   useReportAICopilotContext: () => ({
     adsAccounts: [],
     modelFields: [],
@@ -71,7 +71,7 @@ describe('useChatActions', () => {
 
   it('shows toast error if SubscriptionValidationError is thrown', async () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { handleModelAction } = require('../../handleModelAction');
+    const { handleModelAction } = require('../../utils/handleModelAction');
     handleModelAction.mockImplementation(() => {
       throw new SubscriptionValidationError('Need upgrade');
     });

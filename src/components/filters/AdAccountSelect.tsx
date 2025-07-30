@@ -3,7 +3,10 @@ import React, { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
-import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
+import {
+  useWorkspaceLatestSelectedAdsAccountId,
+  useWorkspaceLatestSelectedAdsAccountIds
+} from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
@@ -43,12 +46,14 @@ export const AdAccountSelect = React.forwardRef<
   const { adsAccounts = workspace?.adsAccount, onChange, ...rest } = props;
 
   const setLatestSelectedAdsAccountId = useWorkspaceLatestSelectedAdsAccountId();
+  const setLatestSelectedAdsAccountIds = useWorkspaceLatestSelectedAdsAccountIds();
 
   const handleChange = useCallback(
     (adsAccountIds: Key[]) => {
       adsAccountIds = Array.from(adsAccountIds) as string[];
       onChange(adsAccountIds as string[]);
       setLatestSelectedAdsAccountId(adsAccountIds[0] as string);
+      setLatestSelectedAdsAccountIds(adsAccountIds as string[]);
 
       analytics.track('ad-accounts.use', {
         isMultiple: adsAccountIds.length > 1,

@@ -187,13 +187,15 @@ export const ChartSeriesSnippetInfo = React.memo(
                   })}
             </span>
           </Skeleton>
-          <div className={'flex flex-wrap gap-1'}>
-            <Skeleton active={showPlaceholder} width={'33%'} size={'3xs'}>
-              <span className='truncate text-xs text-gray-500 font-sans max-w-full leading-[14px]'>
-                {showPlaceholder ? '10 ads' : countAdId ? formatItemsCountLabel(countAdId) : ''}
-              </span>
-            </Skeleton>
-          </div>
+          {showPlaceholder || countAdId ? (
+            <div className={'flex flex-wrap gap-1'}>
+              <Skeleton active={showPlaceholder} width={'33%'} size={'3xs'}>
+                <span className='truncate text-xs text-gray-500 font-sans max-w-full leading-[14px]'>
+                  {showPlaceholder ? '10 ads' : countAdId ? formatItemsCountLabel(countAdId) : ''}
+                </span>
+              </Skeleton>
+            </div>
+          ) : null}
         </div>
       </div>
     );

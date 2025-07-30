@@ -4,5 +4,6 @@ export const userCreatedAtCookieName = 'userCreatedAt';
 export const sessionIdCookieName = 'connect.sid';
 export const workspaceIdCookieName = 'workspaceId';
 export const workspaceCreatedAtCookieName = 'workspaceCreatedAt';
+export const workspacePreferencesCookieName = 'workspacePreferences';
 export const workspaceBelongsToUserCookieName = 'workspaceBelongsToUser';
 export const workspaceLatestSelectedAdsAccountIdCookieName = 'workspaceLatestSelectedAdsAccountId';

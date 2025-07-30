@@ -16,7 +16,7 @@ export const AxisKeysControl: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
   const { axis, type, settingsModel, columnColorScale } = props;
-  const { modelValue, config, axesSettings } = settingsModel;
+  const { modelValue, config, axesSettings, handleAxisSettingsChange } = settingsModel;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
   const settingDecl = vizConfig?.settings;
@@ -102,7 +102,7 @@ export const AxisKeysControl: React.FC<{
       options={finalOptions}
       disabledKeys={disabledAxisKeys}
       onSelectionChange={(val) => {
-        settingsModel.handleAxisSettingsChange(axis, type, { keys: Array.from(val) as string[] });
+        handleAxisSettingsChange(axis, type, { keys: Array.from(val) as string[] });
       }}
     />
   );

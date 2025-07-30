@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
 import { useEffect } from 'react';
 import { Workspace } from '#/packages/workspace/types/Workspace';
-import { SidebarMenu } from '#/src/app/(dashboard)/(reporting)/SidebarMenu';
+import { SidebarMenu } from '#/src/app/(dashboard)/(reporting)/menu';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import PageLayout from '../PageLayout';
 

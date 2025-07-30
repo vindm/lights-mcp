@@ -12,6 +12,7 @@ import { ChartType } from '#/packages/model/types/ChartType';
 import { ModelField, isAIDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
+import { usePageMainSize } from '#/src/components/Page/PageLayout/usePageMainSize';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { ChartLayoutSettingButtons } from '#/src/components/visualizations/Chart/ChartLayoutSettingButtons';
 import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/ChartLayoutSettings';
@@ -106,6 +107,7 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     setDisableToolTip
   } = useContext(ChartContext);
 
+  const pageWidth = usePageMainSize().width;
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const size = props.size || (disableScales ? 'xs' : isWidget ? 'sm' : 'md');
@@ -171,7 +173,10 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
               borderWidth: 0,
               marginTop: 0
             }}
-            className='flex items-start p-2 gap-6 border border-dark-100 bg-neutral-50 rounded justify-between max-sm:flex-col-reverse'
+            className={classNames(
+              'flex items-start p-2 gap-6 border border-dark-100 bg-neutral-50 rounded justify-between',
+              pageWidth <= 800 ? 'flex-col-reverse' : 'max-md:flex-col-reverse'
+            )}
           >
             {chartOptions || <Skeleton size={'sm'} width={'150px'} />}
             <ChartLayoutSettingButtons

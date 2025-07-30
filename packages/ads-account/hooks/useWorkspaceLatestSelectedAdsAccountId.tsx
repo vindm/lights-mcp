@@ -1,5 +1,6 @@
 import { startTransition, useCallback } from 'react';
 import { setWorkspaceLatestSelectedAdsAccountIdAction } from '#/src/libs/session/workspace/setWorkspaceLatestSelectedAdsAccountIdAction';
+import { updateWorkspacePreferencesAction } from '#/src/libs/session/workspace/workspacePreferences';
 
 export const useWorkspaceLatestSelectedAdsAccountId = () => {
   const setLatestSelectedAdsAccountId: (adsAccountId: string) => void = useCallback(
@@ -14,4 +15,19 @@ export const useWorkspaceLatestSelectedAdsAccountId = () => {
   );
 
   return setLatestSelectedAdsAccountId;
+};
+
+export const useWorkspaceLatestSelectedAdsAccountIds = () => {
+  const setLatestSelectedAdsAccountIds: (adsAccountIds: string[]) => void = useCallback(
+    (adsAccountIds: string[]) => {
+      startTransition(async () => {
+        await updateWorkspacePreferencesAction({
+          adsAccountIds
+        });
+      });
+    },
+    []
+  );
+
+  return setLatestSelectedAdsAccountIds;
 };

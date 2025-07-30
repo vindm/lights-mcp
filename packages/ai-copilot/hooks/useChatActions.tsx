@@ -1,14 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import { Dispatch, SetStateAction, useCallback, useState } from 'react';
 import { toast } from 'react-toastify';
+import { ChatMessagesState } from '#/packages/ai-copilot/hooks/useChatMessages';
+import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { useReportAICopilotContext } from '#/packages/ai-copilot/type/report/useReportAICopilotContext';
+import { IChatAction, IChatMessage } from '#/packages/ai-copilot/types';
 import {
   SubscriptionValidationError,
   handleModelAction
-} from '#/packages/ai-copilot/handleModelAction';
-import { ChatMessagesState } from '#/packages/ai-copilot/hooks/useChatMessages';
-import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
-import { useReportAICopilotContext } from '#/packages/ai-copilot/hooks/useReportAICopilotContext';
-import { IChatAction, IChatMessage } from '#/packages/ai-copilot/types';
+} from '#/packages/ai-copilot/utils/handleModelAction';
 import { useAnalytics } from '#/packages/analytics';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import backendHttpClient from '#/src/libs/api/backendHttpClient';

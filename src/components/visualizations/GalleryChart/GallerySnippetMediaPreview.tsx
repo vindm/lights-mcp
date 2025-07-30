@@ -65,7 +65,11 @@ export const GallerySnippetMediaPreview: React.FC<GallerySnippetMediaPreviewProp
         alt={`${buildDataAxisKey(item, xKeys)} thumbnail`}
         breakdowns={xKeys}
         lowSrc={item.thumbnailUrl}
-        src={isAccBreakdown || size === 'xs' ? item.thumbnailUrl : item.largeThumbnailUrl}
+        src={
+          isAccBreakdown || size === 'xs'
+            ? item.thumbnailUrl
+            : item.largeThumbnailUrl || item.thumbnailUrl
+        }
         size={'xl'}
         thumbnailSize={size}
         loading={showPlaceholder}

@@ -39,6 +39,8 @@ export type Config = {
   googleAdsClientId: string;
   googleDeveloperToken: string;
   googleClientSecret: string;
+
+  copilotStreamChannel: 'http' | 'pusher';
 };
 
 const config = {} as Config;
@@ -87,5 +89,7 @@ config.googleClientSecret = process.env.GOOGLE_ADS_CLIENT_SECRET || '';
 config.userPoolId = process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID || '';
 config.userPoolClientId = process.env.NEXT_PUBLIC_COGNITO_WEB_CLIENT_ID || '';
 config.userOAuthDomain = process.env.NEXT_PUBLIC_COGNITO_AUTHENTICATION_DOMAIN || '';
+
+config.copilotStreamChannel = process.env.COPILOT_CHANNEL || 'pusher'; // 'http' | 'pusher'
 
 export { config };

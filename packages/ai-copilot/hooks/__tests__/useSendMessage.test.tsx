@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { toast } from 'react-toastify';
+import { ChatWithDataProvider } from '../../components/ChatWithDataContext';
 import { useSendMessage } from '../useSendMessage';
 
 jest.useFakeTimers();
@@ -17,7 +18,9 @@ jest.mock('../../../../src/libs/api/backendHttpClient', () => ({
 
 const queryClient = new QueryClient();
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  <QueryClientProvider client={queryClient}>
+    <ChatWithDataProvider>{children}</ChatWithDataProvider>
+  </QueryClientProvider>
 );
 
 describe('useSendMessage', () => {

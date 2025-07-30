@@ -1,6 +1,6 @@
-import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatMessages } from '#/packages/ai-copilot/hooks/useChatMessages';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { useAdChats } from '#/packages/ai-copilot/type/ad/useAdChats';
 
 export const useAdChatMessages = (props) => {
   const { adId, ...rest } = props;

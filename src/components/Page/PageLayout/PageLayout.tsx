@@ -1,5 +1,6 @@
 'use client';
 
+import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, {
@@ -48,6 +49,8 @@ interface PageLayoutProps {
   withFrom?: boolean;
   workspaceBelongsToUser?: boolean;
   sidebarWidth?: string;
+  mainClassName?: string;
+  mainWrapClassName?: string;
   desktopSidebar?: React.ReactNode;
   mobileSidebar?: React.ReactNode;
   initialHiddenSidebar?: string;
@@ -80,6 +83,8 @@ const toggleScroll = (enabled: boolean) => {
 
 export default function PageLayout(props: PageLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const { mainClassName, mainWrapClassName } = props;
   const { sidebarContentItems, contentItems, contentItemsMap } = useContentItems({});
   const firstFolderId = sidebarContentItems?.find((it) => isFolderContentItem(it))?.id;
   const [openedFolders, setOpenedFolders] = useState<Record<string, boolean>>(
@@ -274,7 +279,10 @@ export default function PageLayout(props: PageLayoutProps) {
           ) : null}
           <div
             data-test-id={'page-main'}
-            className='max-lg:!pl-0 min-h-full flex flex-col flex-1 transition-all relative max-md:!pr-0'
+            className={classNames(
+              'max-lg:!pl-0 min-h-full flex flex-col flex-1 transition-all relative max-md:!pr-0',
+              mainWrapClassName
+            )}
             style={{
               paddingLeft: `${sidebarWidth}px`,
               paddingRight: chatOpen ? `${rightSidebarWidth}px` : '0px',
@@ -318,7 +326,9 @@ export default function PageLayout(props: PageLayoutProps) {
               setSidebarOpen={setSidebarOpen}
             />
 
-            <PageMain className={isReportBlocked ? 'overflow-hidden' : ''}>{children}</PageMain>
+            <PageMain className={isReportBlocked ? 'overflow-hidden' : mainClassName}>
+              {children}
+            </PageMain>
           </div>
           {chatOpen ? (
             <aside

@@ -8,8 +8,8 @@ import React, { useCallback } from 'react';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
-import { useReportAICopilotContext } from '#/packages/ai-copilot/hooks/useReportAICopilotContext';
-import { useReportChatMessages } from '#/packages/ai-copilot/hooks/useReportChatMessages';
+import { useReportAICopilotContext } from '#/packages/ai-copilot/type/report/useReportAICopilotContext';
+import { useReportChatMessages } from '#/packages/ai-copilot/type/report/useReportChatMessages';
 import { IChatMessage } from '#/packages/ai-copilot/types';
 
 const getReportSuggestions = (): ISuggestion[] => [

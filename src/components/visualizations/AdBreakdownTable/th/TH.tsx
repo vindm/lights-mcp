@@ -36,7 +36,8 @@ export const TH: React.FC<THProps> = React.memo(
       expanded,
       setExpanded,
       disableUI,
-      sortConfig,
+      onSortClick = header?.column.getToggleSortingHandler(),
+      onResize = header?.getResizeHandler(),
       ...rest
     } = props;
 
@@ -75,18 +76,18 @@ export const TH: React.FC<THProps> = React.memo(
             )}
           >
             {props.children}
-            {cantSort ? null : (
+            {cantSort || !onSortClick ? null : (
               <ColSorter
                 isDisabled={isLoading}
                 sortDir={isSorted}
-                onClick={header.column.getToggleSortingHandler()}
-                data-th-id={header.id}
+                onClick={onSortClick}
+                data-th-id={header?.id}
               />
             )}
             {setExpanded ? <ColExpander expanded={expanded} setExpanded={setExpanded} /> : null}
           </div>
-          {cantResize ? null : (
-            <ColResizer isResizing={isResizing} onResize={header.getResizeHandler()} />
+          {cantResize || !onResize ? null : (
+            <ColResizer isResizing={isResizing} onResize={onResize} />
           )}
         </div>
       </th>

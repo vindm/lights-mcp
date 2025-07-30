@@ -20,6 +20,7 @@ export async function serverFetch(
   opts?: {
     pure?: boolean;
     init?: RequestInit;
+    withCognitoToken?: boolean;
     onError?: (response: any) => any;
     onSuccess?: (data: any) => any;
   }
@@ -27,25 +28,48 @@ export async function serverFetch(
   const {
     pure,
     init = { cache: 'no-store' },
+    withCognitoToken = false,
     onError = defaultOnFetchError,
     onSuccess = defaultOnFetchSuccess
   } = opts || {};
 
   if (typeof request === 'string') {
-    request = new Request(request.startsWith('/') ? `${config.apiUrl}${request}` : request);
+    request = new Request(
+      request.startsWith('/adgen/')
+        ? `${config.adgenApiUrl}${request}`
+        : request.startsWith('/')
+          ? `${config.apiUrl}${request}`
+          : request
+    );
   }
 
   const url = new URL(request.url);
-  const apiUrl = url.pathname.replace(/^\/api/, config.apiUrl) + url.search;
+  let apiUrl = url.pathname;
+
+  if (apiUrl.startsWith('/api/adgen')) {
+    apiUrl = apiUrl.replace(/^\/api/, config.adgenApiUrl) + url.search;
+  } else if (apiUrl.startsWith('/api')) {
+    apiUrl = apiUrl.replace(/^\/api/, config.apiUrl) + url.search;
+  } else {
+    console.error('fetch', {
+      url: apiUrl
+    });
+  }
+
   const method = request.method;
+  const initHeaders = new Headers(request.headers);
 
   const isMultipart =
-    request.headers.get('Content-Type')?.includes('multipart/form-data') &&
-    request.method === 'POST';
+    method === 'POST' && initHeaders.get('Content-Type')?.includes('multipart/form-data');
 
   let headers;
   try {
-    headers = await getApiRequestHeaders({ isMultipart });
+    headers = await getApiRequestHeaders({
+      isMultipart,
+      withCognitoToken,
+      withUserSub: apiUrl.includes('localhost') || apiUrl.includes('127.0.0.1')
+      // headers: initHeaders
+    });
   } catch (e) {
     if (e !== 'No current user') {
       console.error(e);
@@ -82,7 +106,7 @@ export async function serverFetch(
     .catch((response) => {
       console.error({
         request: {
-          url: request.url
+          url: newRequest.url
         },
         response: {
           status: response.status,
@@ -95,7 +119,17 @@ export async function serverFetch(
     });
 }
 
-const getApiRequestHeaders = async ({ isMultipart }: { isMultipart?: boolean }) => {
+export const getApiRequestHeaders = async ({
+  headers: initHeaders,
+  isMultipart,
+  withUserSub,
+  withCognitoToken
+}: {
+  headers?: Headers;
+  isMultipart?: boolean;
+  withUserSub?: boolean;
+  withCognitoToken?: boolean;
+}) => {
   const headers = new Headers();
 
   if (!isMultipart) {
@@ -103,20 +137,39 @@ const getApiRequestHeaders = async ({ isMultipart }: { isMultipart?: boolean }) 
     headers.set('Accept', 'application/json');
   }
 
-  if (config.apiUrl.includes('localhost') || config.apiUrl.includes('127.0.0.1')) {
-    const user = await runWithAmplifyServerContext({
-      nextServerContext: { cookies },
-      operation: (contextSpec) => fetchUserAttributes(contextSpec)
-    });
+  initHeaders?.forEach((value, key) => {
+    headers.set(key, value);
+  });
 
-    headers.set('cognito-sub', user.sub!);
-  } else {
-    const session = await runWithAmplifyServerContext({
-      nextServerContext: { cookies },
-      operation: (contextSpec) => fetchAuthSession(contextSpec)
-    });
+  if (withCognitoToken) {
+    headers.delete('Content-Length');
+    headers.delete('Cookie');
+  }
 
-    headers.set('cognito-id-token', session.tokens?.idToken!.toString() || '');
+  if (withUserSub) {
+    try {
+      const user = await runWithAmplifyServerContext({
+        nextServerContext: { cookies },
+        operation: (contextSpec) => fetchUserAttributes(contextSpec)
+      });
+
+      headers.set('cognito-sub', user.sub!);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  if (!withUserSub || withCognitoToken) {
+    try {
+      const session = await runWithAmplifyServerContext({
+        nextServerContext: { cookies },
+        operation: (contextSpec) => fetchAuthSession(contextSpec)
+      });
+
+      headers.set('cognito-id-token', session.tokens?.idToken!.toString() || '');
+    } catch (error) {
+      console.warn(error);
+    }
   }
 
   return headers;

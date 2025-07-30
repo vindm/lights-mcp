@@ -1,11 +1,9 @@
-import React, { useContext } from 'react';
-import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import React, { useMemo } from 'react';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Skeleton, classNames } from '#/packages/ui';
 import { getAdBreakdownItemsCountLabel } from '#/src/components/AdBreakdown/getAdBreakdownItemsCountLabel';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { MetricsListItemProps } from '#/src/components/metrics/types';
-import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { MetricsListItem } from '../../metrics/MetricsListItem';
 
 export const GallerySnippetInfo = (props) => {
@@ -14,15 +12,31 @@ export const GallerySnippetInfo = (props) => {
     item,
     adsAccounts,
     openData,
-    showPlaceholder,
+    showPlaceholder = false,
     xKeys,
     selectedColumns,
     colorScale,
-    focused
+    focused,
+    focusedExternally,
+    currency,
+    modelFieldsMap
   } = props;
 
-  const { currency, adsAccountIds, focusedExternally } = useContext(ChartContext);
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const finalItems = useMemo(
+    () =>
+      selectedColumns?.map((key: string) => {
+        const prevValue = item?.previousPeriod?.[key];
+        const countAdId = item?.countAdId;
+
+        return {
+          key,
+          value: item[key],
+          compareValue: prevValue,
+          countAdId
+        };
+      }),
+    [item, selectedColumns]
+  );
 
   return (
     <div
@@ -73,17 +87,7 @@ export const GallerySnippetInfo = (props) => {
       <MetricsList
         size={size === 'xs' || size === 'sm' ? 'xs' : 'sm'}
         loading={showPlaceholder}
-        items={selectedColumns?.map((key: string) => {
-          const prevValue = item?.previousPeriod?.[key];
-          const countAdId = item?.countAdId;
-
-          return {
-            key,
-            value: item[key],
-            compareValue: prevValue,
-            countAdId
-          };
-        })}
+        items={finalItems}
         currency={currency}
         modelFieldsMap={modelFieldsMap}
         colorScale={colorScale}

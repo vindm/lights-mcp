@@ -2,6 +2,7 @@ export * from './Icon';
 export * from './Button';
 export * from './Alert';
 export * from './Avatar';
+export * from './AnimatedTyping';
 export * from './Badge';
 export * from './Breadcrumbs';
 export * from './ButtonGroup';

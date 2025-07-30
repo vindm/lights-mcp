@@ -1,11 +1,11 @@
 'use client';
-import { ChatBubbleLeftRightIcon, PencilSquareIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { PencilSquareIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import React, { useContext, useMemo } from 'react';
-import { useAdChats } from '#/packages/ai-copilot/hooks/useAdChats';
 import { useChatsGroupedByDate } from '#/packages/ai-copilot/hooks/useChatsGroupedByDate';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
-import { useReportChats } from '#/packages/ai-copilot/hooks/useReportChats';
-import { Button, Select, SidebarCloseButton, classNames } from '#/packages/ui';
+import { useAdChats } from '#/packages/ai-copilot/type/ad/useAdChats';
+import { useReportChats } from '#/packages/ai-copilot/type/report/useReportChats';
+import { Button, Select, classNames } from '#/packages/ui';
 import { ChatHistoryIcon } from '#/packages/ui/src/icons/ChatHistoryIcon';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 

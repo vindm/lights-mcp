@@ -1,6 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
-import { toast } from 'react-toastify';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { IChat } from '#/packages/ai-copilot/types';
 import backendHttpClient from '#/src/libs/api/backendHttpClient';
 

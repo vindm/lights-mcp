@@ -1,7 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
 import { Platform } from '#/packages/ads-account/constants/Platform';
-import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
+import {
+  useWorkspaceLatestSelectedAdsAccountId,
+  useWorkspaceLatestSelectedAdsAccountIds
+} from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
@@ -32,6 +35,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
   const setLatestSelectedAdsAccountId = useWorkspaceLatestSelectedAdsAccountId();
+  const setLatestSelectedAdsAccountIds = useWorkspaceLatestSelectedAdsAccountIds();
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
 
   const state = useMemo(
@@ -82,6 +86,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
       model.setAdsAccountId(adsAccountIds as string[]);
       setLatestSelectedAdsAccountId(adsAccountIds[0] as string);
+      setLatestSelectedAdsAccountIds(adsAccountIds as string[]);
 
       analytics.track('ad-accounts.use', {
         isMultiple: adsAccountIds.length > 1,

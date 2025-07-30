@@ -2,7 +2,7 @@ import { TimeoutId } from '@datadog/browser-core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export const useScrollToLastReadMessage = (props) => {
-  const { chatId, messages, isLoadingChat } = props;
+  const { chatId, messages, isLoadingChat, enabled = true } = props;
 
   const listRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -38,6 +38,10 @@ export const useScrollToLastReadMessage = (props) => {
 
   const prevChatId = useRef(chatId);
   useLayoutEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
     let timer: TimeoutId;
     const inView =
       containerRef.current &&
@@ -60,7 +64,7 @@ export const useScrollToLastReadMessage = (props) => {
     }
 
     return () => timer && clearTimeout(timer);
-  }, [dimensions.height]);
+  }, [dimensions.height, enabled]);
 
   useEffect(() => {
     setLastReadIndex(-1);

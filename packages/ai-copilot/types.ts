@@ -5,6 +5,11 @@ export type IChatMessage = {
   role: IChatMessageRole;
   content: string;
   hints?: string[];
+  relatedTopics?: string[];
+  researchStartedTime?: string;
+  researchCompletedTime?: string;
+  tasks?: IChatExecutableTask[];
+  tasksStream?: string;
   actions?: IChatAction[];
   hasAppliedActions?: boolean;
   isUpdating?: boolean;
@@ -17,6 +22,7 @@ export type IChat = {
   title: string;
   createdAt: string;
   updatedAt: string;
+  publicKey?: string;
   messages: IChatMessage[];
   state?: IChatState;
 };
@@ -33,11 +39,37 @@ export interface IChatAction {
 
 export type IChatState = {
   status: string | null;
+  plan: IChatExecutablePlan;
   adgen_urls?: string[];
   selected_adgen_url_index?: number;
 };
 
+export interface IChatExecutablePlan {
+  tasks: IChatExecutableTask;
+}
+
+export enum IChatExecutableTaskStatus {
+  PENDING = 'pending',
+  PROGRESS = 'progress',
+  COMPLETED = 'completed',
+  FAILED = 'failed'
+}
+
+export type IChatExecutableTask = {
+  task_id: string;
+  description: string;
+  status: IChatExecutableTaskStatus;
+};
+
 export enum CopilotType {
+  GLOBAL = 'global',
   REPORT = 'report',
   AD = 'ad'
+}
+
+export enum ResearchEffort {
+  MINIMAL = 'minimal',
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high'
 }

@@ -2,6 +2,7 @@ import React, { memo, useCallback } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import { ModelFieldsMap } from '#/packages/model-field';
 import { classNames } from '#/packages/ui';
 import { GallerySnippetInfo } from '#/src/components/visualizations/GalleryChart/GallerySnippetInfo';
 import { GallerySnippetMediaPreview } from '#/src/components/visualizations/GalleryChart/GallerySnippetMediaPreview';
@@ -27,6 +28,10 @@ interface GallerySnippetProps {
   focused?: boolean;
   setFocusedAxisKey: (axis: AxisAssignment, value: any) => void;
   galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
+  currency?: string;
+  adsAccountIds: AdsAccount['id'][];
+  focusedExternally?: boolean;
+  modelFieldsMap: ModelFieldsMap;
 }
 
 export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
@@ -37,7 +42,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
     size = 'lg',
     isStatic,
     includeThumbnail,
-    showPlaceholder,
+    showPlaceholder = false,
     selectedColumns,
     colorScale,
     parentHeight,
@@ -46,11 +51,15 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
     openData,
     onExclude,
     galleryCardsOrientation,
-    setFocusedAxisKey
+    setFocusedAxisKey,
+    currency,
+    adsAccountIds,
+    focusedExternally,
+    modelFieldsMap
   } = props;
 
   const { gallerySnippetRef, copyGallerySnippetToClipboard } = useCopyGallerySnippetToClipboard({
-    largeThumbnailUrl: item.largeThumbnailUrl
+    largeThumbnailUrl: item.largeThumbnailUrl || item.thumbnailUrl
   });
 
   const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns?.length;
@@ -64,10 +73,10 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
         'first:ml-4 last:mr-0': size === 'sm'
       })}
       onPointerEnter={() => {
-        setFocusedAxisKey(AxisAssignment.SERIES, buildDataAxisKey(item, xKeys));
+        setFocusedAxisKey?.(AxisAssignment.SERIES, buildDataAxisKey(item, xKeys));
       }}
       onPointerLeave={() => {
-        setFocusedAxisKey(AxisAssignment.SERIES, null);
+        setFocusedAxisKey?.(AxisAssignment.SERIES, null);
       }}
     >
       {isStatic || size === 'xs' || size === 'sm' ? null : (
@@ -117,14 +126,18 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
 
         {size === 'xs' ? null : (
           <GallerySnippetInfo
-            adsAccounts={adsAccounts}
             size={size}
             item={item}
+            selectedColumns={selectedColumns}
             focused={focused}
             openData={openData}
             showPlaceholder={showPlaceholder}
             xKeys={xKeys}
-            selectedColumns={selectedColumns}
+            currency={currency}
+            adsAccounts={adsAccounts}
+            adsAccountIds={adsAccountIds}
+            modelFieldsMap={modelFieldsMap}
+            focusedExternally={focusedExternally}
             colorScale={colorScale}
             setFocusedAxisKey={setFocusedAxisKey}
           />

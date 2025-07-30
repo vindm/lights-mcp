@@ -5,7 +5,10 @@ import {
   PlatformOption,
   usePlatformOptions
 } from '#/packages/ads-account/hooks/usePlatformOptions';
-import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
+import {
+  useWorkspaceLatestSelectedAdsAccountId,
+  useWorkspaceLatestSelectedAdsAccountIds
+} from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { MetaLogo } from '#/packages/ui/src/icons/MetaLogo';
@@ -25,6 +28,8 @@ describe('AdAccountSelect', () => {
   const mockUseSubscription = useSubscription as jest.Mock;
   const mockUseWorkspaceLatestSelectedAdsAccountId =
     useWorkspaceLatestSelectedAdsAccountId as jest.Mock;
+  const mockUseWorkspaceLatestSelectedAdsAccountIds =
+    useWorkspaceLatestSelectedAdsAccountIds as jest.Mock;
 
   const defaultAdAccounts = [
     { id: '1', adsAccountName: 'Account A', type: Platform.META },
@@ -59,6 +64,7 @@ describe('AdAccountSelect', () => {
     mockUsePlatformOptions.mockReturnValue(defaultPlatformOptions);
     mockUseSubscription.mockReturnValue({ subscription: { flags: { multiAccount: true } } });
     mockUseWorkspaceLatestSelectedAdsAccountId.mockReturnValue(jest.fn());
+    mockUseWorkspaceLatestSelectedAdsAccountIds.mockReturnValue(jest.fn());
   });
 
   it('should render with no value by default', async () => {

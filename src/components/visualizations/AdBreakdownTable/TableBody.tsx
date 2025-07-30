@@ -127,7 +127,7 @@ export const TableBody: React.FC<
                     summary={summary?.[cell.column.id.replace('_current', '')]}
                     className={classNames(
                       {
-                        'border-r border-r-neutral-100':
+                        'border-r border-r-neutral-200':
                           tableBreakdowns[tableBreakdowns.length - 1] === cell.column.id ||
                           cell.column.id.endsWith('_prev_change_rate') ||
                           compareMetrics[cells[cellIndex + 1]?.column.id.replace('_current', '')]
