@@ -27,7 +27,7 @@ deploy_preview:
     APP_NAME: superads
     ENV: preview
     VERCEL_DOMAIN: superads-$CI_COMMIT_REF_SLUG.superside.dev
-    CDN_DOMAIN: $VERCEL_DOMAIN/
+    CDN_DOMAIN: $VERCEL_DOMAIN/_next/
     APP_VERSION: $CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
 
   environment:
@@ -46,10 +46,10 @@ deploy_preview:
     - yarn vercel build --token=$VERCEL_TOKEN
     - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
     - |
-      yarn datadog-ci sourcemaps upload ./.next/static \
+      yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/ \
+        --minified-path-prefix https://$CDN_DOMAIN \
         --disable-git
     - yarn vercel alias set $DEPLOYMENT_URL $VERCEL_DOMAIN -t $VERCEL_TOKEN --scope superside
 
@@ -83,7 +83,7 @@ deploy_production:
     ENV: production
     APP_VERSION: $CI_COMMIT_SHORT_SHA
     VERCEL_DOMAIN: app.superads.ai
-    CDN_DOMAIN: $VERCEL_DOMAIN/
+    CDN_DOMAIN: $VERCEL_DOMAIN/_next/
 
   script:
     - corepack enable
@@ -95,8 +95,8 @@ deploy_production:
     - yarn vercel build --prod --token=$VERCEL_TOKEN
     - DEPLOYMENT_URL=$(yarn vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN | grep -o 'https://[^"]*' | sed 's/Done.*//')
     - |
-      yarn datadog-ci sourcemaps upload ./.next/static \
+      yarn datadog-ci sourcemaps upload ./.next \
         --service $APP_NAME \
         --release-version $APP_VERSION \
-        --minified-path-prefix https://$CDN_DOMAIN/ \
+        --minified-path-prefix https://$CDN_DOMAIN \
         --disable-git
