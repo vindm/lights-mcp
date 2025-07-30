@@ -3,10 +3,7 @@ import { useCallback, useState } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { FieldValues, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import {
-  useUpdateContentItemDescriptionMutation,
-  useUpdateContentItemNameMutation
-} from '#/packages/content-item/queries/useContentItemMutation';
+import { useUpdateContentItemNameAndDescriptionMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
 import { Button, Modal, TextInput, firstLetterUp } from '#/packages/ui';
 import { useContentItemsActionsContext } from './ContentItemActionsProvider';
@@ -29,17 +26,13 @@ export const ContentItemUpdateModal: React.FC<{ onClose: () => void }> = ({ onCl
     defaultValues: { id, name, description }
   });
 
-  const updateName = useUpdateContentItemNameMutation(id);
-  const updateDescription = useUpdateContentItemDescriptionMutation(id);
+  const updateNameAndDescription = useUpdateContentItemNameAndDescriptionMutation(id);
   const contentType = isFolderContentItem(contentItem) ? 'board' : 'report';
 
   const formHandler = useCallback(
     async (form: FieldValues) => {
       return Promise.all([
-        updateName.mutateAsync({ name: form.name }),
-        // TODO: use single BE endpoint. Rn avoiding ratelimit from BE with sleep function
-        await new Promise((resolve) => setTimeout(resolve, 500)),
-        updateDescription.mutateAsync(descriptionValue)
+        updateNameAndDescription.mutateAsync({ name: form.name, description: descriptionValue })
       ])
         .then(() => {
           onClose();
@@ -50,7 +43,7 @@ export const ContentItemUpdateModal: React.FC<{ onClose: () => void }> = ({ onCl
           toast.error(`Something went wrong. Please try again later`);
         });
     },
-    [contentType, onClose, updateDescription, updateName, descriptionValue]
+    [contentType, onClose, updateNameAndDescription, descriptionValue]
   );
 
   const handleDescriptionChange = useCallback((e: ContentEditableEvent) => {
