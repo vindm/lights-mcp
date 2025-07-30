@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type useCopyToClipboardProps = {
   text?: string;
+  html?: string;
   hoverTooltipText?: string;
   copiedTooltipText?: string;
   hovered?: boolean;
@@ -10,7 +11,25 @@ export type useCopyToClipboardProps = {
   onCopy?: () => void;
 };
 
-export const copyToClipboard = (text: string) => navigator.clipboard.writeText(text);
+export const copyToClipboard = async (text: string, html?: string) => {
+  if (html && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+    try {
+      const htmlBlob = new Blob([html], { type: 'text/html' });
+      const textBlob = new Blob([text], { type: 'text/plain' });
+      const item = new ClipboardItem({
+        'text/html': htmlBlob,
+        'text/plain': textBlob
+      });
+      await navigator.clipboard.write([item]);
+
+      return;
+    } catch (error) {
+      console.error('Failed to copy rich text, falling back to plain text.', error);
+    }
+  }
+
+  return navigator.clipboard.writeText(text);
+};
 
 export const useCopyToClipboard = (props: useCopyToClipboardProps) => {
   const {
@@ -29,11 +48,11 @@ export const useCopyToClipboard = (props: useCopyToClipboardProps) => {
   }, []);
 
   const copy = useCallback(
-    async (textToBeCopied?: string) => {
+    async (textToBeCopied?: string, htmlToBeCopied?: string) => {
       const textToCopy = textToBeCopied || text;
 
       if (textToCopy) {
-        await copyToClipboard(textToCopy);
+        await copyToClipboard(textToCopy, htmlToBeCopied);
         setIsCopied(true);
         onCopy?.();
       }

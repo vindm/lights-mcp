@@ -95,6 +95,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
   const hasActions = Boolean(message.actions?.length);
   const hasAppliedActions = Boolean(message.hasAppliedActions);
   const isShowingActions = isLast && !hasAppliedActions && hasActions;
+  const markdownRef = useRef<HTMLDivElement>(null);
 
   const {
     copy,
@@ -111,6 +112,14 @@ export const ChatMessage: React.FC<MessageProps> = ({
     500,
     isMessageComplete ?? false
   );
+
+  const handleCopy = () => {
+    if (markdownRef.current) {
+      copy(message.content, markdownRef.current.innerHTML);
+    } else {
+      copy(message.content);
+    }
+  };
 
   return (
     <div
@@ -165,20 +174,21 @@ export const ChatMessage: React.FC<MessageProps> = ({
               {message.role === IChatMessageRole.USER ? (
                 <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
               ) : (
-                <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
-                  {!hasActions
-                    ? message.content
-                    : isShowingActions
-                      ? 'Suggested changes:'
-                      : hasAppliedActions
-                        ? message.content
-                        : 'Changes not applied'}
-                </ReactMarkdown>
+                <div ref={markdownRef}>
+                  <ReactMarkdown remarkPlugins={[gfm]} components={mdComponents}>
+                    {!hasActions
+                      ? message.content
+                      : isShowingActions
+                        ? 'Suggested changes:'
+                        : hasAppliedActions
+                          ? message.content
+                          : 'Changes not applied'}
+                  </ReactMarkdown>
+                </div>
               )}
-
               {isShowingActions ? (
                 <div className='mt-4 -ml-2'>
-                  {message.actions!.map((action, actionIdx) => (
+                  {message.actions?.map((action, actionIdx) => (
                     <div
                       key={actionIdx}
                       className='flex items-center text-sm bg-black/5 p-2 rounded mt-1'
@@ -194,7 +204,6 @@ export const ChatMessage: React.FC<MessageProps> = ({
                       <label htmlFor={`action-${actionIdx}`}>{getLabel(action)}</label>
                     </div>
                   ))}
-
                   <Button
                     className='mt-3'
                     color='primary'
@@ -205,7 +214,6 @@ export const ChatMessage: React.FC<MessageProps> = ({
                   </Button>
                 </div>
               ) : null}
-
               {message.role === IChatMessageRole.ASSISTANT ? (
                 <motion.div
                   className={classNames(
@@ -224,7 +232,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                         title='Copy message'
                         icon={isCopied ? CheckCircleIcon : Square2StackIcon}
                         tip={{ content: copyTip?.title || 'Copy message' }}
-                        onClick={() => copy()}
+                        onClick={handleCopy}
                       />
                     )}
                     {!loading && (
