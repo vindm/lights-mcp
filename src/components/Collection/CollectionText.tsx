@@ -33,10 +33,10 @@ export const CollectionText: React.FC<{
       key={id}
       data-report-id={id}
       className={
-        'group/report w-full flex flex-col rounded relative z-10 hover:z-[60] max-h-full bg-white justify-start'
+        'group/report w-full flex flex-col rounded relative z-10 hover:z-[60] max-h-full bg-white hover:bg-gray-100 transition-colors duration-300 justify-start'
       }
     >
-      <div className='absolute top-0 right-0 z-[9999]'>
+      <div className='absolute top-2 right-2 z-[9999]'>
         <CollectionReportDropdown
           data={data}
           initialHiddenKeys={[

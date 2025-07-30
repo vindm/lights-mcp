@@ -246,7 +246,7 @@ export const RichTextEditor: React.FC<{
         onChange={handleChange}
         onBlur={handleBlur}
         className={classNames(
-          'max-w-full min-h-full h-full p-2 outline-none font-sans text-sm text-gray-600 cursor-text leading-6',
+          'max-w-full min-h-full h-full p-2.5 outline-none font-sans text-sm text-gray-600 cursor-text leading-6',
           '[&_ul]:list-disc [&_ul]:list-inside [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:list-inside [&_ol]:my-2 [&_li]:mb-1',
           editorClassName
         )}
