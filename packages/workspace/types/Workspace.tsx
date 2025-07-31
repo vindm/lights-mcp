@@ -1,4 +1,5 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 
 export type Workspace = {
@@ -14,6 +15,7 @@ export type Workspace = {
   timezone: string;
   toltReferral?: string;
   isWhitelabel?: boolean;
+  subscriptionType: SubscriptionType;
 };
 
 export type WorkspaceWithMembers = Workspace & {

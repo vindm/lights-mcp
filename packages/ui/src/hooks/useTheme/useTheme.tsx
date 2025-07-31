@@ -47,11 +47,10 @@ export const useTheme = () => {
         <div className='flex items-center gap-x-2 justify-center'>
           <span>Appearance</span>
           <Badge
-            type={'rounded'}
             size={'sm'}
-            className={'font-medium shadow-none text-[10px] py-0 px-1.5'}
+            className={'py-0 px-0.5 tracking-wide !leading-tight mt-px cursor-pointer'}
           >
-            Alpha
+            ALPHA
           </Badge>
         </div>
       ),
