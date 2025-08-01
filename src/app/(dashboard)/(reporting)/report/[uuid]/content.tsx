@@ -14,6 +14,7 @@ import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton } from '#/packages/ui';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { LogoFooter } from '#/src/components/Page/PageLayout/LogoFooter';
 import { Report, useReportModel } from '#/src/components/Report/Report';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
@@ -104,7 +105,7 @@ export const DashboardReportContent: FC<{
       parentId={parentId}
       childIdAfter={childIdAfter}
     >
-      <div className='flex flex-1 flex-col relative -mb-[72px]' data-updated-at={updatedAt}>
+      <div className='flex flex-1 flex-col relative' data-updated-at={updatedAt}>
         <PageHeader
           breadcrumbs={
             <div className={'flex items-start justify-between min-h-8 gap-4 w-full'}>
@@ -141,6 +142,8 @@ export const DashboardReportContent: FC<{
           updateFunction={updateFunction}
           blocked={blocked}
         />
+
+        <LogoFooter className='mt-6' />
       </div>
     </ReportContextProvider>
   );

@@ -12,6 +12,7 @@ import { BoardEmpty } from '#/src/app/(dashboard)/(reporting)/board/[uuid]/Board
 import { Collection } from '#/src/components/Collection/Collection';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { LogoFooter } from '#/src/components/Page/PageLayout/LogoFooter';
 
 type PageProps = {
   readonly uuid: string;
@@ -66,6 +67,8 @@ export function DashboardCollection(props: Readonly<PageProps>) {
       ) : (
         <BoardEmpty id={contentItem?.id} />
       )}
+
+      <LogoFooter className='mt-auto mb-0' />
     </div>
   );
 }
