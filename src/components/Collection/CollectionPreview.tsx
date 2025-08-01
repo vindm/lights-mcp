@@ -63,7 +63,7 @@ export const CollectionPreview: React.FC<
                 )}
               </div>
 
-              {item.specs.config.selectedVisualization === ChartType.GALLERY ? (
+              {item.specs?.config?.selectedVisualization === ChartType.GALLERY ? (
                 <div
                   className={
                     'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-neutral-100 via-neutral-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'

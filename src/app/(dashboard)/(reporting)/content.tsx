@@ -13,6 +13,7 @@ import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
 import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { LatestContentItems } from '#/src/components/LatestBoards/LatestContentItems';
+import { LogoFooter } from '#/src/components/Page/PageLayout/LogoFooter';
 import { PageSection } from '#/src/components/Page/PageSection';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
@@ -51,6 +52,8 @@ export default function DashboardHome() {
       ) : (
         <EmptyScreen />
       )}
+
+      <LogoFooter />
     </div>
   );
 }

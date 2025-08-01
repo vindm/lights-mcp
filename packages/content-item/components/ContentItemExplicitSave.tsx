@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { Button, RelativeTimeStamp, Spinner, classNames } from '#/packages/ui';
 import CheckIcon from '#/packages/ui/src/icons/CheckIcon';
 import { getUpdateContentItemSpecsMutationQueryKey } from '../queries/useContentItemMutation';
@@ -10,6 +11,7 @@ import { isFolderContentItem } from '../utils';
 export const ContentItemExplicitSave = ({ contentItem }: { contentItem?: ContentItem }) => {
   const { noChangesMade, saveDataWithAnalytics, discardChanges, isDraft, isContentItemCreating } =
     useReportContext();
+  const navigate = useRouter();
 
   const queryClient = useQueryClient();
   const isSaving = Boolean(
@@ -63,7 +65,7 @@ export const ContentItemExplicitSave = ({ contentItem }: { contentItem?: Content
         weight={isDraft ? 'outline' : 'ghost'}
         size='md'
         className={'hidden sm:flex'}
-        onClick={() => discardChanges()}
+        onClick={() => (isDraft ? navigate.push('/') : discardChanges())}
       >
         {isDraft ? 'Discard' : 'Discard changes'}
       </Button>

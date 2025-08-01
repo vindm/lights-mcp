@@ -1,4 +1,4 @@
-import { Button } from '#/packages/ui';
+import { Button, classNames } from '#/packages/ui';
 import { NavButton, NavButtonProps } from '../NavButton';
 
 export const EmptyScreen: React.FC<{
@@ -10,6 +10,7 @@ export const EmptyScreen: React.FC<{
   buttonOnClick?: () => void;
   secondaryButtonLabel?: string;
   secondaryButtonProps?: NavButtonProps;
+  className?: string;
 }> = ({
   title,
   subtitle,
@@ -18,10 +19,16 @@ export const EmptyScreen: React.FC<{
   buttonProps,
   secondaryButtonLabel,
   secondaryButtonProps,
-  buttonOnClick
+  buttonOnClick,
+  className
 }) => {
   return (
-    <div className={'flex flex-col w-full items-center justify-center p-2 sm:p-20'}>
+    <div
+      className={classNames(
+        'flex flex-col w-full items-center justify-center p-2 sm:p-20',
+        className
+      )}
+    >
       <div className={'flex flex-1 flex-col space-y-4 items-center text-left max-w-[600px]'}>
         <div className={'flex flex-1 flex-col space-y-6 items-center text-left max-w-[600px]'}>
           {Icon ? (
