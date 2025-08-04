@@ -10,7 +10,7 @@ import { formatValueFull } from '#/packages/model-field/utils/format/formatValue
 import { Button, DropdownButton, Progressbar, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { Snippet } from '#/src/components/Snippet';
-// import { initChurnkey } from '#/src/libs/churnkey/initChurnkey';
+import { initChurnkey } from '#/src/libs/churnkey/initChurnkey';
 import { useUser } from '#/src/libs/session/user/useUser';
 import { ActiveSubscriptionHeader } from './ActiveSubscriptionHeader';
 import { UpgradeButton } from './UpgradeButton';
@@ -209,12 +209,10 @@ export const ActiveSubscriptionSnippet = () => {
                   return;
                 }
 
-                router.push(STRIPE_MANAGE_SUBSCRIPTION_URL);
-
-                // await initChurnkey(
-                //   subscription.stripeSubscriptionId,
-                //   subscription.stripeCustomerId
-                // );
+                await initChurnkey(
+                  subscription.stripeSubscriptionId,
+                  subscription.stripeCustomerId
+                );
 
                 analytics.track('subscription.cancel.click', {
                   subscriptionId: subscription.id
