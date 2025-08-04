@@ -152,3 +152,8 @@
 .Toastify__toast-body {
   padding: 6px 6px 8px !important;
 }
+
+.ck-style {
+  z-index: 99999999 !important;
+  position: relative !important;
+}
