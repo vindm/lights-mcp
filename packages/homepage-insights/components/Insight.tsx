@@ -87,7 +87,7 @@ export const Insight: React.FC<{
   );
 
   const data = results?.[results?.length - 1];
-  const previousData = results?.[results?.length - 2];
+  const previousData = data?.previousPeriod;
 
   const dateStart = data?.dateStart;
   const value = data?.[selectedMetric];
@@ -188,13 +188,15 @@ export const Insight: React.FC<{
               >
                 {formatValueShort(value, metricModelField?.renderFormat)}
               </h2>
-              <div data-tooltip-id={`${selectedMetric}-compared-to-tooltip`}>
-                <ChangeLabel
-                  diff={difference}
-                  indicator={'icon'}
-                  previousPeriodValue={comparingValue}
-                />
-              </div>
+              {comparingValue ? (
+                <div data-tooltip-id={`${selectedMetric}-compared-to-tooltip`}>
+                  <ChangeLabel
+                    diff={difference}
+                    indicator={'icon'}
+                    previousPeriodValue={comparingValue}
+                  />
+                </div>
+              ) : null}
             </div>
           </Skeleton>
         )}
