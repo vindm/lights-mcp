@@ -14,6 +14,13 @@ jest.mock('@segment/analytics-next', () => ({
     track: jest.fn()
   }
 }));
+
+// Mock mixpanel
+jest.mock('mixpanel-browser', () => ({
+  ...jest.requireActual('mixpanel-browser'),
+  init: jest.fn(),
+  track: jest.fn()
+}));
 jest.mock('next/navigation', () => ({
   useRouter() {
     return {

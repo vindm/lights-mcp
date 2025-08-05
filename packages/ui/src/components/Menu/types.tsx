@@ -30,6 +30,7 @@ export interface MenuProps
   'aria-label'?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   sortFn?: UseMenuSearch<any>['sort'];
+  onScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
 }
 
 export interface MenuSectionProps {

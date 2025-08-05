@@ -5,6 +5,7 @@ import { datadogRum } from '@datadog/browser-rum';
 import { AnalyticsBrowser, EventProperties } from '@segment/analytics-next';
 import { FetchUserAttributesOutput } from 'aws-amplify/auth';
 import cookie from 'js-cookie';
+import mixpanel from 'mixpanel-browser';
 import React, { createContext, useCallback, useEffect, useMemo } from 'react';
 import { identifyUser } from '#/packages/analytics/hooks/useIdentifyUser';
 import { AnalyticsPageListener } from '#/packages/analytics/PageListener';
@@ -35,6 +36,7 @@ export const AnalyticsProvider = ({
 
   const track = useCallback(
     (event: string, properties: EventProperties) => {
+      mixpanel?.track(event, { ...(properties || {}), $groupId: workspaceId });
       return client.track(event, { ...(properties || {}), $groupId: workspaceId });
     },
     [client, workspaceId]
