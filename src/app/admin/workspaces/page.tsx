@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { notFound, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
@@ -57,7 +56,7 @@ const useWorkspaceOptions = (props: {
             label: (
               <div className='flex flex-row gap-x-2 items-center justify-between w-full'>
                 <div
-                  className={'flex flex-1 justify-between items-center gap-x-4'}
+                  className={'flex flex-1 justify-between items-center gap-x-4 truncate'}
                   onClick={() => onAction?.(it)}
                 >
                   <div className='flex flex-1 flex-col max-w-full truncate justify-start'>
@@ -68,24 +67,6 @@ const useWorkspaceOptions = (props: {
                     <RelativeTimeStamp time={it.createdAt * 1000} />
                   </div>
                 </div>
-
-                <Link
-                  href={`https://mixpanel.com/project/3168143/view/3680251/app/profile#distinct_id=${it.id}`}
-                  target='_blank'
-                  className='w-4 h-4'
-                >
-                  <svg
-                    viewBox='0 0 33 32'
-                    fill='none'
-                    xmlns='http://www.w3.org/2000/svg'
-                    className='w-full h-full'
-                  >
-                    <path
-                      d='M9.68474 13.0737H13.7557C12.739 12.4378 12.3587 11.5465 11.8479 9.89396L10.3205 4.23299C9.62194 1.68918 9.0487 0.479904 6.24949 0.479904H0.400801V2.00717H1.22942C2.94434 2.00717 3.13722 2.64311 3.64797 4.55097L4.98253 9.51336C5.68106 11.9319 6.76505 13.0737 9.68955 13.0737H9.68474ZM19.0988 13.0737H23.1697C26.0942 13.0737 27.1106 11.9271 27.8143 9.51336L29.1488 4.55097C29.6593 2.64311 29.9098 2.00717 31.5674 2.00717H32.396V0.479904H26.6098C23.7478 0.479904 23.1746 1.62654 22.5385 4.23299L21.0114 9.89396C20.5006 11.6091 20.1152 12.4378 19.0988 13.0737ZM13.7557 18.4167H19.0988V13.0737H13.7557V18.4167ZM0.400801 31.0106H6.24949C9.0487 31.0106 9.62194 29.8013 10.3205 27.2575L11.8479 21.5966C12.3587 19.9438 12.739 19.0527 13.7557 18.4167H9.68474C6.76024 18.4167 5.67625 19.5635 4.97773 21.9772L3.64317 26.9396C3.13241 28.8474 2.94434 29.4832 1.22461 29.4832H0.395996V31.0106H0.400801ZM26.6002 31.0106H32.3864V29.4832H31.5578C29.905 29.4832 29.6497 28.8474 29.1392 26.9396L27.8046 21.9772C27.1058 19.5587 26.0894 18.4167 23.1601 18.4167H19.0988C20.1152 19.0527 20.4862 19.8814 20.997 21.5966L22.5241 27.2575C23.1601 29.8638 23.7334 31.0106 26.5954 31.0106H26.6002Z'
-                      fill='#453CD6'
-                    />
-                  </svg>
-                </Link>
               </div>
             ),
             icon: <AvatarInitials name={it?.name} picture={it.logo} className='bg-gray-400' />
