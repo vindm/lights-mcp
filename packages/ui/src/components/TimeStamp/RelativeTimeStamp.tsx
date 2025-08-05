@@ -25,6 +25,7 @@ export type RelativeTimeStampProps = {
   nowSuffix?: string | ReactNode;
   tooltip?: boolean | string;
   live?: boolean;
+  className?: string;
 };
 
 const getRelativeLabelByFormat = (

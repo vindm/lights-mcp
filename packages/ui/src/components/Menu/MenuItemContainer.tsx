@@ -11,7 +11,7 @@ export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (p
   const { size, item, itemClassName, hidden, selectionMode, className, iconProps, withCheckMark } =
     props;
 
-  const { id, icon, current, disabled, buttonProps, ...rest } = item || {};
+  const { id, icon, current, disabled, buttonProps, href, target, ...rest } = item || {};
 
   return (
     <BaseMenuItem
@@ -44,6 +44,8 @@ export const MenuItemContainer: React.FC<MenuItemProps & BaseMenuItemProps> = (p
               iconProps={iconProps}
               withCheckMark={withCheckMark}
               className={itemClassName}
+              href={href}
+              target={target}
             />
             <MenuItemActions item={item} />
           </div>

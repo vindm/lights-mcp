@@ -20,6 +20,7 @@ import {
   DropdownMenuSearchField,
   DropdownProps,
   IMenuItem,
+  MenuItemsGroup,
   MenuSearchEmptyResult,
   Skeleton,
   Spinner,
@@ -118,9 +119,12 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
   const finalGroups = useMemo(
     () => [
-      ...groups,
+      ...groups.map((group) => ({
+        ...(group as MenuItemsGroup),
+        className: 'pb-2'
+      })),
       {
-        className: 'sticky bottom-0 bg-white border-t pt-1',
+        className: 'sticky bottom-0 bg-white border-t pt-2',
         separator: null,
         static: true,
         items: [
