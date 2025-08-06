@@ -36,7 +36,7 @@ export const AnalyticsProvider = ({
 
   const track = useCallback(
     (event: string, properties: EventProperties) => {
-      if (typeof mixpanel !== 'undefined' && mixpanel.track !== undefined) {
+      if (typeof mixpanel !== 'undefined' && typeof mixpanel.track !== 'undefined') {
         mixpanel.track(event, { ...(properties || {}), $groupId: workspaceId });
       }
       return client.track(event, { ...(properties || {}), $groupId: workspaceId });
