@@ -12,6 +12,10 @@ import { AnalyticsPageListener } from '#/packages/analytics/PageListener';
 import { initMixpanel } from './mixpanelClient';
 import { AnalyticsClient, AuthEvent, AuthProvider } from './types';
 
+if (typeof window !== 'undefined') {
+  initMixpanel();
+}
+
 const NO_KEY = 'NO_KEY';
 
 export const AnalyticsContext = createContext<AnalyticsClient | undefined>(undefined);
@@ -36,9 +40,7 @@ export const AnalyticsProvider = ({
 
   const track = useCallback(
     (event: string, properties: EventProperties) => {
-      if (typeof mixpanel !== 'undefined' && typeof mixpanel.track !== 'undefined') {
-        mixpanel.track(event, { ...(properties || {}), $groupId: workspaceId });
-      }
+      mixpanel.track(event, { ...(properties || {}), $groupId: workspaceId });
       return client.track(event, { ...(properties || {}), $groupId: workspaceId });
     },
     [client, workspaceId]
@@ -116,10 +118,6 @@ export const AnalyticsProvider = ({
       }
     });
   }, [analytics, writeKey, userId]);
-
-  useEffect(() => {
-    initMixpanel();
-  }, []);
 
   return (
     <AnalyticsContext.Provider value={analytics}>
