@@ -14,7 +14,9 @@ export function AnalyticsPageListener(props: { analytics: AnalyticsClient; works
     analytics?.page('Superads app', 'Page', {
       $groupId: workspaceId
     });
-    mixpanel.track_pageview();
+    mixpanel.track_pageview({
+      page: 'Superads Page View'
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analytics, workspaceId, pathname, searchParams]);
 

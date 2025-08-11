@@ -8,5 +8,5 @@ export const initMixpanel = () => {
     return;
   }
 
-  mixpanel.init(MIXPANEL_TOKEN, { autocapture: false });
+  mixpanel.init(MIXPANEL_TOKEN, { autocapture: false, track_pageview: false });
 };
