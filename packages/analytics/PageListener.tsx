@@ -1,4 +1,5 @@
 'use client';
+import mixpanel from 'mixpanel-browser';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { AnalyticsClient } from '#/packages/analytics/types';
@@ -13,6 +14,7 @@ export function AnalyticsPageListener(props: { analytics: AnalyticsClient; works
     analytics?.page('Superads app', 'Page', {
       $groupId: workspaceId
     });
+    mixpanel.track_pageview();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analytics, workspaceId, pathname, searchParams]);
 
