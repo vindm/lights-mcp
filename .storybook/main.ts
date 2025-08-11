@@ -17,6 +17,18 @@ const config: StorybookConfig = {
     name: '@storybook/nextjs',
     options: {}
   },
+  webpackFinal: async (config) => {
+    if (!config.resolve) config.resolve = {};
+    if (!config.resolve.alias) config.resolve.alias = {};
+
+    // Replace mixpanel in Storybook/Chromatic with a no-op mock
+    config.resolve.alias['mixpanel-browser'] = require('path').resolve(
+      __dirname,
+      './mocks/mixpanel-browser.ts'
+    );
+
+    return config;
+  },
   features: {
     experimentalRSC: true
   },

@@ -16,7 +16,10 @@ export default defineConfig({
     headless: config.headless,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    baseURL: config.previewURL
+    baseURL: config.previewURL,
+    extraHTTPHeaders: {
+      'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET || ''
+    }
   },
   reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: 'src/utils/globalSetup.ts',
