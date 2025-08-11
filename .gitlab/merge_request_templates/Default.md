@@ -1,8 +1,6 @@
 <!--
   Please fill in the context, motivation, and any details reviewers need to know.
 -->
-%{first_multiline_commit}
----
 
 ## 🤖 AI-Generated Description
 
@@ -13,7 +11,6 @@
 -->
 <!-- AI_START -->
 <!-- AI_END -->
-
 
 /assign me
 
