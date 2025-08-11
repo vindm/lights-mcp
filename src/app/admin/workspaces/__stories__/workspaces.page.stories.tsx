@@ -2,23 +2,30 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { HttpResponse, http } from 'msw';
 import AdminWorkspaces from '../page';
 
-const mockWorkspaces = [
-  {
-    id: 'workspace-1',
-    name: 'Test Workspace 1',
-    logo: null
+const mockWorkspaces = {
+  paginationMeta: {
+    pageSize: 20,
+    maxPage: 1,
+    count: 3
   },
-  {
-    id: 'workspace-2',
-    name: 'Test Workspace 2',
-    logo: null
-  },
-  {
-    id: 'workspace-3',
-    name: 'Test Workspace 3',
-    logo: 'https://example.com/logo.png'
-  }
-];
+  workspaces: [
+    {
+      id: 'workspace-1',
+      name: 'Test Workspace 1',
+      logo: null
+    },
+    {
+      id: 'workspace-2',
+      name: 'Test Workspace 2',
+      logo: null
+    },
+    {
+      id: 'workspace-3',
+      name: 'Test Workspace 3',
+      logo: 'https://example.com/logo.png'
+    }
+  ]
+};
 
 const meta = {
   title: 'Pages/Admin/Workspaces',

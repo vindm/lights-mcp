@@ -89,14 +89,27 @@ export const AnalyticsProvider = ({
           }
         );
 
+        mixpanel.identify(userAttributes.sub);
+
+        mixpanel.people.set({
+          $name: `${userAttributes.given_name} ${userAttributes.family_name}`,
+          $email: userAttributes.email,
+          $workspace_id: workspaceId
+        });
+
         datadogRum.setUser({
           id: userAttributes.email,
           name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           email: userAttributes.email
         });
+      },
+
+      reset: () => {
+        mixpanel.reset();
+        client.reset();
       }
     } as AnalyticsClient;
-  }, [track, client]);
+  }, [track, client, workspaceId]);
 
   useEffect(() => {
     if (!userId) {
