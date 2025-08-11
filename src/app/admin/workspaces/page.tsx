@@ -224,7 +224,7 @@ export default function AdminWorkspaces() {
     return notFound();
   }
 
-  const totalCount = allWorkspacesResponse?.paginationMeta.count || 0;
+  const totalCount = allWorkspacesResponse?.paginationMeta?.count || 0;
 
   return (
     <AuthenticationLayout header='[ADMIN] Select your workspace'>
