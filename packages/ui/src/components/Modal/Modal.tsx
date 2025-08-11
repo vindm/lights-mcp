@@ -32,7 +32,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     <ModalOverlay
       isOpen={show}
       isDismissable={isDismissable}
-      className={'p-4'}
+      className={classNames('p-4', size === 'full' && 'p-0')}
       position={position}
       onOpenChange={(isOpen) => !isOpen && onClose?.()}
     >

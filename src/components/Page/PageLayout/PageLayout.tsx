@@ -18,6 +18,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
+import { UpgradePromoModal } from '#/packages/subscription/components/UpgradePromoModal';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { ResizeHandler, Spinner, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
@@ -345,6 +346,7 @@ export default function PageLayout(props: PageLayoutProps) {
             </aside>
           ) : null}
         </div>
+        <UpgradePromoModal />
       </AICopilotContext.Provider>
     </LayoutContext.Provider>
   );

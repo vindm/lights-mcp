@@ -56,5 +56,6 @@ export enum PAYWALL_TYPE {
   COMPARE = 'compare',
   TWO_MONTHS_LIMIT = 'two-months-limit',
   MULTIPLE_DIMENSIONS = 'multiple-dimensions',
-  AI_BREAKDOWN_SUGGESTIONS = 'ai-breakdown-suggestions'
+  AI_BREAKDOWN_SUGGESTIONS = 'ai-breakdown-suggestions',
+  INITIAL_AFTER_AD_ACCOUNT_SYNC = 'initial-after-ad-account-sync'
 }
