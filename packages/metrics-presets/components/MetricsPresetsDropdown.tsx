@@ -40,9 +40,11 @@ export const MetricsPresetsDropdown = ({
   const selectedKeys = columns
     .map((it) => it.propertyName)
     .filter((it) => !['countAdId', 'thumbnailUrl'].includes(it));
+
   const handleMeasurementsChange = useCallback(
     (keys: Key | Key[]) => {
-      const keysArray = Array.isArray(keys) ? keys : [keys];
+      const _keysArray = Array.isArray(keys) ? keys : [keys];
+      const keysArray = [..._keysArray, 'countAdId', 'thumbnailUrl'];
       setColumns([
         ...keysArray.map((key) => createBaseColumn(key as string))
       ] as AdBreakdownSpecsColumn[]);
@@ -123,6 +125,7 @@ export const MetricsPresetsDropdown = ({
                     id: preset.id,
                     label: preset.name || 'Untitled preset',
                     onClick: () => {
+                      setIntermediateKeys(preset.metrics);
                       setMetricPreset(preset);
                     },
                     current: metricPreset === preset.id
