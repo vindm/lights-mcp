@@ -1,6 +1,17 @@
 import { ReactNode } from 'react';
 
-export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '10/12';
+export type ModalSize =
+  | 'sm'
+  | 'md'
+  | 'lg'
+  | 'xl'
+  | '2xl'
+  | '3xl'
+  | '4xl'
+  | '5xl'
+  | '6xl'
+  | '10/12'
+  | 'full';
 export type ModalPosition = 'left' | 'right' | 'top' | 'bottom' | 'center';
 export type ModalAnimate = 'zoom' | 'slide' | 'fade';
 
