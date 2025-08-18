@@ -20,7 +20,9 @@ jest.mock('mixpanel-browser', () => ({
   ...jest.requireActual('mixpanel-browser'),
   init: jest.fn(),
   track: jest.fn(),
-  track_pageview: jest.fn()
+  track_pageview: jest.fn(),
+  get_group: jest.fn(),
+  set: jest.fn()
 }));
 jest.mock('next/navigation', () => ({
   useRouter() {
