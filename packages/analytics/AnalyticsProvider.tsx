@@ -104,6 +104,11 @@ export const AnalyticsProvider = ({
         });
       },
 
+      group: (groupId: string, properties: EventProperties) => {
+        mixpanel.get_group(groupId, groupId).set(properties);
+        return client.group(groupId, properties);
+      },
+
       reset: () => {
         mixpanel.reset();
         client.reset();
