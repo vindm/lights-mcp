@@ -97,6 +97,7 @@ export const LineChartLayout = (
   const leftAxisKeyGroupIndex = 0;
   const rightAxisKeyGroupIndex = 1;
   const leftAxisSettings = yAxesSettings[leftAxisKeyGroupIndex];
+  const rightAxisSettings = yAxesSettings[rightAxisKeyGroupIndex];
   const relative = yAxesSettings[0]?.relative as boolean;
   const scaleType = yAxesSettings[0]?.scale as AxisScaleType;
 
@@ -261,17 +262,44 @@ export const LineChartLayout = (
   // Use focused series axis key to determine which metric to format Y-axis for
   const focusedMetricKey = focusedSeriesAxisKey || yKeys[0];
 
+  const focusedLeftAxisKeyGroup =
+    focusedMetricKey &&
+    leftAxisConfigs.find((group) => group.keys?.includes(focusedMetricKey?.replace('-prev', '')));
+
+  const focusedRightAxisKeyGroup =
+    focusedMetricKey &&
+    rightAxisConfigs.find((group) => group.keys?.includes(focusedMetricKey?.replace('-prev', '')));
+
+  const leftAxisKeyGroup = focusedLeftAxisKeyGroup || leftAxisConfigs[0];
+  const rightAxisKeyGroup = focusedRightAxisKeyGroup || rightAxisConfigs[0];
+
   const {
-    scale: axisScale,
-    tickFormat,
-    tickValues
+    scale: leftAxisScale,
+    tickFormat: leftAxisTickFormat,
+    tickValues: leftAxisTickValues
   } = useAxisScale({
-    key: !showPlaceholder ? focusedMetricKey : '',
+    key: !showPlaceholder && leftAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
     scale: yScaleBySeries[xDomain[0]],
-    scaleType,
-    relative,
+    scaleType: leftAxisKeyGroup?.scale || scaleType,
+    relative: leftAxisKeyGroup?.relative || relative,
     height
   });
+
+  const {
+    scale: rightAxisScale,
+    tickFormat: rightAxisTickFormat,
+    tickValues: rightAxisTickValues
+  } = useAxisScale({
+    key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
+    scale: yScaleBySeries[xDomain[0]],
+    scaleType: rightAxisKeyGroup?.scale || scaleType,
+    relative: rightAxisKeyGroup?.relative || relative,
+    height
+  });
+
+  const axisScale = leftAxisScale;
+  const tickFormat = leftAxisTickFormat;
+  const tickValues = leftAxisTickValues;
 
   const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
   const { series, ancestors, scales } = useMemo(
@@ -315,6 +343,7 @@ export const LineChartLayout = (
       dynamicHeight={dynamicHeight}
       settingsModel={settingsModel}
       leftAxisSettings={leftAxisSettings}
+      rightAxisSettings={rightAxisSettings}
       leftAxisKeyGroupIndex={leftAxisKeyGroupIndex}
       rightAxisKeyGroupIndex={rightAxisKeyGroupIndex}
       withRightYAxis={withRightYAxis}
@@ -339,6 +368,9 @@ export const LineChartLayout = (
       axisScale={axisScale}
       tickFormat={tickFormat}
       tickValues={tickValues}
+      rightAxisScale={rightAxisScale}
+      rightAxisTickFormat={rightAxisTickFormat}
+      rightAxisTickValues={rightAxisTickValues}
       sidebarWidth={sidebarWidth}
       isSidebarResizing={isResizing}
       onSidebarHandlerMouseDown={handleHandlerPointerDown}

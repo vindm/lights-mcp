@@ -81,8 +81,6 @@ export const GalleryChart = (
     reportType
   });
 
-  console.log({ selectedColumns });
-
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = useMemo(
     () => getMeasurementOptions(modelFields, model.modelData.config.breakdowns),
@@ -261,7 +259,7 @@ const GalleryGrid = (props) => {
 };
 
 const GallerySlider = (props) => {
-  const { disableScales, itemsPerRow, ...rest } = props;
+  const { disableScales: _, itemsPerRow: __, ...rest } = props;
 
   return (
     <div {...rest} className={classNames(rest.className, 'max-w-full h-full')}>
