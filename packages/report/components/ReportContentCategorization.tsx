@@ -49,7 +49,8 @@ export const ReportContentCategorization: FC<ReportContentProps> = ({
     id: report?.id,
     block: isLoading ? undefined : finalData,
     updateFunction,
-    latestSelectedAdsAccountId
+    latestSelectedAdsAccountId,
+    reportType: ContentItemType.CATEGORIZATION_REPORT
   });
 
   return (

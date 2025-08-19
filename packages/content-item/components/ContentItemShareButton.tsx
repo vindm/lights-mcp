@@ -19,6 +19,8 @@ import {
 } from '#/packages/ui';
 import { useCollectionItems } from '#/src/components/Collection/useCollectionItems';
 import { config } from '#/src/config';
+import { useNavigationDefender } from '#/src/libs/session/enhancers/NavigationDefender';
+import { useReportContext } from './ReportContextProvider';
 
 type ShareReportButtonProps = Omit<DropdownProps, 'children'> & { id: string };
 
@@ -54,6 +56,9 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
   const textType = isBoard ? 'board' : 'report';
   const url = `${config.domain}/${publicKey}`;
 
+  const { isBlocked, promptForNavigation } = useNavigationDefender();
+  const { saveDataWithAnalytics } = useReportContext();
+
   const handleCopy = useCallback(() => {
     if (published) {
       fetch(`/api/og/${publicKey}/${updatedAt}`);
@@ -70,16 +75,35 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
   const handleMenuClick = useCallback(
     (action: ShareActions) => {
       if (action === ShareActions.PUBLISH && !published) {
-        publishReport.mutateAsync().then(({ publicKey, updatedAt, published }) => {
-          fetch(`/api/og/${publicKey}/${updatedAt}`);
-          toast.success(`${firstLetterUp(textType)} published`);
-          analytics.track('contentItem.publish', contentItem);
-          const copyText = copyTextFn(published, publicKey);
+        const publishFn = () =>
+          publishReport.mutateAsync().then(({ publicKey, updatedAt, published }) => {
+            fetch(`/api/og/${publicKey}/${updatedAt}`);
+            toast.success(`${firstLetterUp(textType)} published`);
+            analytics.track('contentItem.publish', contentItem);
+            const copyText = copyTextFn(published, publicKey);
 
-          if (copyText) {
-            copy(copyText);
-          }
-        });
+            if (copyText) {
+              copy(copyText);
+            }
+          });
+
+        if (isBlocked) {
+          promptForNavigation(null, {
+            description: `You are trying to publish a report with unsaved changes. Please save it first.`,
+            buttonText: 'Save and publish',
+            onConfirm: () => {
+              saveDataWithAnalytics({
+                onSuccess: publishFn
+              });
+            },
+            buttonProps: {
+              color: 'primary'
+            }
+          });
+          return;
+        }
+
+        publishFn();
       } else if (action === ShareActions.UNPUBLISH && published) {
         unpublishReport.mutateAsync().then(() => {
           toast.success(`${firstLetterUp(textType)} unpublished`);

@@ -8,6 +8,7 @@ import {
   AxisAssignment
 } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { ReportType } from '#/packages/report';
 import { DEFAULT_SEGMENTS } from '#/packages/report/categorization/const';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 
@@ -17,6 +18,7 @@ export type InitModelContext = {
   adsAccounts?: AdsAccount[];
   withCompare?: boolean;
   withMultipleBreakdowns?: boolean;
+  reportType?: ReportType;
 };
 
 export function initModelSpecs(
@@ -49,7 +51,9 @@ export function initModelSpecs(
     }
   }
 
-  value.segments = value.segments?.length ? value.segments : DEFAULT_SEGMENTS;
+  if (context?.reportType === ReportType.CATEGORIZATION) {
+    value.segments = value.segments?.length ? value.segments : DEFAULT_SEGMENTS;
+  }
 
   return value as AdBreakdownSpecs;
 }

@@ -6,6 +6,7 @@ import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
+import { ReportType } from '#/packages/report';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 
@@ -65,7 +66,9 @@ export const initConfig = (
 
   config.sort = sort?.length ? sort : null;
 
-  config.activeTab = config.activeTab ?? 0;
+  if (context?.reportType === ReportType.CATEGORIZATION) {
+    config.activeTab = config.activeTab ?? 0;
+  }
 
   const uniqueCurrencies = [...new Set(context?.adsAccounts?.map((account) => account.currency))];
   const preselectedCurrency = uniqueCurrencies[0];
