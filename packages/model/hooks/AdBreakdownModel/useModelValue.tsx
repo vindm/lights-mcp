@@ -5,6 +5,7 @@ import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initMo
 import { useModelDataWithAdsAccount } from '#/packages/model/hooks/AdBreakdownModel/useModelDataWithAdsAccount';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { ReportType } from '#/packages/report';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
@@ -16,6 +17,7 @@ export const useModelValue = (props: {
     context: InitModelContext
   ) => AdBreakdownSpecs;
   latestSelectedAdsAccountId?: string;
+  reportType?: ReportType;
 }): [
   AdBreakdownSpecs,
   Dispatch<SetStateAction<AdBreakdownSpecs>>,
@@ -25,7 +27,8 @@ export const useModelValue = (props: {
     modelData: initialModelData,
     initSpecs,
     allAdsAccounts,
-    latestSelectedAdsAccountId
+    latestSelectedAdsAccountId,
+    reportType
   } = props;
 
   const withCompare = useFlag('superads.report.compare.dates');
@@ -49,7 +52,8 @@ export const useModelValue = (props: {
       workspace,
       modelFieldsMap,
       withCompare,
-      withMultipleBreakdowns
+      withMultipleBreakdowns,
+      reportType
     })
   );
 

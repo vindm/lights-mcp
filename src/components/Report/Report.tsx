@@ -41,10 +41,24 @@ export const normalizeReportSpecs = (specs?: AdBreakdownSpecs) => {
 };
 
 export const useReportModel = (props) => {
-  const { id, report, block = report?.specs, updateFunction, latestSelectedAdsAccountId } = props;
+  const {
+    id,
+    report,
+    block = report?.specs,
+    updateFunction,
+    latestSelectedAdsAccountId,
+    reportType
+  } = props;
   const finalBlock = useMemo(() => normalizeReportSpecs(block), [block]);
 
-  return useAdBreakdownModel(id, finalBlock, updateFunction, undefined, latestSelectedAdsAccountId);
+  return useAdBreakdownModel(
+    id,
+    finalBlock,
+    updateFunction,
+    undefined,
+    latestSelectedAdsAccountId,
+    reportType
+  );
 };
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {

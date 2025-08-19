@@ -25,7 +25,7 @@ import { isFolderContentItem } from '../utils/type';
 const IS_DEV = !config.isProduction;
 
 export const ReportContext = createContext<{
-  saveDataWithAnalytics: () => void;
+  saveDataWithAnalytics: ({ onSuccess }: { onSuccess?: () => void }) => void;
   noChangesMade: boolean;
   discardChanges: () => void;
   isDraft?: boolean;
@@ -140,35 +140,40 @@ export const ReportContextProvider = ({
     setIsBlocked(!noChangesMade);
   }, [noChangesMade, candidateForSave, setIsBlocked]);
 
-  const saveDataWithAnalytics = useCallback(() => {
-    if (isDraft && candidateForSave) {
-      return createContentItem({
-        ...draftContentItem,
-        type,
-        parentId,
-        specs: candidateForSave,
-        childIdAfter
-      });
-    }
+  const saveDataWithAnalytics = useCallback(
+    (props?: { onSuccess?: () => void }) => {
+      const { onSuccess } = props || {};
+      if (isDraft && candidateForSave) {
+        return createContentItem({
+          ...draftContentItem,
+          type,
+          parentId,
+          specs: candidateForSave,
+          childIdAfter
+        });
+      }
 
-    if (candidateForSave && Object.keys(candidateForSave).length > 0) {
-      return updateData.mutateAsync(candidateForSave).then(() => {
-        analytics.track('contentItem.updateData', candidateForSave);
-        setCandidateForSave(null);
-      });
-    }
-  }, [
-    isDraft,
-    candidateForSave,
-    createContentItem,
-    updateData,
-    analytics,
-    setCandidateForSave,
-    parentId,
-    draftContentItem,
-    childIdAfter,
-    type
-  ]);
+      if (candidateForSave && Object.keys(candidateForSave).length > 0) {
+        return updateData.mutateAsync(candidateForSave).then(() => {
+          analytics.track('contentItem.updateData', candidateForSave);
+          setCandidateForSave(null);
+          onSuccess?.();
+        });
+      }
+    },
+    [
+      isDraft,
+      candidateForSave,
+      createContentItem,
+      updateData,
+      analytics,
+      setCandidateForSave,
+      parentId,
+      draftContentItem,
+      childIdAfter,
+      type
+    ]
+  );
 
   const discardChanges = useCallback(() => {
     resetModelValue(data);

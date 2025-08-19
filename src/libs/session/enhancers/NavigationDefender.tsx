@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Button, Modal } from '#/packages/ui'; // Assuming Button is also needed from #/packages/ui
+import { Button, ButtonProps, Modal } from '#/packages/ui'; // Assuming Button is also needed from #/packages/ui
 
 // Does not work in modern browsers
 const UNSAVED_CHANGES_MESSAGE = 'You have unsaved changes. Leave anyway?';
@@ -10,7 +10,20 @@ const UNSAVED_CHANGES_MESSAGE = 'You have unsaved changes. Leave anyway?';
 interface NavigationBlockerContextType {
   isBlocked: boolean;
   setIsBlocked: (isBlocked: boolean) => void;
-  promptForNavigation: (targetPath: string) => void;
+  promptForNavigation: (
+    targetPath: string | null,
+    {
+      description,
+      buttonText,
+      onConfirm,
+      buttonProps
+    }: {
+      description?: string;
+      buttonText?: string;
+      onConfirm?: () => void;
+      buttonProps?: ButtonProps;
+    }
+  ) => void;
 }
 
 export const NavigationDefenderContext = createContext<NavigationBlockerContextType>({
@@ -29,9 +42,20 @@ export function NavigationDefenderProvider({ children }: { children: React.React
   const [isBlocked, setIsBlocked] = useState(false);
   const isBlockedRef = useRef(isBlocked);
   const router = useRouter();
-  const [modalInfo, setModalInfo] = useState<{ show: boolean; path: string | null }>({
+  const [modalInfo, setModalInfo] = useState<{
+    show: boolean;
+    path: string | null;
+    description?: string;
+    buttonText?: string;
+    onConfirm?: () => void;
+    buttonProps?: ButtonProps;
+  }>({
     show: false,
-    path: null
+    path: null,
+    description: undefined,
+    buttonText: undefined,
+    onConfirm: undefined,
+    buttonProps: undefined
   });
 
   useEffect(() => {
@@ -54,10 +78,23 @@ export function NavigationDefenderProvider({ children }: { children: React.React
     isBlockedRef.current = isBlocked;
   }, [isBlocked]);
 
-  const promptForNavigation = (targetPath: string) => {
+  const promptForNavigation = (
+    targetPath: string | null,
+    {
+      description,
+      buttonText,
+      onConfirm,
+      buttonProps
+    }: {
+      description?: string;
+      buttonText?: string;
+      onConfirm?: () => void;
+      buttonProps?: ButtonProps;
+    }
+  ) => {
     // No need to check isBlocked here, as the caller (NavButton) should already have.
     // If it's called, we assume a confirmation is needed.
-    setModalInfo({ show: true, path: targetPath });
+    setModalInfo({ show: true, path: targetPath, description, buttonText, onConfirm, buttonProps });
   };
 
   const handleModalConfirm = () => {
@@ -75,11 +112,12 @@ export function NavigationDefenderProvider({ children }: { children: React.React
   return (
     <NavigationDefenderContext.Provider value={{ isBlocked, setIsBlocked, promptForNavigation }}>
       {children}
-      {modalInfo.show && (
-        <Modal show={modalInfo.show} onClose={handleModalCancel} title='Unsaved changes' size='sm'>
+      {modalInfo?.show && (
+        <Modal show={modalInfo?.show} onClose={handleModalCancel} title='Unsaved changes' size='sm'>
           <p className='text-sm'>
-            You have unsaved changes in your report. If you leave now, those changes will be lost.
-            Are you sure you want to continue?
+            {modalInfo?.description ||
+              `You have unsaved changes in your report. If you leave now, those changes will be lost.
+            Are you sure you want to continue?`}
           </p>
 
           <div className='flex justify-end mt-8 gap-2'>
@@ -98,14 +136,17 @@ export function NavigationDefenderProvider({ children }: { children: React.React
 
             <Button
               size='md'
-              color='destructive'
+              color={modalInfo?.buttonProps?.color || 'destructive'}
               flex={true}
               data-testid='unsaved-changes-leave-page-button'
               justify={'center'}
               type='submit'
-              onClick={() => handleModalConfirm()}
+              onClick={() => {
+                modalInfo?.onConfirm?.();
+                handleModalConfirm();
+              }}
             >
-              Discard changes
+              {modalInfo?.buttonText || 'Discard changes'}
             </Button>
           </div>
         </Modal>
