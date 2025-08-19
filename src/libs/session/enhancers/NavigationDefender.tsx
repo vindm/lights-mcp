@@ -80,20 +80,14 @@ export function NavigationDefenderProvider({ children }: { children: React.React
 
   const promptForNavigation = (
     targetPath: string | null,
-    {
-      description,
-      buttonText,
-      onConfirm,
-      buttonProps
-    }: {
+    opts: {
       description?: string;
       buttonText?: string;
       onConfirm?: () => void;
       buttonProps?: ButtonProps;
     }
   ) => {
-    // No need to check isBlocked here, as the caller (NavButton) should already have.
-    // If it's called, we assume a confirmation is needed.
+    const { description, buttonText, onConfirm, buttonProps } = opts || {};
     setModalInfo({ show: true, path: targetPath, description, buttonText, onConfirm, buttonProps });
   };
 
