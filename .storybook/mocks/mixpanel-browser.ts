@@ -6,7 +6,11 @@ const mixpanelMock = {
     set: (..._args: unknown[]) => {}
   },
   reset: (..._args: unknown[]) => {},
-  track_pageview: (..._args: unknown[]) => {}
+  track_pageview: (..._args: unknown[]) => {},
+  get_group: (..._args: unknown[]) => ({
+    set: (..._args: unknown[]) => {}
+  }),
+  set: (..._args: unknown[]) => {}
 };
 
 export default mixpanelMock;

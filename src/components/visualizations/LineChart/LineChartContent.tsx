@@ -57,6 +57,7 @@ export const LineChartContent = forwardRef(
         colorScale: ColorScale;
         xColorScale: ColorScale;
         leftAxisSettings: YAxisConfig;
+        rightAxisSettings?: YAxisConfig;
         leftAxisKeyGroupIndex: number;
         rightAxisKeyGroupIndex: number;
         bottomAxisSettings: XAxisConfig;
@@ -68,6 +69,9 @@ export const LineChartContent = forwardRef(
         axisScale: AnyYScale;
         tickFormat: TickFormatter<unknown>;
         tickValues?: number[];
+        rightAxisScale?: AnyYScale;
+        rightAxisTickFormat?: TickFormatter<unknown>;
+        rightAxisTickValues?: number[];
         sidebarWidth: number | null;
         isSidebarResizing: boolean;
         onSidebarHandlerMouseDown(e: React.SyntheticEvent): void;
@@ -131,6 +135,9 @@ export const LineChartContent = forwardRef(
       axisScale,
       tickFormat,
       tickValues,
+      rightAxisScale,
+      rightAxisTickFormat,
+      rightAxisTickValues,
       sidebarWidth,
       isSidebarResizing,
       onSidebarHandlerMouseDown,
@@ -153,7 +160,7 @@ export const LineChartContent = forwardRef(
     } = useContext(ChartContext);
 
     const leftAxisSettings = settingsModel.modelValue[AxisAssignment.Y][leftAxisKeyGroupIndex];
-    const rightAxisSettings = settingsModel.modelValue[AxisAssignment.Y][rightAxisKeyGroupIndex];
+    // const rightAxisSettings = rightAxisSettingsProp || settingsModel.modelValue[AxisAssignment.Y][rightAxisKeyGroupIndex];
 
     const setFocusedSeriesAxisKey = useCallback(
       (focusedKey: string | null) => setFocusedAxisKey?.(AxisAssignment.SERIES, focusedKey),
@@ -246,7 +253,7 @@ export const LineChartContent = forwardRef(
                 height={dynamicHeight - margin.top + 5}
                 parentWidth={width}
                 focusedXAxisKey={focusedSeriesAxisKey ? yKeys?.[0] : undefined}
-                scale={leftAxisSettings?.keys?.length ? axisScale : null}
+                scale={leftAxisConfigs[0]?.keys?.length ? axisScale : null}
                 settingsModel={settingsModel}
                 tickFormat={tickFormat}
                 tickValues={tickValues}
@@ -360,10 +367,10 @@ export const LineChartContent = forwardRef(
                 height={dynamicHeight - margin.top + 5}
                 parentWidth={width}
                 focusedXAxisKey={focusedSeriesAxisKey ? yKeys?.[0] : undefined}
-                scale={rightAxisSettings?.keys?.length ? axisScale : null}
+                scale={rightAxisConfigs[0]?.keys?.length ? rightAxisScale : null}
                 settingsModel={settingsModel}
-                tickFormat={tickFormat}
-                tickValues={tickValues}
+                tickFormat={rightAxisTickFormat}
+                tickValues={rightAxisTickValues}
                 columnColorScale={xColorScale}
                 rowColorScale={colorScale}
                 showPlaceholder={showPlaceholder}
