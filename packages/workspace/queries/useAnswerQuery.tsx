@@ -50,7 +50,9 @@ export const useAnswerQuery = ({
           timeBucket
         }
       ],
-
+      pagination: {
+        pageSize: 10000
+      },
       config: {
         adsAccountIds,
         sort,
