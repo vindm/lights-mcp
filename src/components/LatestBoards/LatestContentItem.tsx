@@ -21,6 +21,6 @@ export const LatestContentItem: React.FC<
   return isFolderContentItem({ isFolder, type } as ContentItem) ? (
     <LatestBoard children={children} {...rest} />
   ) : (
-    <LatestReport {...rest} />
+    <LatestReport {...rest} type={type} />
   );
 });

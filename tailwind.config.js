@@ -19,7 +19,8 @@ const packages = [
   'workspace',
   'workspace-member',
   'homepage-insights',
-  'metrics-presets'
+  'metrics-presets',
+  'report'
 ];
 
 module.exports = {

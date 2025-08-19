@@ -8,16 +8,20 @@ import { getContentItemsQueryKey } from '#/packages/content-item/queries/useCont
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
-import { DashboardReportContent } from './content';
+import { REPORT_TYPE_TO_CONTENT_ITEM_TYPE, ReportDraftProps } from '../types';
+import { ReportContentBreakdown } from './ReportContentBreakdown';
+import { ReportContentCategorization } from './ReportContentCategorization';
+import { ReportContentUplift } from './ReportContentUplift';
 
-export const DashboardReportDraft = ({
+interface ReportDraftRouterProps extends ReportDraftProps {
+  reportType: 'breakdown' | 'categorization' | 'uplift';
+}
+
+export const ReportDraftRouter: React.FC<ReportDraftRouterProps> = ({
   parentId,
   childIdAfter,
-  latestSelectedAdsAccountId
-}: {
-  parentId: string;
-  childIdAfter?: string;
-  latestSelectedAdsAccountId?: string;
+  latestSelectedAdsAccountId,
+  reportType
 }) => {
   const queryClient = useQueryClient();
   const workspaceId = useSessionWorkspaceId();
@@ -31,7 +35,6 @@ export const DashboardReportDraft = ({
     const item = {
       id: tempId,
       parentId,
-
       name: 'Draft',
       description: 'Draft',
       createdAt: Number(new Date().toISOString()),
@@ -39,14 +42,15 @@ export const DashboardReportDraft = ({
       deletedAt: null,
       children: [],
       workspaceId,
-      specs: {},
+      specs: { content: '' },
       isRoot: false,
       isFolder: false,
-      type: 'BREAKDOWN_REPORT',
+      type: REPORT_TYPE_TO_CONTENT_ITEM_TYPE[reportType],
       published: false,
       publicKey: null,
       isDraft: true
     };
+
     let updatedChildren: string[] = [];
     queryClient.setQueryData<ContentItem[]>(getContentItemsQueryKey(workspaceId), (input) => {
       if (input) {
@@ -54,9 +58,7 @@ export const DashboardReportDraft = ({
           ...input.map((it) => {
             if (item.parentId === it.id) {
               updatedChildren = [...it.children];
-
               updatedChildren.push(tempId);
-
               return { ...it, children: updatedChildren };
             } else {
               return it;
@@ -66,7 +68,7 @@ export const DashboardReportDraft = ({
         ];
       }
     });
-  }, []);
+  }, [workspaceId, parentId, reportType, queryClient]);
 
   if (!parent) {
     return (
@@ -82,14 +84,55 @@ export const DashboardReportDraft = ({
     );
   }
 
-  return (
-    <DashboardReportContent
-      isLoading={false}
-      report={{ id: 'draft' } as ContentItem}
-      isDraft
-      parentId={parentId}
-      childIdAfter={childIdAfter}
-      latestSelectedAdsAccountId={latestSelectedAdsAccountId}
-    />
-  );
+  const renderDraftContent = () => {
+    switch (reportType) {
+      case 'breakdown':
+        return (
+          <ReportContentBreakdown
+            isLoading={false}
+            report={{ id: 'draft' } as ContentItem}
+            isDraft
+            parentId={parentId}
+            childIdAfter={childIdAfter}
+            latestSelectedAdsAccountId={latestSelectedAdsAccountId}
+          />
+        );
+      case 'categorization':
+        return (
+          <ReportContentCategorization
+            isLoading={false}
+            report={{ id: 'draft' } as ContentItem}
+            isDraft
+            parentId={parentId}
+            childIdAfter={childIdAfter}
+            latestSelectedAdsAccountId={latestSelectedAdsAccountId}
+          />
+        );
+      case 'uplift':
+        return (
+          <ReportContentUplift
+            isLoading={false}
+            report={{ id: 'draft' } as ContentItem}
+            isDraft
+            parentId={parentId}
+            childIdAfter={childIdAfter}
+            latestSelectedAdsAccountId={latestSelectedAdsAccountId}
+          />
+        );
+      default:
+        return (
+          <div className={'flex w-full h-full items-center justify-center'}>
+            <EmptyScreen
+              title={'Unsupported report type'}
+              subtitle={`Report type "${reportType}" is not supported.`}
+              Icon={ExclamationTriangleIcon}
+              buttonLabel={'Back to Home'}
+              buttonProps={{ to: '/' }}
+            />
+          </div>
+        );
+    }
+  };
+
+  return renderDraftContent();
 };

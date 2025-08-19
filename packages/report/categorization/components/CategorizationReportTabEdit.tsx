@@ -1,0 +1,97 @@
+import { useCallback, useState } from 'react';
+import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
+import { Dropdown, TextInput, classNames } from '#/packages/ui';
+import { EmojiPicker } from '#/packages/ui/src/components/EmojiPicker';
+import { AdBreakdownFilterForm } from '#/src/components/filters/filter/AdBreakdownFilterForm';
+
+export const CategorizationReportTabEdit = ({
+  isOpen,
+  setIsOpen,
+  _isSubOpen,
+  setIsSubOpen,
+  adsAccountIds,
+  icon,
+  name,
+  filters,
+  segmentIndex,
+  onSave
+}: {
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+  _isSubOpen: boolean;
+  setIsSubOpen: (isSubOpen: boolean) => void;
+  adsAccountIds: string[];
+  icon: string;
+  name: string;
+  filters: AdBreakdownSpecsFilter[];
+  segmentIndex: number;
+  onSave: (
+    segmentIndex: number,
+    segment: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }
+  ) => void;
+}) => {
+  const [editingIcon, setEditingIcon] = useState(icon);
+  const [editingName, setEditingName] = useState(name);
+
+  const handleApply = useCallback(
+    (filter: AdBreakdownSpecsFilter) => {
+      onSave(segmentIndex, {
+        icon: editingIcon,
+        name: editingName,
+        filters: [filter]
+      });
+      setIsOpen(false);
+    },
+    [onSave, segmentIndex, editingIcon, editingName, setIsOpen]
+  );
+
+  return (
+    <Dropdown
+      label={'Edit'}
+      buttonProps={{
+        size: 'xs',
+        color: 'secondary',
+        weight: 'inline'
+      }}
+      containerClassName={classNames(
+        'absolute top-1 right-2  transition-opacity duration-300',
+        isOpen ? 'opacity-100' : 'group-hover:opacity-100 opacity-0'
+      )}
+      buttonClassName='text-[11px] rounded-[9px]'
+      open={isOpen}
+      onOpenChange={setIsOpen}
+    >
+      <div className='p-4 max-w-[500px] min-w-[500px] w-[500px] flex flex-col gap-y-4'>
+        <div className='flex items-center'>
+          <EmojiPicker
+            onSelect={(emoji) => {
+              setEditingIcon(emoji);
+            }}
+            selected={editingIcon}
+            buttonClassName='min-h-full h-7 text-center items-center justify-center [&>div]:text-center [&>div]:items-center [&>div]:justify-center [&>div]:translate-x-0.5 [&>div]:translate-y-px rounded-r-none'
+            containerClassName='min-h-full text-center items-center justify-center'
+          />
+          <TextInput
+            size='xs'
+            placeholder='Segment title'
+            value={editingName}
+            onChange={(e) => setEditingName(e.target.value)}
+            inputClassName='border-l-0 rounded-l-none min-w-[200px]'
+          />
+        </div>
+
+        <AdBreakdownFilterForm
+          value={filters[0]}
+          adsAccountsIds={adsAccountIds}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          setIsSubOpen={setIsSubOpen}
+          onChange={(filter) => {
+            handleApply(filter);
+          }}
+          className='p-0'
+        />
+      </div>
+    </Dropdown>
+  );
+};

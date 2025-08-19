@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
+import { FieldGoalDirection } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
@@ -194,6 +195,7 @@ export const Insight: React.FC<{
                     diff={difference}
                     indicator={'icon'}
                     previousPeriodValue={comparingValue}
+                    shouldBePositive={metricModelField?.goalDirection === FieldGoalDirection.HIGHER}
                   />
                 </div>
               ) : null}

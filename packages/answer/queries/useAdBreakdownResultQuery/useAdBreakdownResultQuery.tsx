@@ -10,6 +10,7 @@ import { getAdBreakdownResultQueryUrl } from '#/packages/answer/queries/useAdBre
 import { getAdBreakdownResultQueryUrlByPublicKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrlByPublicKey';
 import { useIsWaitingForReportUpdate } from '#/packages/answer/queries/useAdBreakdownResultQuery/useIsWaitingForReportUpdate';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item';
 import { useContentItemByPublicKeyQuery } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import { useContentItemQuery } from '#/packages/content-item/queries/useContentItemQuery';
 import { compileRequestParams } from '#/packages/model/hooks/AdBreakdownModel/utils/compileRequestParams';
@@ -29,12 +30,13 @@ export const useAdBreakdownQueryKey = (props: {
   specs?: AdBreakdownSpecs;
   isPublic?: boolean;
   selectedChart?: ChartType;
+  type?: ContentItemType;
 }) => {
-  const { id, specs, selectedChart = specs?.config.selectedVisualization, isPublic } = props;
+  const { id, specs, selectedChart = specs?.config.selectedVisualization, isPublic, type } = props;
 
   const requestData = useMemo<DynamicAdBreakdownSpecs | null>(
-    () => compileRequestParams(specs || {}, selectedChart),
-    [specs, selectedChart]
+    () => compileRequestParams(specs || {}, selectedChart, type),
+    [specs, selectedChart, type]
   );
 
   const { data: report } = useContentItemQuery(isPublic ? undefined : id);
@@ -59,6 +61,7 @@ export function useAdBreakdownResultQuery(
     keepPreviousData?: boolean;
     refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
+    type?: ContentItemType;
   }
 ): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> & {
   isWaiting: boolean;
@@ -99,7 +102,8 @@ export function useAdBreakdownResultQuery(
     id,
     specs: model.modelData,
     selectedChart: finalSelectedChart,
-    isPublic: opts?.public
+    isPublic: opts?.public,
+    type: opts?.type
   });
 
   const query = useQuery<

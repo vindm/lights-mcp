@@ -31,6 +31,6 @@ export function useMetricPresetsQuery(
         ? httpClient.get<MetricPreset[]>(getMetricPresetsQueryUrl(workspaceId, adsAccountId))
         : Promise.resolve([]);
     },
-    enabled: Boolean(workspaceId)
+    enabled: Boolean(workspaceId && adsAccountId)
   });
 }

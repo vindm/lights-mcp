@@ -15,11 +15,11 @@ import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher'
 export const LatestReport: React.FC<
   Pick<
     ContentItem,
-    'id' | 'name' | 'description' | 'specs' | 'updatedAt' | 'createdAt' | 'blocked'
+    'id' | 'name' | 'description' | 'specs' | 'updatedAt' | 'createdAt' | 'blocked' | 'type'
   > & {
     className: string;
   }
-> = ({ name, description, id, updatedAt, createdAt, specs, blocked, className }) => {
+> = ({ name, description, id, updatedAt, createdAt, specs, blocked, className, type }) => {
   const selectedVisualization = specs?.config?.selectedVisualization;
 
   const analytics = useAnalytics();
@@ -51,33 +51,42 @@ export const LatestReport: React.FC<
       onClick={() => {
         analytics.track('contentItem.navigate', {
           source: 'workspace-latest-activity',
-          type: ContentItemType.BREAKDOWN_REPORT
+          type
         });
       }}
       blocked={blocked}
+      type={type}
     >
-      <div className={'flex-0 h-full w-full relative bg-neutral-100 rounded-t'}>
-        <div
-          className={classNames(
-            styles.contentItem__preview,
-            styles[`contentItem__preview_chart_${selectedVisualization}`]
-          )}
-        >
-          <ReportPreview
-            size={'xs'}
-            id={id}
-            model={model}
-            selectedVisualization={selectedVisualization}
-          />
+      {type === ContentItemType.CATEGORIZATION_REPORT ? (
+        <div className='h-[112px] flex-0 flex flex-row justify-between items-center w-full px-12 text-xl relative bg-neutral-100 rounded-t'>
+          {specs.segments.map((segment) => (
+            <div key={segment.id}>{segment.icon}</div>
+          ))}
         </div>
-        {selectedVisualization === ChartType.GALLERY ? (
+      ) : (
+        <div className={'flex-0 h-full w-full relative bg-neutral-100 rounded-t'}>
           <div
-            className={
-              'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-neutral-100 via-neutral-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
-            }
-          />
-        ) : null}
-      </div>
+            className={classNames(
+              styles.contentItem__preview,
+              styles[`contentItem__preview_chart_${selectedVisualization}`]
+            )}
+          >
+            <ReportPreview
+              size={'xs'}
+              id={id}
+              model={model}
+              selectedVisualization={selectedVisualization}
+            />
+          </div>
+          {selectedVisualization === ChartType.GALLERY ? (
+            <div
+              className={
+                'absolute z-30 bottom-0 left-0 w-full h-1 shrink-0 from-neutral-100 via-neutral-100 to-transparent from-0% via-10% to-100% bg-gradient-to-t'
+              }
+            />
+          ) : null}
+        </div>
+      )}
     </LatestContentListItem>
   );
 };

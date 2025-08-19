@@ -53,7 +53,7 @@ export const GallerySnippet: React.FC<GallerySnippetProps> = memo((props) => {
     largeThumbnailUrl: item.largeThumbnailUrl
   });
 
-  const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns.length;
+  const bottomHeight = 16 + 16 + 8 + 18 * selectedColumns?.length;
   const width = parentHeight - bottomHeight - 16 - 14;
 
   const handleExclude = useCallback((item) => onExclude(xKeys, item), [xKeys, onExclude]);

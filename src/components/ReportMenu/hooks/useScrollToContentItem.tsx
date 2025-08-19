@@ -7,7 +7,7 @@ export const useScrollToContentItem = ({ id }: { id: string }) => {
   const pathname = usePathname();
 
   useEffect(() => {
-    const activePath = `/report/${id}` === pathname || `/board/${id}` === pathname;
+    const activePath = [`/report/${id}`, `/board/${id}`].includes(pathname);
 
     setActive(activePath);
 

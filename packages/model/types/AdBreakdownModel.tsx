@@ -38,6 +38,7 @@ interface AdBreakdownSpecsConfig {
   metricPresetMetrics?: MetricPreset['metrics'];
   customSince?: { start: string };
   customLast?: { n: number; unit: CUSTOM_LAST_UNIT };
+  activeTab: number;
 }
 
 export interface AdBreakdownSpecs {
@@ -48,6 +49,7 @@ export interface AdBreakdownSpecs {
   };
   config: AdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
+  segments?: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[];
   visualization?: AdBreakdownSpecsVisualization;
   visualizations: Partial<Record<ChartType | 'common', AdBreakdownSpecsVisualization>> | null;
 }
@@ -212,6 +214,12 @@ export interface AdBreakdownModelSetters {
   setConvertToCurrency(convertToCurrency: string): void;
 
   setMetricPreset(metricPreset: MetricPreset): void;
+
+  setCategorizationSegments(
+    segments: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[]
+  ): void;
+
+  setActiveTab(tab: number): void;
 
   revertToState(previousState: AdBreakdownSpecs): void;
 }

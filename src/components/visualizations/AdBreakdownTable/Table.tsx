@@ -24,6 +24,7 @@ import {
 import cookie from 'js-cookie';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { LoaderOverlay, classNames, useScrollSync } from '#/packages/ui';
@@ -69,6 +70,9 @@ export const Table: React.FC<TableProps> = (props) => {
     isWidget,
     metricPreset,
     setMetricPreset,
+    type,
+    chartType,
+    setChartType,
     disabled
   } = props;
 
@@ -175,8 +179,11 @@ export const Table: React.FC<TableProps> = (props) => {
       sensors={sensors}
     >
       <div className='inline-block w-full align-middle rounded' ref={scrollToRef}>
-        {!disableUI && !disabled ? (
+        {!disableUI && !disabled && type !== ContentItemType.CATEGORIZATION_REPORT ? (
           <AdBreakdownTableBar
+            type={type}
+            chartType={chartType}
+            setChartType={setChartType}
             ref={thirdRef}
             onScroll={handleScroll}
             width={width}
@@ -213,7 +220,7 @@ export const Table: React.FC<TableProps> = (props) => {
                 'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10',
                 disableUI && 'pr-0 lg:pr-0'
               )}
-              disableUI={disableUI}
+              disableUI={type === ContentItemType.CATEGORIZATION_REPORT || disableUI}
               sortConfig={sortConfig}
             />
             <TableBody

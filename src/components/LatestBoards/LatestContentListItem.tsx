@@ -2,9 +2,8 @@ import { LockClosedIcon } from '@heroicons/react/20/solid';
 import { useInView } from 'framer-motion';
 import React, { CSSProperties, useRef, useState } from 'react';
 import { useIsSSR } from 'react-aria';
-import { contentItemName } from '#/packages/content-item';
 import { ContentItemDescription } from '#/packages/content-item/components/ContentItemDescription';
-import { ContentItem } from '#/packages/content-item/types/ContentItem';
+import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { RelativeTimeStamp, Skeleton, classNames } from '#/packages/ui';
 import styles from '#/src/components/LatestBoards/styles.module.css';
 import { NavButton, NavButtonProps } from '#/src/components/NavButton';
@@ -31,7 +30,8 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
     children,
     className,
     onClick,
-    blocked
+    blocked,
+    type: initialType
   } = props;
 
   const isSSR = useIsSSR();
@@ -39,6 +39,9 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
   const latestContentItemRef = useRef<HTMLDivElement>(null);
   const inView = useInView(latestContentItemRef);
   const [transition, setTransition] = useState(false);
+
+  // const type = ContentItemTypeLabels[initialType as ContentItemType];
+  const type = initialType === ContentItemType.BOARD ? 'Board' : 'Report';
 
   return (
     <NavButton
@@ -89,9 +92,14 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
           'w-full sm:max-w-full flex flex-1 flex-col items-start justify-start h-full text-left gap-y-2  p-3 pr-4 sm:p-4 sm:pr-6 min-h-6'
         }
       >
-        <div className={'flex max-w-full items-center'}>
-          <span className={'text-sm text-black truncate'}>{name}</span>
-          {blocked && <LockClosedIcon className='inline w-3 h-3 ml-1.5 text-black/45' />}
+        <div className='flex flex-col gap-y-0.5 w-full max-w-full'>
+          {type ? (
+            <span className='text-[11px] font-normal text-gray-450 uppercase'>{type}</span>
+          ) : null}
+          <div className={'flex max-w-full items-center'}>
+            <span className={'text-sm text-black truncate'}>{name}</span>
+            {blocked && <LockClosedIcon className='inline w-3 h-3 ml-1.5 text-black/45' />}
+          </div>
         </div>
 
         <div className='max-w-full'>
@@ -101,7 +109,6 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
             description
           )}
         </div>
-
         {isSSR ? (
           <Skeleton width='50%' size='2xs' />
         ) : (

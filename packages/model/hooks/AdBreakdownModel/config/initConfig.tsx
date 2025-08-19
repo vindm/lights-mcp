@@ -65,6 +65,8 @@ export const initConfig = (
 
   config.sort = sort?.length ? sort : null;
 
+  config.activeTab = config.activeTab ?? 0;
+
   const uniqueCurrencies = [...new Set(context?.adsAccounts?.map((account) => account.currency))];
   const preselectedCurrency = uniqueCurrencies[0];
 

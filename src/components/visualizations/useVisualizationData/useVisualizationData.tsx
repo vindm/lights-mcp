@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAdBreakdownResultQuery } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import type { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item';
 import { shouldIncludeThumbnail } from '#/packages/model/hooks/AdBreakdownModel/utils';
 import { useSettingsModel } from '#/packages/model/hooks/useSettingsModel';
 import {
@@ -45,6 +46,7 @@ export interface IUseVisualizationDataProps {
   publicMode?: boolean;
   shouldUseInitialData?: boolean;
   disableLoaderWithoutTable?: boolean;
+  reportType?: ContentItemType;
 }
 
 export const useVisualizationData = (props: IUseVisualizationDataProps) => {
@@ -57,7 +59,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     shouldUseInitialData = false,
     data: initialData,
     isDataLoading: isInitialLoading = !enabled && !initialData,
-    selectedColumns: initialSelectedColumns
+    selectedColumns: initialSelectedColumns,
+    reportType
   } = props;
 
   const [state, setState] = useState<VisualizationState>(() => getState(model, type));
@@ -91,7 +94,8 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   } = useAdBreakdownResultQuery(model, type, {
     enabled: requestEnabled,
     refetchInterval: !prevDataRef.current || prevDataRef.current.completed ? undefined : 10000,
-    public: publicMode
+    public: publicMode,
+    type: reportType
   });
 
   const finalData = requestEnabled ? loadedData : initialData;

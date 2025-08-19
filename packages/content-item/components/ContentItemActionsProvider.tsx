@@ -4,18 +4,25 @@ import React, { ReactNode, createContext, useContext, useState } from 'react';
 import { ContentItemDeleteModal } from '#/packages/content-item/components/ContentItemDeleteModal';
 import { ContentItemUpdateModal } from '#/packages/content-item/components/ContentItemUpdateModal';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
+import { ContentItemCreateModal } from './ContentItemCreate';
 import { ContentItemLimitModalV2 } from './ContentItemLimitModalV2';
 import { ContentItemMoveModal } from './ContentItemMoveModal';
 import { ContentItemType } from '../types';
 
-type ActionAndContentItemType = {
-  name: string;
-  id: string;
-  type: ContentItemType;
-  isFolder: boolean;
-  action: 'rename' | 'delete' | 'move';
-  description?: string;
-};
+type ActionAndContentItemType =
+  | {
+      id: string;
+      action: 'create';
+      type: ContentItemType;
+    }
+  | {
+      name: string;
+      id: string;
+      type: ContentItemType;
+      isFolder: boolean;
+      action: 'rename' | 'delete' | 'move';
+      description?: string;
+    };
 
 type ContentItemActionsContextType = {
   actionAndContentItem: ActionAndContentItemType | undefined;
@@ -54,6 +61,7 @@ export const ContentItemActionsProvider: React.FC<{
       {actionAndContentItem?.action === 'rename' && <ContentItemUpdateModal onClose={onClose} />}
       {actionAndContentItem?.action === 'delete' && <ContentItemDeleteModal onClose={onClose} />}
       {actionAndContentItem?.action === 'move' && <ContentItemMoveModal onClose={onClose} />}
+      {actionAndContentItem?.action === 'create' && <ContentItemCreateModal onClose={onClose} />}
 
       {Boolean(paywallType) && (
         <ContentItemLimitModalV2

@@ -30,7 +30,7 @@ export const MetricsList: FC<MetricsListProps> = memo(
                 { key: 'placeholder-2', value: null }
               ]
             : items
-          ).map((item, i) => {
+          )?.map((item, i) => {
             return (
               <Component
                 key={item.key}
