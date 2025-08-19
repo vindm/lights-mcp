@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation';
 import React from 'react';
+import { UnifiedReportRouter, getReportTypeFromSearchParams } from '#/packages/report';
 import { getWorkspaceLatestSelectedAdsAccountId } from '#/src/libs/session/workspace/workspaceLatestSelectedAdsAccountId';
-import { DashboardReport } from './content';
-import { DashboardReportDraft } from './draft';
 
 type PageProps = {
   params: Promise<{
@@ -21,21 +20,34 @@ export default async function DashboardReportPage(props: PageProps) {
   const parentId = searchParams.parentId?.toString();
   const childIdAfter = searchParams.childIdAfter?.toString();
 
+  const isDraft = uuid === 'draft';
+
   const latestSelectedAdsAccountId = await getWorkspaceLatestSelectedAdsAccountId();
 
-  if (!parentId && uuid === 'draft') {
-    return redirect(`/`);
-  }
+  if (isDraft) {
+    if (!parentId) {
+      return redirect(`/`);
+    }
 
-  if (uuid === 'draft' && parentId) {
+    const reportType = getReportTypeFromSearchParams({
+      get: (key: string) => searchParams[key]?.toString() || null
+    });
+
+    if (!reportType) {
+      return redirect(`/`);
+    }
+
     return (
-      <DashboardReportDraft
+      <UnifiedReportRouter
+        reportType={reportType}
         parentId={parentId}
-        latestSelectedAdsAccountId={latestSelectedAdsAccountId}
         childIdAfter={childIdAfter}
+        latestSelectedAdsAccountId={latestSelectedAdsAccountId}
       />
     );
   }
 
-  return <DashboardReport uuid={uuid} latestSelectedAdsAccountId={latestSelectedAdsAccountId} />;
+  return (
+    <UnifiedReportRouter uuid={uuid} latestSelectedAdsAccountId={latestSelectedAdsAccountId} />
+  );
 }

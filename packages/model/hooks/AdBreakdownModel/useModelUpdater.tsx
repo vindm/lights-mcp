@@ -28,6 +28,7 @@ export const useModelUpdater = (
             selectedRows: undefined,
             comparePeriod: undefined,
             metricPresetMetrics: undefined,
+            activeTab: undefined,
             ...(!bothModelsHaveCustomPeriod && { period: undefined })
           },
           pagination: undefined,
@@ -42,6 +43,7 @@ export const useModelUpdater = (
             selectedRows: undefined,
             comparePeriod: undefined,
             metricPresetMetrics: undefined,
+            activeTab: undefined,
             ...(!bothModelsHaveCustomPeriod && { period: undefined })
           },
           pagination: undefined,
@@ -63,7 +65,8 @@ export const useModelUpdater = (
       },
       layout: modelValue.layout,
       columns: modelValue.columns,
-      visualizations: { common: modelValue.visualization }
+      visualizations: { common: modelValue.visualization },
+      segments: modelValue.segments
     });
   }, [modelValue]);
 };

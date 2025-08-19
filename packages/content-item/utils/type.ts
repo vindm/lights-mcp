@@ -9,8 +9,12 @@ export const isFolderContentItem = (item?: Pick<ContentItem, 'isFolder' | 'type'
   return item?.isFolder || item?.type === ContentItemType.BOARD;
 };
 
-export const isReportContentItem = (item?: ContentItem | null) => {
+export const isReportContentItem = (item?: Pick<ContentItem, 'type'> | null) => {
   return item?.type === ContentItemType.BREAKDOWN_REPORT;
+};
+
+export const isCategorizationReportContentItem = (item?: Pick<ContentItem, 'type'> | null) => {
+  return item?.type === ContentItemType.CATEGORIZATION_REPORT;
 };
 
 export const isTextContentItem = (item?: ContentItem | null) => {

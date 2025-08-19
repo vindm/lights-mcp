@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FieldValues } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
@@ -98,6 +99,10 @@ export const useCustomDimensionBuilder = (props: {
 }) => {
   const { value, adsAccountIds, customBreakdowns, customDimensions, onChange, onRemove } = props;
   const analytics = useAnalytics();
+
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isComparativeReport = searchParams.get('builder') === '1' && pathname.includes('draft');
 
   const [primaryEditingBreakdown, setPrimaryEditingBreakdown] =
     useState<Partial<CustomDimension> | null>(null);
@@ -308,6 +313,12 @@ export const useCustomDimensionBuilder = (props: {
     (dimension?: Partial<CustomDimension>) => handleAdd(value.length, dimension),
     [handleAdd, value.length]
   );
+
+  useEffect(() => {
+    if (isComparativeReport) {
+      handleCreatePrimaryCustomBreakdown();
+    }
+  }, [isComparativeReport]);
 
   return {
     editing,

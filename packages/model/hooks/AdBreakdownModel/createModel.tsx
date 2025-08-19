@@ -317,6 +317,33 @@ export function createModel(
       );
     },
 
+    setCategorizationSegments(
+      segments: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[]
+    ) {
+      exec((modelData) => {
+        return {
+          ...modelData,
+          segments
+        };
+      });
+    },
+
+    setActiveTab(tab: number) {
+      if (tab < 0 || tab > 4) {
+        throw new Error('Invalid tab');
+      }
+
+      exec((modelData) => {
+        return {
+          ...modelData,
+          config: {
+            ...modelData.config,
+            activeTab: tab
+          }
+        };
+      });
+    },
+
     revertToState(previousState: AdBreakdownSpecs) {
       exec(previousState);
     }

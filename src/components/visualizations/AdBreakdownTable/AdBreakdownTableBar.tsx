@@ -1,20 +1,25 @@
+import { Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline';
 import type { Table } from '@tanstack/table-core';
 import React, { UIEventHandler, forwardRef, useCallback, useContext, useMemo } from 'react';
+import { ContentItemType } from '#/packages/content-item/types';
 import { MetricsPresets } from '#/packages/metrics-presets/components/MetricsPresets';
 import type {
   AdBreakdownModel,
   AdBreakdownSpecs,
   AdBreakdownSpecsColumn
 } from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
 import { isDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
+import { Select, classNames } from '#/packages/ui';
 import { AdBreakdownTableContext } from '#/src/components/visualizations/AdBreakdownTable/AdBreakdownTableContext';
 import { getHeaderSize } from './utils';
 
 export const AdBreakdownTableBar = forwardRef<
   HTMLDivElement,
   {
+    type: ContentItemType;
     columns: AdBreakdownSpecs['columns'];
     setColumns: AdBreakdownModel['setColumns'];
     table: Table<any>;
@@ -24,9 +29,12 @@ export const AdBreakdownTableBar = forwardRef<
     metricPreset: AdBreakdownSpecs['config']['metricPreset'];
     setMetricPreset: AdBreakdownModel['setMetricPreset'];
     disabled?: boolean;
+    setChartType: AdBreakdownModel['setChartType'];
+    chartType: AdBreakdownSpecs['config']['selectedVisualization'];
   }
 >((props, ref) => {
   const {
+    type,
     table,
     columns,
     setColumns,
@@ -35,9 +43,12 @@ export const AdBreakdownTableBar = forwardRef<
     loading,
     metricPreset,
     setMetricPreset,
-    disabled
+    setChartType,
+    chartType,
+    disabled,
+    className
   } = props;
-  const headerGroups = table.getHeaderGroups();
+  const headerGroups = table?.getHeaderGroups();
 
   const { adsAccountIds, breakdowns } = useContext(AdBreakdownTableContext);
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
@@ -70,14 +81,16 @@ export const AdBreakdownTableBar = forwardRef<
     <div
       ref={ref}
       onScroll={onScroll}
-      className={'overflow-x-auto no-scrollbar pr-4 lg:pr-10'}
+      className={classNames('overflow-x-auto no-scrollbar pr-4 lg:pr-10', className)}
       data-testid={'ad-breakdown-table-bar'}
     >
       <div
-        className={'flex gap-1 bg-dark-50 border border-b-0 border-l-0 border-dark-100 rounded-t'}
+        className={
+          'flex gap-1 bg-dark-50 border border-b-0 border-l-0 border-dark-100 rounded-t items-center justify-center'
+        }
         style={{
           width:
-            headerGroups.reduce(
+            headerGroups?.reduce(
               (acc, headerGroup) =>
                 acc +
                 headerGroup.headers.reduce(
@@ -101,6 +114,32 @@ export const AdBreakdownTableBar = forwardRef<
             disabled={disabled}
             adsAccountIds={adsAccountIds}
           />
+        </div>
+
+        <div className='ml-auto mr-2'>
+          {type === ContentItemType.CATEGORIZATION_REPORT ? (
+            <Select
+              color={'white'}
+              weight={'outline'}
+              withChevron
+              options={[
+                {
+                  id: ChartType.TABLE,
+                  label: 'Table',
+                  value: ChartType.TABLE,
+                  icon: TableCellsIcon
+                },
+                {
+                  id: ChartType.GALLERY,
+                  label: 'Gallery',
+                  value: ChartType.GALLERY,
+                  icon: Squares2X2Icon
+                }
+              ]}
+              onChange={(value) => setChartType(value as ChartType)}
+              value={chartType}
+            />
+          ) : null}
         </div>
       </div>
     </div>

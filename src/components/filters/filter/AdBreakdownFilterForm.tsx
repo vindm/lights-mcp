@@ -1,9 +1,9 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { memo, useCallback, useEffect, useMemo } from 'react';
+import React, { memo, useCallback, useEffect } from 'react';
 import { FieldErrors } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { AdBreakdownSpecs, AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
-import { Button } from '#/packages/ui';
+import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
+import { Button, classNames } from '#/packages/ui';
 import { AdBreakdownFilterCondition } from './AdBreakdownFilterCondition';
 import { useAdBreakdownFilters } from './useAdBreakdownFilters';
 
@@ -11,12 +11,22 @@ export const AdBreakdownFilterForm: React.FC<{
   value?: AdBreakdownSpecsFilter;
   adsAccountsIds?: AdsAccount['id'][];
   isOpen: boolean;
-  contentItemId: string;
+  contentItemId?: string;
   setIsOpen: (isOpen: boolean) => void;
   setIsSubOpen: (isOpen: boolean) => void;
   onChange?: (value: AdBreakdownSpecsFilter) => void;
+  className?: string;
 }> = memo((props) => {
-  const { value, adsAccountsIds, isOpen, setIsOpen, setIsSubOpen, onChange, contentItemId } = props;
+  const {
+    value,
+    adsAccountsIds,
+    isOpen,
+    setIsOpen,
+    setIsSubOpen,
+    onChange,
+    contentItemId,
+    className
+  } = props;
 
   const {
     isValid,
@@ -50,7 +60,7 @@ export const AdBreakdownFilterForm: React.FC<{
 
   return (
     <form
-      className='flex flex-col p-4 gap-y-4'
+      className={classNames('flex flex-col p-4 gap-y-4', className)}
       onSubmit={applyChanges}
       data-testid='adbreakdown-filter-form'
     >

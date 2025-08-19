@@ -1,10 +1,11 @@
 import { ChevronRightIcon, LockClosedIcon } from '@heroicons/react/20/solid';
 import React, { useContext, useState } from 'react';
 import { GridListItem } from 'react-aria-components';
-import { contentItemName } from '#/packages/content-item';
+import { contentItemName, isCategorizationReportContentItem } from '#/packages/content-item';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { Button, Spinner, classNames } from '#/packages/ui';
+import { TabsIcon } from '#/packages/ui/src/icons/TabsIcon';
 import { useOpenFolder } from './hooks/useOpenFolder';
 import { useScrollToContentItem } from './hooks/useScrollToContentItem';
 import { ReportMenuDropdown } from './ReportMenuDropdown';
@@ -26,7 +27,7 @@ export const ReportItem: React.FC<
   id,
   isFolder,
   temp,
-
+  type,
   selectedVisualization,
   name,
   children,
@@ -37,7 +38,8 @@ export const ReportItem: React.FC<
   blocked,
   ...rest
 }) => {
-  const value = contentItemName({ name, isFolder });
+  const value = contentItemName({ name, isFolder, type });
+  const isCategorizationReport = isCategorizationReportContentItem({ type });
   const url = `/${isFolder ? `board` : `report`}/${id}`;
   const { isActive, gridListItemRef } = useScrollToContentItem({ id });
   const { setSidebarOpen } = useContext(LayoutContext) || {};
@@ -49,6 +51,8 @@ export const ReportItem: React.FC<
     <Spinner size={'xsmall'} className={'mx-0.5'} />
   ) : isFolder ? (
     ChevronRightIcon
+  ) : isCategorizationReport ? (
+    TabsIcon
   ) : selectedVisualization ? (
     VIEWS_DECL[selectedVisualization].Icon
   ) : (

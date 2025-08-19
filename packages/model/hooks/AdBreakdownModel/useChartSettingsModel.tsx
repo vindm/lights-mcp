@@ -25,18 +25,18 @@ export const useChartSettingsModel = (props: {
   const { visualization, selectedVisualization, modelFieldsMap, setVisualizationConfig } = props;
   const { config = {}, columns = [] } = visualization || {};
 
-  const vizConfig = visualizationsConfig[selectedVisualization] as VisualizationConfig;
+  const vizConfig = visualizationsConfig?.[selectedVisualization] as VisualizationConfig;
 
   const yColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.Y), [columns]);
 
   const yKeyOptions = useMemo(
-    () => createAxisKeyOptions(yColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.Y].max),
+    () => createAxisKeyOptions(yColumns, modelFieldsMap, vizConfig?.axes?.[AxisAssignment.Y]?.max),
     [yColumns, modelFieldsMap, vizConfig]
   );
 
   const xColumns = useMemo(() => getVisualizationAxisColumns(columns, AxisAssignment.X), [columns]);
   const xKeyOptions = useMemo(
-    () => createAxisKeyOptions(xColumns, modelFieldsMap, vizConfig.axes[AxisAssignment.X].max),
+    () => createAxisKeyOptions(xColumns, modelFieldsMap, vizConfig?.axes?.[AxisAssignment.X]?.max),
     [xColumns, modelFieldsMap, vizConfig]
   );
 
@@ -49,7 +49,7 @@ export const useChartSettingsModel = (props: {
       createAxisKeyOptions(
         seriesColumns,
         modelFieldsMap,
-        vizConfig.axes[AxisAssignment.SERIES].max
+        vizConfig?.axes?.[AxisAssignment.SERIES]?.max
       ),
     [seriesColumns, modelFieldsMap, vizConfig]
   );
@@ -102,7 +102,7 @@ export const useChartSettingsModel = (props: {
       const axisConfig = (config as unknown as AxisConfig)[axis] || {};
       const { columns, keyOptions } = axesSettings[axis];
 
-      const { keys = [], guidelines, ...restValue } = value;
+      const { keys = [], ...restValue } = value;
 
       const normalizedKeys = Array.from(keys).sort((a, b) =>
         keyOptions.findIndex((opt) => opt.value === a) >

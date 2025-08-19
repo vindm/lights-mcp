@@ -46,7 +46,8 @@ export const GalleryChart = (
     layoutMode,
     focusedExternally,
     focusedSeriesAxisKey,
-    setFocusedAxisKey
+    setFocusedAxisKey,
+    reportType
   } = props;
 
   const {
@@ -76,8 +77,11 @@ export const GalleryChart = (
     enabled: !disabled,
     disabled: isDataEmpty || isDataError,
     selectedColumns: initialSelectedColumns,
-    disableLoaderWithoutTable: disableScales || isWidget
+    disableLoaderWithoutTable: disableScales || isWidget,
+    reportType
   });
+
+  console.log({ selectedColumns });
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = useMemo(

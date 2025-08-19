@@ -73,7 +73,7 @@ export const GallerySnippetInfo = (props) => {
       <MetricsList
         size={size === 'xs' || size === 'sm' ? 'xs' : 'sm'}
         loading={showPlaceholder}
-        items={selectedColumns.map((key: string) => {
+        items={selectedColumns?.map((key: string) => {
           const prevValue = item?.previousPeriod?.[key];
           const countAdId = item?.countAdId;
 

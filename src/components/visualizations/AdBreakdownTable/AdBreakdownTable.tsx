@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useMemo } from 'react';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item/types';
 import {
   VisualizationFocusedAxesState,
   VisualizationFocusedSource
@@ -23,6 +24,7 @@ import { DEFAULT_SELECTED_ITEMS_COUNT, buildDataAxisKey } from '../utils';
 
 export interface AdBreakdownTableProps {
   id: string;
+  type: ContentItemType;
   disabled?: boolean;
   model: AdBreakdownModel;
   data?: AdBreakdownResult;
@@ -48,6 +50,7 @@ export interface AdBreakdownTableProps {
 export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const {
     id,
+    type,
     model,
     data,
     isError,
@@ -181,6 +184,9 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     >
       <Table
         id={model.id}
+        type={type}
+        chartType={model.modelData.config.selectedVisualization}
+        setChartType={model.setChartType}
         scrollToRef={scrollToRef}
         modelColumns={modelColumns}
         data={finalData}

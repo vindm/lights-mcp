@@ -6,9 +6,10 @@ import { DEFAULT_SELECTED_ITEMS_COUNT } from '#/src/components/visualizations/ut
 export const compileVisualizationRequestParams = (
   modelData: Partial<AdBreakdownSpecs>
 ): DynamicAdBreakdownSpecs => {
-  const config = modelData.config;
-  const columns = getVisualizationColumns(modelData) || [];
   const currentDate = format(Date.now(), 'yyyy-MM-dd');
+
+  const columns = getVisualizationColumns(modelData) || [];
+  const config = modelData.config;
 
   const customBreakdowns = modelData.config?.breakdowns?.filter(
     (br) => br && typeof br !== 'string'

@@ -2,6 +2,7 @@ import { MutableRefObject, useEffect, useState } from 'react';
 import { useIsSSR } from 'react-aria';
 import { useAdBreakdownResultQuery } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import type { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
@@ -12,8 +13,9 @@ export const useTableData = (props: {
   model: AdBreakdownModel;
   defaultSelectedCount?: number;
   disabled?: boolean;
+  type?: ContentItemType;
 }) => {
-  const { model, disabled } = props;
+  const { model, disabled, type } = props;
 
   const config = model.modelData.config;
 
@@ -29,7 +31,8 @@ export const useTableData = (props: {
       enabled: Boolean(!model.isProcessing && selectedVisualization),
       public: disabled,
       refetchInterval: isDataPending ? 10000 : undefined,
-      keepPreviousData: true
+      keepPreviousData: true,
+      type
     }
   );
 

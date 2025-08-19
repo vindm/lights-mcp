@@ -19,7 +19,7 @@ import { config } from '#/src/config';
 import { useNavigationDefender } from '#/src/libs/session/enhancers/NavigationDefender';
 import { useCreateContentItems } from '../hooks/useCreateContentItems';
 import { useUpdateContentItemSpecsMutation } from '../queries/useContentItemMutation';
-import { ContentItem } from '../types';
+import { ContentItem, ContentItemType } from '../types';
 import { isFolderContentItem } from '../utils/type';
 
 const IS_DEV = !config.isProduction;
@@ -51,6 +51,7 @@ export const ReportContext = createContext<{
 });
 
 export const ReportContextProvider = ({
+  type,
   children,
   uuid,
   candidateForSave,
@@ -61,6 +62,7 @@ export const ReportContextProvider = ({
   parentId,
   childIdAfter
 }: {
+  type: ContentItemType;
   children: React.ReactNode;
   uuid: string;
   candidateForSave?: AdBreakdownSpecs | null;
@@ -142,6 +144,7 @@ export const ReportContextProvider = ({
     if (isDraft && candidateForSave) {
       return createContentItem({
         ...draftContentItem,
+        type,
         parentId,
         specs: candidateForSave,
         childIdAfter
@@ -163,7 +166,8 @@ export const ReportContextProvider = ({
     setCandidateForSave,
     parentId,
     draftContentItem,
-    childIdAfter
+    childIdAfter,
+    type
   ]);
 
   const discardChanges = useCallback(() => {

@@ -58,6 +58,7 @@ export const LatestBoard: React.FC<
             type: ContentItemType.BOARD
           });
         }}
+        type={ContentItemType.BOARD}
         {...rest}
       >
         <CollectionPreview
