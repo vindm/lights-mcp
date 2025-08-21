@@ -1,4 +1,5 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { initColumns } from '#/packages/model/hooks/AdBreakdownModel/columns/initColumns';
 import { initConfig } from '#/packages/model/hooks/AdBreakdownModel/config/initConfig';
 import { initVisualization } from '#/packages/model/hooks/AdBreakdownModel/visualization/initVisualization';
@@ -8,7 +9,6 @@ import {
   AxisAssignment
 } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
-import { ReportType } from '#/packages/report';
 import { DEFAULT_SEGMENTS } from '#/packages/report/categorization/const';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 
@@ -18,7 +18,7 @@ export type InitModelContext = {
   adsAccounts?: AdsAccount[];
   withCompare?: boolean;
   withMultipleBreakdowns?: boolean;
-  reportType?: ReportType;
+  reportType?: ContentItemType;
 };
 
 export function initModelSpecs(
@@ -51,7 +51,7 @@ export function initModelSpecs(
     }
   }
 
-  if (context?.reportType === ReportType.CATEGORIZATION) {
+  if (context?.reportType === ContentItemType.CATEGORIZATION_REPORT) {
     value.segments = value.segments?.length ? value.segments : DEFAULT_SEGMENTS;
   }
 

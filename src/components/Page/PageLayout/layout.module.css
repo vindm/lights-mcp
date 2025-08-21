@@ -3,7 +3,7 @@
   right: 0;
   transform: translateX(50%);
   width: theme(spacing.1);
-  margin-right: -2px;
+  margin-right: 0px;
 }
 
 .pageLayout__right_sidebar_resizer {

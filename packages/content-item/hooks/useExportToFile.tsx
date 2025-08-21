@@ -8,7 +8,11 @@ import { useAnalytics } from '#/packages/analytics';
 import { AdBreakdownResultQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { getAdBreakdownResultQueryUrl } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryUrl';
 import { useAdBreakdownQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
-import { AdBreakdownResult, QueryResultItem } from '#/packages/answer/types/AdBreakdownResult';
+import {
+  AdBreakdownResult,
+  AdBreakdownResultStatus,
+  QueryResultItem
+} from '#/packages/answer/types/AdBreakdownResult';
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -18,9 +22,11 @@ import { normalizeResponse } from '#/packages/model-field/utils/normalizeRespons
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import httpClient from '#/src/libs/api/backendHttpClient';
+import { useNavigationDefender } from '#/src/libs/session/enhancers/NavigationDefender';
 import { sanitizeFilename } from '#/src/utils/sanitizeFilename';
 import { useContentItems } from './useContentItems';
 import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';
+import { useReportContext } from '../components/ReportContextProvider';
 import {
   usePublishReportMutation,
   useUnpublishReportMutation
@@ -67,7 +73,7 @@ const fetchData = async (
     getAdBreakdownResultQueryUrl(ChartType.TABLE),
     queryKey[2]
   );
-  if (response?.status === 'NOT_SET') throw new Error('Report is not ready');
+  if (response?.status === AdBreakdownResultStatus.NOT_SET) throw new Error('Report is not ready');
   return normalizeResponse(response, {
     adsAccounts,
     breakdowns
@@ -123,12 +129,13 @@ export const useExportToFile = ({
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { contentItemsMap } = useContentItems();
-
+  const { isBlocked, promptForNavigation } = useNavigationDefender();
+  const { saveDataWithAnalytics } = useReportContext();
   const { paywallTrigger } = useContentItemsActionsContext();
   const publishReport = usePublishReportMutation(id, true);
   const unpublishReport = useUnpublishReportMutation(id);
 
-  const contentItem = contentItemsMap.get(id);
+  const contentItem = contentItemsMap.get(id) as ContentItem;
   const breakdowns = contentItem?.specs?.config?.breakdowns;
   const adsAccounts = useModelAdsAccounts(id);
 
@@ -154,38 +161,60 @@ export const useExportToFile = ({
       return;
     }
 
-    analytics.track('report.export', {
-      type: 'csv',
-      subscriptionType: subscription?.type,
-      subscriptionStatus: subscription?.status
-    });
+    const exportFn = () => {
+      analytics.track('report.export', {
+        type: 'csv',
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status
+      });
 
-    toast.promise(
-      (async () => {
-        await fetchData(queryKey, adsAccounts, breakdowns).then((data) => {
-          createBlobAndDownload(
-            unparse(transformData(data, modelFieldsMap, EXCLUDED_KEYS, breakdowns)),
-            'text/csv;charset=utf-8;',
-            'csv'
-          );
-        });
-      })(),
-      {
-        pending: 'Generating CSV...',
-        success: 'CSV file is ready',
-        error: 'Failed to generate CSV'
-      }
-    );
+      toast.promise(
+        (async () => {
+          await fetchData(queryKey, adsAccounts, breakdowns).then((data) => {
+            createBlobAndDownload(
+              unparse(transformData(data, modelFieldsMap, EXCLUDED_KEYS, breakdowns)),
+              'text/csv;charset=utf-8;',
+              'csv'
+            );
+          });
+        })(),
+        {
+          pending: 'Generating CSV...',
+          success: 'CSV file is ready',
+          error: 'Failed to generate CSV'
+        }
+      );
+    };
+
+    if (isBlocked) {
+      promptForNavigation(null, {
+        description: `You are trying to export a report with unsaved changes. Please save it first.`,
+        buttonText: 'Save and export to CSV',
+        onConfirm: () => {
+          saveDataWithAnalytics({
+            onSuccess: exportFn
+          });
+        },
+        buttonProps: {
+          color: 'primary'
+        }
+      });
+
+      return;
+    }
+
+    exportFn();
   }, [
-    subscription?.paid,
-    subscription?.type,
-    subscription?.status,
-    breakdowns,
+    subscription,
+    isBlocked,
     paywallTrigger,
     analytics,
     queryKey,
     adsAccounts,
-    modelFieldsMap
+    breakdowns,
+    modelFieldsMap,
+    promptForNavigation,
+    saveDataWithAnalytics
   ]);
 
   const exportToExcel = useCallback(async () => {
@@ -197,42 +226,65 @@ export const useExportToFile = ({
       return;
     }
 
-    analytics.track('report.export', {
-      type: 'xlsx',
-      subscriptionType: subscription?.type,
-      subscriptionStatus: subscription?.status
-    });
+    const exportFn = () => {
+      analytics.track('report.export', {
+        type: 'xlsx',
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status
+      });
 
-    toast.promise(
-      (async () => {
-        await fetchData(queryKey, adsAccounts, breakdowns).then((data) => {
-          const worksheet = XLSX.utils.json_to_sheet(
-            transformData(data, modelFieldsMap, EXCLUDED_KEYS, breakdowns)
-          );
-          const workbook = XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
-          createBlobAndDownload(
-            XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }),
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'xlsx'
-          );
-        });
-      })(),
-      {
-        pending: 'Generating Excel file...',
-        success: 'Excel file is ready',
-        error: 'Failed to generate Excel file'
-      }
-    );
+      toast.promise(
+        (async () => {
+          await fetchData(queryKey, adsAccounts, breakdowns).then((data) => {
+            const worksheet = XLSX.utils.json_to_sheet(
+              transformData(data, modelFieldsMap, EXCLUDED_KEYS, breakdowns)
+            );
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+            createBlobAndDownload(
+              XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }),
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'xlsx'
+            );
+          });
+        })(),
+        {
+          pending: 'Generating Excel file...',
+          success: 'Excel file is ready',
+          error: 'Failed to generate Excel file'
+        }
+      );
+    };
+
+    if (isBlocked) {
+      promptForNavigation(null, {
+        description: `You are trying to export a report with unsaved changes. Please save it first.`,
+        buttonText: 'Save and export to Excel',
+        onConfirm: () => {
+          saveDataWithAnalytics({
+            onSuccess: exportFn
+          });
+        },
+        buttonProps: {
+          color: 'primary'
+        }
+      });
+
+      return;
+    }
+
+    exportFn();
   }, [
-    subscription?.paid,
-    subscription?.type,
+    subscription,
+    isBlocked,
     paywallTrigger,
     analytics,
     queryKey,
-    breakdowns,
     adsAccounts,
-    modelFieldsMap
+    breakdowns,
+    modelFieldsMap,
+    promptForNavigation,
+    saveDataWithAnalytics
   ]);
 
   const exportToPdf = useCallback(() => {
@@ -244,36 +296,59 @@ export const useExportToFile = ({
       return;
     }
 
-    analytics.track('report.export', {
-      type: 'pdf',
-      subscriptionType: subscription?.type,
-      subscriptionStatus: subscription?.status
-    });
+    const exportFn = () => {
+      analytics.track('report.export', {
+        type: 'pdf',
+        subscriptionType: subscription?.type,
+        subscriptionStatus: subscription?.status
+      });
 
-    toast.promise(
-      (async () => {
-        if (published && publicKey) {
-          await openPdfAndTrackFocus(publicKey);
-        } else {
-          const { publicKey } = await publishReport.mutateAsync();
-          await openPdfAndTrackFocus(publicKey);
-          await unpublishReport.mutateAsync();
+      toast.promise(
+        (async () => {
+          if (published && publicKey) {
+            await openPdfAndTrackFocus(publicKey);
+          } else {
+            const { publicKey } = await publishReport.mutateAsync();
+            await openPdfAndTrackFocus(publicKey);
+            await unpublishReport.mutateAsync();
+          }
+        })(),
+        {
+          pending: `Preparing PDF... Don't leave the page`,
+          success: 'PDF is ready',
+          error: 'Failed to generate PDF'
         }
-      })(),
-      {
-        pending: `Preparing PDF... Don't leave the page`,
-        success: 'PDF is ready',
-        error: 'Failed to generate PDF'
-      }
-    );
+      );
+    };
+
+    if (isBlocked) {
+      promptForNavigation(null, {
+        description: `You are trying to export a report with unsaved changes. Please save it first.`,
+        buttonText: 'Save and export to PDF',
+        onConfirm: () => {
+          saveDataWithAnalytics({
+            onSuccess: exportFn
+          });
+        },
+        buttonProps: {
+          color: 'primary'
+        }
+      });
+
+      return;
+    }
+
+    exportFn();
   }, [
     analytics,
+    isBlocked,
     paywallTrigger,
+    promptForNavigation,
     publicKey,
     publishReport,
     published,
-    subscription?.paid,
-    subscription?.type,
+    saveDataWithAnalytics,
+    subscription,
     unpublishReport
   ]);
 

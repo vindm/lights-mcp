@@ -4,7 +4,7 @@ import React, { ReactNode, createContext, useContext, useState } from 'react';
 import { ContentItemDeleteModal } from '#/packages/content-item/components/ContentItemDeleteModal';
 import { ContentItemUpdateModal } from '#/packages/content-item/components/ContentItemUpdateModal';
 import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
-import { ContentItemCreateModal } from './ContentItemCreate';
+import { ContentItemCreateModal } from './ContentItemCreateModal';
 import { ContentItemLimitModalV2 } from './ContentItemLimitModalV2';
 import { ContentItemMoveModal } from './ContentItemMoveModal';
 import { ContentItemType } from '../types';

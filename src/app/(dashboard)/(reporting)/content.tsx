@@ -25,7 +25,7 @@ export default function DashboardHome() {
   return (
     <div
       className={classNames(
-        'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col',
+        'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col h-full',
         data?.length ? '' : 'flex-col-reverse'
       )}
     >
@@ -53,7 +53,7 @@ export default function DashboardHome() {
         <EmptyScreen />
       )}
 
-      <LogoFooter />
+      <LogoFooter className='mt-auto' />
     </div>
   );
 }

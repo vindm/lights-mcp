@@ -264,7 +264,11 @@ export default function PageLayout(props: PageLayoutProps) {
               className='hidden lg:fixed lg:inset-y-0 lg:z-10 lg:flex lg:flex-col transition-all'
               style={{ width: `${sidebarWidth}px` }}
             >
-              <DesktopSidebar from={from} toggleSidebar={toggleSidebar}>
+              <DesktopSidebar
+                from={from}
+                toggleSidebar={toggleSidebar}
+                className={isHiddenSidebar ? 'border-r-0' : ''}
+              >
                 {desktopSidebar}
               </DesktopSidebar>
 
