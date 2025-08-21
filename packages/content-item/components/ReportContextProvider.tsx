@@ -18,6 +18,7 @@ import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { config } from '#/src/config';
 import { useNavigationDefender } from '#/src/libs/session/enhancers/NavigationDefender';
 import { useCreateContentItems } from '../hooks/useCreateContentItems';
+import { useUserClickDetect } from '../hooks/useUserClickDetect';
 import { useUpdateContentItemSpecsMutation } from '../queries/useContentItemMutation';
 import { ContentItem, ContentItemType } from '../types';
 import { isFolderContentItem } from '../utils/type';
@@ -77,8 +78,7 @@ export const ReportContextProvider = ({
   const navigate = useRouter();
   // TODO: Replace with Query Client provider
   const [draftContentItem, setDraftContentItem] = useState<ContentItem | null>(null);
-  const [hasUserClicked, setHasUserClicked] = useState<boolean>(false);
-
+  const { hasUserClicked } = useUserClickDetect();
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'report-context-provider',
     onCreated: useCallback(
@@ -95,20 +95,6 @@ export const ReportContextProvider = ({
 
   const { setIsBlocked } = useNavigationDefender();
   const updateData = useUpdateContentItemSpecsMutation(uuid);
-
-  useEffect(() => {
-    const handleClick = () => {
-      setHasUserClicked(true);
-    };
-
-    const mainElement = document.querySelector('main');
-    if (mainElement) {
-      mainElement.addEventListener('click', handleClick);
-      return () => {
-        mainElement.removeEventListener('click', handleClick);
-      };
-    }
-  }, []);
 
   const noChangesMade = useMemo(() => {
     if (!candidateForSave || !hasUserClicked) {
@@ -185,6 +171,7 @@ export const ReportContextProvider = ({
     if (Object.keys(data).length === 0 && !isDraft) {
       saveDataWithAnalytics();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, candidateForSave, isDraft]);
 
   return (

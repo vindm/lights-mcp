@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
@@ -7,7 +7,6 @@ import { Dropdown } from '#/packages/ui';
 import EditIcon from '#/packages/ui/src/icons/EditIcon';
 import { useAnswerQuery } from '#/packages/workspace/queries/useAnswerQuery';
 import { PageSection } from '#/src/components/Page/PageSection';
-import { setInsightsConfig } from '#/src/libs/session/workspace/setInsightsConfig';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 import { Insight } from './Insight';
@@ -90,23 +89,6 @@ export const InsightsRow: React.FC = () => {
   });
 
   const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    startTransition(async () => {
-      setInsightsConfig({
-        insightsConfig: {
-          adsAccountIds: currentWidget.adAccountIds,
-          dateRange: {
-            period: currentWidget.periodSpec,
-            timeRangeType: currentWidget.timeRangeType,
-            customLast: currentWidget.customLast,
-            customSince: currentWidget.customSince
-          },
-          timeBucket: currentWidget.timeBucket
-        }
-      });
-    });
-  }, [currentWidget]);
 
   const updateMetrics = useCallback(
     (newMetrics: string[] | ((prev: string[]) => string[])) => {
