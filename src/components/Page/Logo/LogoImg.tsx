@@ -9,7 +9,7 @@ export interface LogoImgProps extends Omit<ImageProps, 'height' | 'src' | 'alt'>
 }
 
 export const LogoImg: React.FC<LogoImgProps> = (props) => {
-  const { width, isDark, alt = 'Your Company', ...rest } = props;
+  const { width, isDark, alt = 'Superads', ...rest } = props;
   // TODO: Update dark mode logo when we have it
   const Img = isDark ? logoSvg : logoSvg;
 

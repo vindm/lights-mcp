@@ -55,7 +55,7 @@ export const Collection: React.FC<{
   const isLoading = queries.some((query) => query.isLoading);
 
   return (
-    <div className={'flex flex-col gap-8'}>
+    <div className={'flex flex-col gap-8 mb-6'}>
       {items?.length || isLoading ? (
         <CollectionReports
           boardId={id}

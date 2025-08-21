@@ -1,4 +1,5 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
 import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
@@ -6,7 +7,6 @@ import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
-import { ReportType } from '#/packages/report';
 import { createComparePeriod } from '#/src/utils/date/createComparePeriod';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
 
@@ -66,7 +66,7 @@ export const initConfig = (
 
   config.sort = sort?.length ? sort : null;
 
-  if (context?.reportType === ReportType.CATEGORIZATION) {
+  if (context?.reportType === ContentItemType.CATEGORIZATION_REPORT) {
     config.activeTab = config.activeTab ?? 0;
   }
 

@@ -40,7 +40,7 @@ export function DashboardCollection(props: Readonly<PageProps>) {
   const allChildrenMissing = contentItem?.children.every((child) => !contentItemsMap.get(child));
 
   return (
-    <div className='relative' data-updated-at={updatedAt}>
+    <div className='relative flex-1 flex flex-col' data-updated-at={updatedAt}>
       <PageHeader
         breadcrumbs={
           <div className={'flex items-center justify-between bg-white min-h-8 gap-4 w-full'}>

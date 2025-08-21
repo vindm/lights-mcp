@@ -4,6 +4,7 @@ import {
   RocketLaunchIcon,
   StarIcon
 } from '@heroicons/react/24/outline';
+import { useFlag } from '@unleash/nextjs';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Modal } from '#/packages/ui';
@@ -15,73 +16,56 @@ interface ContentCreateOption {
   title: string;
   description: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-  onClick: () => void;
+  url: string;
   iconColor?: string;
 }
 
 export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const isUpliftReportEnabled = useFlag('superads.content-item.uplift-report');
   const navigate = useRouter();
   const { actionAndContentItem } = useContentItemsActionsContext();
   const { id } = actionAndContentItem ?? {};
 
-  const handleStandardReport = () => {
-    navigate.push(`/report/draft?parentId=${id}`);
-    onClose();
-  };
-
-  const handleComparativeReport = () => {
-    navigate.push(`/report/draft?parentId=${id}&builder=1`);
-    onClose();
-  };
-
-  const handleCategorizationReport = () => {
-    navigate.push(`/report/draft?parentId=${id}&type=categorization`);
-    onClose();
-  };
-
-  const handleUpliftReport = () => {
-    navigate.push(`/report/draft?parentId=${id}&type=uplift`);
-    onClose();
-  };
-
-  const createOptions: ContentCreateOption[] = [
+  const createOptions = [
     {
+      url: `/report/draft?parentId=${id}`,
       id: 'standard',
       title: 'Standard report',
       description:
         'Find your top ads and best creative elements using standard or AI-powered creative breakdowns.',
       icon: StarIcon,
-      onClick: handleStandardReport,
       iconColor: 'accent-3'
     },
     {
+      url: `/report/draft?parentId=${id}&builder=1`,
       id: 'comparative',
       title: 'Comparative report',
       description:
         'Use your naming convention or ad settings to compare different groups of ads, ad sets or campaigns to each other.',
       icon: ArrowsRightLeftIcon,
-      onClick: handleComparativeReport,
       iconColor: 'accent-5'
     },
     {
+      url: `/report/draft?parentId=${id}&type=categorization`,
       id: 'creative-categorization',
       title: 'Creative categorization report',
       description:
         'Get your ads classified into new, scaling, winners and losers. Criteria can be customized.',
       icon: LightBulbIcon,
-      onClick: handleCategorizationReport,
       iconColor: 'accent-4'
     },
-    {
-      id: 'uplift',
-      title: 'Uplift report',
-      description:
-        'Find your top ads and best creative elements using standard or AI-powered creative breakdowns.',
-      icon: RocketLaunchIcon,
-      onClick: handleUpliftReport,
-      iconColor: 'accent-6'
-    }
-  ];
+    isUpliftReportEnabled
+      ? {
+          url: `/report/draft?parentId=${id}&type=uplift`,
+          id: 'uplift',
+          title: 'Uplift report',
+          description:
+            'Predict the impact of creative elements on your ads performance using AI-powered analysis with confidence levels.',
+          icon: RocketLaunchIcon,
+          iconColor: 'accent-6'
+        }
+      : null
+  ].filter(Boolean) as ContentCreateOption[];
 
   return (
     <Modal size='xl' noPadding show={true} onClose={onClose} withClose={false}>
@@ -98,7 +82,10 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
               icon={option.icon}
               label={option.title}
               message={option.description}
-              onClick={option.onClick}
+              onClick={() => {
+                navigate.push(option.url);
+                onClose();
+              }}
               labelClassName='text-base'
               iconColor={option.iconColor}
               withChevron={true}
