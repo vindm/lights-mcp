@@ -5,10 +5,12 @@ variables:
   HIGH_PRIORITY_CI_COMMIT_REGEX: /^(hotfix|revert|noci)[-\/].+/
 
 stages:
+  - test
   - unit_tests
   - deploy
   - e2e_test
   - chromatic
+
 
 include:
   - .gitlab-ci/unit-tests.yml
@@ -16,3 +18,7 @@ include:
   - .gitlab-ci/e2e.yml
   - .gitlab-ci/chromatic.yml
   - .gitlab-ci/pages.yml
+  - project: 'superside/cicd'
+    ref: main
+    file:
+      - '/jobs/qodo/qodo.yml'

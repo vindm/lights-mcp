@@ -5,5 +5,4 @@ export const sessionIdCookieName = 'connect.sid';
 export const workspaceIdCookieName = 'workspaceId';
 export const workspaceCreatedAtCookieName = 'workspaceCreatedAt';
 export const workspaceBelongsToUserCookieName = 'workspaceBelongsToUser';
-export const insightsConfigCookieName = 'insightsConfig';
 export const workspaceLatestSelectedAdsAccountIdCookieName = 'workspaceLatestSelectedAdsAccountId';

@@ -59,8 +59,8 @@ export const LatestReport: React.FC<
     >
       {type === ContentItemType.CATEGORIZATION_REPORT ? (
         <div className='h-[112px] flex-0 flex flex-row justify-between items-center w-full px-12 text-xl relative bg-neutral-100 rounded-t'>
-          {specs.segments.map((segment) => (
-            <div key={segment.id}>{segment.icon}</div>
+          {specs.segments?.map((segment, idx) => (
+            <div key={`${segment.name.toLowerCase().replace(' ', '-')}-${idx}`}>{segment.icon}</div>
           ))}
         </div>
       ) : (
