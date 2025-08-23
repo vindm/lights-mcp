@@ -40,7 +40,8 @@ export const initConfig = (
       (dimension) =>
         ([Breakdown.AD_NAME, Breakdown.CREATIVE_NAME].includes(dimension[0]) ||
           dimension[1].fieldType === ModelFieldType.DIMENSION) &&
-        dimension[1].visible
+        dimension[1].visible &&
+        !dimension?.[0]?.startsWith('ai')
     );
 
     if (firstVisibleDimension) {
