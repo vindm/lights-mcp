@@ -43,7 +43,9 @@ export const InsightsRow: React.FC = () => {
 
   const insightsDisabled = workspace?.adsAccount.every((acc) => acc.lastSync === null);
 
-  const { data: widgets = [] } = useWorkspaceWidgetsQuery(workspace?.id);
+  const { data: widgets = [], isLoading: isLoadingWidgets } = useWorkspaceWidgetsQuery(
+    workspace?.id
+  );
   const { mutate } = useWorkspaceWidgetsMutation(workspace?.id);
 
   const updateWidgets = useCallback(
@@ -60,26 +62,33 @@ export const InsightsRow: React.FC = () => {
   );
 
   const currentWidget = useMemo(() => {
-    if (widgets.length > 0) {
+    if (widgets.length > 0 && !isLoadingWidgets) {
       return widgets[0];
     }
-    return getDefaultWidget(workspace, subscription);
-  }, [widgets, workspace, subscription]);
+
+    if (!isLoadingWidgets && widgets.length === 0) {
+      return getDefaultWidget(workspace, subscription);
+    }
+
+    return {
+      widgets: DEFAULT_METRICS
+    };
+  }, [widgets, workspace, subscription, isLoadingWidgets]);
 
   const { data, isLoading } = useAnswerQuery({
-    adsAccountIds: currentWidget.adAccountIds,
-    timeRangeType: currentWidget.timeRangeType,
-    timeBucket: currentWidget.timeBucket,
+    adsAccountIds: currentWidget?.adAccountIds,
+    timeRangeType: currentWidget?.timeRangeType,
+    timeBucket: currentWidget?.timeBucket,
     period:
-      currentWidget.periodSpec?.start && currentWidget.periodSpec?.end
+      currentWidget?.periodSpec?.start && currentWidget?.periodSpec?.end
         ? {
-            start: currentWidget.periodSpec?.start?.toString() || '',
-            end: currentWidget.periodSpec?.end?.toString() || ''
+            start: currentWidget?.periodSpec?.start?.toString() || '',
+            end: currentWidget?.periodSpec?.end?.toString() || ''
           }
         : null,
-    customLast: currentWidget.customLast,
-    customSince: currentWidget.customSince?.start || null,
-    metrics: currentWidget.widgets,
+    customLast: currentWidget?.customLast,
+    customSince: currentWidget?.customSince?.start || null,
+    metrics: currentWidget?.widgets,
     sort: [
       {
         propertyName: 'dateStart',
@@ -93,10 +102,10 @@ export const InsightsRow: React.FC = () => {
   const updateMetrics = useCallback(
     (newMetrics: string[] | ((prev: string[]) => string[])) => {
       const metrics =
-        typeof newMetrics === 'function' ? newMetrics(currentWidget.widgets) : newMetrics;
+        typeof newMetrics === 'function' ? newMetrics(currentWidget?.widgets) : newMetrics;
       updateWidgets({
         ...currentWidget,
-        widgets: metrics
+        widgets: metrics || []
       });
     },
     [currentWidget, updateWidgets]
@@ -144,7 +153,7 @@ export const InsightsRow: React.FC = () => {
     >
       <div className='flex flex-row gap-x-2 relative w-full'>
         <div className='grid grid-cols-1 sm:grid-cols-4 gap-4 w-full'>
-          {currentWidget.widgets.map((metric) => (
+          {currentWidget?.widgets?.map((metric) => (
             <Insight
               key={metric}
               results={data?.result}

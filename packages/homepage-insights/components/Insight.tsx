@@ -45,7 +45,21 @@ export const Insight: React.FC<{
     id: undefined,
     block: {
       config: {
-        selectedVisualization: 'LINE_STACKED'
+        selectedVisualization: 'LINE_STACKED',
+        adsAccountIds
+      },
+      visualization: {
+        columns: [
+          {
+            propertyName: 'dateStart',
+            name: null,
+            timeBucket,
+            axisAssignment: 'X',
+            fromTableColumns: true,
+            aggregationType: null,
+            customBreakdown: null
+          }
+        ]
       }
     },
     updateFunction: () => null
@@ -136,6 +150,7 @@ export const Insight: React.FC<{
   }`;
 
   const isEmpty = !value && !isLoading;
+  const shouldBePositive = metricModelField?.goalDirection === FieldGoalDirection.HIGHER;
 
   return (
     <div
@@ -195,7 +210,7 @@ export const Insight: React.FC<{
                     diff={difference}
                     indicator={'icon'}
                     previousPeriodValue={comparingValue}
-                    shouldBePositive={metricModelField?.goalDirection === FieldGoalDirection.HIGHER}
+                    shouldBePositive={shouldBePositive}
                   />
                 </div>
               ) : null}
@@ -205,10 +220,20 @@ export const Insight: React.FC<{
       </div>
 
       {isEmpty ? null : (
-        <div className={classNames('h-full w-full flex items-end')} style={{ width: reportWidth }}>
+        <div
+          className={classNames('h-full w-full rounded-lg overflow-hidden flex items-end')}
+          style={{ width: reportWidth }}
+        >
           <LineChartGradient
+            positive={
+              difference === 0 || difference === Infinity
+                ? undefined
+                : (difference > 0 && shouldBePositive) || (difference < 0 && !shouldBePositive)
+                  ? true
+                  : false
+            }
             width={reportWidth}
-            height={72}
+            height={60}
             size={'sm'}
             disableUI
             disableGuidelines

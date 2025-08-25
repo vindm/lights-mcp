@@ -13,9 +13,10 @@ export const AreaSeries: React.FC<
     focusedKey?: string | null;
     colorScale(key: string): string;
     gradient?: boolean;
+    positive?: boolean;
   }
 > = memo((props) => {
-  const { id, series, scales, focusedKey, colorScale, gradient } = props;
+  const { id, series, scales, focusedKey, colorScale, gradient, positive } = props;
 
   return (
     <AnimatePresence>
@@ -25,7 +26,13 @@ export const AreaSeries: React.FC<
 
         return s.length ? (
           <g key={i}>
-            {gradient ? <LinearGradient id='gradient' from={'#c2e0cc'} to={'white'} /> : null}
+            {gradient ? (
+              <LinearGradient
+                id={`gradient-${s.key}`}
+                from={positive === undefined ? colorScale(s.key) : positive ? '#c2e0cc' : '#f5c9c9'}
+                to={'white'}
+              />
+            ) : null}
             <MotionAreaPath
               data={s}
               key={`${id}-${normalizeKey(s.key)}-${s.x}_area`}
@@ -42,7 +49,7 @@ export const AreaSeries: React.FC<
                 gradient ? 'border-t-2 border-black' : `fill-${color}`,
                 focused ? `stroke-1 stroke-black/80` : 'stroke-1 stroke-white'
               )}
-              fill={gradient ? 'url(#gradient)' : undefined}
+              fill={gradient ? `url(#gradient-${s.key})` : undefined}
             />
           </g>
         ) : null;

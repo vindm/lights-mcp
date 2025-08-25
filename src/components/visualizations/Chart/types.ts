@@ -40,6 +40,7 @@ export interface ChartProps {
   disableUI?: boolean;
   isWidget?: boolean;
   disableScales?: boolean;
+  disableGuidelines?: boolean;
   size?: 'xs' | 'sm' | 'md';
 }
 
