@@ -39,7 +39,8 @@ export const getDimensionFields = (
       (field) =>
         field.fieldType === ModelFieldType.DIMENSION &&
         (includeNotVisible || field.visible) &&
-        (includeDynamic || !field.propertyName.startsWith('dynamic'))
+        (includeDynamic || !field.propertyName.startsWith('dynamic')) &&
+        !field.propertyName.startsWith('ai')
     ) || []
   );
 };
