@@ -59,6 +59,12 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname === '/'
   ) {
     if (!request.cookies.has(userIdCookieName)) {
+      if (request.nextUrl.pathname.startsWith('/report/')) {
+        return NextResponse.redirect(
+          new URL(request.nextUrl.pathname.replace('/report/', '/'), request.url)
+        );
+      }
+
       const loginUrl = new URL('/login', request.url);
       // Add ?${URL_FROM_PARAM}=/incoming-url to the /login URL
       loginUrl.searchParams.set(URL_FROM_PARAM, request.nextUrl.pathname);
