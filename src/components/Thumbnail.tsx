@@ -16,7 +16,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({
   <Image
     Loader={() => <Skeleton wFull hFull className={'absolute top-0 left-0'} />}
     Fallback={() => (
-      <PhotoIcon width={24} height={24} className={'stroke-gray-500'} strokeWidth={1} />
+      <PhotoIcon width={24} height={24} className={'stroke-gray-500 min-w-12'} strokeWidth={1} />
     )}
     onClick={onClick}
     className={classNames(

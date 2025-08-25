@@ -210,8 +210,8 @@ export const Insight: React.FC<{
             width={reportWidth}
             height={72}
             size={'sm'}
-            disableScales
             disableUI
+            disableGuidelines
             stacked
             model={model}
             isDataLoading={isLoading}

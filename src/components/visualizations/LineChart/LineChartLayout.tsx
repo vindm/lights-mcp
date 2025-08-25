@@ -77,7 +77,7 @@ export const LineChartLayout = (
     multipleLineMetricsMode
   } = props;
 
-  const { breakdowns, disableScales, setDisableToolTip, compareDateRange } =
+  const { breakdowns, disableScales, disableGuidelines, setDisableToolTip, compareDateRange } =
     useContext(ChartContext);
 
   const loadedKeys = useMemo(
@@ -159,23 +159,28 @@ export const LineChartLayout = (
   );
 
   const withRightYAxis = Boolean(
-    !disableScales && rightAxisConfigs[0]?.keys?.length && keys.length === 1 && !stacked
+    !disableScales &&
+      !disableGuidelines &&
+      rightAxisConfigs[0]?.keys?.length &&
+      keys.length === 1 &&
+      !stacked
   );
 
   const margin = useMemo(
     () => ({
-      top: disableScales ? 16 : 46,
-      bottom: disableScales ? 0 : 30,
-      left: disableScales ? 0 : 55,
-      right: disableScales
-        ? 0
-        : breakdownAxisOrientation === 'vertical'
-          ? staticSidebarWidth
-          : withRightYAxis
-            ? 55
-            : 0
+      top: disableScales || disableGuidelines ? 16 : 46,
+      bottom: disableScales || disableGuidelines ? 0 : 30,
+      left: disableScales || disableGuidelines ? 0 : 55,
+      right:
+        disableScales || disableGuidelines
+          ? 0
+          : breakdownAxisOrientation === 'vertical'
+            ? staticSidebarWidth
+            : withRightYAxis
+              ? 55
+              : 0
     }),
-    [staticSidebarWidth, breakdownAxisOrientation, disableScales, withRightYAxis]
+    [staticSidebarWidth, breakdownAxisOrientation, disableScales, disableGuidelines, withRightYAxis]
   );
 
   const offset = useMemo(
@@ -196,7 +201,7 @@ export const LineChartLayout = (
   );
 
   const footerHeight =
-    disableScales || breakdownAxisOrientation === 'vertical'
+    disableScales || disableGuidelines || breakdownAxisOrientation === 'vertical'
       ? 0
       : includeThumbnail
         ? seriesAxisWidth > bodyWidth
