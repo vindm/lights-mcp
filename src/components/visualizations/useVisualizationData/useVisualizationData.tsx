@@ -72,7 +72,7 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
   );
 
   const prevDataRef = useRef<AdBreakdownResult | undefined>(
-    initialData
+    initialData && !shouldUseInitialData
       ? { ...initialData, result: initialData.result.slice(0, DEFAULT_SELECTED_ITEMS_COUNT) }
       : undefined
   );
@@ -166,11 +166,13 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     if (initialData && !needToLoadData) {
       handleDataChange({
         ...initialData,
-        result: initialData.result.slice(
-          0,
-          settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.numberAdsLoaded ||
-            DEFAULT_SELECTED_ITEMS_COUNT
-        )
+        result: shouldUseInitialData
+          ? initialData.result
+          : initialData.result.slice(
+              0,
+              settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.numberAdsLoaded ||
+                DEFAULT_SELECTED_ITEMS_COUNT
+            )
       });
     }
   }, [
@@ -182,8 +184,9 @@ export const useVisualizationData = (props: IUseVisualizationDataProps) => {
     disabled,
     isFinalLoading,
     initialSelectedColumns,
-    settingsModel.modelValue,
-    handleDataChange
+    settingsModel?.modelValue,
+    handleDataChange,
+    shouldUseInitialData
   ]);
 
   const onExclude = useExcludeData({

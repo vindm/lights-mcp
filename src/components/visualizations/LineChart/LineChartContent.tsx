@@ -155,6 +155,7 @@ export const LineChartContent = forwardRef(
       adsAccountIds,
       disableToolTip,
       disableScales,
+      disableGuidelines,
       breakdowns,
       setDisableToolTip
     } = useContext(ChartContext);
@@ -210,7 +211,7 @@ export const LineChartContent = forwardRef(
             style={{ height: `${margin.top}px` }}
             className={'flex items-center gap-2 justify-between px-2 pb-1 shrink-0'}
           >
-            {disableScales ? null : (
+            {disableScales || disableGuidelines ? null : (
               <ChartAxisHeader
                 type={0}
                 axisKeys={multipleLineMetricsMode ? yKeys?.[0] : leftAxisKeyGroup?.keys}
@@ -225,7 +226,7 @@ export const LineChartContent = forwardRef(
                 adsAccountIds={adsAccountIds}
               />
             )}
-            {disableScales || !withRightYAxis ? null : (
+            {disableScales || disableGuidelines || !withRightYAxis ? null : (
               <ChartAxisHeader
                 type={1}
                 axisKeys={rightAxisKeyGroup?.keys}
@@ -242,7 +243,7 @@ export const LineChartContent = forwardRef(
             )}
           </div>
           <div className={'relative flex w-full h-full items-start'}>
-            {disableScales ? null : (
+            {disableScales || disableGuidelines ? null : (
               <ChartYAxis
                 className={'absolute left-0 -mt-[6px]'}
                 type={leftAxisKeyGroupIndex}
@@ -281,7 +282,7 @@ export const LineChartContent = forwardRef(
                     marginBottom: `-${offset.bottom}px`
                   }}
                 >
-                  {disableScales ? null : (
+                  {disableScales || disableGuidelines ? null : (
                     <ChartAxisGuidelines
                       width={dynamicWidth}
                       height={yMax}
@@ -320,7 +321,7 @@ export const LineChartContent = forwardRef(
                   />
                 </div>
 
-                {disableScales ? null : (
+                {disableScales || disableGuidelines ? null : (
                   <LineChartXBottomAxis
                     width={dynamicWidth}
                     height={margin.bottom}
@@ -333,7 +334,7 @@ export const LineChartContent = forwardRef(
                 )}
               </div>
 
-              {!disableScales && breakdownAxisOrientation === 'horizontal' ? (
+              {!disableScales && !disableGuidelines && breakdownAxisOrientation === 'horizontal' ? (
                 <LineChartSeriesHorizontalAxis
                   data={data}
                   keys={keys}
@@ -356,7 +357,7 @@ export const LineChartContent = forwardRef(
               ) : null}
             </div>
 
-            {disableScales || !withRightYAxis ? null : (
+            {disableScales || disableGuidelines || !withRightYAxis ? null : (
               <ChartYAxis
                 className={'absolute right-0 -mt-[6px]'}
                 type={rightAxisKeyGroupIndex}
@@ -405,7 +406,7 @@ export const LineChartContent = forwardRef(
           </div>
         </div>
 
-        {!disableScales && breakdownAxisOrientation === 'vertical' ? (
+        {!disableScales && !disableGuidelines && breakdownAxisOrientation === 'vertical' ? (
           <LineChartSeriesVerticalAxis
             ref={sidebarRef}
             adsAccountIds={adsAccountIds}

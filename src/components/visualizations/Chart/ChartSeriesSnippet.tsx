@@ -47,10 +47,10 @@ export const ChartSeriesSnippet = React.forwardRef<
     ...rest
   } = props;
 
-  const { id, adsAccountIds } = useContext(ChartContext);
+  const { id, adsAccountIds, disableGuidelines } = useContext(ChartContext);
   const adsAccounts = useModelAdsAccounts(id, adsAccountIds);
 
-  if (!label) {
+  if (!label || disableGuidelines) {
     return null;
   }
 

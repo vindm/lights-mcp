@@ -35,10 +35,11 @@ export const LineChart = (
     setSelectedColumns,
     disableUI,
     disableScales,
+    disableGuidelines,
     disabled,
     isStatic,
     isWidget,
-    size = disableScales ? 'xs' : isWidget ? 'sm' : 'md',
+    size = disableScales || disableGuidelines ? 'xs' : isWidget ? 'sm' : 'md',
     chartViewportRef,
     layoutMode,
     focusedSeriesAxisKey,
@@ -76,7 +77,7 @@ export const LineChart = (
     enabled: !disabled,
     disabled: !isDataLoading && (isDataEmpty || isDataError),
     selectedColumns: initialSelectedColumns,
-    disableLoaderWithoutTable: disableScales || isWidget,
+    disableLoaderWithoutTable: disableScales || disableGuidelines || isWidget,
     shouldUseInitialData
   });
 
@@ -108,6 +109,7 @@ export const LineChart = (
       selectedChartType={selectedVisualization}
       disableUI={disableUI}
       disableScales={disableScales}
+      disableGuidelines={disableGuidelines}
       isWidget={isWidget}
       isStatic={isStatic}
       size={size}
