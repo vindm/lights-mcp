@@ -19,9 +19,9 @@ export const isCustomDimension = (field: ModelField) =>
 export const isCompareDimension = (field: ModelField) =>
   isCustomDimension(field) && field.name.includes(' vs. ');
 
-export const isAIDimension = (field: ModelField) =>
-  field.fieldType === ModelFieldType.DIMENSION &&
-  field.groupName === ModelFieldGroupName.AI_DIMENSION;
+export const isAIDimension = (field?: ModelField) =>
+  field?.fieldType === ModelFieldType.DIMENSION &&
+  field?.groupName === ModelFieldGroupName.AI_DIMENSION;
 
 export const isDimension = (field?: ModelField) =>
   field &&

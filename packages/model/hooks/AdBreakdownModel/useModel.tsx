@@ -9,7 +9,11 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { getCustomDimensionFields, getDimensionFields } from '#/packages/model-field/utils';
+import {
+  getCustomDimensionFields,
+  getDimensionFields,
+  isAIDimension
+} from '#/packages/model-field/utils';
 import { createModel } from './createModel';
 import { useUndo } from './useUndo';
 import { shouldIncludeThumbnail } from './utils';
@@ -93,8 +97,9 @@ export const useModel = (props: {
           const isCustomBreakdown = value.columns.some(
             (column) => column.propertyName === breakdown && column.customBreakdown
           );
+          const isAIBreakdown = isAIDimension(modelFieldsMap?.get(breakdown));
 
-          return !isDimension && !isCustomDimension && !isCustomBreakdown;
+          return !isDimension && !isCustomDimension && !isCustomBreakdown && !isAIBreakdown;
         })
       ) {
         const breakdown =

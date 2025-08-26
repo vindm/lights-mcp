@@ -228,15 +228,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
       model.setBreakdown(breakdowns, opts);
     },
-    [
-      analytics,
-      model,
-      paywallTrigger,
-      subscription?.type,
-      subscription?.status,
-      subscription?.flags?.aiDimension,
-      modelFieldsMap
-    ]
+    [analytics, model, paywallTrigger, subscription, modelFieldsMap]
   );
 
   const handleValuedFiltersChange = useCallback(

@@ -32,7 +32,6 @@ export const useModelValue = (props: {
   } = props;
 
   const withCompare = useFlag('superads.report.compare.dates');
-  const withMultipleBreakdowns = useFlag('superads.report.breakdown.multiple');
   const modelData = useModelDataWithAdsAccount({
     modelData: initialModelData,
     allAdsAccounts,
@@ -52,7 +51,6 @@ export const useModelValue = (props: {
       workspace,
       modelFieldsMap,
       withCompare,
-      withMultipleBreakdowns,
       reportType
     })
   );
@@ -66,12 +64,11 @@ export const useModelValue = (props: {
           adsAccounts: allAdsAccounts,
           workspace,
           modelFieldsMap,
-          withCompare,
-          withMultipleBreakdowns
+          withCompare
         })
       );
     }
-  }, [workspace, allAdsAccounts, modelFieldsMap, withCompare, withMultipleBreakdowns]);
+  }, [workspace, allAdsAccounts, modelFieldsMap, withCompare]);
 
   // call once if initial modelData is null
   useEffect(() => {
@@ -82,12 +79,11 @@ export const useModelValue = (props: {
           adsAccounts: allAdsAccounts,
           workspace,
           modelFieldsMap,
-          withCompare,
-          withMultipleBreakdowns
+          withCompare
         })
       );
     }
-  }, [modelData, workspace, allAdsAccounts, modelFieldsMap, withCompare, withMultipleBreakdowns]);
+  }, [modelData, workspace, allAdsAccounts, modelFieldsMap, withCompare]);
 
   const resetModelValue = useCallback(
     (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => {
@@ -97,12 +93,11 @@ export const useModelValue = (props: {
             adsAccounts: allAdsAccounts,
             workspace,
             modelFieldsMap,
-            withCompare,
-            withMultipleBreakdowns
+            withCompare
           }) as AdBreakdownSpecs
         );
     },
-    [allAdsAccounts, initSpecs, modelFieldsMap, withCompare, withMultipleBreakdowns, workspace]
+    [allAdsAccounts, initSpecs, modelFieldsMap, withCompare, workspace]
   );
 
   return [modelValue, setModelValue, resetModelValue];
