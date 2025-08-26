@@ -14,6 +14,7 @@ export const LineChart = (
     model: AdBreakdownModel;
     stacked?: boolean;
     gradient?: boolean;
+    positive?: boolean;
   }
 ) => {
   const {
@@ -26,6 +27,7 @@ export const LineChart = (
     countAdId,
     stacked,
     gradient,
+    positive,
     publicMode,
     data: initialData,
     isDataEmpty,
@@ -131,6 +133,7 @@ export const LineChart = (
         countAdId={countAdId}
         stacked={stacked}
         gradient={gradient}
+        positive={positive}
         data={data}
         isLoading={isLoading}
         isProcessing={isProcessing}

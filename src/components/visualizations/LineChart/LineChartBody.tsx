@@ -26,6 +26,7 @@ export const LineChartBody = memo(
         xBandwidth: number;
         stacked?: boolean;
         gradient?: boolean;
+        positive?: boolean;
         tooltipData?: TooltipData;
       }
   ) => {
@@ -49,6 +50,7 @@ export const LineChartBody = memo(
       currency,
       disableScales,
       gradient,
+      positive,
       ...rest
     } = props;
 
@@ -93,6 +95,7 @@ export const LineChartBody = memo(
               focusedKey={finalFocusedKey}
               colorScale={colorScale}
               gradient={gradient}
+              positive={positive}
             />
             {gradient ? (
               <LineSeries
@@ -102,6 +105,7 @@ export const LineChartBody = memo(
                 scales={scales}
                 focusedKey={finalFocusedKey}
                 colorScale={colorScale}
+                positive={positive}
               />
             ) : null}
           </>

@@ -10,9 +10,10 @@ export const LineSeries: React.FC<
     id: string;
     focusedKey?: string | null;
     colorScale(key: string): string;
+    positive?: boolean;
   }
 > = memo((props) => {
-  const { id, series, scales, focusedKey, colorScale } = props;
+  const { id, series, scales, focusedKey, colorScale, positive } = props;
 
   return (
     <AnimatePresence>
@@ -25,7 +26,9 @@ export const LineSeries: React.FC<
               curve={curveCatmullRom}
               strokeWidth={focused ? 4 : 2}
               data={s}
-              color={colorScale(s.key)}
+              color={
+                positive === undefined ? colorScale(s.key) : positive ? 'accent-1' : 'accent-6'
+              }
               duration={focused ? 0.1 : focusedKey ? 1 : 0.3}
               opacity={!focusedKey || focused ? 1 : 0.5}
               pointerEvents={'stroke'}
@@ -40,7 +43,9 @@ export const LineSeries: React.FC<
                 curve={curveCatmullRom}
                 strokeWidth={focused ? 2 : 2}
                 data={s}
-                color={colorScale(s.key)}
+                color={
+                  positive === undefined ? colorScale(s.key) : positive ? 'accent-1' : 'accent-6'
+                }
                 duration={focused ? 0.1 : focusedKey ? 1 : 0.3}
                 opacity={!focusedKey || focused ? 1 : 0.5}
                 pointerEvents={'stroke'}

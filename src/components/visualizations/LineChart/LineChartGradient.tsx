@@ -6,6 +6,7 @@ import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 export const LineChartGradient: React.FC<
   ChartProps & {
     stacked?: boolean;
+    positive?: boolean;
     model: AdBreakdownModel;
   }
 > = (props) => {

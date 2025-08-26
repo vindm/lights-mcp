@@ -44,7 +44,7 @@ export const useAnswerQuery = ({
 
     return compileRequestParams({
       columns: [
-        ...metrics.map((metric) => ({ propertyName: metric })),
+        ...((metrics || [])?.map((metric) => ({ propertyName: metric })) || []),
         {
           propertyName: 'dateStart',
           timeBucket
@@ -83,7 +83,8 @@ export const useAnswerQuery = ({
     queryKey: ['/content-item/answer', requestData],
     queryFn: ({ queryKey, signal }) => httpClient.post(queryKey[0], queryKey[1], { signal }),
     retry: 5,
-    refetchInterval: 300000
+    refetchInterval: 300000,
+    enabled: !!adsAccountIds?.length && !!metrics?.length
   });
 
   return query;
