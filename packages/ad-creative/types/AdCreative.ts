@@ -73,4 +73,5 @@ export type AdCreativeUnknownAsset = {
   permalinkUrl?: string;
   imageHeight?: string;
   imageWidth?: string;
+  embedHtml?: string;
 };

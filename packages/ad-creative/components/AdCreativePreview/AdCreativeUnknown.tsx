@@ -14,6 +14,7 @@ export const AdCreativeUnknown: React.FC<{
   const isLinkedIn = asset?.permalinkUrl?.includes('linkedin.com/');
   const isYouTube = asset?.permalinkUrl?.includes('youtube.com/');
   const isInstagram = asset?.permalinkUrl?.includes('instagram.com/');
+  const isFacebook = asset?.permalinkUrl?.includes('facebook.com/');
   const videoIdMatch = asset?.permalinkUrl?.match(/v=([^&]+)/);
   const videoId = videoIdMatch ? videoIdMatch[1] : null;
 
@@ -59,6 +60,15 @@ export const AdCreativeUnknown: React.FC<{
 
   if (isInstagram && asset?.permalinkUrl) {
     return <iframe src={asset?.permalinkUrl + 'embed'} className='w-full h-full min-h-[500px]' />;
+  }
+
+  if (isFacebook && asset?.embedHtml) {
+    return (
+      <div
+        className='w-full min-h-[500px] [&>iframe]:w-full [&>iframe]:h-full'
+        dangerouslySetInnerHTML={{ __html: asset.embedHtml }}
+      />
+    );
   }
 
   return (
