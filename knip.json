@@ -1,0 +1,8 @@
+{
+  "ignore": [
+    ".storybook/mocks/mixpanel-browser.ts",
+    "packages/playwright/playwright.config.ts",
+    "packages/playwright/src/utils/globalSetup.ts",
+    "packages/playwright/src/utils/globalTeardown.ts"
+  ]
+}

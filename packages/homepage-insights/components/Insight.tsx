@@ -178,7 +178,7 @@ export const Insight: React.FC<{
                 selectionMode={'single'}
                 selectedKeys={[selectedKey] as MenuKey[]}
                 options={measurementOptions}
-                label={<DropdownLabel label={selectedOption?.label} />}
+                label={<DropdownLabel label={selectedOption?.label || 'Select metric'} />}
                 onAction={onAction as (key: Key | Key[]) => void}
               />
             ) : null}

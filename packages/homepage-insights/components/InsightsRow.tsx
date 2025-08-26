@@ -160,7 +160,9 @@ export const InsightsRow: React.FC = () => {
               metric={metric}
               setMetrics={updateMetrics}
               metrics={currentWidget.widgets}
-              isLoading={isLoading}
+              isLoading={
+                isLoading || !currentWidget.adAccountIds?.length || !currentWidget.widgets?.length
+              }
               adsAccountIds={currentWidget.adAccountIds}
               timeBucket={currentWidget.timeBucket}
               dateEnd={currentWidget.periodSpec?.end}
