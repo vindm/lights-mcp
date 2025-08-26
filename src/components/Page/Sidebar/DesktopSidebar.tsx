@@ -15,7 +15,7 @@ export const DesktopSidebar: React.FC<{
   return (
     <div
       className={classNames(
-        'flex grow flex-col overflow-hidden bg-secondary-100 text-black gap-y-3 border-r border-secondary-400 [&>div>div>button]:hover:opacity-100 [&>div>div>div>button]:hover:pr-10',
+        'flex grow flex-col overflow-hidden bg-secondary-100 text-black gap-y-3 border-r [&>div>div>button]:hover:opacity-100 [&>div>div>div>button]:hover:pr-10',
         className
       )}
     >
