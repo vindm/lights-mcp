@@ -1,11 +1,27 @@
-import { classNames } from '#/packages/ui';
+import React from 'react';
+import { Tooltip, classNames } from '#/packages/ui';
+
+const SuperadsScoreWithTooltip: React.FC = () => {
+  return (
+    <>
+      <span data-tooltip-id={`superads-score-none`}>None</span>
+      <Tooltip
+        id={`superads-score-none`}
+        content={`There's insufficient impressions to build this score`}
+        place='top'
+        positionStrategy='fixed'
+        className='!py-1'
+      />
+    </>
+  );
+};
 
 export const getSuperadsScoreLabel = (
   _value: string | number | null | undefined,
   rawValue = false
 ) => {
-  if (!_value) {
-    return 'None';
+  if (_value === null || _value === undefined || _value === '') {
+    return <SuperadsScoreWithTooltip />;
   }
 
   const value = Math.round(Number(_value));
@@ -15,7 +31,7 @@ export const getSuperadsScoreLabel = (
   }
 
   if (isNaN(value)) {
-    return 'None';
+    return <SuperadsScoreWithTooltip />;
   }
 
   const redZone = value < 20;

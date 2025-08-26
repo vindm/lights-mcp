@@ -11,6 +11,10 @@ export function formatValueFull(
   countAdId?: number,
   rawValue?: boolean
 ): string | React.ReactNode {
+  if (format === FieldRenderFormat.SUPERADS_SCORE) {
+    return getSuperadsScoreLabel(value, rawValue);
+  }
+
   if (value === null || value === '' || value === undefined) {
     return 'None';
   }
@@ -50,10 +54,6 @@ export function formatValueFull(
       return 'None';
     }
     return numeral(',.2~f')(numericValue);
-  }
-
-  if (format === FieldRenderFormat.SUPERADS_SCORE) {
-    return getSuperadsScoreLabel(value, rawValue);
   }
 
   if (format === FieldRenderFormat.ACTIVE_STATUS) {

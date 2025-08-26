@@ -9,6 +9,7 @@ import {
   AdBreakdownSpecsLayoutMode
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
+import { ModelField, isAIDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { LoaderOverlay, Skeleton, classNames } from '#/packages/ui';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
@@ -17,7 +18,13 @@ import { ChartLayoutSettings } from '#/src/components/visualizations/Chart/Chart
 import { ChartNotReady } from '#/src/components/visualizations/Chart/ChartNotReady';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { ColorScale } from '#/src/components/visualizations/utils';
-import { Failed, FilteredOut, NoColumnsSelected, NoRowsSelected } from './EmptyChart';
+import {
+  AIDimensionNotEnoughData,
+  Failed,
+  FilteredOut,
+  NoColumnsSelected,
+  NoRowsSelected
+} from './EmptyChart';
 
 export interface ChartLayoutProps extends React.ComponentProps<'div'> {
   id: ContentItem['id'] | ContentItemPublicKey;
@@ -99,6 +106,8 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     setDisableToolTip
   } = useContext(ChartContext);
 
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+
   const size = props.size || (disableScales ? 'xs' : isWidget ? 'sm' : 'md');
   const [view, setView] = useState<SideScreen | null>(null);
 
@@ -115,6 +124,12 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
 
   const noResults =
     (isDataEmpty || isEmpty) && !isProcessing && !isDataLoading && isEmpty && !isLoading;
+
+  const aiDimensionAndNoResults =
+    noResults &&
+    model.modelData.config.breakdowns.some((breakdown) =>
+      isAIDimension(modelFieldsMap?.get(breakdown) as ModelField)
+    );
 
   const isImporting = isDataSyncCompleted === false && ((isDataEmpty ?? true) || isDataError);
   const [isImportAnimationReady, setIsImportAnimationReady] = useState(
@@ -200,6 +215,8 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
             />
           ) : isDataError ? (
             <Failed size={size} />
+          ) : aiDimensionAndNoResults ? (
+            <AIDimensionNotEnoughData size={size} />
           ) : noResults ? (
             <FilteredOut size={size} />
           ) : noColumns ? (

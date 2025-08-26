@@ -14,14 +14,12 @@ export const initConfig = (
   value: Partial<AdBreakdownSpecs>,
   context: InitModelContext | undefined
 ) => {
-  const { modelFieldsMap, withMultipleBreakdowns } = context || {};
+  const { modelFieldsMap } = context || {};
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
   if (!config.breakdowns) {
     config.breakdowns = [config.breakdown].filter(Boolean);
   }
-
-  config.breakdowns = withMultipleBreakdowns ? config.breakdowns : config.breakdowns.slice(0, 1);
 
   if (
     modelFieldsMap &&

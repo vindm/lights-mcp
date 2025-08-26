@@ -25,4 +25,12 @@ export const FilteredOut: React.FC<ErrorMessageProps> = (props) => (
   />
 );
 
+export const AIDimensionNotEnoughData: React.FC<ErrorMessageProps> = (props) => (
+  <ErrorMessage
+    {...props}
+    title={`Not enough data`}
+    message={`There's not enough unique ads in this period to build this group`}
+  />
+);
+
 export const Failed: React.FC<ErrorMessageProps> = (props) => <ErrorMessage {...props} />;

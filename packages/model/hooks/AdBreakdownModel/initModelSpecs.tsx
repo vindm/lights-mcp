@@ -17,7 +17,6 @@ export type InitModelContext = {
   modelFieldsMap?: ModelFieldsMap;
   adsAccounts?: AdsAccount[];
   withCompare?: boolean;
-  withMultipleBreakdowns?: boolean;
   reportType?: ContentItemType;
 };
 
