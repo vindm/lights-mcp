@@ -59,8 +59,7 @@ export const useAnswerQuery = ({
         timeRangeType,
         customLast,
         customSince,
-        period,
-        compareTo: 'PREVIOUS_PERIOD'
+        period
       }
     });
   }, [

@@ -102,7 +102,7 @@ export const Insight: React.FC<{
   );
 
   const data = results?.[results?.length - 1];
-  const previousData = data?.previousPeriod;
+  const previousData = results?.[results?.length - 2];
 
   const dateStart = data?.dateStart;
   const value = data?.[selectedMetric];
