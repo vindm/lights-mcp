@@ -95,8 +95,15 @@ export function useUpliftQuery(params: UpliftScoresRequest) {
         params?.timeRange
     ),
     placeholderData: keepPreviousData,
-    refetchInterval: (data) =>
-      data && 'status' in data && data.status === 'WAITING_RESULTS' ? 15000 : false,
+    refetchInterval: (data) => {
+      const status = data?.state?.data?.status;
+
+      if (status === 'WAITING_RESULTS') {
+        return 5000;
+      }
+
+      return false;
+    },
     refetchOnWindowFocus: false,
     refetchOnMount: false
   });
