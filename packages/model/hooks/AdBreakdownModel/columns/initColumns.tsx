@@ -18,7 +18,7 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { tablesConfig, visualizationsConfig } from '#/packages/model/visualizationsConfig';
-import { ModelFieldType, SuperadsMetrics } from '#/packages/model-field';
+import { ModelFieldType } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 
@@ -95,16 +95,6 @@ export const initColumns = (
       });
   }
 
-  columns = columns.filter((column) => {
-    if (
-      !(breakdowns?.includes(Breakdown.AD_NAME) || breakdowns?.includes(Breakdown.CREATIVE)) &&
-      Object.values(SuperadsMetrics).includes(column.propertyName as SuperadsMetrics)
-    ) {
-      return false;
-    }
-    return true;
-  });
-
   // todo: remove this
   columns = columns.sort((a, b) => {
     const aIndex = specs.columns?.findIndex((c) => c.propertyName === a.propertyName) || 0;
@@ -147,14 +137,6 @@ export const updateSpecsColumnsByBreakdown = (
     ) {
       return false;
     }
-
-    if (
-      !(breakdowns?.includes(Breakdown.AD_NAME) || breakdowns?.includes(Breakdown.CREATIVE)) &&
-      Object.values(SuperadsMetrics).includes(column.propertyName as SuperadsMetrics)
-    ) {
-      return false;
-    }
-    return true;
   });
 
   if (breakdowns.length) {
