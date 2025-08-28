@@ -10,7 +10,6 @@ import {
 import { ChartType } from '#/packages/model/types/ChartType';
 import { AxisDecl } from '#/packages/model/types/Visualization';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
-import { SuperadsMetrics } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
@@ -37,10 +36,7 @@ export const buildVisualization = (
     'largeThumbnailUrl',
     breakdowns?.includes(Breakdown.ASSET_TYPE) && visualizationType !== ChartType.GALLERY
       ? null
-      : Breakdown.ASSET_TYPE,
-    ...(breakdowns?.includes(Breakdown.AD_NAME) || breakdowns?.includes(Breakdown.CREATIVE)
-      ? []
-      : Object.values(SuperadsMetrics))
+      : Breakdown.ASSET_TYPE
   ].filter(Boolean);
 
   let columns = (

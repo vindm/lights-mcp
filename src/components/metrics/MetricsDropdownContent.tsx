@@ -1,17 +1,14 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
+import { MenuSectionHeaderWithSuperadsScores } from '#/packages/report/components/MenuSectionHeaderWithSuperadsScores';
 import {
   DropdownMenu,
   DropdownMenuProps,
   DropdownMenuSearchField,
   DropdownProps,
-  Icon,
   MenuKey,
   MenuSearchEmptyResult,
-  MenuSectionHeader,
-  MenuSectionHeaderProps,
   useDropdownMenu
 } from '#/packages/ui';
-import { SuperAdsIconSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { MetricCard, getMetricCardDataFromField } from './MetricCard';
 import { MetricsDropdownOption } from './MetricsDropdown';
 
@@ -83,36 +80,6 @@ export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (pr
     onChange: onSelectionChange
   });
 
-  const MenuSectionHeaderComponent = useCallback(
-    (menuSectionHeaderComponentProps: MenuSectionHeaderProps) => {
-      const isSuperadsMetrics = menuSectionHeaderComponentProps.group === 'Superads scores metrics';
-
-      return (
-        <MenuSectionHeader
-          {...menuSectionHeaderComponentProps}
-          group={
-            isSuperadsMetrics ? (
-              <div className={'inline-flex items-center gap-x-2'}>
-                <Icon
-                  icon={SuperAdsIconSvg}
-                  iconProps={{
-                    className: 'w-4 h-4 p-px shrink-0 bg-secondary-200 rounded-[3.5px]'
-                  }}
-                />
-                <span>
-                  {menuSectionHeaderComponentProps.group?.toString().replace(' metrics', '')}
-                </span>
-              </div>
-            ) : (
-              menuSectionHeaderComponentProps.group
-            )
-          }
-        />
-      );
-    },
-    []
-  );
-
   return (
     <div className='relative flex max-h-[460px] flex-col bg-white'>
       {withSearch && (
@@ -141,7 +108,7 @@ export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (pr
           emptyList={filter ? <MenuSearchEmptyResult /> : undefined}
           sortFn={sort}
           data-userflow-id={`metrics-dropdown-menu`}
-          MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+          MenuSectionHeaderComponent={MenuSectionHeaderWithSuperadsScores}
           className='w-[340px] max-w-[340px]'
           {...menuProps}
         />

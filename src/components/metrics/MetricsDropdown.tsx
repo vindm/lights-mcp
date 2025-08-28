@@ -15,7 +15,7 @@ export type MetricsDropdownOption = IMenuItem & {
   value: MenuKey;
   label: string;
   description?: string;
-  display: string;
+  display?: string;
 };
 
 export type MetricsDropdownProps = Omit<DropdownProps, 'children'> &

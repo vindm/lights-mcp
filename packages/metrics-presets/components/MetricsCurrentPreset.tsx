@@ -1,14 +1,7 @@
-import { Key, useCallback } from 'react';
-import {
-  DropdownMenu,
-  DropdownMenuSearchField,
-  Icon,
-  MenuSectionHeader,
-  MenuSectionHeaderProps,
-  useDropdownMenu
-} from '#/packages/ui';
+import { Key } from 'react';
+import { MenuSectionHeaderWithSuperadsScores } from '#/packages/report/components/MenuSectionHeaderWithSuperadsScores';
+import { DropdownMenu, DropdownMenuSearchField, useDropdownMenu } from '#/packages/ui';
 import { MenuItemsGroup, MenuKey } from '#/packages/ui/src/components/Menu/types';
-import { SuperAdsIconSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 import { MetricPresetType } from '../types';
 import { useMetricsPresets } from './MetricsPresetsContext';
 
@@ -46,36 +39,6 @@ export const MetricsCurrentPreset = () => {
       onChange: handleSelectionChange
     });
 
-  const MenuSectionHeaderComponent = useCallback(
-    (menuSectionHeaderComponentProps: MenuSectionHeaderProps) => {
-      const isSuperadsMetrics = menuSectionHeaderComponentProps.group === 'Superads scores metrics';
-
-      return (
-        <MenuSectionHeader
-          {...menuSectionHeaderComponentProps}
-          group={
-            isSuperadsMetrics ? (
-              <div className={'inline-flex items-center gap-x-2'}>
-                <Icon
-                  icon={SuperAdsIconSvg}
-                  iconProps={{
-                    className: 'w-4 h-4 p-px shrink-0 bg-secondary-200 rounded-[3.5px]'
-                  }}
-                />
-                <span>
-                  {menuSectionHeaderComponentProps.group?.toString().replace(' metrics', '')}
-                </span>
-              </div>
-            ) : (
-              menuSectionHeaderComponentProps.group
-            )
-          }
-        />
-      );
-    },
-    []
-  );
-
   return (
     <div className='flex border-gray-200 border-l border-r pt-4 px-2 flex-col gap-y-1 w-[35%]'>
       <span className='text-sm font-medium mx-2'>Metrics in this preset</span>
@@ -102,7 +65,7 @@ export const MetricsCurrentPreset = () => {
             collapseMode={'multiple'}
             className='w-full !max-h-[100vh]'
             onSelectionChange={setValue}
-            MenuSectionHeaderComponent={MenuSectionHeaderComponent}
+            MenuSectionHeaderComponent={MenuSectionHeaderWithSuperadsScores}
           />
         </>
       ) : (
