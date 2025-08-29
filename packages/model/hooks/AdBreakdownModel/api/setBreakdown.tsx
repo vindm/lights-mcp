@@ -4,11 +4,19 @@ import {
 } from '#/packages/custom-dimension/types/CustomDimension';
 import { updateSpecsColumnsByBreakdown } from '#/packages/model/hooks/AdBreakdownModel/columns/initColumns';
 import { clearSort, resetPagination } from '#/packages/model/hooks/AdBreakdownModel/utils';
-import { createColumn } from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
+import {
+  appendColumn,
+  createBaseColumn,
+  createColumn
+} from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
 import { getVisualizationAxisColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getVisualizationAxisColumns';
 import { updateVisualizationColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumns';
 import { updateVisualizationColumnsByBreakdown } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumnsByBreakdown';
-import { AdBreakdownSpecs, AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecs,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/packages/model/types/AdBreakdownModel';
 import { VisualizationConfig, visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { ModelFieldType, isDimension } from '#/packages/model-field';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
@@ -102,6 +110,12 @@ export const setBreakdown = (
     nextVisualization.columns,
     modelFieldsMap
   );
+
+  nextVisualization.columns
+    ?.filter((column) => column.axisAssignment === AxisAssignment.Y)
+    ?.forEach((field) => {
+      appendColumn(nextColumns, createBaseColumn(field));
+    });
 
   return {
     ...modelData,
