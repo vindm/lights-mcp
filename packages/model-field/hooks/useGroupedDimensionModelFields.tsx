@@ -29,7 +29,8 @@ export const useGroupedDimensionModelFields = (
       .filter((field) => {
         return (
           (!used.current[field.propertyName] || (used.current[field.propertyName] = true)) &&
-          field.fieldType === ModelFieldType.DIMENSION &&
+          (field.fieldType === ModelFieldType.DIMENSION ||
+            field.fieldType === ModelFieldType.CUSTOM_DIMENSION) &&
           !opts.excludeTypes?.includes(field.fieldType) &&
           !opts.excludeGroups?.includes(field.groupName) &&
           !opts.exclude?.includes(field.propertyName) &&
