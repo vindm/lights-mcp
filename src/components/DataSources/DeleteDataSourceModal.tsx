@@ -3,7 +3,6 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
 import { Button, Modal } from '#/packages/ui';
 import { useDeleteAdAccountsMutation } from '#/packages/workspace/queries/useDeleteAdAccountsMutation';
-import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const DeleteDataSourceModal: React.FC<{
   adsAccount: AdsAccount;
@@ -11,16 +10,20 @@ export const DeleteDataSourceModal: React.FC<{
 }> = (props) => {
   const { adsAccount, onClose } = props;
 
-  const connectedAccounts = useWorkspace()[0]?.adsAccount;
   const syncAdAccount = useDeleteAdAccountsMutation();
   const analytics = useAnalytics();
 
   const handleDisconnect = useCallback(async () => {
-    await analytics.track('adAccount.disconnect');
-    await syncAdAccount.mutateAsync(adsAccount);
+    try {
+      await syncAdAccount.mutateAsync(adsAccount);
 
-    onClose();
-  }, [adsAccount, connectedAccounts, onClose]);
+      onClose();
+
+      await analytics.track('adAccount.disconnect');
+    } catch (error) {
+      console.error('Error disconnecting data source:', error);
+    }
+  }, [adsAccount, analytics, onClose, syncAdAccount]);
 
   return (
     <Modal show={true} onClose={onClose} title={'Disconnect data source'}>
@@ -36,7 +39,7 @@ export const DeleteDataSourceModal: React.FC<{
         <Button
           size='md'
           color='destructive'
-          isLoading={syncAdAccount.isPending}
+          isLoading={syncAdAccount?.isPending}
           onClick={() => handleDisconnect()}
         >
           {syncAdAccount.isPending ? 'Disconnecting...' : 'Disconnect'}
