@@ -9,10 +9,11 @@ import { useCreateWorkspaceMutation } from '#/packages/workspace/queries/useCrea
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { IndustryType } from './IndustryType';
+import { AdSpendRange } from '../types/AdSpendRange';
 
 const cleanFormState = { name: '', adAccounts: [], website: '', industryType: '' };
 
-interface CreateWorkspaceFormProps {
+export interface CreateWorkspaceFormProps {
   onSuccess?: () => void | Promise<void>;
 }
 
@@ -92,6 +93,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
       </FormField>
       <FormField
         label={'Website'}
+        helpText={`We'll use this to automatically fetch your workspace logo`}
         id={'website'}
         errors={[errors.website && 'Please type in a website']}
       >
@@ -125,6 +127,7 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
               placeholder='Please choose the industry'
               options={[
                 ...Object.entries(IndustryType).map(([key, value]) => ({
+                  id: key,
                   label: value,
                   value: key
                 }))
@@ -136,7 +139,42 @@ export const CreateWorkspaceForm = forwardRef((props: CreateWorkspaceFormProps, 
             />
           )}
         />
-        {errors.industry && (
+        {errors.industryType && (
+          <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
+            <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
+          </div>
+        )}
+      </FormField>
+
+      <FormField
+        label={`What's your average monthly ad spend?`}
+        helpText={`We'll use this to tailor your experience`}
+        id={'adSpendRange'}
+        errors={[errors.adSpendRange && 'Please select a range']}
+      >
+        <Controller
+          name='adSpendRange'
+          control={control}
+          render={({ field }) => (
+            <Select
+              wFull
+              color={'default'}
+              placeholder='Please select a range'
+              options={[
+                ...Object.entries(AdSpendRange).map(([key, value]) => ({
+                  id: key,
+                  label: value,
+                  value: key
+                }))
+              ]}
+              size={'xl'}
+              buttonClassName='px-3 py-[10px] font-normal ring-neutral-300'
+              containerClassName={'w-full'}
+              {...field}
+            />
+          )}
+        />
+        {errors.adSpendRange && (
           <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3'>
             <ExclamationCircleIcon className='h-5 w-5 text-red-500' aria-hidden='true' />
           </div>

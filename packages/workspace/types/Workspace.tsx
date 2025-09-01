@@ -1,6 +1,7 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
+import { AdSpendRange } from './AdSpendRange';
 
 export type Workspace = {
   id: string;
@@ -16,6 +17,7 @@ export type Workspace = {
   toltReferral?: string;
   isWhitelabel?: boolean;
   subscriptionType: SubscriptionType;
+  adSpendRange?: AdSpendRange;
 };
 
 export type WorkspaceWithMembers = Workspace & {
