@@ -1,7 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller } from 'react-hook-form';
-import { Platform } from '#/packages/ads-account/constants/Platform';
 import { Button, ButtonProps, classNames } from '#/packages/ui';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
@@ -9,14 +8,11 @@ import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
 
 export const DimensionValueRule = (props) => {
-  const { name, index, control, watch, remove, setValue, required } = props;
+  const { name, index, control, remove, required } = props;
 
   const [workspace] = useWorkspace();
   const adAccounts = workspace?.adsAccount;
-  const watchAdAccounts = adAccounts
-    // Currently muiti-account answer requests with Google are not supported
-    ?.filter((adAccount) => adAccount.type !== Platform.GOOGLE_ADS)
-    .map((adAccount) => adAccount.id);
+  const watchAdAccounts = adAccounts?.map((adAccount) => adAccount.id);
 
   return (
     <div
