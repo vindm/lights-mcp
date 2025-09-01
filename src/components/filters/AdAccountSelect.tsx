@@ -127,17 +127,8 @@ export const AdAccountSelect = React.forwardRef<
   });
 
   const disabledKeys = useMemo(() => {
-    return [
-      ...disabledKeysFromDropdown,
-      ...accountOptions
-        .filter((a) => {
-          const platform = platformOptions.find((v) => v?.value == a.type);
-
-          return multiple && platform && platform.value === Platform.GOOGLE_ADS;
-        })
-        .map((a) => a.id)
-    ].filter(Boolean);
-  }, [disabledKeysFromDropdown, accountOptions, platformOptions, multiple]);
+    return [...disabledKeysFromDropdown].filter(Boolean);
+  }, [disabledKeysFromDropdown]);
 
   const switchMultipleSelection = useMemo(
     () =>
@@ -171,21 +162,14 @@ export const AdAccountSelect = React.forwardRef<
         }
 
         if (selection) {
-          const value = !multiple
-            ? selection
-            : selection.filter(
-                (accountId) =>
-                  adsAccounts?.find((acc) => acc.id === accountId)?.type !== Platform.GOOGLE_ADS
-              );
-
-          setValue?.(value);
+          setValue?.(selection);
         }
       } else {
         setValue?.([accountId]);
         onOpenChange(false);
       }
     },
-    [onOpenChange, selectedKeys, multiple, adsAccounts]
+    [multiple, selectedKeys, setValue, onOpenChange]
   );
 
   const MenuSectionHeaderComponent = useCallback(
