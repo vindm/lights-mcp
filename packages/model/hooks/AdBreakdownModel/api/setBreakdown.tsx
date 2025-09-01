@@ -17,7 +17,12 @@ import {
   AdBreakdownSpecsColumn,
   AxisAssignment
 } from '#/packages/model/types/AdBreakdownModel';
-import { VisualizationConfig, visualizationsConfig } from '#/packages/model/visualizationsConfig';
+import { ChartType } from '#/packages/model/types/ChartType';
+import {
+  VisualizationConfig,
+  tablesConfig,
+  visualizationsConfig
+} from '#/packages/model/visualizationsConfig';
 import { ModelFieldType, isDimension } from '#/packages/model-field';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
@@ -34,6 +39,11 @@ export const setBreakdown = (
   const breakdowns: (Breakdown | CustomBreakdown | CustomDimension)[] = Array.isArray(breakdown)
     ? breakdown
     : [breakdown].filter(Boolean);
+
+  const decl =
+    tablesConfig[
+      (modelData.config.selectedVisualization || ChartType.TABLE) as keyof typeof tablesConfig
+    ] || tablesConfig[ChartType.TABLE];
 
   const customBreakdownColumns = modelData.columns.filter(
     (col) => col.customBreakdown && !modelFieldsMap?.has(col.propertyName)
@@ -64,6 +74,10 @@ export const setBreakdown = (
   const visualizationConfig = visualizationsConfig[
     modelData.config.selectedVisualization
   ] as VisualizationConfig;
+
+  decl.requiredColumns
+    ?.map((column) => createBaseColumn(column))
+    .forEach((column) => appendColumn(nextColumns, column));
 
   const customVisualizationBreakdownColumns = getVisualizationAxisColumns(
     modelData.visualization?.columns || [],
