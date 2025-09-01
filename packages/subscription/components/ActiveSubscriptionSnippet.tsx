@@ -12,6 +12,7 @@ import { NavButton } from '#/src/components/NavButton';
 import { Snippet } from '#/src/components/Snippet';
 import { initChurnkey } from '#/src/libs/churnkey/initChurnkey';
 import { useUser } from '#/src/libs/session/user/useUser';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { ActiveSubscriptionHeader } from './ActiveSubscriptionHeader';
 import { UpgradeButton } from './UpgradeButton';
 import { STRIPE_MANAGE_SUBSCRIPTION_URL } from '../constants/stripe';
@@ -30,6 +31,7 @@ export const ActiveSubscriptionSnippet = () => {
   const router = useRouter();
   const analytics = useAnalytics();
   const [user] = useUser();
+  const [workspace] = useWorkspace();
   const { subscription, isLoading } = useSubscription();
 
   const invoiceDateStart = formatInvoiceDate(subscription?.invoiceDateStart);
@@ -63,14 +65,16 @@ export const ActiveSubscriptionSnippet = () => {
 
   return (
     <Snippet className='p-4' data-testid={'active-subscription-snippet'}>
-      <div className='flex items-center gap-2'>
-        {subscription?.status && subscription?.type ? (
-          <ActiveSubscriptionHeader status={subscription.status} type={subscription.type} />
-        ) : null}
-      </div>
-
-      <div className='flex justify-between w-full gap-8 mt-4 flex-col sm:flex-row'>
+      <div className='flex justify-between w-full gap-8 flex-col sm:flex-row'>
         <div className='w-full md:w-1/2'>
+          <div className='flex items-center gap-2'>
+            {subscription?.status && subscription?.type ? (
+              <ActiveSubscriptionHeader status={subscription.status} type={subscription.type} />
+            ) : null}
+          </div>
+
+          <p className='text-xs text-gray-500 mt-1 mb-4'>{workspace?.name}</p>
+
           {subscription?.currentAdsSpent !== undefined &&
           subscription?.subscriptionCostLimit &&
           currentAdsSpentPercentage !== undefined ? (
@@ -171,7 +175,7 @@ export const ActiveSubscriptionSnippet = () => {
           </div>
         </div>
 
-        <div className='flex flex-col gap-2 items-center justify-start sm:max-w-60'>
+        <div className='flex flex-col gap-2 items-center justify-start sm:max-w-60 md:pt-7'>
           <NavButton
             to={notEligibleToManageSubscription ? undefined : STRIPE_MANAGE_SUBSCRIPTION_URL}
             target={'_blank'}
