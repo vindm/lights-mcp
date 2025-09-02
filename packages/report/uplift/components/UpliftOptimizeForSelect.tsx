@@ -4,21 +4,16 @@ import React from 'react';
 import { Key } from 'react-aria-components';
 import { DropdownLabel, MenuKey, useImmediateItemState } from '#/packages/ui';
 import { MetricsDropdown } from '#/src/components/metrics/MetricsDropdown';
-import { UPLIFT_METRICS } from '../constants';
-
-// Only CTR and CPC are allowed for uplift reports
-const UPLIFT_METRIC_OPTIONS = [
-  { id: UPLIFT_METRICS.CTR, value: UPLIFT_METRICS.CTR, label: 'CTR (Click-through Rate)' },
-  { id: UPLIFT_METRICS.CPC, value: UPLIFT_METRICS.CPC, label: 'CPC (Cost per Click)' }
-] as const;
+import { UpliftMetric } from '../queries/useUpliftMetricsQuery';
 
 export const UpliftOptimizeForSelect: React.FC<{
+  metrics?: UpliftMetric[];
   value?: string;
   onChange: (value: string) => void;
-}> = ({ value, onChange }) => {
+}> = ({ metrics, value, onChange }) => {
   const [selectedKey, onAction] = useImmediateItemState<MenuKey>(value, onChange);
 
-  const selectedOption = UPLIFT_METRIC_OPTIONS.find((option) => option.value === selectedKey);
+  const selectedOption = metrics?.find((option) => option.name === selectedKey);
 
   return (
     <MetricsDropdown
@@ -28,8 +23,14 @@ export const UpliftOptimizeForSelect: React.FC<{
       weight={'outline'}
       selectionMode={'single'}
       selectedKeys={[selectedKey] as MenuKey[]}
-      options={UPLIFT_METRIC_OPTIONS}
-      label={<DropdownLabel prefix='Optimize for:' label={selectedOption?.label} />}
+      options={
+        metrics?.map((metric) => ({
+          id: metric.propertyName,
+          value: metric.name,
+          label: metric.name
+        })) || []
+      }
+      label={<DropdownLabel prefix='Optimize for:' label={selectedOption?.name} />}
       onAction={onAction as (key: Key | Key[]) => void}
     />
   );

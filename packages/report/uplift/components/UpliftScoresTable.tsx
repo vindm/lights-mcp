@@ -4,12 +4,17 @@ import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 import React, { useMemo, useState } from 'react';
 import { Button, classNames, firstLetterUp } from '#/packages/ui';
 import { ConfidenceLabel } from './ConfidenceLabel';
+import { UpliftAdExamples } from './UpliftAdExamples';
 
 type ScoreRow = {
   name: string;
   score: number;
   confidence?: 'HIGH_CONFIDENCE' | 'MEDIUM_CONFIDENCE' | 'LOW_CONFIDENCE' | string;
-  ad_examples?: string[];
+  ad_examples?: {
+    adid: string;
+    adname: string;
+    thumbnailurl: string;
+  }[];
 };
 
 export const UpliftScoresTable: React.FC<{
@@ -65,8 +70,6 @@ export const UpliftScoresTable: React.FC<{
           {displayedRows.map((r, idx) => {
             const positive = r.score >= 0;
             const conf = (r.confidence || '').toString().toUpperCase();
-
-            // Calculate bar position and width using score and 0 as boundaries
             const leftPosition = positive ? 50 : Math.max(0, (r.score + 100) / 2);
             const barWidth = positive ? r.score / 2 : 50 - leftPosition;
 
@@ -109,9 +112,7 @@ export const UpliftScoresTable: React.FC<{
                 </td>
                 <td className='px-4 py-3 align-middle border-r border-gray-200 last:border-r-0'>
                   <div className='text-sm text-dark-700'>
-                    {(r.ad_examples || []).length > 0
-                      ? `Show ${(r.ad_examples || []).length} ads`
-                      : '-'}
+                    <UpliftAdExamples adExamples={r.ad_examples || []} />
                   </div>
                 </td>
               </tr>

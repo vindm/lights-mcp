@@ -1,16 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import httpClient from '#/src/libs/api/backendHttpClient';
-import {
-  type UpliftDimension,
-  type UpliftMetric,
-  isValidUpliftDimension,
-  isValidUpliftMetric
-} from '../constants';
+import { type UpliftDimension } from '../constants';
 
 export type UpliftScoresRequest = {
   adsAccountId: string;
-  metric: UpliftMetric;
+  metric: string;
   dimension: UpliftDimension;
   filters: unknown[];
   currentDate: string;
@@ -88,9 +83,7 @@ export function useUpliftQuery(params: UpliftScoresRequest) {
     enabled: Boolean(
       params?.adsAccountId &&
         params?.metric &&
-        isValidUpliftMetric(params.metric) &&
         params?.dimension &&
-        isValidUpliftDimension(params.dimension) &&
         params?.currentDate &&
         params?.timeRange
     ),
