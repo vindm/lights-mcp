@@ -49,6 +49,10 @@ export const useAnswerQuery = ({
           propertyName: 'dateStart',
           timeBucket
         }
+        // TODO: fetch from here once BE is fixed
+        // {
+        //   propertyName: 'currency'
+        // }
       ],
       pagination: {
         pageSize: 10000
