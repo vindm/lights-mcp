@@ -49,10 +49,6 @@ export const useAnswerQuery = ({
           propertyName: 'dateStart',
           timeBucket
         }
-        // TODO: fetch from here once BE is fixed
-        // {
-        //   propertyName: 'currency'
-        // }
       ],
       pagination: {
         pageSize: 10000
@@ -83,7 +79,7 @@ export const useAnswerQuery = ({
     AdBreakdownResult,
     [string, DynamicAdBreakdownSpecs]
   >({
-    queryKey: ['/content-item/answer', requestData],
+    queryKey: ['/content-item/answer/line', requestData],
     queryFn: ({ queryKey, signal }) => httpClient.post(queryKey[0], queryKey[1], { signal }),
     retry: 5,
     refetchInterval: 300000,

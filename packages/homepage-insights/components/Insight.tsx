@@ -40,18 +40,7 @@ export const Insight: React.FC<{
   adsAccountIds?: string[];
   timeBucket?: TimeBucket;
   dateEnd?: string;
-  currency?: string;
-}> = ({
-  results,
-  metric,
-  setMetrics,
-  metrics,
-  isLoading,
-  adsAccountIds,
-  timeBucket,
-  dateEnd,
-  currency
-}) => {
+}> = ({ results, metric, setMetrics, metrics, isLoading, adsAccountIds, timeBucket, dateEnd }) => {
   const model = useReportModel({
     id: undefined,
     block: {
@@ -117,6 +106,8 @@ export const Insight: React.FC<{
 
   const dateStart = data?.dateStart;
   const value = data?.[selectedMetric];
+
+  const currency = data?.currency;
 
   const comparingValueDate = previousData?.dateStart;
   const comparingValue = previousData?.[selectedMetric];
