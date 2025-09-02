@@ -3,12 +3,7 @@ import {
   AdBreakdownModel,
   type AdBreakdownSpecsFilter
 } from '#/packages/model/types/AdBreakdownModel';
-import {
-  DEFAULT_UPLIFT_DIMENSIONS,
-  UPLIFT_METRICS,
-  type UpliftDimension,
-  type UpliftMetric
-} from '../constants';
+import { DEFAULT_UPLIFT_DIMENSIONS, type UpliftDimension } from '../constants';
 import { UpliftDimensionChips } from './UpliftDimensionChips';
 import { UpliftDimensionSection } from './UpliftDimensionSection';
 import { UpliftReportFilters } from './UpliftReportFilters';
@@ -30,7 +25,7 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
     'LAST_THREE_MONTHS' | 'LAST_TWO_MONTHS' | 'LAST_MONTH'
   >('LAST_MONTH');
   const [dimensions, setDimensions] = useState<UpliftDimension[]>(DEFAULT_UPLIFT_DIMENSIONS);
-  const [optimizeFor, setOptimizeFor] = useState<UpliftMetric>(UPLIFT_METRICS.CTR); // Default to CTR (uppercase)
+  const [optimizeFor, setOptimizeFor] = useState<string>();
 
   const isUpliftLoading = loading;
 
@@ -44,7 +39,7 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
         convertToCurrency={convertToCurrency}
         onConvertToCurrency={setConvertToCurrency}
         optimizeFor={optimizeFor}
-        onOptimizeForChange={(metric) => setOptimizeFor(metric as UpliftMetric)}
+        onOptimizeForChange={(metric) => setOptimizeFor(metric)}
         filters={filters}
         onAddFilter={(filter) => setFilters((prev) => (filter ? [...prev, filter] : [...prev]))}
         onValuedFilterChange={(index, filter) =>

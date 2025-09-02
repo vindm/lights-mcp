@@ -35,20 +35,3 @@ export const DEFAULT_UPLIFT_DIMENSIONS: UpliftDimension[] = [
   UPLIFT_DIMENSIONS.IMAGE_CAMERA,
   UPLIFT_DIMENSIONS.SUBJECTS
 ];
-
-// Allowed metrics for uplift reports
-export const UPLIFT_METRICS = {
-  CTR: 'CTR',
-  CPC: 'CPC'
-} as const;
-
-export type UpliftMetric = (typeof UPLIFT_METRICS)[keyof typeof UPLIFT_METRICS];
-
-// Validation functions
-export function isValidUpliftDimension(dimension: string): dimension is UpliftDimension {
-  return Object.values(UPLIFT_DIMENSIONS).includes(dimension as UpliftDimension);
-}
-
-export function isValidUpliftMetric(metric: string): metric is UpliftMetric {
-  return Object.values(UPLIFT_METRICS).includes(metric as UpliftMetric);
-}

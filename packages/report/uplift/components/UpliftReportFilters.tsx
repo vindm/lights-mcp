@@ -13,6 +13,7 @@ import { AdAccountsCurrencySelect } from '#/src/components/filters/AdAccountsCur
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import { FiltersControl } from '#/src/components/filters/filter/FiltersControl';
 import { UpliftOptimizeForSelect } from './UpliftOptimizeForSelect';
+import { useUpliftMetricsQuery } from '../queries/useUpliftMetricsQuery';
 //
 
 export const UpliftReportFilters: React.FC<{
@@ -23,7 +24,7 @@ export const UpliftReportFilters: React.FC<{
   onAdsAccountChange: (ids: string[]) => void;
   convertToCurrency?: string;
   onConvertToCurrency: (currency: string) => void;
-  optimizeFor: string;
+  optimizeFor?: string;
   onOptimizeForChange: (metric: string) => void;
   filters: AdBreakdownSpecsFilter[];
   onAddFilter: (filter?: AdBreakdownSpecsFilter) => void;
@@ -52,8 +53,7 @@ export const UpliftReportFilters: React.FC<{
 
   const adsAccounts = useModelAdsAccounts(id);
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
-
-  //
+  const { data: upliftMetrics } = useUpliftMetricsQuery({ adsAccountId: adsAccountIds[0] });
 
   return (
     <div className='flex items-start'>
@@ -81,7 +81,11 @@ export const UpliftReportFilters: React.FC<{
           />
         </Skeleton>
 
-        <UpliftOptimizeForSelect value={optimizeFor} onChange={onOptimizeForChange} />
+        <UpliftOptimizeForSelect
+          metrics={upliftMetrics}
+          value={optimizeFor}
+          onChange={onOptimizeForChange}
+        />
 
         <Skeleton active={loading} width={'180px'}>
           <Select
