@@ -40,7 +40,18 @@ export const Insight: React.FC<{
   adsAccountIds?: string[];
   timeBucket?: TimeBucket;
   dateEnd?: string;
-}> = ({ results, metric, setMetrics, metrics, isLoading, adsAccountIds, timeBucket, dateEnd }) => {
+  currency?: string;
+}> = ({
+  results,
+  metric,
+  setMetrics,
+  metrics,
+  isLoading,
+  adsAccountIds,
+  timeBucket,
+  dateEnd,
+  currency
+}) => {
   const model = useReportModel({
     id: undefined,
     block: {
@@ -202,7 +213,7 @@ export const Insight: React.FC<{
                 data-tooltip-id={`${selectedMetric}-tooltip`}
                 className='font-medium text-2xl w-fit'
               >
-                {formatValueShort(value, metricModelField?.renderFormat)}
+                {formatValueShort(value, metricModelField?.renderFormat, currency)}
               </h2>
               {comparingValue ? (
                 <div data-tooltip-id={`${selectedMetric}-compared-to-tooltip`}>

@@ -97,6 +97,12 @@ export const InsightsRow: React.FC = () => {
     ]
   });
 
+  const filteredData = useMemo(() => {
+    return currentWidget?.timeBucket !== TimeBucket.DAILY
+      ? data?.result?.slice(0, -1)
+      : data?.result;
+  }, [data, currentWidget]);
+
   const [isOpen, setIsOpen] = useState(false);
 
   const updateMetrics = useCallback(
@@ -120,6 +126,10 @@ export const InsightsRow: React.FC = () => {
     },
     [currentWidget, updateWidgets]
   );
+
+  const currentCurrency = workspace?.adsAccount.find(
+    (acc) => acc.id === currentWidget?.adAccountIds?.[0]
+  )?.currency;
 
   if (insightsDisabled) {
     return null;
@@ -156,7 +166,7 @@ export const InsightsRow: React.FC = () => {
           {currentWidget?.widgets?.map((metric) => (
             <Insight
               key={metric}
-              results={data?.result}
+              results={filteredData}
               metric={metric}
               setMetrics={updateMetrics}
               metrics={currentWidget.widgets}
@@ -166,6 +176,7 @@ export const InsightsRow: React.FC = () => {
               adsAccountIds={currentWidget.adAccountIds}
               timeBucket={currentWidget.timeBucket}
               dateEnd={currentWidget.periodSpec?.end}
+              currency={currentCurrency}
             />
           ))}
         </div>
