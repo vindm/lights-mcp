@@ -3,6 +3,7 @@ import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { useFilterConditionsLabels } from '#/src/components/filters/filter/useFilterConditionsLabels';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValue/DimensionValueRuleFiltersLabel';
 
 export const DimensionsListItemFilters: React.FC<{
@@ -10,11 +11,13 @@ export const DimensionsListItemFilters: React.FC<{
   adsAccountIds: AdsAccount['id'][];
 }> = (props) => {
   const { filters, adsAccountIds } = props;
+  const [workspace] = useWorkspace();
+  const workspaceAdsAccounts = workspace?.adsAccount;
 
   const adsAccounts = useWorkspaceAdsAccount(adsAccountIds) as AdsAccount[];
   const { rules, colorScale } = useFilterConditionsLabels({
     value: filters,
-    adsAccounts
+    adsAccounts: adsAccounts?.length ? adsAccounts : workspaceAdsAccounts
   });
 
   return (
