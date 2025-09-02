@@ -88,13 +88,7 @@ export const InsightsRow: React.FC = () => {
         : null,
     customLast: currentWidget?.customLast,
     customSince: currentWidget?.customSince?.start || null,
-    metrics: currentWidget?.widgets,
-    sort: [
-      {
-        propertyName: 'dateStart',
-        direction: 'ASC'
-      }
-    ]
+    metrics: currentWidget?.widgets
   });
 
   const filteredData = useMemo(() => {
@@ -126,10 +120,6 @@ export const InsightsRow: React.FC = () => {
     },
     [currentWidget, updateWidgets]
   );
-
-  const currentCurrency = workspace?.adsAccount.find(
-    (acc) => acc.id === currentWidget?.adAccountIds?.[0]
-  )?.currency;
 
   if (insightsDisabled) {
     return null;
@@ -176,7 +166,6 @@ export const InsightsRow: React.FC = () => {
               adsAccountIds={currentWidget.adAccountIds}
               timeBucket={currentWidget.timeBucket}
               dateEnd={currentWidget.periodSpec?.end}
-              currency={currentCurrency}
             />
           ))}
         </div>
