@@ -160,15 +160,10 @@ describe('AdAccountSelect', () => {
     });
   });
 
-  it('should allow multiple selection when superads.adaccounts.multiple is true', async () => {
+  it('should allow multiple selection', async () => {
     const onChange = jest.fn();
     const { user, rerender } = render(
-      <AdAccountSelect adsAccounts={defaultAdAccounts} onChange={onChange} value={[]} />,
-      {
-        flags: {
-          'superads.adaccounts.multiple': true
-        }
-      }
+      <AdAccountSelect adsAccounts={defaultAdAccounts} onChange={onChange} value={[]} />
     );
 
     await act(async () => {
@@ -199,51 +194,6 @@ describe('AdAccountSelect', () => {
 
     await waitFor(() => {
       expect(onChange).toHaveBeenCalledWith(['1', '2']);
-    });
-  });
-
-  it.skip('should allow group-multiple selection when superads.adaccounts.multiple-group is true', async () => {
-    const onChange = jest.fn();
-    const adAccounts = [
-      ...defaultAdAccounts,
-      { id: '3', adsAccountName: 'Account C', type: Platform.META }
-    ] as AdsAccount[];
-
-    const { user, rerender } = render(
-      <AdAccountSelect adsAccounts={adAccounts} onChange={onChange} />,
-      {
-        flags: {
-          'superads.adaccounts.multiple': true
-        }
-      }
-    );
-
-    await act(async () => {
-      await user.click(screen.getByRole('button'));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByLabelText('Select multiple')).toBeInTheDocument();
-    });
-
-    await act(async () => {
-      await user.click(screen.getByLabelText('Select multiple'));
-    });
-
-    await act(async () => {
-      await user.click(screen.getByText('Account A'));
-    });
-
-    rerender(<AdAccountSelect adsAccounts={adAccounts} onChange={onChange} value={['1']} />);
-
-    await act(async () => {
-      await user.click(screen.getByText('Account C'));
-    });
-
-    rerender(<AdAccountSelect adsAccounts={adAccounts} onChange={onChange} value={['1', '3']} />);
-
-    await waitFor(() => {
-      expect(onChange).toHaveBeenCalledWith(['1', '3'], ['1']);
     });
   });
 

@@ -1,4 +1,3 @@
-import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
 import { Key } from 'react-aria-components';
 import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
@@ -16,8 +15,7 @@ import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace
 import { sortItemsByRoot } from '../utils/sortItemsByRoot';
 
 export const useContentItems = (props?: { enabled?: boolean }) => {
-  const legacyReportsLimit = useFlag('superads.trial.limit');
-  const limits = legacyReportsLimit ? limitsData.legacy : limitsData.current;
+  const limits = limitsData.current;
   const { enabled } = props || {};
 
   const workspaceId = useSessionWorkspaceId();

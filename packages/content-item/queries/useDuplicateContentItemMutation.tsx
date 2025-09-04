@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useFlag } from '@unleash/nextjs';
 import { v4 as uuid } from 'uuid';
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
@@ -32,11 +31,9 @@ export function useDuplicateContentItemMutation({
   const queryClient = useQueryClient();
   const workspaceId = useSessionWorkspaceId() ?? '';
 
-  const withContentItemLimit = useFlag('superads.content-item.limit');
-
   return useMutation({
     mutationFn: async (id: string) => {
-      if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
+      if (!subscription?.flags.contentItemsCreation) {
         paywallTrigger(PAYWALL_TYPE.CONTENT_ITEMS_LIMIT);
         analytics.track('upgrade.paywall', {
           currentSubscription: subscription?.type,
@@ -51,7 +48,7 @@ export function useDuplicateContentItemMutation({
         .then((data) => ({ ...data, originId: id }));
     },
     onMutate: async (id: string) => {
-      if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
+      if (!subscription?.flags.contentItemsCreation) {
         return;
       }
 

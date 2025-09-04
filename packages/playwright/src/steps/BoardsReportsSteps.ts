@@ -675,7 +675,7 @@ export class ReportsSteps extends BaseSteps {
         // check filter applied
         await expect(
           row.getByRole('button', {
-            name: `Ad name ${group.operator} ${group.value || breakdown.groups[0].name}`
+            name: `Ad Name ${group.operator} ${group.value || breakdown.groups[0].name}`
           })
         ).toBeVisible();
 

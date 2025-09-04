@@ -41,6 +41,12 @@ Chromatic review:
       when: never
     - if: $CI_COMMIT_REF_NAME =~ $TEST_BRANCH_NAME_RX
       when: never
+    - if: '$CI_COMMIT_REF_SLUG !~ /^(main)$/ && $CI_COMMIT_REF_SLUG =~ /pass-pipeline/'
+      when: on_success
+      changes:
+        - src/**/*
+        - packages/**/*
+        - yarn.lock
     - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
       when: manual
       changes:

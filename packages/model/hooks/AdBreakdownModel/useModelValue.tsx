@@ -1,4 +1,3 @@
-import { useFlag } from '@unleash/nextjs';
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
@@ -31,7 +30,6 @@ export const useModelValue = (props: {
     reportType
   } = props;
 
-  const withCompare = useFlag('superads.report.compare.dates');
   const modelData = useModelDataWithAdsAccount({
     modelData: initialModelData,
     allAdsAccounts,
@@ -50,7 +48,7 @@ export const useModelValue = (props: {
       adsAccounts: allAdsAccounts,
       workspace,
       modelFieldsMap,
-      withCompare,
+      withCompare: true,
       reportType
     })
   );
@@ -64,11 +62,11 @@ export const useModelValue = (props: {
           adsAccounts: allAdsAccounts,
           workspace,
           modelFieldsMap,
-          withCompare
+          withCompare: true
         })
       );
     }
-  }, [workspace, allAdsAccounts, modelFieldsMap, withCompare]);
+  }, [workspace, allAdsAccounts, modelFieldsMap]);
 
   // call once if initial modelData is null
   useEffect(() => {
@@ -79,11 +77,11 @@ export const useModelValue = (props: {
           adsAccounts: allAdsAccounts,
           workspace,
           modelFieldsMap,
-          withCompare
+          withCompare: true
         })
       );
     }
-  }, [modelData, workspace, allAdsAccounts, modelFieldsMap, withCompare]);
+  }, [modelData, workspace, allAdsAccounts, modelFieldsMap]);
 
   const resetModelValue = useCallback(
     (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => {
@@ -93,11 +91,11 @@ export const useModelValue = (props: {
             adsAccounts: allAdsAccounts,
             workspace,
             modelFieldsMap,
-            withCompare
+            withCompare: true
           }) as AdBreakdownSpecs
         );
     },
-    [allAdsAccounts, initSpecs, modelFieldsMap, withCompare, workspace]
+    [allAdsAccounts, initSpecs, modelFieldsMap, workspace]
   );
 
   return [modelValue, setModelValue, resetModelValue];

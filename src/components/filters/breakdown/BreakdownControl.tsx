@@ -1,4 +1,3 @@
-import { useFlag } from '@unleash/nextjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDragAndDrop } from 'react-aria-components';
@@ -200,9 +199,7 @@ export const BreakdownControl: React.FC<{
     }
   });
 
-  const withAISuggestions =
-    useFlag('report.breakdown.create.aiSuggestions') &&
-    adsAccounts?.every((acc) => Boolean(acc.lastSync));
+  const withAISuggestions = adsAccounts?.every((acc) => Boolean(acc.lastSync));
 
   const { subscription } = useSubscription();
 

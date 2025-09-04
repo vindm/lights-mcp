@@ -124,7 +124,7 @@ export const ContentItemLimitModalV2: React.FC<{
           {subscription?.currentAdsSpent &&
           subscription?.currentAdsSpent > BOOK_A_DEMO_LOWEST_ADSPENT ? (
             <NavButton
-              href={'https://calendly.com/andres-levinton/30min'}
+              href={'https://calendly.com/superads-team/new-meeting'}
               target={'_blank'}
               color={'primary'}
               weight={'outline'}

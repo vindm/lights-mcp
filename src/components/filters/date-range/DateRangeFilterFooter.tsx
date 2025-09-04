@@ -1,5 +1,5 @@
 import { parseDate } from '@internationalized/date';
-import { useAnalytics, useFlagWithAnalytics } from '#/packages/analytics';
+import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { COMPARE_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
@@ -27,7 +27,6 @@ export const DateRangeFilterFooter: React.FC<DateRangeFilterFooterProps> = ({
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
-  const withCompare = useFlagWithAnalytics('superads.report.compare.dates');
 
   return (
     <div className='flex justify-between items-center p-6 py-4 border-gray-200 border-t'>
@@ -66,11 +65,11 @@ export const DateRangeFilterFooter: React.FC<DateRangeFilterFooterProps> = ({
           });
         }}
         tip={{
-          content: withCompare ? 'Compare selected period to previous one' : 'Coming soon',
+          content: 'Compare selected period to previous one',
           positionStrategy: 'fixed',
           place: 'bottom'
         }}
-        isDisabled={isDisabled || !withCompare}
+        isDisabled={isDisabled}
       >
         Compare
       </Switch>

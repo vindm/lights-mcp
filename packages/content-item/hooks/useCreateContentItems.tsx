@@ -1,5 +1,5 @@
 'use client';
-import { useFlag } from '@unleash/nextjs';
+
 import { useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { useAnalytics } from '#/packages/analytics';
@@ -53,8 +53,6 @@ export const useCreateContentItems = (props: {
     )
   });
 
-  const withContentItemLimit = useFlag('superads.content-item.limit');
-
   const {
     contentItems,
     contentItemsMap,
@@ -67,7 +65,7 @@ export const useCreateContentItems = (props: {
 
   const createContentItem = useCallback(
     (opts?: CreateContentItemArgs) => {
-      if (withContentItemLimit && !subscription?.flags.contentItemsCreation) {
+      if (!subscription?.flags.contentItemsCreation) {
         paywallTrigger(PAYWALL_TYPE.CONTENT_ITEMS_LIMIT);
         analytics.track('upgrade.paywall', {
           currentSubscription: subscription?.type,
@@ -108,8 +106,7 @@ export const useCreateContentItems = (props: {
       paywallTrigger,
       props,
       subscription?.flags.contentItemsCreation,
-      subscription?.type,
-      withContentItemLimit
+      subscription?.type
     ]
   );
 
