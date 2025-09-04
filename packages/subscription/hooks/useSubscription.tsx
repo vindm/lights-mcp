@@ -1,4 +1,3 @@
-import { useFlag } from '@unleash/nextjs';
 import { useMemo } from 'react';
 import { isReportContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
@@ -22,12 +21,11 @@ const calculateContentItemReportsLeft = (
     : reportsLimit - createdReports;
 
 export const useSubscription = () => {
-  const legacyReportsLimit = useFlag('superads.trial.limit');
   const [workspace] = useWorkspace();
 
   const { data: userInfo } = useUserQuery({ enabled: Boolean(workspace?.id) });
 
-  const limits = legacyReportsLimit ? limitsData.legacy : limitsData.current;
+  const limits = limitsData.current;
 
   const { data: subscriptionData, isLoading } = useSubscriberQuery(workspace?.id);
 

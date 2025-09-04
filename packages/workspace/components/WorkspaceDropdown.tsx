@@ -6,7 +6,6 @@ import {
   GiftIcon,
   QuestionMarkCircleIcon
 } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
 import { useRouter } from 'next/navigation';
 import React, { Key, useCallback, useContext, useMemo, useState } from 'react';
 import userflow from 'userflow.js';
@@ -42,8 +41,6 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { toggleSidebar, ...rest } = props;
   const navigate = useRouter();
   const { sidebarWidth = 0, setSidebarOpen } = useContext(LayoutContext) || {};
-
-  const isResourceCenterAvailable = useFlag('superads.resource-center');
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
 
@@ -149,7 +146,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               className: 'font-normal'
             }
           },
-          isResourceCenterAvailable && {
+          {
             id: 'whats-new',
             icon: <GiftIcon className='h-4 w-4 text-gray-400 group-hover:text-gray-500' />,
             label: "What's new",
@@ -175,7 +172,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         ].filter(Boolean) as IMenuItem[]
       }
     ],
-    [groups, navigate, openResourceCenter, themeSwitchMenu, isResourceCenterAvailable]
+    [groups, navigate, openResourceCenter, themeSwitchMenu]
   );
 
   const handleAction: (key: Key | Key[]) => void = useCallback(

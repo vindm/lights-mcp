@@ -56,10 +56,6 @@ export const PAYWALL_DATA = (daysInDateRangeLimit: number) =>
   }) as Record<PAYWALL_TYPE, { subtitle: string }>;
 
 export const limitsData = {
-  legacy: {
-    reports: 10,
-    daysInDateRange: 60
-  },
   current: {
     reports: 3,
     daysInDateRange: 30

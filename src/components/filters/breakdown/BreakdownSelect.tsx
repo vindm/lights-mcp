@@ -1,6 +1,5 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import { CubeIcon } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
 import React, { memo, useCallback, useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
@@ -61,7 +60,7 @@ export const BreakdownSelect = memo(
       ...rest
     } = props;
 
-    const withCreate = useFlag('report.breakdown.create.builder') && Boolean(onCreateBreakdown);
+    const withCreate = Boolean(onCreateBreakdown);
     const analytics = useAnalytics();
 
     const hasValue = typeof allBreakdowns?.[index] !== 'undefined';

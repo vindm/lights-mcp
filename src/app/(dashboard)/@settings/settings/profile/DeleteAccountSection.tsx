@@ -1,6 +1,5 @@
 'use client';
 
-import { useFlag } from '@unleash/nextjs';
 import { useState } from 'react';
 import { IUserInfo } from '#/packages/user/queries/useUserQuery';
 import { DeleteAccountModal } from './DeleteAccountModal';
@@ -8,12 +7,6 @@ import { DeleteAccountModal } from './DeleteAccountModal';
 export const DeleteAccountSection = (props: { userInfo: IUserInfo['user'] }) => {
   const { userInfo } = props;
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-
-  const deleteAccountEnabled = useFlag('superads.user.delete-account');
-
-  if (!deleteAccountEnabled) {
-    return null;
-  }
 
   return (
     <>

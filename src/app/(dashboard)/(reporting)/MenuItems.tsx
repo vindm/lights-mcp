@@ -6,7 +6,6 @@ import {
   MegaphoneIcon,
   PlusCircleIcon
 } from '@heroicons/react/24/outline';
-import { useFlag } from '@unleash/nextjs';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback } from 'react';
 import { useAnalytics } from '#/packages/analytics';
@@ -18,8 +17,6 @@ export const MenuItems = () => {
   const navigate = useRouter();
   const pathname = usePathname();
   const analytics = useAnalytics();
-
-  const isHomepageWidgetsEnabled = useFlag('superads.homepage.widgets');
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'create-board-menu-item',
@@ -47,15 +44,14 @@ export const MenuItems = () => {
           analytics.track('tolt.click');
         }}
       />
-      {isHomepageWidgetsEnabled ? (
-        <MenuItem
-          name='Create board'
-          icon={PlusCircleIcon}
-          current={false}
-          onClick={() => createContentItem({ isFolder: true })}
-          isLoading={isContentItemCreating}
-        />
-      ) : null}
+
+      <MenuItem
+        name='Create board'
+        icon={PlusCircleIcon}
+        current={false}
+        onClick={() => createContentItem({ isFolder: true })}
+        isLoading={isContentItemCreating}
+      />
     </ul>
   );
 };
