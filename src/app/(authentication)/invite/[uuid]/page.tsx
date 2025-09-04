@@ -99,11 +99,18 @@ export default function Page(props: PageProps) {
   if (acceptInvite.error) {
     // ACCEPTED INVITE ERROR
     const status = acceptInvite.error?.response.data.status;
+
     return (
       <AuthenticationLayout>
         {status == 'ACCEPTED_BY_ANOTHER_USER' && (
           <Alert icon={ExclamationCircleIcon}>
             The invite was already accepted by someone else
+          </Alert>
+        )}
+
+        {[500].includes(status) && (
+          <Alert icon={ExclamationCircleIcon}>
+            Something went wrong. Please try to refresh the page.
           </Alert>
         )}
       </AuthenticationLayout>
