@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 import { SearchResultsMenu } from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
+import { SUBSCRIPTION_TYPE_TITLE } from '#/packages/subscription/constants/subscription-info';
 import {
   AvatarInitials,
   DropdownMenuSearchField,
@@ -13,11 +14,13 @@ import {
   RelativeTimeStamp,
   Spinner
 } from '#/packages/ui';
+import { IndustryType } from '#/packages/workspace/components/IndustryType';
 import {
   useAllWorkspacesQuery,
   useWorkspaceByIdQuery,
   useWorkspacesQuery
 } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { AdSpendRange } from '#/packages/workspace/types/AdSpendRange';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useSessionUserId } from '#/src/libs/session/user/useUser';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
@@ -62,6 +65,11 @@ const useWorkspaceOptions = (props: {
                   <div className='flex flex-1 flex-col max-w-full truncate justify-start'>
                     <span className='truncate text-start'>{it.name}</span>
                     <span className='text-[10px] text-gray-500 text-start truncate'>{it.id}</span>
+                    <span className='text-[10px] text-gray-500 text-wrap text-start'>
+                      {SUBSCRIPTION_TYPE_TITLE[it.subscriptionType]}
+                      {it.industryType ? ', ' + IndustryType[it.industryType] : ''}
+                      {it.adSpendRange ? ', ' + AdSpendRange[it.adSpendRange] : ''}
+                    </span>
                   </div>
                   <div className={'text-[10px] text-gray-500 text-right'}>
                     <RelativeTimeStamp time={it.createdAt * 1000} />
