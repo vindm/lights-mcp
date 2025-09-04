@@ -16,6 +16,7 @@ import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ErrorMessage } from '#/src/components/ErrorMessage';
 import { AdCreativeInsightsSwitcher } from './AdCreativeInsightsSwitcher';
 import { AdCreativeInsightType } from '../types/enums';
+import { parseAdId } from '../utils/parseAdId';
 
 export const AdCreatives: React.FC<{
   id: ContentItem['id'];
@@ -25,7 +26,16 @@ export const AdCreatives: React.FC<{
   modelData: AdBreakdownSpecs;
   countAdId: number;
 }> = (props) => {
-  const { id, disabled, adsAccounts, adBreakdownData, modelData, countAdId } = props;
+  const {
+    id,
+    disabled,
+    adsAccounts,
+    adBreakdownData: _adBreakdownData,
+    modelData,
+    countAdId
+  } = props;
+
+  const adBreakdownData = { ..._adBreakdownData, adId: parseAdId(_adBreakdownData.adId) };
 
   const [view, setViewState] = useState(AdCreativeInsightType.INSIGHTS);
 
