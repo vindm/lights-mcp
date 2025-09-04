@@ -41,6 +41,8 @@ export const InsightsRow: React.FC = () => {
   const [workspace] = useWorkspace();
   const { subscription } = useSubscription();
 
+  const convertToCurrency = workspace?.adsAccount?.[0]?.currency;
+
   const insightsDisabled = workspace?.adsAccount.every((acc) => acc.lastSync === null);
 
   const { data: widgets = [], isLoading: isLoadingWidgets } = useWorkspaceWidgetsQuery(
@@ -88,7 +90,8 @@ export const InsightsRow: React.FC = () => {
         : null,
     customLast: currentWidget?.customLast,
     customSince: currentWidget?.customSince?.start || null,
-    metrics: currentWidget?.widgets
+    metrics: currentWidget?.widgets,
+    convertToCurrency: convertToCurrency
   });
 
   const filteredData = useMemo(() => {
@@ -166,6 +169,7 @@ export const InsightsRow: React.FC = () => {
               adsAccountIds={currentWidget.adAccountIds}
               timeBucket={currentWidget.timeBucket}
               dateEnd={currentWidget.periodSpec?.end}
+              convertToCurrency={convertToCurrency}
             />
           ))}
         </div>

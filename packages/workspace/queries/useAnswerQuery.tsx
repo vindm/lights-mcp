@@ -20,7 +20,8 @@ export const useAnswerQuery = ({
   sort: initialSort,
   customLast,
   customSince,
-  period
+  period,
+  convertToCurrency
 }: {
   adsAccountIds?: string[];
   timeRangeType?: TIME_RANGE_TYPE;
@@ -33,6 +34,7 @@ export const useAnswerQuery = ({
   customLast?: { n: number; unit: CUSTOM_LAST_UNIT } | null;
   customSince?: { start: string } | null;
   period?: AdBreakdownSpecsPeriod | null;
+  convertToCurrency?: string;
 }) => {
   const requestData = useMemo<DynamicAdBreakdownSpecs>(() => {
     const sort = initialSort || [
@@ -59,18 +61,20 @@ export const useAnswerQuery = ({
         timeRangeType,
         customLast,
         customSince,
-        period
+        period,
+        convertToCurrency: convertToCurrency || 'USD'
       }
     });
   }, [
-    adsAccountIds,
     initialSort,
     metrics,
     timeBucket,
+    adsAccountIds,
     timeRangeType,
     customLast,
     customSince,
-    period
+    period,
+    convertToCurrency
   ]);
 
   const query = useQuery<

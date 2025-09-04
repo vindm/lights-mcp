@@ -40,7 +40,18 @@ export const Insight: React.FC<{
   adsAccountIds?: string[];
   timeBucket?: TimeBucket;
   dateEnd?: string;
-}> = ({ results, metric, setMetrics, metrics, isLoading, adsAccountIds, timeBucket, dateEnd }) => {
+  convertToCurrency?: string;
+}> = ({
+  results,
+  metric,
+  setMetrics,
+  metrics,
+  isLoading,
+  adsAccountIds,
+  timeBucket,
+  dateEnd,
+  convertToCurrency
+}) => {
   const model = useReportModel({
     id: undefined,
     block: {
@@ -107,8 +118,6 @@ export const Insight: React.FC<{
   const dateStart = data?.dateStart;
   const value = data?.[selectedMetric];
 
-  const currency = data?.currency;
-
   const comparingValueDate = previousData?.dateStart;
   const comparingValue = previousData?.[selectedMetric];
 
@@ -153,6 +162,7 @@ export const Insight: React.FC<{
 
   const isEmpty = !value && !isLoading;
   const shouldBePositive = metricModelField?.goalDirection === FieldGoalDirection.HIGHER;
+  const displayValue = formatValueShort(value, metricModelField?.renderFormat, convertToCurrency);
 
   return (
     <div
@@ -190,7 +200,7 @@ export const Insight: React.FC<{
         {isEmpty ? (
           <ErrorMessage title='No data' size='xs' className='pb-12 pt-10' />
         ) : (
-          <Skeleton active={isLoading} width='50%' height='40px'>
+          <Skeleton active={isLoading || !metricModelField} width='50%' height='40px'>
             <Tooltip
               title={formatValueFull(value, metricModelField?.renderFormat)}
               content={tipContent}
@@ -204,7 +214,7 @@ export const Insight: React.FC<{
                 data-tooltip-id={`${selectedMetric}-tooltip`}
                 className='font-medium text-2xl w-fit'
               >
-                {formatValueShort(value, metricModelField?.renderFormat, currency)}
+                {displayValue}
               </h2>
               {comparingValue ? (
                 <div data-tooltip-id={`${selectedMetric}-compared-to-tooltip`}>

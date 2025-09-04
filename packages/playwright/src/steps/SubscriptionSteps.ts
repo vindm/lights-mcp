@@ -32,7 +32,7 @@ export class SubscriptionSteps extends BaseSteps {
     );
     await this.UIElementByLocatorShouldBeDisplayed(subscriptionType, displayed);
     await this.UIElementShouldBeDisplayed(labels.CancelSubscription, displayed);
-    await this.UIElementShouldBeDisplayed(labels.SeeInvoices, displayed);
+    await this.UIElementShouldBeDisplayed(labels.ManagePaymentAndInvoices, displayed);
   }
 
   //todo: uncomment when payment test will be needed

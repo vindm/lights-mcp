@@ -14,7 +14,7 @@ export const labels = {
   Professional: 'Professional',
   Profile: 'Profile',
   ResetPassword: 'Reset password',
-  SeeInvoices: 'See invoices',
+  ManagePaymentAndInvoices: 'Manage payment and invoices',
   SignUp: 'Create account',
   Subscription: 'Subscription',
   SuperAdsPlans: 'SuperAds plans',
