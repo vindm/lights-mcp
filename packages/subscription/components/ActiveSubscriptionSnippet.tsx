@@ -65,7 +65,7 @@ export const ActiveSubscriptionSnippet = () => {
 
   return (
     <Snippet className='p-4' data-testid={'active-subscription-snippet'}>
-      <div className='flex justify-between w-full gap-8 flex-col sm:flex-row'>
+      <div className='flex justify-between w-full gap-8 flex-col md:flex-row'>
         <div className='w-full md:w-1/2'>
           <div className='flex items-center gap-2'>
             {subscription?.status && subscription?.type ? (
@@ -175,7 +175,7 @@ export const ActiveSubscriptionSnippet = () => {
           </div>
         </div>
 
-        <div className='flex flex-col gap-2 items-center justify-start sm:max-w-60 md:pt-7'>
+        <div className='flex flex-col gap-2 items-center justify-start md:max-w-60 md:pt-7'>
           <NavButton
             to={notEligibleToManageSubscription ? undefined : STRIPE_MANAGE_SUBSCRIPTION_URL}
             target={'_blank'}
@@ -192,7 +192,7 @@ export const ActiveSubscriptionSnippet = () => {
                 : "You'll be redirected to Stripe.com"
             }
           >
-            See invoices
+            Manage payment and invoices
           </NavButton>
 
           {!subscription.cancelAtPeriodEnd ? (
