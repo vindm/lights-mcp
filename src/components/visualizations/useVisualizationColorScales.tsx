@@ -28,7 +28,11 @@ export const useVisualizationColorScales = (props: {
 
           if (
             field?.visible &&
-            [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
+            [
+              ModelFieldType.MEASUREMENT,
+              ModelFieldType.CALCULATED,
+              ModelFieldType.DYNAMIC_MEASUREMENT
+            ].includes(field?.fieldType)
           ) {
             return c;
           }

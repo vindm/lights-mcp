@@ -9,7 +9,11 @@ export function getMeasurementOptions(
   clean?: boolean
 ): MetricsDropdownOption[] | undefined {
   const measurementFilter = (it: ModelField) =>
-    [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(it.fieldType) && it.visible;
+    [
+      ModelFieldType.MEASUREMENT,
+      ModelFieldType.CALCULATED,
+      ModelFieldType.DYNAMIC_MEASUREMENT
+    ].includes(it.fieldType) && it.visible;
 
   const filterSuperadsScores = (it: ModelField) => {
     if (clean) {

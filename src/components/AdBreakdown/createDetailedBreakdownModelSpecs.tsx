@@ -74,7 +74,11 @@ export const createDetailedBreakdownModelSpecs = (
       !currentBreakdowns.includes(col.propertyName as Breakdown) &&
       !col.customBreakdown &&
       field?.visible &&
-      [ModelFieldType.MEASUREMENT, ModelFieldType.CALCULATED].includes(field?.fieldType)
+      [
+        ModelFieldType.MEASUREMENT,
+        ModelFieldType.CALCULATED,
+        ModelFieldType.DYNAMIC_MEASUREMENT
+      ].includes(field?.fieldType)
     );
   });
 
