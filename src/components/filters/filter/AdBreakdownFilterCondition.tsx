@@ -110,6 +110,7 @@ export const AdBreakdownFilterCondition: React.FC<{
         render={({ field }) => (
           <ComparisonOperatorControl
             propertyName={propertyName}
+            forceCrossPlatform={props.forceCrossplatform}
             adsAccountIds={adsAccountIds}
             buttonProps={operatorControlButtonProps}
             customOperatorOptions={customOperatorOptions}
