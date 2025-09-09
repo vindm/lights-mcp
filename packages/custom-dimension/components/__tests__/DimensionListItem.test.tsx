@@ -62,7 +62,6 @@ describe('CustomDimensionsListItem', () => {
 
     await waitFor(() => {
       // Check expanded view
-      expect(screen.getByText('Ad accounts')).toBeInTheDocument();
       expect(screen.getByText('Conditions')).toBeInTheDocument();
       expect(screen.getByText('Group 1')).toBeInTheDocument();
       expect(screen.getByText('Ad group contains test')).toBeInTheDocument();

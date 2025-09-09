@@ -60,7 +60,7 @@ export const DimensionValueRuleFilters = forwardRef<
       conditions: [
         {
           propertyName: Breakdown.AD_NAME,
-          operator: STRING_COMPARISON.IN,
+          operator: STRING_COMPARISON.CONTAINS,
           value: ['']
         }
       ]
@@ -148,6 +148,7 @@ export const DimensionValueRuleFilters = forwardRef<
               removeCondition={removeCondition}
               setValue={setValue}
               CustomPropertyControl={DimensionValuePropertyControl}
+              forceCrossplatform={true}
               customOperatorOptions={
                 it.propertyName === Breakdown.LANDING_PAGE
                   ? [STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map(

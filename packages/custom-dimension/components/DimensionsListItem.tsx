@@ -9,7 +9,6 @@ import type {
 } from '#/packages/custom-dimension/types/CustomDimension';
 import { CustomDimensionType } from '#/packages/custom-dimension/types/CustomDimension';
 import { Button, Dropdown, DropdownMenu, IMenuItem, classNames } from '#/packages/ui';
-import { DimensionsListItemChannels } from './DimensionsListItemChannels';
 import { DimensionsListItemFilters } from './DimensionsListItemFilters';
 
 export const CustomDimensionsListItem: React.FC<{
@@ -44,17 +43,6 @@ export const CustomDimensionsListItem: React.FC<{
     }
   ].filter(Boolean) as IMenuItem[];
 
-  const adAccountIds =
-    item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
-      ? item.expressions
-          .map((v) => v.rules.map((rule) => rule.adAccountIds))
-          .flat(2)
-          .filter(Boolean)
-      : item.expressions
-          .map((v) => v.rule.adAccountIds)
-          .flat()
-          .filter(Boolean);
-
   return (
     <div className={'flex flex-1 border rounded overflow-hidden group'}>
       <div className={'flex-1 overflow-hidden'}>
@@ -79,14 +67,6 @@ export const CustomDimensionsListItem: React.FC<{
             <div className={'flex flex-1 items-center justify-between truncate gap-x-4'}>
               <span className={'text-sm font-medium truncate'}>{item.name}</span>
             </div>
-          </div>
-
-          <div className={'flex md:basis-1/4 px-3 truncate'}>
-            {expanded ? (
-              <span className={'text-sm text-gray-500'}>Ad accounts</span>
-            ) : (
-              <DimensionsListItemChannels adAccountIds={adAccountIds} />
-            )}
           </div>
 
           <div className={'flex flex-1 gap-x-8 truncate px-3 justify-between items-center'}>
@@ -156,13 +136,6 @@ export const CustomDimensionsListItem: React.FC<{
                   ? (expression as DimensionFilterExpression).groupName
                   : (expression as DimensionSqlExpression).expression;
 
-              const adAccountIds =
-                item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
-                  ? (expression as DimensionFilterExpression).rules
-                      .map((rule) => rule.adAccountIds)
-                      .flat()
-                  : (expression as DimensionSqlExpression).rule.adAccountIds;
-
               const filters: DimensionRuleSpec[] =
                 item.breakdownType === CustomDimensionType.GROUP_EXPRESSION
                   ? (expression as DimensionFilterExpression).rules
@@ -181,11 +154,6 @@ export const CustomDimensionsListItem: React.FC<{
                   <div className={'flex basis-1/3 border-r border-gray-100 pl-12 truncate'}>
                     <div className={'text-sm text-gray-700 font-medium pr-3 py-3 truncate'}>
                       <span className={'truncate'}>{value}</span>
-                    </div>
-                  </div>
-                  <div className={'flex basis-1/4 border-r border-gray-100 truncate'}>
-                    <div className={'px-3 py-3 truncate'}>
-                      <DimensionsListItemChannels adAccountIds={adAccountIds} />
                     </div>
                   </div>
                   <div className={'flex flex-1 text-sm truncate pr-4 shrink-[4]'}>

@@ -18,6 +18,7 @@ export type ValueControllerProps = Omit<ControllerProps, 'render'> & {
   onOpenChange?: (isOpen: boolean) => void;
   operator: STRING_COMPARISON;
   'data-testid'?: string;
+  forceCrossPlatform?: boolean;
 };
 
 export const ValueController = (props: ValueControllerProps) => {
@@ -44,6 +45,7 @@ export const ValueController = (props: ValueControllerProps) => {
           <NumericValueControl format={format} currency={currency} {...rest} {...field} />
         ) : isAutoComplete ? (
           <AutoCompleteStringValueControl
+            forceCrossPlatform={props.forceCrossPlatform}
             data-testid={rest['data-testid']}
             reportId={contentItemId}
             adsAccountIds={adsAccountIds}

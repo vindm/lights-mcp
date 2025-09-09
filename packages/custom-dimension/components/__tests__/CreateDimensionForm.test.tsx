@@ -351,20 +351,8 @@ describe('CreateDimensionForm', () => {
       await user.click(screen.getByTestId('select-filter-value-dropdown'));
     });
 
-    await waitFor(() => {
-      expect(screen.getByRole('group')).toBeInTheDocument();
-    });
-
     await act(async () => {
-      await user.click(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' }));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' })).toBeChecked();
-    });
-
-    await act(async () => {
-      await user.click(screen.getByTestId('select-apply-button'));
+      await user.type(screen.getByTestId('select-filter-value-dropdown'), 'Test filter 1');
     });
 
     await act(async () => {
@@ -392,9 +380,9 @@ describe('CreateDimensionForm', () => {
               {
                 conditions: [
                   {
-                    operator: STRING_COMPARISON.IN,
+                    operator: STRING_COMPARISON.CONTAINS,
                     propertyName: 'adName',
-                    value: ['Test filter 1']
+                    value: 'Test filter 1'
                   }
                 ],
                 operator: 'AND'
@@ -448,23 +436,7 @@ describe('CreateDimensionForm', () => {
     });
 
     await act(async () => {
-      await user.click(screen.getByTestId('select-filter-value-dropdown'));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByRole('group')).toBeInTheDocument();
-    });
-
-    await act(async () => {
-      await user.click(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' }));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByRole('menuitemcheckbox', { name: 'Test filter 1' })).toBeChecked();
-    });
-
-    await act(async () => {
-      await user.click(screen.getByTestId('select-apply-button'));
+      await user.type(screen.getByTestId('select-filter-value-dropdown'), 'Test filter 1');
     });
 
     await act(async () => {
@@ -490,7 +462,11 @@ describe('CreateDimensionForm', () => {
             expression: "SPLIT_PART(#adName,'-',4)",
             rule: {
               conditions: [
-                { operator: STRING_COMPARISON.IN, propertyName: 'adName', value: ['Test filter 1'] }
+                {
+                  operator: STRING_COMPARISON.CONTAINS,
+                  propertyName: 'adName',
+                  value: 'Test filter 1'
+                }
               ],
               operator: 'AND'
             }

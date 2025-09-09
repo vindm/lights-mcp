@@ -2,7 +2,6 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { Button, ButtonProps, classNames } from '#/packages/ui';
-import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { DimensionValueRuleFilters } from './DimensionValueRuleFilters';
 import { RemoveFieldButton } from '../RemoveFieldButton';
@@ -29,27 +28,6 @@ export const DimensionValueRule = (props) => {
             'flex flex-1 shrink-0 flex-col sm:flex-row items-start truncate overflow-hidden'
           }
         >
-          <AdAccountSelect
-            disabled
-            size={'md'}
-            color={'white'}
-            containerClassName={'flex basis-1/3 shrink-0 truncate'}
-            buttonProps={{
-              wFull: true,
-              className: 'font-medium truncate opacity-50',
-              'data-testid': 'select-ad-account-dropdown',
-              tip: {
-                content: 'Ads from all accounts',
-                place: 'top',
-                positionStrategy: 'fixed'
-              }
-            }}
-            value={watchAdAccounts}
-            onChange={() => {
-              return null;
-            }}
-          />
-
           <Controller
             name={`${name}`}
             control={control}

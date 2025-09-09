@@ -42,6 +42,7 @@ export const AutoCompleteStringValueControl: React.FC<
     adsAccountIds?: AdsAccount['id'][];
     operator: AdBreakdownSpecsFilter['operator'];
     onOpenChange?: (isOpen: boolean) => void;
+    forceCrossPlatform?: boolean;
   }
 > = forwardRef((props, ref) => {
   const {
@@ -104,7 +105,8 @@ export const AutoCompleteStringValueControl: React.FC<
     pagination: {
       pageNumber: 0,
       pageSize: 100
-    }
+    },
+    forceCrossPlatform: props.forceCrossPlatform
   });
 
   const queryKey = useMemo(() => {
