@@ -7,7 +7,6 @@ import {
   useMemo,
   useReducer
 } from 'react';
-import { Platform } from '#/packages/ads-account/constants/Platform';
 import { CategoryPreset, MetricPreset, MetricPresetType } from '#/packages/metrics-presets/types';
 import { MetricCard, getMetricCardDataFromField } from '#/src/components/metrics/MetricCard';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
@@ -42,6 +41,7 @@ interface MetricsPresetsState {
 type MetricsPresetsAction =
   | { type: 'SET_SELECTED_PRESET'; payload: MetricPreset | null }
   | { type: 'SET_SELECTED_PRESET_ID'; payload: string | null }
+  | { type: 'SET_ADS_ACCOUNT_IDS'; payload: string[] }
   | { type: 'SET_CATEGORIES'; payload: { categories: CategoryPreset[]; presets: MetricPreset[] } }
   | { type: 'SET_MODAL_OPEN'; payload: boolean }
   | { type: 'CREATE_PRESET'; payload?: { metrics: string[] } }
@@ -103,6 +103,8 @@ const metricsPresetsReducer = (
         })),
         selectedPresetId: action.payload
       };
+    case 'SET_ADS_ACCOUNT_IDS':
+      return { ...state, adsAccountIds: action.payload };
     case 'SET_CATEGORIES':
       return { ...state, categories: action.payload.categories, presets: action.payload.presets };
     case 'SET_MODAL_OPEN':
@@ -114,7 +116,6 @@ const metricsPresetsReducer = (
         metrics: action?.payload?.metrics ?? [],
         visible: true,
         category: MetricPresetType.USER,
-        platform: Platform.META,
         workspaceId: state.workspaceId ?? '',
         adsAccountId: state.adsAccountIds[0] ?? ''
       };
@@ -192,6 +193,11 @@ export const MetricsPresetsProvider = ({
     metricsPresetsReducer,
     initialState({ metricPreset, adsAccountIds })
   );
+
+  useEffect(() => {
+    dispatch({ type: 'SET_ADS_ACCOUNT_IDS', payload: adsAccountIds });
+  }, [adsAccountIds]);
+
   const addMetricPreset = useAddMetricPresetQuery({
     onSuccess: (data) => {
       dispatch({ type: 'SET_SELECTED_PRESET_ID', payload: data.id });
@@ -199,7 +205,6 @@ export const MetricsPresetsProvider = ({
     }
   });
   const updateMetricPreset = useUpdateMetricPresetQuery({
-    platform: Platform.META,
     adsAccountId: adsAccountIds[0],
     onSuccess: (data) => {
       setMetricPreset(data);
@@ -222,7 +227,7 @@ export const MetricsPresetsProvider = ({
     presets: initialPresets,
     categories: initialCategories,
     isLoading: isLoadingPresets
-  } = useGetMetricPresets(Platform.META, adsAccountIds[0]);
+  } = useGetMetricPresets(adsAccountIds[0]);
 
   useEffect(() => {
     if (initialCategories?.length > 0) {
@@ -302,7 +307,6 @@ export const MetricsPresetsProvider = ({
       name: selectedPreset?.name ?? '',
       visible: true,
       category: MetricPresetType.USER,
-      platform: Platform.META,
       adsAccountId: selectedPreset?.adsAccountId ?? ''
     });
     closeModal();

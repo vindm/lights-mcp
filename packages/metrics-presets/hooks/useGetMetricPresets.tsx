@@ -1,4 +1,3 @@
-import { Platform } from '#/packages/ads-account/constants/Platform';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useMetricPresetsQuery } from '../queries/useMetricPresetsQuery';
 import {
@@ -8,10 +7,7 @@ import {
   UseGetMetricPresetsResult
 } from '../types';
 
-export const useGetMetricPresets = (
-  platform: Platform,
-  adsAccountId: AdsAccount['id']
-): UseGetMetricPresetsResult => {
+export const useGetMetricPresets = (adsAccountId: AdsAccount['id']): UseGetMetricPresetsResult => {
   const { data: presets = [], isLoading, error } = useMetricPresetsQuery(adsAccountId);
 
   const categories = Object.entries(
