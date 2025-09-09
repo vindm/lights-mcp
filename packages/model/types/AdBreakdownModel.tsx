@@ -49,6 +49,7 @@ export interface AdBreakdownSpecs {
   };
   config: AdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
+  forceCrossplatform: boolean;
   segments?: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[];
   visualization?: AdBreakdownSpecsVisualization;
   visualizations: Partial<Record<ChartType | 'common', AdBreakdownSpecsVisualization>> | null;

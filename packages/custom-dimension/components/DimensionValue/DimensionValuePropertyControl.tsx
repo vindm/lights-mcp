@@ -6,7 +6,8 @@ const allowedBreakdowns = {
   [Breakdown.AD_NAME]: 'Ad name',
   [Breakdown.ADSET_NAME]: 'Adset name',
   [Breakdown.CAMPAIGN_NAME]: 'Campaign name',
-  [Breakdown.LANDING_PAGE]: 'Landing page'
+  [Breakdown.LANDING_PAGE]: 'Landing page',
+  [Breakdown.AD_ACCOUNT_ID]: 'Account'
 };
 
 export const DimensionValuePropertyControl = ({

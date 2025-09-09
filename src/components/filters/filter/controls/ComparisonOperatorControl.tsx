@@ -7,7 +7,7 @@ import { Select, SelectOption, SelectProps } from '#/packages/ui';
 import { NUMERIC_OPERATOR_MATH_LABELS, STRING_OPERATOR_LABELS } from '../constants';
 import { NUMERIC_COMPARISON, STRING_COMPARISON } from '../enums';
 
-const BASE_STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
+export const BASE_STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
   STRING_COMPARISON.IN,
   STRING_COMPARISON.NOT_IN
 ].map((operator) => ({
@@ -15,7 +15,7 @@ const BASE_STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
   value: operator
 }));
 
-const STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
+export const STRING_COMPARISON_OPERATORS_OPTIONS: SelectProps['options'] = [
   ...BASE_STRING_COMPARISON_OPERATORS_OPTIONS,
   ...[STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map((operator) => ({
     label: STRING_OPERATOR_LABELS[operator],

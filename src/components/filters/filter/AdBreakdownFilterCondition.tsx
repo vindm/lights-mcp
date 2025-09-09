@@ -32,6 +32,7 @@ export const AdBreakdownFilterCondition: React.FC<{
   }>;
   setValue: any;
   customOperatorOptions?: SelectOption[];
+  forceCrossplatform?: boolean;
 }> = (props) => {
   const {
     value: propertyName,
@@ -145,6 +146,7 @@ export const AdBreakdownFilterCondition: React.FC<{
         data-testid={`select-filter-value-dropdown`}
         onOpenChange={onSubOpenChange}
         operator={conditions[index].operator}
+        forceCrossPlatform={props.forceCrossplatform}
       />
 
       {conditions.length > 1 ? (

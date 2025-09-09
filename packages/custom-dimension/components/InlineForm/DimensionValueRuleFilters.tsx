@@ -1,14 +1,21 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { DimensionValuePropertyControl } from '#/packages/custom-dimension/components/DimensionValue/DimensionValuePropertyControl';
 import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
-import { ModelFieldGroupName, ModelFieldType } from '#/packages/model-field';
+import { Breakdown, ModelFieldGroupName, ModelFieldType } from '#/packages/model-field';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { FilterTip } from '#/src/components/filters/filter/AdBreakdownFilter';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/filter/AdBreakdownFilterCondition';
 import { AdBreakdownFilterLabel } from '#/src/components/filters/filter/AdBreakdownFilterLabel';
-import { PropertyControlProps } from '#/src/components/filters/filter/controls';
+import { STRING_OPERATOR_LABELS } from '#/src/components/filters/filter/constants';
+import {
+  BASE_STRING_COMPARISON_OPERATORS_OPTIONS,
+  PropertyControlProps,
+  STRING_COMPARISON_OPERATORS_OPTIONS
+} from '#/src/components/filters/filter/controls';
+import { LOGICAL_OPERATOR, STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import { useAdBreakdownFilters } from '#/src/components/filters/filter/useAdBreakdownFilters';
 
 export const DimensionValueRuleFilters = forwardRef<
@@ -54,6 +61,16 @@ export const DimensionValueRuleFilters = forwardRef<
     cancelChanges
   } = useAdBreakdownFilters({
     adsAccountsIds: adAccountIds,
+    customDefaultValue: {
+      operator: LOGICAL_OPERATOR.AND,
+      conditions: [
+        {
+          propertyName: 'adName',
+          operator: STRING_COMPARISON.CONTAINS,
+          value: ['']
+        }
+      ]
+    },
     value,
     onChange: useCallback(
       async (filter) => {
@@ -155,20 +172,35 @@ export const DimensionValueRuleFilters = forwardRef<
         data-testid='adbreakdown-filter-form'
       >
         <div className={'flex flex-col gap-y-3'}>
-          {watch('conditions').map((it, index: number) => (
-            <AdBreakdownFilterCondition
-              key={[it.propertyName, it.operator, index].join('')}
-              index={index}
-              value={it.propertyName}
-              watch={watch}
-              control={control}
-              resetField={resetField}
-              onSubOpenChange={setIsSubOpen}
-              adsAccountIds={adAccountIds}
-              removeCondition={removeCondition}
-              propertyControlProps={propertyControlProps}
-            />
-          ))}
+          {watch('conditions').map((it, index: number) => {
+            const customOperatorOptions =
+              it.propertyName === Breakdown.LANDING_PAGE
+                ? [STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map((operator) => ({
+                    id: operator,
+                    label: STRING_OPERATOR_LABELS[operator],
+                    value: operator
+                  }))
+                : it.propertyName.includes('Id')
+                  ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
+                  : STRING_COMPARISON_OPERATORS_OPTIONS;
+
+            return (
+              <AdBreakdownFilterCondition
+                key={[it.propertyName, it.operator, index].join('')}
+                index={index}
+                value={it.propertyName}
+                watch={watch}
+                control={control}
+                resetField={resetField}
+                onSubOpenChange={setIsSubOpen}
+                adsAccountIds={adAccountIds}
+                removeCondition={removeCondition}
+                propertyControlProps={propertyControlProps}
+                CustomPropertyControl={DimensionValuePropertyControl}
+                customOperatorOptions={customOperatorOptions}
+              />
+            );
+          })}
         </div>
         <div className='flex justify-between items-center gap-3 content-baseline'>
           <Button size='xs' weight={'ghost'} color='neutral' onClick={addCondition} icon={PlusIcon}>

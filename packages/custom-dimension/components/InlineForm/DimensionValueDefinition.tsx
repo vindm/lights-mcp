@@ -106,7 +106,8 @@ export function DimensionValueDefinition(props: {
         }))
       },
       pagination: { pageNumber: 0, pageSize: 1 },
-      columns: ['countAdId'].filter(Boolean).map(createBaseColumn) as AdBreakdownSpecsColumn[]
+      columns: ['countAdId'].filter(Boolean).map(createBaseColumn) as AdBreakdownSpecsColumn[],
+      forceCrossPlatform: true
     },
     ChartType.TABLE,
     {
