@@ -3,13 +3,12 @@ import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 're
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { DimensionValuePropertyControl } from '#/packages/custom-dimension/components/DimensionValue/DimensionValuePropertyControl';
 import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
-import { Breakdown, ModelFieldGroupName, ModelFieldType } from '#/packages/model-field';
+import { ModelFieldGroupName, ModelFieldType } from '#/packages/model-field';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { FilterTip } from '#/src/components/filters/filter/AdBreakdownFilter';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/filter/AdBreakdownFilterCondition';
 import { AdBreakdownFilterLabel } from '#/src/components/filters/filter/AdBreakdownFilterLabel';
-import { STRING_OPERATOR_LABELS } from '#/src/components/filters/filter/constants';
 import {
   BASE_STRING_COMPARISON_OPERATORS_OPTIONS,
   PropertyControlProps,
@@ -173,16 +172,9 @@ export const DimensionValueRuleFilters = forwardRef<
       >
         <div className={'flex flex-col gap-y-3'}>
           {watch('conditions').map((it, index: number) => {
-            const customOperatorOptions =
-              it.propertyName === Breakdown.LANDING_PAGE
-                ? [STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map((operator) => ({
-                    id: operator,
-                    label: STRING_OPERATOR_LABELS[operator],
-                    value: operator
-                  }))
-                : it.propertyName.includes('Id')
-                  ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
-                  : STRING_COMPARISON_OPERATORS_OPTIONS;
+            const customOperatorOptions = it.propertyName.includes('Id')
+              ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
+              : STRING_COMPARISON_OPERATORS_OPTIONS;
 
             return (
               <AdBreakdownFilterCondition
