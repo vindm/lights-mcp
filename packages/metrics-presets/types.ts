@@ -1,4 +1,3 @@
-import { Platform } from '../ads-account/constants/Platform';
 import { AdsAccount } from '../ads-account/types/AdsAccount';
 import { Workspace } from '../workspace/types/Workspace';
 
@@ -19,7 +18,6 @@ export interface MetricPreset {
   name: string;
   visible: boolean;
   category: MetricPresetType;
-  platform: Platform;
   adsAccountId: AdsAccount['id'];
   rename?: boolean;
 }

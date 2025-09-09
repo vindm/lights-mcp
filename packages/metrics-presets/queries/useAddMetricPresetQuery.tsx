@@ -1,6 +1,5 @@
 import { UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { Platform } from '#/packages/ads-account/constants/Platform';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 import { MetricPreset, MetricPresetType } from '../types';
@@ -12,7 +11,6 @@ interface CreateMetricPresetRequest {
   name: string;
   visible: boolean;
   category: MetricPresetType;
-  platform: Platform;
   adsAccountId: string;
 }
 
