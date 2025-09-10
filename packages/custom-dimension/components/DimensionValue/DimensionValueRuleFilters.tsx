@@ -6,11 +6,14 @@ import { Breakdown } from '#/packages/model-field';
 import { Button, Dropdown, DropdownProps, classNames } from '#/packages/ui';
 import { useWorkspaceAdsAccount } from '#/packages/workspace/hooks/useWorkspaceAdsAccount';
 import { AdBreakdownFilterCondition } from '#/src/components/filters/filter/AdBreakdownFilterCondition';
+import {
+  BASE_STRING_COMPARISON_OPERATORS_OPTIONS,
+  STRING_COMPARISON_OPERATORS_OPTIONS
+} from '#/src/components/filters/filter/controls';
 import { useAdBreakdownFilters } from '#/src/components/filters/filter/useAdBreakdownFilters';
 import { useFilterConditionsLabels } from '#/src/components/filters/filter/useFilterConditionsLabels';
 import { DimensionValuePropertyControl } from './DimensionValuePropertyControl';
 import { DimensionValueRuleFilterConditionLabel } from './DimensionValueRuleFiltersLabel';
-import { STRING_OPERATOR_LABELS } from '../../../../src/components/filters/filter/constants';
 import {
   LOGICAL_OPERATOR,
   STRING_COMPARISON
@@ -135,33 +138,28 @@ export const DimensionValueRuleFilters = forwardRef<
         data-testid='adbreakdown-filter-form'
       >
         <div className={'flex flex-col gap-y-3'}>
-          {watch('conditions').map((it, index: number) => (
-            <AdBreakdownFilterCondition
-              key={[it.propertyName, it.operator, index].join('')}
-              index={index}
-              value={it.propertyName}
-              watch={watch}
-              control={control}
-              resetField={resetField}
-              onSubOpenChange={setIsSubOpen}
-              adsAccountIds={adAccountIds}
-              removeCondition={removeCondition}
-              setValue={setValue}
-              CustomPropertyControl={DimensionValuePropertyControl}
-              forceCrossplatform={true}
-              customOperatorOptions={
-                it.propertyName === Breakdown.LANDING_PAGE
-                  ? [STRING_COMPARISON.CONTAINS, STRING_COMPARISON.NOT_CONTAINS].map(
-                      (operator) => ({
-                        id: operator,
-                        label: STRING_OPERATOR_LABELS[operator],
-                        value: operator
-                      })
-                    )
-                  : undefined
-              }
-            />
-          ))}
+          {watch('conditions').map((it, index: number) => {
+            const customOperatorOptions = it.propertyName.includes('Id')
+              ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
+              : STRING_COMPARISON_OPERATORS_OPTIONS;
+            return (
+              <AdBreakdownFilterCondition
+                key={[it.propertyName, it.operator, index].join('')}
+                index={index}
+                value={it.propertyName}
+                watch={watch}
+                control={control}
+                resetField={resetField}
+                onSubOpenChange={setIsSubOpen}
+                adsAccountIds={adAccountIds}
+                removeCondition={removeCondition}
+                setValue={setValue}
+                CustomPropertyControl={DimensionValuePropertyControl}
+                forceCrossplatform={true}
+                customOperatorOptions={customOperatorOptions}
+              />
+            );
+          })}
         </div>
 
         <div className='flex justify-between items-center gap-3 content-baseline'>
