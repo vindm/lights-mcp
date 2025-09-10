@@ -422,7 +422,7 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Checking table columns updated`);
     await this.checkTableColumns([
       dimension,
-      { name: 'Amount Spent' },
+      { name: 'Amount spent' },
       { name: 'Clicks' },
       { name: 'Impressions' }
     ]);
@@ -458,7 +458,7 @@ export class ReportsSteps extends BaseSteps {
     Logger.log(`Checking table columns updated`);
     await this.checkTableColumns([
       dimension,
-      { name: 'Amount Spent' },
+      { name: 'Amount spent' },
       { name: 'Clicks' },
       { name: 'Impressions' }
     ]);
@@ -490,7 +490,7 @@ export class ReportsSteps extends BaseSteps {
 
     await this.checkTableColumns([
       dimension,
-      { name: 'Amount Spent' },
+      { name: 'Amount spent' },
       { name: 'Clicks' },
       { name: 'Impressions' }
     ]);
@@ -578,7 +578,7 @@ export class ReportsSteps extends BaseSteps {
         name: primaryDimension.name
       },
       { name: dimension.name },
-      { name: 'Amount Spent' },
+      { name: 'Amount spent' },
       { name: 'Clicks' },
       { name: 'Impressions' }
     ]);
@@ -675,7 +675,7 @@ export class ReportsSteps extends BaseSteps {
         // check filter applied
         await expect(
           row.getByRole('button', {
-            name: `Ad Name ${group.operator} ${group.value || breakdown.groups[0].name}`
+            name: `Ad name ${group.operator} ${group.value || breakdown.groups[0].name}`
           })
         ).toBeVisible();
 
