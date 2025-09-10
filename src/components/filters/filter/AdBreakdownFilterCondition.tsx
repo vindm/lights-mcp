@@ -3,7 +3,6 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import type { AdBreakdownSpecsFilterCondition } from '#/packages/model/types/AdBreakdownModel';
-import { Breakdown } from '#/packages/model-field';
 import { Button, DropdownButtonProps, SelectOption, classNames } from '#/packages/ui';
 import { STRING_COMPARISON } from '#/src/components/filters/filter/enums';
 import {
@@ -30,7 +29,6 @@ export const AdBreakdownFilterCondition: React.FC<{
     value: string;
     onChange: (value: string) => void;
   }>;
-  setValue: any;
   customOperatorOptions?: SelectOption[];
   forceCrossplatform?: boolean;
 }> = (props) => {
@@ -46,7 +44,6 @@ export const AdBreakdownFilterCondition: React.FC<{
     contentItemId,
     propertyControlProps,
     CustomPropertyControl,
-    setValue,
     customOperatorOptions
   } = props;
 
@@ -89,9 +86,6 @@ export const AdBreakdownFilterCondition: React.FC<{
               onChange={(e) => {
                 resetField(`conditions.${index}.value`);
                 resetField(`conditions.${index}.operator`);
-                if (e === Breakdown.LANDING_PAGE) {
-                  setValue(`conditions.${index}.operator`, STRING_COMPARISON.CONTAINS);
-                }
                 return field.onChange(e);
               }}
             />
