@@ -288,12 +288,12 @@ export default function PageLayout(props: PageLayoutProps) {
               >
                 <div className='flex gap-5 flex-col w-full items-center justify-center text-center px-24 py-16'>
                   <span className='text-2xl font-medium'>
-                    You’ve hit the limit on the free plan
+                    Upgrade to have access to locked reports
                   </span>
                   <p>
-                    You’ve reached the {subscription?.limits.reports}-report limit. Upgrade to
-                    unlock unlimited reports, AI-powered breakdowns, longer date ranges, priority
-                    support, and full access to all Pro features.
+                    Your Free plan has a {subscription?.limits.reports}-report limit. Upgrade to
+                    unlock unlimited reports, AI-powered breakdowns, longer date ranges and full
+                    access to all Pro features.
                   </p>
 
                   <NavButton

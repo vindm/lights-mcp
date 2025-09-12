@@ -8,9 +8,9 @@ import { useAnalytics } from '#/packages/analytics';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { InsightsRow } from '#/packages/homepage-insights';
 import { UpgradeAlert } from '#/packages/subscription/components/UpgradeAlert';
-import { Skeleton, classNames } from '#/packages/ui';
+import { Skeleton } from '#/packages/ui';
 import { ActionButton, ActionButtonProps } from '#/src/components/ActionButton';
-import { OldAdAccountEmptyList } from '#/src/components/AdAccountList/AdAccountEmptyList';
+import { AdAccountEmptyListV2 } from '#/src/components/AdAccountList/AdAccountEmptyListV2';
 import { AdAccountList } from '#/src/components/AdAccountList/AdAccountList';
 import { LatestContentItems } from '#/src/components/LatestBoards/LatestContentItems';
 import { LogoFooter } from '#/src/components/Page/PageLayout/LogoFooter';
@@ -23,12 +23,7 @@ export default function DashboardHome() {
   const data = workspace?.adsAccount;
 
   return (
-    <div
-      className={classNames(
-        'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col h-full',
-        data?.length ? '' : 'flex-col-reverse'
-      )}
-    >
+    <div className={'flex flex-col flex-1 gap-y-4 sm:gap-y-8 md:flex-col h-full'}>
       <UpgradeAlert />
 
       {isLoading || data?.length ? (
@@ -117,7 +112,7 @@ const EmptyScreen = () => {
     analytics.track('home.no-accounts');
   }, []);
 
-  return <OldAdAccountEmptyList />;
+  return <AdAccountEmptyListV2 />;
 };
 
 const NewReportActionButton: React.FC<ActionButtonProps> = (props) => {

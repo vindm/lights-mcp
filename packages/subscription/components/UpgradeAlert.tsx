@@ -17,9 +17,8 @@ export const UpgradeAlert: React.FC = () => {
     <Alert icon={ExclamationPhosphorIcon}>
       <div className='w-full flex flex-col md:flex-row md:items-center gap-2'>
         <span className='leading-relaxed'>
-          You've reached the {subscription?.limits.reports} reports limit in free plan. Upgrade to
-          create unlimited reports, get multi-account and multi-channel insights, AI breakdowns and
-          priority support.
+          Your Free plan has a {subscription?.limits.reports}-report limit. Upgrade to view and
+          create unlimited reports and unlock all Pro features.
         </span>
 
         <Button
