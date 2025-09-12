@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback } from 'react';
-import userflow from 'userflow.js';
 import { Platform } from '#/packages/ads-account/constants/Platform';
 import { useAnalytics } from '#/packages/analytics';
 import { useCreateAdAccountsMutation } from '#/packages/workspace/queries/useCreateAdAccountsMutation';
@@ -9,12 +8,15 @@ import { WorkspaceAdAccountRequest } from '#/packages/workspace/types/WorkspaceA
 import { ExchangeRatesResponse } from '#/src/app/api/convert/route';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
-import { WE_STARTED_SYNCING_YOUR_DATA } from '#/src/libs/userflow/userflowConfig';
 import { fetchPreviousMonthSpend } from './utils/fetchPreviousMonthSpend';
 
 const SPEND_THRESHOLD = 1000;
 
-export const useDataSourcesSync = () => {
+export const useDataSourcesSync = ({
+  setSyncStartedModal
+}: {
+  setSyncStartedModal: (show: boolean) => void;
+}) => {
   const connectedAccounts = useWorkspace()[0]?.adsAccount;
   const syncAdAccount = useCreateAdAccountsMutation();
   const analytics = useAnalytics();
@@ -77,11 +79,11 @@ export const useDataSourcesSync = () => {
         });
 
         if (connectedAccounts?.length === 0) {
-          userflow.start(WE_STARTED_SYNCING_YOUR_DATA);
+          setSyncStartedModal(true);
         }
       }
     },
-    [syncAdAccount, analytics, connectedAccounts]
+    [syncAdAccount, connectedAccounts?.length, analytics, setSyncStartedModal]
   );
 
   return { handleSubmit };

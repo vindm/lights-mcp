@@ -11,6 +11,7 @@ import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { DataSourcesGroup } from './DataSourcesGroup';
 import { FullSyncModal } from './FullSyncModal';
 import { useDataSourcesSync } from './useDataSourcesSync';
+import { SyncStartedModal } from '../AdAccountList/SyncStartedModal';
 
 type GroupedAccounts = {
   [key in Platform]?: AdsAccount[];
@@ -35,13 +36,16 @@ export const DataSourcesList = () => {
   );
   const [deleteModal, setDeleteModal] = useState<AdsAccount | null>(null);
   const [fullSyncModal, setFullSyncModal] = useState<AdsAccount | null>(null);
+  const [syncStartedModal, setSyncStartedModal] = useState<boolean>(false);
   const { adModals, setAdModal, adCredsMap, connect, fetchedAdAccounts } = useAdAccountConnect({
     source: 'data-sources'
   });
-  const { handleSubmit } = useDataSourcesSync();
+  const { handleSubmit } = useDataSourcesSync({ setSyncStartedModal });
 
   return (
     <div className={'flex flex-col gap-y-2'}>
+      <SyncStartedModal show={syncStartedModal} onClose={() => setSyncStartedModal(false)} />
+
       {deleteModal ? (
         <DeleteDataSourceModal adsAccount={deleteModal} onClose={() => setDeleteModal(null)} />
       ) : null}

@@ -43,7 +43,11 @@ export const ReportAccountInfo: React.FC<{
   );
 
   if (expiredAdAccount) {
-    return <ReportAccountSessionExpiredAlert adAccount={expiredAdAccount} />;
+    return (
+      <div className={'mb-4'}>
+        <ReportAccountSessionExpiredAlert adAccount={expiredAdAccount} />
+      </div>
+    );
   }
 
   return null;
