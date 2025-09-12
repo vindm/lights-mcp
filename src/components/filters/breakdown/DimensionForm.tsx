@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { InlineDimensionForm } from '#/packages/custom-dimension/components/InlineForm/InlineDimensionForm';
 import { useCustomBreakdownQuery } from '#/packages/custom-dimension/queries/useCustomDimensionsQuery';
@@ -41,7 +41,10 @@ export const DimensionForm = memo<DimensionFormProps>((props) => {
   );
 
   return (
-    <div className={'p-2 bg-neutral-50 border border-neutral-50 rounded overflow-hidden'}>
+    <div
+      data-userflow-id={'dimension-form'}
+      className={'p-2 bg-neutral-50 border border-neutral-50 rounded overflow-hidden'}
+    >
       <InlineDimensionForm
         value={customDimension}
         withSuggestions={withSuggestions}

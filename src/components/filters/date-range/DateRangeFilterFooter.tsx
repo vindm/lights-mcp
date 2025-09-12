@@ -31,6 +31,7 @@ export const DateRangeFilterFooter: React.FC<DateRangeFilterFooterProps> = ({
   return (
     <div className='flex justify-between items-center p-6 py-4 border-gray-200 border-t'>
       <Switch
+        data-userflow-id={'compare-date-range-switch'}
         className={'font-medium text-xs'}
         isSelected={compareModeEnabled}
         onChange={(isSelected) => {

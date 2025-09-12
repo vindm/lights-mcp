@@ -109,7 +109,10 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
               />
 
               {compareModeEnabled ? (
-                <div className='flex flex-col gap-3 border-gray-200 border-t pt-4 mt-1'>
+                <div
+                  data-userflow-id={'compare-date-range-inputs'}
+                  className='flex flex-col gap-3 border-gray-200 border-t pt-4 mt-1'
+                >
                   <span className='text-gray-750 text-xs font-medium'>Compare</span>
                   <div className='flex items-center gap-4'>
                     <DateRangeTextField
