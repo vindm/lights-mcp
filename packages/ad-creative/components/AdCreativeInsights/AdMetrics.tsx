@@ -138,8 +138,7 @@ const MetricsSection = (props: {
       enabled: Boolean(ad && enabled),
       public: disabled,
       keepPreviousData: true,
-      refetchOnWindowFocus: false,
-      keepEmpty: true
+      refetchOnWindowFocus: false
     }
   );
 
