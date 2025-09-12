@@ -3,6 +3,7 @@ import { AdCreativeUnknownAsset } from '#/packages/ad-creative/types/AdCreative'
 import { AdBlockerUnknownCreative } from './AdBlockerUnknownCreative';
 import { NavButton } from '../../../../src/components/NavButton';
 import { useAdBlockerCheck } from '../../hooks/useAdBlockerCheck';
+import { detectPlatformByPermalinkUrl } from '../../utils/detectPlatformByPermalinkUrl';
 
 export const AdCreativeUnknown: React.FC<{
   asset: AdCreativeUnknownAsset;
@@ -11,10 +12,10 @@ export const AdCreativeUnknown: React.FC<{
 }> = ({ asset, onLoad }) => {
   const { iframeError, iframeRef, checkIframeContent } = useAdBlockerCheck();
 
-  const isLinkedIn = asset?.permalinkUrl?.includes('linkedin.com/');
-  const isYouTube = asset?.permalinkUrl?.includes('youtube.com/');
-  const isInstagram = asset?.permalinkUrl?.includes('instagram.com/');
-  const isFacebook = asset?.permalinkUrl?.includes('facebook.com/');
+  const { isLinkedIn, isYouTube, isInstagram, isFacebook } = detectPlatformByPermalinkUrl(
+    asset?.permalinkUrl
+  );
+
   const videoIdMatch = asset?.permalinkUrl?.match(/v=([^&]+)/);
   const videoId = videoIdMatch ? videoIdMatch[1] : null;
 
