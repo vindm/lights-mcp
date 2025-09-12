@@ -40,6 +40,7 @@ export const PaymentStautsModal = () => {
       onClose={() => setOpen(false)}
       overflowHidden={false}
       dialogClassName={'overflow-y-visible'}
+      overlayClassName={'z-[100000000]'}
     >
       <div className='flex flex-col gap-6'>
         <span className='leading-6 text-sm'>

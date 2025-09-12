@@ -33,6 +33,7 @@ export interface ModalProps {
   dialogClassName?: string;
   headerClassName?: string;
   bodyClassName?: string;
+  overlayClassName?: string;
   onClose?: () => void;
   children: ReactNode | ReactNode[] | ((opts: { close: () => void }) => ReactNode);
   ariaLabel?: string;
