@@ -31,6 +31,7 @@ export const AddReport: React.FC<{
         isVerticalButton && 'opacity-0 group-hover:opacity-100',
         isOpen && 'opacity-100'
       )}
+      data-userflow-id={!isVerticalButton ? 'board-add-report' : undefined}
       tip='Add content'
       buttonClassName={classNames(
         isVerticalButton

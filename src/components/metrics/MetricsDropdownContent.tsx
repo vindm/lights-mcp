@@ -81,7 +81,10 @@ export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (pr
   });
 
   return (
-    <div className='relative flex max-h-[460px] flex-col bg-white'>
+    <div
+      className='relative flex max-h-[460px] flex-col bg-white'
+      data-userflow-id={'metrics-dropdown-content'}
+    >
       {withSearch && (
         <div className='w-full shrink-0'>
           <DropdownMenuSearchField

@@ -274,7 +274,10 @@ export const AdAccountSelect = React.forwardRef<
         />
       </div>
       {switchMultipleSelection && adsAccounts?.length && adsAccounts?.length > 1 ? (
-        <div className={'px-4 py-3 border-t sticky bottom-0 z-50'}>
+        <div
+          data-userflow-id={'multiple-selection-switch'}
+          className={'px-4 py-3 border-t sticky bottom-0 z-50'}
+        >
           <Switch
             className={'cursor-pointer w-fit'}
             isSelected={multiple}
