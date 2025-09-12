@@ -4,6 +4,7 @@ import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 import { Image } from '#/packages/ui';
 import { AdCreativeMediaVideo } from './AdCreativeMediaVideo';
 import { AdCreativeUnknown } from './AdCreativeUnknown';
+import { detectPlatformByPermalinkUrl } from '../../utils/detectPlatformByPermalinkUrl';
 
 interface AdCreativeMediaProps {
   width: number;
@@ -12,7 +13,10 @@ interface AdCreativeMediaProps {
 }
 
 export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, onLoad }) => {
-  if (!asset?.source && asset?.permalinkUrl) {
+  if (
+    asset?.permalinkUrl &&
+    Object.values(detectPlatformByPermalinkUrl(asset?.permalinkUrl)).some((value) => value)
+  ) {
     return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
   }
 
