@@ -10,22 +10,12 @@ export const normalizeResponse = (
   opts: {
     breakdowns?: (Breakdown | CustomDimension)[] | null;
     adsAccounts?: AdsAccount[];
-    keepEmpty?: boolean;
   }
 ) => {
-  const { adsAccounts, breakdowns, keepEmpty = false } = opts;
+  const { adsAccounts, breakdowns } = opts;
   const breakdownNames = getBreakdownsPropertyNames(breakdowns);
 
   let finalRes = res;
-
-  if (!keepEmpty && breakdowns?.length) {
-    finalRes = {
-      ...finalRes,
-      result: finalRes.result.filter((datum) =>
-        breakdownNames.slice(0, 1)?.some((breakdown) => datum[breakdown])
-      )
-    };
-  }
 
   if (
     adsAccounts &&
