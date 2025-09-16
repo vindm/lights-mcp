@@ -13,8 +13,7 @@ export type ModalOverlayProps = BaseModalOverlayProps & {
 export const ModalOverlay: React.FC<ModalOverlayProps> = ({ position, ...props }) => (
   <BaseModalOverlay
     {...props}
-    style={{ ...props.style, zIndex: 10000000 }}
-    className={({ isEntering, isExiting: _, state }) =>
+    className={({ isEntering, isExiting, state }) =>
       classNames(
         // To avoid z-index issues with dropdown menus
         'fixed inset-0 z-[10000000] overflow-y-auto min-h-full',
