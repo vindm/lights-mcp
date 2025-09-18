@@ -8,6 +8,7 @@ import { Button, Checkbox } from '#/packages/ui';
 import { Slider } from '#/packages/ui/src/components/Slider';
 import { NumericValueControl } from '#/src/components/filters/filter/controls/NumericValueControl';
 import { DEFAULT_SELECTED_ITEMS_COUNT } from '../utils';
+import { GalleryThumbnailsControl } from './GalleryThumbnailsControl';
 
 const MAX_NUMBER_ADS_LOADED = 10000;
 const MIN_NUMBER_ADS_LOADED = 1;
@@ -102,25 +103,29 @@ export const GalleryChartSettings: React.FC<{
         </div>
       </div>
 
-      <div className={'flex flex-col gap-2'}>
-        <span className={'text-xs font-medium text-gray-500 tracking-wide'}>
-          Amount of items loaded in gallery
-        </span>
+      <div className={'flex flex-col gap-y-4'}>
+        <div className={'flex flex-col gap-2'}>
+          <span className={'text-xs font-medium text-gray-500 tracking-wide'}>
+            Amount of items loaded in gallery
+          </span>
 
-        <NumericValueControl
-          format={FieldRenderFormat.NUMBER}
-          size={'small'}
-          type={'number'}
-          step={'1'}
-          max={MAX_NUMBER_ADS_LOADED.toString()}
-          min={MIN_NUMBER_ADS_LOADED.toString()}
-          placeholder={'10, e.g.'}
-          className={'max-w-32'}
-          value={xAxisSettings.numberAdsLoaded ?? DEFAULT_SELECTED_ITEMS_COUNT}
-          onChange={(event) => {
-            setNumberAdsLoaded(event.target.value);
-          }}
-        />
+          <NumericValueControl
+            format={FieldRenderFormat.NUMBER}
+            size={'small'}
+            type={'number'}
+            step={'1'}
+            max={MAX_NUMBER_ADS_LOADED.toString()}
+            min={MIN_NUMBER_ADS_LOADED.toString()}
+            placeholder={'10, e.g.'}
+            className={'max-w-32'}
+            value={xAxisSettings.numberAdsLoaded ?? DEFAULT_SELECTED_ITEMS_COUNT}
+            onChange={(event) => {
+              setNumberAdsLoaded(event.target.value);
+            }}
+          />
+        </div>
+
+        <GalleryThumbnailsControl settingsModel={settingsModel} />
       </div>
     </div>
   );

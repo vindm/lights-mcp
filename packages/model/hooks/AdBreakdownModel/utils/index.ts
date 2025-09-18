@@ -65,6 +65,31 @@ export const resetModelPagination = (
   pagination: resetPagination(pagination || modelData.pagination)
 });
 
+export const resetModelGalleryThumbnails = (
+  modelData: AdBreakdownSpecs,
+  modelFieldsMap?: ModelFieldsMap,
+  breakdown?: Breakdown | Breakdown[]
+) => {
+  return {
+    ...modelData,
+    visualization: {
+      ...modelData.visualization,
+      config: {
+        ...modelData.visualization?.config,
+        X: [
+          {
+            ...modelData.visualization?.config?.X?.[0],
+            galleryThumbnails:
+              breakdown && Array.isArray(breakdown)
+                ? shouldIncludeThumbnail(breakdown, modelFieldsMap)
+                : undefined
+          }
+        ]
+      }
+    }
+  };
+};
+
 export const getTableColumns = (modelData: Partial<AdBreakdownSpecs>) => {
   return modelData.columns;
 };

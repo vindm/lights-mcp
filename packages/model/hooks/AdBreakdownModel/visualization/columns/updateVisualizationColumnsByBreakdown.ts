@@ -2,7 +2,6 @@ import {
   CustomBreakdown,
   CustomDimension
 } from '#/packages/custom-dimension/types/CustomDimension';
-import { shouldIncludeThumbnail } from '#/packages/model/hooks/AdBreakdownModel/utils';
 import {
   appendColumn,
   createColumn,
@@ -95,7 +94,6 @@ export const updateVisualizationColumnsByBreakdown = (
     });
 
   if (
-    shouldIncludeThumbnail(breakdowns, modelFieldsMap) &&
     breakdowns.every(
       (breakdown) =>
         ![Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(

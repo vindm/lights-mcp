@@ -4,6 +4,7 @@ import { AdBlockerUnknownCreative } from './AdBlockerUnknownCreative';
 import { NavButton } from '../../../../src/components/NavButton';
 import { useAdBlockerCheck } from '../../hooks/useAdBlockerCheck';
 import { detectPlatformByPermalinkUrl } from '../../utils/detectPlatformByPermalinkUrl';
+import { extractIframeAspectRatio } from '../../utils/extractIframeAspectRatio';
 
 export const AdCreativeUnknown: React.FC<{
   asset: AdCreativeUnknownAsset;
@@ -20,10 +21,10 @@ export const AdCreativeUnknown: React.FC<{
   const videoId = videoIdMatch ? videoIdMatch[1] : null;
 
   useEffect(() => {
-    if (isInstagram && asset?.permalinkUrl) {
+    if ((isInstagram || isFacebook) && asset?.permalinkUrl) {
       onLoad();
     }
-  }, [isInstagram, asset?.permalinkUrl, onLoad]);
+  }, [isInstagram, isFacebook, asset?.permalinkUrl, onLoad]);
 
   const embedUrl =
     isYouTube && videoId
@@ -63,11 +64,19 @@ export const AdCreativeUnknown: React.FC<{
     return <iframe src={asset?.permalinkUrl + 'embed'} className='w-full h-full min-h-[500px]' />;
   }
 
+  const iframeDimensions = extractIframeAspectRatio(asset.embedHtml || '');
+
   if (isFacebook && asset?.embedHtml) {
     return (
       <div
-        className='w-full min-h-[500px] [&>iframe]:w-full [&>iframe]:h-full'
+        className='w-full [&>iframe]:w-full [&>iframe]:h-full'
+        style={{
+          aspectRatio: iframeDimensions?.aspectRatio
+        }}
         dangerouslySetInnerHTML={{ __html: asset.embedHtml }}
+        onLoad={() => {
+          onLoad();
+        }}
       />
     );
   }

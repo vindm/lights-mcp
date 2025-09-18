@@ -8,6 +8,7 @@ import { setDateRange } from '#/packages/model/hooks/AdBreakdownModel/api/setDat
 import { setTimeBucket } from '#/packages/model/hooks/AdBreakdownModel/api/setTimeBucket';
 import {
   resetModelFilters,
+  resetModelGalleryThumbnails,
   resetModelPagination,
   resetModelSelectedRows,
   resetModelSort
@@ -106,11 +107,17 @@ export function createModel(
         modelFieldsMap?: ModelFieldsMap;
       }
     ) {
-      exec(resetModelPagination, resetModelSelectedRows, resetModelSort, (modelData) =>
-        setBreakdown(modelData, breakdown, {
-          modelFieldsMap: opts?.modelFieldsMap || modelFieldsMap,
-          allowedColumns: opts?.allowedColumns
-        })
+      exec(
+        resetModelPagination,
+        resetModelSelectedRows,
+        resetModelSort,
+        (modelData) =>
+          resetModelGalleryThumbnails(modelData, opts?.modelFieldsMap || modelFieldsMap, breakdown),
+        (modelData) =>
+          setBreakdown(modelData, breakdown, {
+            modelFieldsMap: opts?.modelFieldsMap || modelFieldsMap,
+            allowedColumns: opts?.allowedColumns
+          })
       );
     },
 

@@ -11,7 +11,9 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
+import { Breakdown } from '#/packages/model-field';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { shouldIncludeThumbnail } from '../../utils';
 
 export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(props: {
   axis?: AxisAssignment;
@@ -93,6 +95,7 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         thumbnails?: boolean;
         relative?: boolean;
         galleryCardsOrientation?: GALLERY_CARDS_ORIENTATION;
+        galleryThumbnails?: boolean;
         numberAdsLoaded?: number;
         itemsPerRow?: number;
       };
@@ -103,6 +106,9 @@ export const buildVisualizationConfig = <T extends AxisConfig[AxisAssignment]>(p
         relative: groupConfig?.relative ?? false,
         guidelines: groupConfig?.guidelines ?? true,
         thumbnails: groupConfig?.thumbnails ?? true,
+        galleryThumbnails:
+          groupConfig?.galleryThumbnails ??
+          shouldIncludeThumbnail(keys as Breakdown[], modelFieldsMap),
         galleryCardsOrientation:
           groupConfig?.galleryCardsOrientation ?? GALLERY_CARDS_ORIENTATION.SQUARE
       };
