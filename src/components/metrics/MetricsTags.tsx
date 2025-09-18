@@ -114,7 +114,6 @@ export const MetricsTags = memo((props: MeasurementTagsProps) => {
               </div>
               {readOnly ? null : (
                 <Button
-                  slot={'close'}
                   size={'sm'}
                   color={'neutral'}
                   noBorder
