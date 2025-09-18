@@ -65,7 +65,7 @@ export default async function PublicReportPage(props: PageProps) {
     console.error('[ERROR] Failed to fetch public report data');
   }
 
-  if (!publicReportData) {
+  if (!publicReportData || !publicReportData?.item?.published) {
     return notFound();
   }
 
