@@ -61,7 +61,6 @@ export const GalleryChart = (
     dataSyncPercentage,
     showPlaceholder,
     loadedBreakdowns,
-    includeThumbnail,
     xAxisColumns,
     yAxisColumns,
     selectedRows,
@@ -80,6 +79,10 @@ export const GalleryChart = (
     disableLoaderWithoutTable: disableScales || isWidget,
     reportType
   });
+
+  const includeThumbnail = Boolean(
+    settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.galleryThumbnails
+  );
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
   const measurementOptions = useMemo(

@@ -107,7 +107,13 @@ export function NavigationDefenderProvider({ children }: { children: React.React
     <NavigationDefenderContext.Provider value={{ isBlocked, setIsBlocked, promptForNavigation }}>
       {children}
       {modalInfo?.show && (
-        <Modal show={modalInfo?.show} onClose={handleModalCancel} title='Unsaved changes' size='sm'>
+        <Modal
+          show={modalInfo?.show}
+          onClose={handleModalCancel}
+          title='Unsaved changes'
+          size='sm'
+          overlayClassName={'z-[100000000]'}
+        >
           <p className='text-sm'>
             {modalInfo?.description ||
               `You have unsaved changes in your report. If you leave now, those changes will be lost.

@@ -40,6 +40,7 @@ describe('buildVisualizationConfig', () => {
     expect(result).toEqual({
       '0': {
         galleryCardsOrientation: 'square',
+        galleryThumbnails: false,
         guidelines: true,
         keys: ['revenue'],
         relative: false,
@@ -48,6 +49,7 @@ describe('buildVisualizationConfig', () => {
       },
       '1': {
         galleryCardsOrientation: 'square',
+        galleryThumbnails: false,
         guidelines: true,
         keys: ['clicks'],
         relative: false,
@@ -56,6 +58,7 @@ describe('buildVisualizationConfig', () => {
       },
       '2': {
         galleryCardsOrientation: 'square',
+        galleryThumbnails: false,
         guidelines: true,
         keys: ['ctr'],
         relative: false,

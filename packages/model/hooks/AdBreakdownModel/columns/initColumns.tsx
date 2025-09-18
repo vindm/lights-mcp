@@ -3,10 +3,7 @@ import {
   CustomDimension
 } from '#/packages/custom-dimension/types/CustomDimension';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
-import {
-  getVisualizationColumns,
-  shouldIncludeThumbnail
-} from '#/packages/model/hooks/AdBreakdownModel/utils';
+import { getVisualizationColumns } from '#/packages/model/hooks/AdBreakdownModel/utils';
 import {
   appendColumn,
   createBaseColumn
@@ -190,7 +187,7 @@ export const updateSpecsColumnsByBreakdown = (
       }
     });
 
-    if (withThumbnail && shouldIncludeThumbnail(breakdowns, modelFieldsMap)) {
+    if (withThumbnail) {
       appendColumn(columns, createBaseColumn('thumbnailUrl'));
     }
   }
