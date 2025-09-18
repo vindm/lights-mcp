@@ -126,14 +126,11 @@ export const updateSpecsColumnsByBreakdown = (
 
   columns = columns.filter((column) => {
     const field = modelFieldsMap?.get(column.propertyName);
+    const fieldIsDimension = [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
+      field?.fieldType as ModelFieldType
+    );
 
-    if (
-      [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-        field?.fieldType as ModelFieldType
-      )
-    ) {
-      return false;
-    }
+    return !fieldIsDimension;
   });
 
   if (breakdowns.length) {
