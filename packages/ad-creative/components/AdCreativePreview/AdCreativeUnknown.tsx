@@ -13,18 +13,19 @@ export const AdCreativeUnknown: React.FC<{
 }> = ({ asset, onLoad }) => {
   const { iframeError, iframeRef, checkIframeContent } = useAdBlockerCheck();
 
-  const { isLinkedIn, isYouTube, isInstagram, isFacebook } = detectPlatformByPermalinkUrl(
-    asset?.permalinkUrl
-  );
+  const { isLinkedIn, isYouTube, isInstagram, isFacebook } = detectPlatformByPermalinkUrl({
+    permalinkUrl: asset?.permalinkUrl,
+    embedHtml: asset?.embedHtml
+  });
 
   const videoIdMatch = asset?.permalinkUrl?.match(/v=([^&]+)/);
   const videoId = videoIdMatch ? videoIdMatch[1] : null;
 
   useEffect(() => {
-    if ((isInstagram || isFacebook) && asset?.permalinkUrl) {
+    if ((isInstagram || isFacebook) && (asset?.permalinkUrl || asset?.embedHtml)) {
       onLoad();
     }
-  }, [isInstagram, isFacebook, asset?.permalinkUrl, onLoad]);
+  }, [isInstagram, isFacebook, asset?.permalinkUrl, asset?.embedHtml, onLoad]);
 
   const embedUrl =
     isYouTube && videoId

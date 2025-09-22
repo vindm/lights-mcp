@@ -14,8 +14,13 @@ interface AdCreativeMediaProps {
 
 export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, onLoad }) => {
   if (
-    asset?.permalinkUrl &&
-    Object.values(detectPlatformByPermalinkUrl(asset?.permalinkUrl)).some((value) => value)
+    // asset?.permalinkUrl &&
+    Object.values(
+      detectPlatformByPermalinkUrl({
+        permalinkUrl: asset?.permalinkUrl,
+        embedHtml: asset?.embedHtml
+      })
+    ).some((value) => value)
   ) {
     return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
   }
