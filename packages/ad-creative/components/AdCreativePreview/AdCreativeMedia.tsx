@@ -1,3 +1,4 @@
+import { useFlag } from '@unleash/nextjs';
 import React from 'react';
 import type { AdCreativeAsset } from '#/packages/ad-creative/types/AdCreative';
 import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
@@ -13,8 +14,10 @@ interface AdCreativeMediaProps {
 }
 
 export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, onLoad }) => {
+  const showIframeAlways = useFlag('superads.ad-creative.show-iframe-always');
+
   if (
-    // asset?.permalinkUrl &&
+    (asset?.permalinkUrl ? showIframeAlways : true) &&
     Object.values(
       detectPlatformByPermalinkUrl({
         permalinkUrl: asset?.permalinkUrl,
