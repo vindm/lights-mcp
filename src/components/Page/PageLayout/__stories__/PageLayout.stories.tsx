@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
 import { useEffect } from 'react';
 import { Workspace } from '#/packages/workspace/types/Workspace';

@@ -1,4 +1,4 @@
-import type { Meta, StoryFn, StoryObj } from '@storybook/react';
+import type { Meta, StoryFn, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
 import React, { useEffect } from 'react';
 import { useAdBreakdownModel } from '#/packages/model/hooks/AdBreakdownModel/useAdBreakdownModel';
