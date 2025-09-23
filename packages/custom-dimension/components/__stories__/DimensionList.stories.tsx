@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs';
 import { CustomDimensionType } from '#/packages/custom-dimension/types/CustomDimension';
 import { CustomDimensionsEmptyList, CustomDimensionsList } from '../DimensionsList';
 

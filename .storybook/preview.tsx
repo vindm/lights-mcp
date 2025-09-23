@@ -1,7 +1,7 @@
 import React from 'react';
 
 import isChromatic from 'chromatic/isChromatic';
-import type { Preview } from '@storybook/react';
+import type { Preview } from '@storybook/nextjs';
 import '../src/styles/globals.css';
 import { initialize, mswLoader } from 'msw-storybook-addon';
 import { withMockedProviders } from '../src/utils/test-utils/withMockedProviders';

@@ -1,5 +1,5 @@
 import { FolderIcon } from '@heroicons/react/20/solid';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs';
 import { Icon } from '../Icon';
 
 const meta = {
