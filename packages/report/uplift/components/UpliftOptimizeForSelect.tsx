@@ -13,7 +13,7 @@ export const UpliftOptimizeForSelect: React.FC<{
 }> = ({ metrics, value, onChange }) => {
   const [selectedKey, onAction] = useImmediateItemState<MenuKey>(value, onChange);
 
-  const selectedOption = metrics?.find((option) => option.name === selectedKey);
+  const selectedOption = metrics?.find((option) => option.propertyName === selectedKey);
 
   return (
     <MetricsDropdown
@@ -26,7 +26,7 @@ export const UpliftOptimizeForSelect: React.FC<{
       options={
         metrics?.map((metric) => ({
           id: metric.propertyName,
-          value: metric.name,
+          value: metric.propertyName,
           label: metric.name
         })) || []
       }

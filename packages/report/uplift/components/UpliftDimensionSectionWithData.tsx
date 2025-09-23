@@ -3,15 +3,17 @@
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
-import { UpliftScoresDoneSuccess } from '#/packages/report/uplift/queries/useUpliftQuery';
-import { Button, classNames, firstLetterUp } from '#/packages/ui';
+import { Button, classNames } from '#/packages/ui';
 import { UpliftScoresTable } from './UpliftScoresTable';
+import { UpliftScoresDoneSuccess } from '../../types';
+import { UPLIFT_DIMENSION_OPTIONS } from '../constants';
 
 export const UpliftDimensionSectionWithData: React.FC<{
   responseStatus: {
     data: UpliftScoresDoneSuccess['results'];
   };
-}> = ({ responseStatus }) => {
+  openMediaModal: (data: any) => void;
+}> = ({ responseStatus, openMediaModal }) => {
   const [expanded, setExpanded] = useState(true);
 
   const isHighImpact = responseStatus.data.impact_score >= 66;
@@ -43,7 +45,11 @@ export const UpliftDimensionSectionWithData: React.FC<{
           />
           <div>
             <div className='text-xs text-gray-600'>Creative dimension:</div>
-            <div className='ont-medium'>{firstLetterUp(responseStatus.data.dimension)}</div>
+            <div className='ont-medium'>
+              {UPLIFT_DIMENSION_OPTIONS.find(
+                (opt) => opt.lowerCase === responseStatus.data.dimension
+              )?.label || responseStatus.data.dimension}
+            </div>
           </div>
         </div>
         <div className='flex items-start flex-col'>
@@ -92,7 +98,10 @@ export const UpliftDimensionSectionWithData: React.FC<{
                 </ul>
               )}
 
-              <UpliftScoresTable rows={responseStatus.data.scores || []} />
+              <UpliftScoresTable
+                rows={responseStatus.data.scores || []}
+                openMediaModal={openMediaModal}
+              />
             </div>
           </motion.div>
         )}

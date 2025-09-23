@@ -1,5 +1,5 @@
 import { Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline';
-import React from 'react';
+import React, { memo } from 'react';
 import { ListBox, ListBoxItem, Text } from 'react-aria-components';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { Button } from '#/packages/ui';
@@ -43,18 +43,18 @@ export const VIEWS_DECL = {
     Icon: Squares2X2Icon
   },
   [ChartType.PREVIEW]: {
-    title: undefined,
-    Icon: undefined
+    title: 'Table',
+    Icon: TableCellsIcon
   }
 };
 
 export const ChartSwitcher: React.FC<{
   value: ChartType;
   onChange: (value: ChartType) => void;
-}> = React.memo((props) => {
+}> = memo((props) => {
   const { value: initialValue, onChange } = props;
 
-  const options = VIEWS.map((view, i) => {
+  const options = VIEWS.map((view) => {
     const { Icon, title } = VIEWS_DECL[view];
 
     return { id: view, Icon, title };
@@ -69,7 +69,7 @@ export const ChartSwitcher: React.FC<{
       selectionMode='single'
       layout='grid'
       className='pt-4 overflow-auto outline-none rounded w-full grid grid-cols-2 gap-2 empty:flex'
-      onAction={setValue}
+      onAction={(key) => setValue(key as ChartType)}
     >
       {(option) => (
         <Button

@@ -3,6 +3,7 @@ import { useAdBreakdownQueryKey } from '#/packages/answer/queries/useAdBreakdown
 import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
+import { ContentItemType } from '#/packages/content-item';
 
 export type TablePaginationState = {
   pageIndex: number;
@@ -13,15 +14,17 @@ export const useTablePagination = (props: {
   model: AdBreakdownModel;
   isPublic?: boolean;
   enabled?: boolean;
+  type?: ContentItemType;
 }) => {
-  const { model, enabled, isPublic } = props;
+  const { model, enabled, isPublic, type } = props;
   const modelPagination = model.modelData.pagination;
 
   const tableQueryKey = useAdBreakdownQueryKey({
     id: model.id,
     specs: model.modelData,
     isPublic,
-    selectedChart: ChartType.TABLE
+    selectedChart: ChartType.TABLE,
+    type
   });
 
   const prevPagination = useRef(modelPagination);

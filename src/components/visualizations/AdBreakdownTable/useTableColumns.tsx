@@ -118,7 +118,7 @@ export const useTableColumns = (props) => {
           });
         }
 
-        const selected = selectedColumns.includes(id);
+        const selected = selectedColumns?.includes(id);
         const color = columnColorScale(column.id);
         const tip =
           id && !isSelectionAllowed && !selected

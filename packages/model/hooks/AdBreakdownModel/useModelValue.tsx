@@ -1,10 +1,10 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
 import { useModelDataWithAdsAccount } from '#/packages/model/hooks/AdBreakdownModel/useModelDataWithAdsAccount';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { ReportType } from '#/packages/report';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
@@ -16,7 +16,7 @@ export const useModelValue = (props: {
     context: InitModelContext
   ) => AdBreakdownSpecs;
   latestSelectedAdsAccountId?: string;
-  reportType?: ReportType;
+  reportType?: ContentItemType;
 }): [
   AdBreakdownSpecs,
   Dispatch<SetStateAction<AdBreakdownSpecs>>,

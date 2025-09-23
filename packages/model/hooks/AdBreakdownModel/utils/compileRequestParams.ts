@@ -4,7 +4,7 @@ import { compileColumnsRequestParams } from '#/packages/model/hooks/AdBreakdownM
 import { compileVisualizationRequestParams } from '#/packages/model/hooks/AdBreakdownModel/visualization/compileVisualizationRequestParams';
 import { AdBreakdownSpecs, DynamicAdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
-import { createBaseColumn } from './columns';
+import { compileSegmentRequestParams } from './complieSegmentRequestParams';
 
 export const compileRequestParams = (
   modelData: DeepPartial<AdBreakdownSpecs>,
@@ -15,14 +15,7 @@ export const compileRequestParams = (
     const activeTab = modelData.config?.activeTab;
     const segment = modelData.segments?.[activeTab || 0];
 
-    const segmentModelData = {
-      ...modelData,
-      columns: [...(modelData.columns || []), createBaseColumn('largeThumbnailUrl')],
-      config: {
-        ...modelData.config,
-        filters: [...(modelData.config?.filters || []), ...(segment?.filters || [])]
-      }
-    };
+    const segmentModelData = compileSegmentRequestParams({ segment, modelData });
 
     return compileColumnsRequestParams(segmentModelData as Partial<AdBreakdownSpecs>);
   }

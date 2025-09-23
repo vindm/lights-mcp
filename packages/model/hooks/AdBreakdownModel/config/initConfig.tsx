@@ -50,8 +50,14 @@ export const initConfig = (
   }
 
   config.selectedRows = null;
+
   config.selectedVisualization =
-    config.selectedVisualization ?? (value ? ChartType.GALLERY : undefined);
+    config.selectedVisualization ??
+    (context?.reportType === ContentItemType.CATEGORIZATION_REPORT
+      ? ChartType.TABLE
+      : value
+        ? ChartType.GALLERY
+        : undefined);
 
   config.filters = (config.filters || []).filter((filter) =>
     filter.conditions.every(

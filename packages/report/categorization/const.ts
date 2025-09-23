@@ -1,5 +1,7 @@
+import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+
 export const DEFAULT_SEGMENTS = [
-  { icon: '🙏🏻', name: 'New', filters: [] },
+  { icon: '🚀', name: 'New', filters: [], launchDateWithin: { n: 7, unit: CUSTOM_LAST_UNIT.DAY } },
   {
     icon: '🎢',
     name: 'Scaled',
@@ -54,3 +56,8 @@ export const DEFAULT_SEGMENTS = [
     ]
   }
 ];
+
+export const CATEGORIZATION_CONFIG = {
+  defaultColumns: ['lifetimeSpend', 'spend', 'clicks', 'impressions'],
+  requiredColumns: ['countAdId']
+};

@@ -3,7 +3,9 @@ import React, { useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { UNTITLED_REPORT } from '#/packages/content-item';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
+import { CategorizationReportPreview } from '#/packages/report/categorization/components/CategorizationReportPreview';
 import { classNames } from '#/packages/ui';
 import { LatestContentListItem } from '#/src/components/LatestBoards/LatestContentListItem';
 import styles from '#/src/components/LatestBoards/styles.module.css';
@@ -20,16 +22,17 @@ export const LatestReport: React.FC<
     className: string;
   }
 > = ({ name, description, id, updatedAt, createdAt, specs, blocked, className, type }) => {
-  const selectedVisualization = specs?.config?.selectedVisualization;
+  const selectedVisualization = (specs as AdBreakdownSpecs)?.config?.selectedVisualization;
 
   const analytics = useAnalytics();
   const model = useReportModel({
     id,
-    report: useMemo(() => ({ specs }), [specs])
+    report: useMemo(() => ({ specs }), [specs]),
+    reportType: type
   });
 
   const Icon = selectedVisualization
-    ? (VIEWS_DECL[selectedVisualization].Icon ?? ViewColumnsIcon)
+    ? (VIEWS_DECL[selectedVisualization as ChartType].Icon ?? ViewColumnsIcon)
     : ViewColumnsIcon;
 
   const finalDescription = useReportDescription({
@@ -58,11 +61,7 @@ export const LatestReport: React.FC<
       type={type}
     >
       {type === ContentItemType.CATEGORIZATION_REPORT ? (
-        <div className='h-[112px] flex-0 flex flex-row justify-between items-center w-full px-12 text-xl relative bg-neutral-100 rounded-t'>
-          {specs.segments?.map((segment, idx) => (
-            <div key={`${segment.name.toLowerCase().replace(' ', '-')}-${idx}`}>{segment.icon}</div>
-          ))}
-        </div>
+        <CategorizationReportPreview model={model} />
       ) : (
         <div className={'flex-0 h-full w-full relative bg-neutral-100 rounded-t'}>
           <div

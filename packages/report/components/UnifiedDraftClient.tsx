@@ -2,9 +2,9 @@
 
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { useSearchParams } from 'next/navigation';
+import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { UnifiedReportRouter } from './UnifiedReportRouter';
 import { getReportTypeFromSearchParams } from '../utils/getReportTypeFromSearchParams';
-import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 
 interface UnifiedDraftClientProps {
   parentId: string;

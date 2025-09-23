@@ -16,6 +16,7 @@ export const AdBreakdownFilterForm: React.FC<{
   setIsSubOpen: (isOpen: boolean) => void;
   onChange?: (value: AdBreakdownSpecsFilter) => void;
   className?: string;
+  allowRemoveLastCondition?: boolean;
 }> = memo((props) => {
   const {
     value,
@@ -25,7 +26,8 @@ export const AdBreakdownFilterForm: React.FC<{
     setIsSubOpen,
     onChange,
     contentItemId,
-    className
+    className,
+    allowRemoveLastCondition
   } = props;
 
   const {
@@ -78,6 +80,7 @@ export const AdBreakdownFilterForm: React.FC<{
               resetField={resetField}
               removeCondition={removeCondition}
               onSubOpenChange={setIsSubOpen}
+              allowRemoveLastCondition={allowRemoveLastCondition}
             />
           );
         })}

@@ -18,6 +18,10 @@ jest.mock('next/navigation', () => ({
   })
 }));
 
+jest.mock('../../../subscription/hooks/useSubscription', () => ({
+  useSubscription: () => ({ subscription: { paid: true } })
+}));
+
 describe('ContentItemCreateModal', () => {
   beforeEach(() => {
     pushMock.mockReset();
@@ -27,11 +31,9 @@ describe('ContentItemCreateModal', () => {
     const onClose = jest.fn();
     render(<ContentItemCreateModal onClose={onClose} />);
 
-    expect(screen.getByRole('button', { name: /Standard report/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Comparative report/i })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /Creative categorization report/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Discover top performers/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Compare custom groups/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Creative categorization/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Uplift report/i })).not.toBeInTheDocument();
   });
 
@@ -44,22 +46,22 @@ describe('ContentItemCreateModal', () => {
     expect(screen.getByRole('button', { name: /Uplift report/i })).toBeInTheDocument();
   });
 
-  it('navigates and closes on Standard report click', async () => {
+  it('navigates and closes on Discover top performers click', async () => {
     const onClose = jest.fn();
     const { user } = render(<ContentItemCreateModal onClose={onClose} />);
 
-    await user.click(screen.getByRole('button', { name: /Standard report/i }));
+    await user.click(screen.getByRole('button', { name: /Discover top performers/i }));
 
     expect(pushMock).toHaveBeenCalledTimes(1);
     expect(pushMock.mock.calls[0][0]).toContain('/report/draft?parentId=');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('navigates with builder param for Comparative report and closes', async () => {
+  it('navigates with builder param for Compare custom groups and closes', async () => {
     const onClose = jest.fn();
     const { user } = render(<ContentItemCreateModal onClose={onClose} />);
 
-    await user.click(screen.getByRole('button', { name: /Comparative report/i }));
+    await user.click(screen.getByRole('button', { name: /Compare custom groups/i }));
 
     expect(pushMock).toHaveBeenCalledTimes(1);
     const url = pushMock.mock.calls[0][0] as string;
@@ -68,11 +70,11 @@ describe('ContentItemCreateModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('navigates with type=categorization for Creative categorization report and closes', async () => {
+  it('navigates with type=categorization for Creative categorization and closes', async () => {
     const onClose = jest.fn();
     const { user } = render(<ContentItemCreateModal onClose={onClose} />);
 
-    await user.click(screen.getByRole('button', { name: /Creative categorization report/i }));
+    await user.click(screen.getByRole('button', { name: /Creative categorization/i }));
 
     expect(pushMock).toHaveBeenCalledTimes(1);
     const url = pushMock.mock.calls[0][0] as string;

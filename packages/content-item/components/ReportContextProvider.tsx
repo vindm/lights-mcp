@@ -34,6 +34,7 @@ export const ReportContext = createContext<{
   setDraftContentItem: Dispatch<SetStateAction<ContentItem | null>>;
   isContentItemCreating: boolean;
   candidateForSave?: AdBreakdownSpecs | null;
+  type?: ContentItemType;
 }>({
   saveDataWithAnalytics: () => {
     return;
@@ -48,7 +49,8 @@ export const ReportContext = createContext<{
     return;
   },
   isContentItemCreating: false,
-  candidateForSave: null
+  candidateForSave: null,
+  type: undefined
 });
 
 export const ReportContextProvider = ({
@@ -184,7 +186,8 @@ export const ReportContextProvider = ({
         draftContentItem,
         setDraftContentItem,
         isContentItemCreating,
-        candidateForSave
+        candidateForSave,
+        type
       }}
     >
       {children}

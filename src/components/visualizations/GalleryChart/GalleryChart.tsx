@@ -1,11 +1,17 @@
-import React, { useMemo } from 'react';
-import { type AdBreakdownModel, AxisAssignment } from '#/packages/model/types/AdBreakdownModel';
+import React, { useCallback, useMemo } from 'react';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { MetricsPresets } from '#/packages/metrics-presets/components/MetricsPresets';
+import {
+  type AdBreakdownModel,
+  AdBreakdownSpecsColumn,
+  AxisAssignment
+} from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
+import { isDimension } from '#/packages/model-field';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasurementOptions';
 import { classNames } from '#/packages/ui';
-
 import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
@@ -13,6 +19,7 @@ import { useVisualizationColorScales } from '#/src/components/visualizations/use
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { GalleryChartSettings } from './GalleryChartSettings';
+import { GalleryPagination } from './GalleryPagination';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';
 import { ChartLayout } from '../Chart/ChartLayout';
@@ -62,7 +69,6 @@ export const GalleryChart = (
     showPlaceholder,
     loadedBreakdowns,
     xAxisColumns,
-    yAxisColumns,
     selectedRows,
     selectedColumns,
     adsAccountIds,
@@ -85,15 +91,11 @@ export const GalleryChart = (
   );
 
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const measurementOptions = useMemo(
-    () => getMeasurementOptions(modelFields, model.modelData.config.breakdowns),
-    [modelFields, model.modelData.config.breakdowns]
-  );
+  const measurementOptions = useMemo(() => getMeasurementOptions(modelFields), [modelFields]);
   const { selectedVisualization, period, timeRangeType, comparePeriod, compareTo } =
     model.modelData.config;
 
   const xKeys = xAxisColumns || loadedBreakdowns;
-  const yKeys = yAxisColumns || [];
 
   const modelItemsPerRow = settingsModel?.modelValue?.X?.[0]?.itemsPerRow;
 
@@ -110,7 +112,6 @@ export const GalleryChart = (
     model
   });
 
-  const keys = showPlaceholder ? placeholder.keys : yKeys;
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
   const { columnColorScale } = useVisualizationColorScales({
@@ -124,6 +125,32 @@ export const GalleryChart = (
   const GalleryLayout = size === 'sm' ? GallerySlider : GalleryGrid;
   const galleryCardsOrientation =
     settingsModel?.modelValue?.[AxisAssignment.X]?.[0]?.galleryCardsOrientation;
+
+  const metricColumns = useMemo(
+    () =>
+      model.modelData.columns.filter(
+        (c) => !modelFieldsMap || !isDimension(modelFieldsMap?.get(c.propertyName))
+      ),
+    [model.modelData.columns, modelFieldsMap]
+  );
+
+  const dimensionColumns = useMemo(
+    () =>
+      model.modelData.columns.filter(
+        (c) => !modelFieldsMap || isDimension(modelFieldsMap?.get(c.propertyName))
+      ),
+    [model.modelData.columns, modelFieldsMap]
+  );
+
+  const handleMetricsChanged = useCallback(
+    (nextColumns: AdBreakdownSpecsColumn[]) => {
+      model.setColumns([...dimensionColumns, ...nextColumns]);
+    },
+    [dimensionColumns, model]
+  );
+
+  const metricPreset = model.modelData.config.metricPreset;
+  const setMetricPreset = model.setMetricPreset;
 
   return (
     <ChartContextProvider
@@ -176,13 +203,26 @@ export const GalleryChart = (
         settingsModel={settingsModel}
         settingsComponent={GalleryChartSettings}
         chartOptions={
-          <MeasurementsSelect
-            selectedColumns={selectedColumns}
-            setSelectedColumns={setSelectedColumns}
-            options={measurementOptions}
-            disabled={publicMode}
-            modelFieldsMap={modelFieldsMap}
-          />
+          reportType === ContentItemType.CATEGORIZATION_REPORT ? (
+            <MetricsPresets
+              columns={metricColumns}
+              setColumns={handleMetricsChanged}
+              metricPreset={metricPreset}
+              setMetricPreset={setMetricPreset}
+              loading={isLoading}
+              options={measurementOptions ?? []}
+              disabled={disabled}
+              adsAccountIds={adsAccountIds ?? []}
+            />
+          ) : (
+            <MeasurementsSelect
+              selectedColumns={selectedColumns}
+              setSelectedColumns={setSelectedColumns}
+              options={measurementOptions}
+              disabled={publicMode}
+              modelFieldsMap={modelFieldsMap}
+            />
+          )
         }
         model={model}
       >
@@ -206,7 +246,6 @@ export const GalleryChart = (
               <GallerySnippet
                 key={`${buildDataAxisKey(item, xKeys)}_${i}`}
                 item={item}
-                keys={keys}
                 xKeys={xKeys}
                 parentHeight={height}
                 size={size}
@@ -236,6 +275,8 @@ export const GalleryChart = (
             ) : null
           )}
         </GalleryLayout>
+
+        <GalleryPagination model={model} isPublic={false} type={reportType} />
       </ChartLayout>
     </ChartContextProvider>
   );

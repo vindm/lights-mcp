@@ -1,7 +1,7 @@
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
-import { ReportType } from '#/packages/report';
 import { initModelSpecs } from './initModelSpecs';
 import { useModel } from './useModel';
 import { useModelUpdater } from './useModelUpdater';
@@ -13,7 +13,7 @@ export function useAdBreakdownModel(
   updateFunction?: (model: AdBreakdownSpecs) => void,
   initSpecs?: any,
   latestSelectedAdsAccountId?: string,
-  reportType?: ReportType
+  reportType?: ContentItemType
 ): AdBreakdownModel {
   const allAdsAccounts = useModelAdsAccounts(id);
 
@@ -31,6 +31,7 @@ export function useAdBreakdownModel(
     id,
     value: modelValue,
     setValue: setModelValue,
-    resetModelValue
+    resetModelValue,
+    reportType
   });
 }

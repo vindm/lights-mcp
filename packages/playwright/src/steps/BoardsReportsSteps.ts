@@ -907,7 +907,7 @@ export class ReportsSteps extends BaseSteps {
     await BaseSteps.waitForMiliseconds(300);
     await this.page.locator(dropdownLocator).hover();
     await this.page.locator(dropdownLocator).click();
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(600);
 
     while (shouldScroll) {
       if (
@@ -916,17 +916,17 @@ export class ReportsSteps extends BaseSteps {
           .isHidden()
       ) {
         await this.page.click(this.reportsPage.datepickerPreviousButtonLocator);
-        await BaseSteps.waitForMiliseconds(300);
+        await BaseSteps.waitForMiliseconds(600);
       } else {
         shouldScroll = false;
       }
     }
     await this.page.click(await this.reportsPage.getDayOnDatepickerByDate(startDate));
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(600);
     await this.page.click(await this.reportsPage.getDayOnDatepickerByDate(endDate));
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(600);
     await this.page.click(this.reportsPage.datepickerApplyButtonLocator);
-    await BaseSteps.waitForMiliseconds(300);
+    await BaseSteps.waitForMiliseconds(600);
   }
 
   async reportNameInputFieldShouldBeDisplayed(displayed = true) {

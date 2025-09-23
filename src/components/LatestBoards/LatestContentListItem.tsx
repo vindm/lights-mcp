@@ -10,7 +10,7 @@ import { NavButton, NavButtonProps } from '#/src/components/NavButton';
 import { usePageMainSize } from '../Page/PageLayout/usePageMainSize';
 
 export type LatestContentListItemProps = Pick<NavButtonProps, 'to' | 'className'> &
-  Pick<ContentItem, 'id' | 'name' | 'updatedAt' | 'createdAt' | 'blocked'> & {
+  Pick<ContentItem, 'id' | 'name' | 'updatedAt' | 'createdAt' | 'blocked' | 'type'> & {
     description: any;
     children: any;
     icon?: React.FC<any>;
@@ -40,7 +40,6 @@ export const LatestContentListItem: React.FC<LatestContentListItemProps> = (prop
   const inView = useInView(latestContentItemRef);
   const [transition, setTransition] = useState(false);
 
-  // const type = ContentItemTypeLabels[initialType as ContentItemType];
   const type = initialType === ContentItemType.BOARD ? 'Board' : 'Report';
 
   return (

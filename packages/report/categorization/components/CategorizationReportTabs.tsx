@@ -1,30 +1,24 @@
 import React from 'react';
-import { AdBreakdownModel, AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
+import { AdBreakdownModel, AdBreakdownSpecsSegment } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
 import { CategorizationReportTab } from './CategorizationReportTab';
 import { filtersToString } from '../../utils/filtersToString';
+import { useTabsAnswers } from '../hooks/useTabsAnswers';
 
-export const CategorizationReportTabs = ({
-  model,
-  tabsAnswers
-}: {
-  model: AdBreakdownModel;
-  tabsAnswers: { data: number; isLoading: boolean }[];
-}) => {
+export const CategorizationReportTabs = ({ model }: { model: AdBreakdownModel }) => {
+  const { tabsAnswers } = useTabsAnswers({ model });
+
   const adsAccountIds = model.modelData.config.adsAccountIds || [];
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
-  const activeTab = model.modelData.config.activeTab;
+  const activeTab = model.modelData.config.activeTab || 0;
   const setActiveTab = model.setActiveTab;
 
   const segments = model.modelData.segments || [];
   const setSegments = model.setCategorizationSegments;
 
-  const handleSaveSegment = (
-    segmentIndex: number,
-    segmentData: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }
-  ) => {
+  const handleSaveSegment = (segmentIndex: number, segmentData: AdBreakdownSpecsSegment) => {
     const updatedSegments = [...segments];
     updatedSegments[segmentIndex] = segmentData;
 
@@ -37,17 +31,31 @@ export const CategorizationReportTabs = ({
     count: tabsAnswers[index]?.data,
     isLoading: tabsAnswers[index]?.isLoading,
     icon: segment.icon,
-    condition: filtersToString(segment.filters, modelFieldsMap),
-    filters: segment.filters
+    condition: filtersToString(segment.filters, modelFieldsMap, segment.launchDateWithin),
+    filters: segment.filters,
+    launchDateWithin: segment.launchDateWithin
   }));
 
   return (
     <div className='max-w-screen overflow-x-auto'>
       <div
         className={classNames(
-          'flex items-center my-6 bg-secondary-100 w-fit [&>*:first-child]:rounded-tl-xl [&>*:last-child]:rounded-tr-xl rounded-tr-xl rounded-tl-xl'
+          'flex items-center mt-6 bg-secondary-100 w-fit [&>*:first-child]:rounded-tl-xl [&>*:last-child]:rounded-tr-xl rounded-tr-xl rounded-tl-xl relative',
+          'rounded-b'
         )}
       >
+        <div
+          className={classNames(
+            'absolute top-0 w-[250px] h-full bg-white border rounded-t-xl transition-transform duration-300 ease-in-out z-20',
+
+            activeTab === 0 && 'rounded-bl',
+            activeTab === displaySegments.length - 1 && 'rounded-br'
+          )}
+          style={{
+            transform: `translateX(${activeTab * 250}px)`
+          }}
+        />
+
         {displaySegments.map((tab, index) => (
           <CategorizationReportTab
             key={tab.id}
@@ -56,6 +64,7 @@ export const CategorizationReportTabs = ({
             onClick={() => setActiveTab(index)}
             adsAccountIds={adsAccountIds}
             onSave={handleSaveSegment}
+            isLast={index === displaySegments.length - 1}
             {...tab}
           />
         ))}

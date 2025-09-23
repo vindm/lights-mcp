@@ -7,17 +7,29 @@ export function useMetaAssetsQuery(props: {
   public?: boolean;
   adId?: string;
   accountId: string;
+  workspaceId: string;
 }) {
   return useQuery({
-    queryKey: ['meta-media', props.adId, props.accountId, props.id, props.public],
+    queryKey: [
+      'meta-media',
+      props.adId,
+      props.accountId,
+      props.id,
+      props.public,
+      props.workspaceId
+    ],
     queryFn: ({ queryKey }) =>
       queryKey[4]
         ? httpClient.get(
             `/content-item/public-key/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountId=${queryKey[2]}`
           )
-        : httpClient.get(
-            `/content-item/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountId=${queryKey[2]}`
-          ),
+        : queryKey[3] === 'draft'
+          ? httpClient.get(
+              `/content-item/assets-by-ad-id/${queryKey[1]}?accountId=${queryKey[2]}&workspaceId=${queryKey[5]}`
+            )
+          : httpClient.get(
+              `/content-item/${queryKey[3]}/assets-by-ad-id/${queryKey[1]}?accountId=${queryKey[2]}`
+            ),
     placeholderData: keepPreviousData,
     enabled: Boolean(props.adId && props.accountId),
     refetchOnWindowFocus: false,

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo } from 'react';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import {
   VisualizationFocusedAxesState,
   useVisualizationFocusedAxesState
@@ -10,6 +11,7 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { getBreakdownsPropertyNames } from '#/packages/model-field/utils/getBreakdownsPropertyNames';
+import { CategorizationReportTabs } from '#/packages/report/categorization/components/CategorizationReportTabs';
 import { classNames } from '#/packages/ui';
 import { ReportResizer } from '#/src/components/Report/ReportResizer';
 import { useReportResizer } from '#/src/components/Report/useReportResizer';
@@ -34,6 +36,7 @@ export interface ReportVisualizationsProps {
   disableUI?: boolean;
   isStatic?: boolean;
   isExport?: boolean;
+  reportType?: ContentItemType;
 }
 
 export interface AdBreakdownVisualizationProps extends Omit<ChartProps, 'disableUI'> {
@@ -56,7 +59,8 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
     openMedia,
     disableUI,
     isStatic,
-    isExport
+    isExport,
+    reportType
   } = props;
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
@@ -108,9 +112,12 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
       isWidget={chartHeight < 300}
       chartViewportRef={ref}
       focusedAxes={focusedAxes}
+      reportType={reportType}
       {...props}
     />
   );
+
+  const isCategorization = reportType === ContentItemType.CATEGORIZATION_REPORT;
 
   if (disableUI) {
     return <div>{!isReportLoading && adBreakdownVisualizationComponent({ disableUI: true })}</div>;
@@ -124,6 +131,9 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
       )}
     >
       <ReportStatus status={data?.status} completed={data?.completed} />
+
+      {isCategorization ? <CategorizationReportTabs model={model} /> : null}
+
       {!isReportLoading && (
         <div
           ref={wrapRef}
@@ -134,7 +144,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
         </div>
       )}
       <div className='hover:relative z-40' data-testid={'ad-breakdown-table'}>
-        {disabled ? (
+        {isCategorization ? null : disabled ? (
           <div className={'h-8'} />
         ) : (
           <ReportResizer
@@ -165,7 +175,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
         )}
         <div className='-mr-4 lg:-mr-10'>
           <AnimatePresence>
-            {layoutMode === AdBreakdownSpecsLayoutMode.CHART ? null : (
+            {layoutMode === AdBreakdownSpecsLayoutMode.CHART || isCategorization ? null : (
               <motion.div
                 className={'w-full h-full'}
                 initial={false}
@@ -177,6 +187,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
               >
                 <AdBreakdownTable
                   id={`${id}-${normalizeKey(getBreakdownsPropertyNames(model.modelData.config.breakdowns).join('_'))}`}
+                  type={reportType}
                   model={model}
                   data={data}
                   width={width}

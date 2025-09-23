@@ -1,7 +1,7 @@
 import { Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline';
 import type { Table } from '@tanstack/table-core';
 import React, { UIEventHandler, forwardRef, useCallback, useContext, useMemo } from 'react';
-import { ContentItemType } from '#/packages/content-item/types';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { MetricsPresets } from '#/packages/metrics-presets/components/MetricsPresets';
 import type {
   AdBreakdownModel,
@@ -50,12 +50,12 @@ export const AdBreakdownTableBar = forwardRef<
   } = props;
   const headerGroups = table?.getHeaderGroups();
 
-  const { adsAccountIds, breakdowns } = useContext(AdBreakdownTableContext);
+  const { adsAccountIds } = useContext(AdBreakdownTableContext);
   const { modelFields, modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const measurementOptions = useMemo(
-    () => getMeasurementOptions(modelFields, breakdowns, true) || [],
-    [modelFields, breakdowns]
+    () => getMeasurementOptions(modelFields, true) || [],
+    [modelFields]
   );
 
   const metricColumns = useMemo(
@@ -77,33 +77,46 @@ export const AdBreakdownTableBar = forwardRef<
     [dimensionColumns]
   );
 
+  const isCategorization = type === ContentItemType.CATEGORIZATION_REPORT;
+
   return (
     <div
       ref={ref}
       onScroll={onScroll}
-      className={classNames('overflow-x-auto no-scrollbar pr-4 lg:pr-10', className)}
+      className={classNames(
+        'overflow-x-auto no-scrollbar pr-4 lg:pr-10',
+        isCategorization && 'mb-4',
+        className
+      )}
       data-testid={'ad-breakdown-table-bar'}
     >
       <div
-        className={
-          'flex gap-1 bg-dark-50 border border-b-0 border-l-0 border-dark-100 rounded-t items-center justify-center'
-        }
+        className={classNames(
+          'flex gap-1 bg-dark-50 border border-b-0 border-l-0 border-dark-100 rounded-t items-center justify-center',
+          isCategorization && 'border-b-1 rounded-b'
+        )}
         style={{
-          width:
-            headerGroups?.reduce(
-              (acc, headerGroup) =>
-                acc +
-                headerGroup.headers.reduce(
-                  (acc, header, i) =>
-                    acc +
-                    (headerGroup.depth === 0 ? getHeaderSize(i, headerGroup.headers, width) : 0),
-                  0
-                ),
-              0
-            ) || '100%'
+          width: isCategorization
+            ? '100%'
+            : headerGroups?.reduce(
+                (acc, headerGroup) =>
+                  acc +
+                  headerGroup.headers.reduce(
+                    (acc, header, i) =>
+                      acc +
+                      (headerGroup.depth === 0 ? getHeaderSize(i, headerGroup.headers, width) : 0),
+                    0
+                  ),
+                0
+              ) || '100%'
         }}
       >
-        <div className={'sticky left-0 z-20 p-2 border-l rounded-t gap-x-2 flex items-center'}>
+        <div
+          className={classNames(
+            'sticky left-0 z-20 p-2 border-l rounded-t gap-x-2 flex items-center',
+            isCategorization && 'rounded-b'
+          )}
+        >
           <MetricsPresets
             columns={metricColumns}
             setColumns={handleMetricsChanged}
@@ -117,7 +130,7 @@ export const AdBreakdownTableBar = forwardRef<
         </div>
 
         <div className='ml-auto mr-2'>
-          {type === ContentItemType.CATEGORIZATION_REPORT ? (
+          {isCategorization ? (
             <Select
               color={'white'}
               weight={'outline'}

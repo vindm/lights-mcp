@@ -197,7 +197,12 @@ export const Table: React.FC<TableProps> = (props) => {
             disabled={disabled}
           />
         ) : null}
-        <div className='relative'>
+        <div
+          className={classNames(
+            'relative',
+            type === ContentItemType.CATEGORIZATION_REPORT && 'mt-4'
+          )}
+        >
           <LoaderOverlay isLoading={isLoading && !showPlaceholder} />
           {!disableUI && !disabled ? (
             <div
@@ -220,7 +225,7 @@ export const Table: React.FC<TableProps> = (props) => {
                 'block sticky top-0 w-full z-20 overflow-x-auto no-scrollbar pr-4 lg:pr-10',
                 disableUI && 'pr-0 lg:pr-0'
               )}
-              disableUI={type === ContentItemType.CATEGORIZATION_REPORT || disableUI}
+              disableUI={disableUI}
               sortConfig={sortConfig}
             />
             <TableBody

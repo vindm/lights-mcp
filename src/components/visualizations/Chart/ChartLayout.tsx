@@ -143,6 +143,10 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
     (isLoading || isProcessing) && !isImporting && !(isEmpty || isEmptyFiltered || showStatusMsg);
   const showInitialLoader = isInitialLoading || (isImporting && !isImportAnimationReady);
 
+  const suggestDifferentTimeFrame = Boolean(
+    model?.modelData.segments?.[model.modelData.config.activeTab]?.launchDateWithin
+  );
+
   return (
     <div
       className={classNames('flex flex-col flex-1 overflow-hidden')}
@@ -218,7 +222,10 @@ export const ChartLayout: React.FC<ChartLayoutProps> = memo((props) => {
           ) : aiDimensionAndNoResults ? (
             <AIDimensionNotEnoughData size={size} />
           ) : noResults ? (
-            <FilteredOut size={size} />
+            <FilteredOut
+              size={size}
+              message={suggestDifferentTimeFrame ? 'Try another time frame' : undefined}
+            />
           ) : noColumns ? (
             <NoColumnsSelected size={size} />
           ) : noRows ? (

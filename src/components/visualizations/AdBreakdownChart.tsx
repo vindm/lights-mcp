@@ -7,13 +7,15 @@ import { BarChartStacked } from '#/src/components/visualizations/BarChart/BarCha
 import { GalleryChart } from '#/src/components/visualizations/GalleryChart/GalleryChart';
 import { LineChart } from '#/src/components/visualizations/LineChart/LineChart';
 import { LineChartStacked } from '#/src/components/visualizations/LineChart/LineChartStacked';
+import { TableChart } from './AdBreakdownTable/TableChart';
 
 const chartByType: Partial<Record<ChartType, React.FC<any>>> = {
   [ChartType.BAR]: BarChart,
   [ChartType.BAR_STACKED]: BarChartStacked,
   [ChartType.LINE]: LineChart,
   [ChartType.LINE_STACKED]: LineChartStacked,
-  [ChartType.GALLERY]: GalleryChart
+  [ChartType.GALLERY]: GalleryChart,
+  [ChartType.TABLE]: TableChart
 };
 
 export const AdBreakdownChart: React.FC<AdBreakdownVisualizationProps> = memo(

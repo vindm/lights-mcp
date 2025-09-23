@@ -1,6 +1,6 @@
 'use client';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import React, { useEffect } from 'react';
+import React, { forwardRef, useEffect, useRef } from 'react';
 import { Button, Input, InputProps } from 'react-aria-components';
 import { mergeRefs } from 'react-merge-refs';
 import { normalizeSize } from '#/packages/ui';
@@ -12,7 +12,7 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   className?: string;
   side?: 'left' | 'middle' | 'right';
   size?: UiSize;
-  color?: 'default' | 'neutral';
+  color?: 'default' | 'neutral' | 'gray';
   invalid?: boolean;
   truncate?: boolean;
   withClose?: boolean;
@@ -21,9 +21,11 @@ export type TextInputProps = Omit<InputProps, 'size'> & {
   icon?: React.FC<{ className?: string }>;
   inputClassName?: string;
   iconProps?: IconProps['iconProps'];
+  forceCrossPlatform?: boolean;
+  Component?: React.ElementType;
 };
 
-export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
+export const TextInput = forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
   const {
     side,
     size: _size = 'medium',
@@ -39,11 +41,13 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
     className,
     inputClassName,
     iconProps,
+    forceCrossPlatform: _,
+    Component = Input,
     ...rest
   } = props;
 
   const size = normalizeSize(_size);
-  const localRef = React.useRef<HTMLInputElement>();
+  const localRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (autoFocusDelay) {
@@ -53,11 +57,12 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
 
       return () => clearTimeout(timeout);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localRef.current, autoFocusDelay]);
 
   return (
     <div className={classNames('relative', width ? `w-[${width}]` : '', className)}>
-      <Input
+      <Component
         ref={mergeRefs([ref, localRef])}
         disabled={disabled}
         {...rest}
@@ -120,13 +125,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((pro
             'right-2': size === 'sm'
           })}
         >
-          <XMarkIcon
-            className={classNames('text-gray-500 hover:text-gray-900 ', {
-              'w-4 h-4': size === 'md',
-              'w-4 h-4': size === 'sm',
-              'w-4 h-4': size === 'xs'
-            })}
-          />
+          <XMarkIcon className={classNames('text-gray-500 hover:text-gray-900 w-4 h-4')} />
         </Button>
       ) : null}
 

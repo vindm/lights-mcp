@@ -1,6 +1,7 @@
 'use client';
 
 import React, { memo } from 'react';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { type AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -83,17 +84,19 @@ export const ReportFilters: React.FC<{
         onValuedChange={handleValuedFiltersChange}
       />
 
-      <BreakdownControl
-        value={state.breakdowns}
-        disabled={disabled}
-        contentItemId={id}
-        loading={loading || isModelFieldsLoading}
-        convertToCurrency={state.convertToCurrency}
-        adsAccounts={model.adsAccounts}
-        columns={model.modelData.columns}
-        adsAccountIds={state.adsAccountIds}
-        onChange={handleBreakdownChange}
-      />
+      {model.reportType !== ContentItemType.CATEGORIZATION_REPORT && (
+        <BreakdownControl
+          value={state.breakdowns}
+          disabled={disabled}
+          contentItemId={id}
+          loading={loading || isModelFieldsLoading}
+          convertToCurrency={state.convertToCurrency}
+          adsAccounts={model.adsAccounts}
+          columns={model.modelData.columns}
+          adsAccountIds={state.adsAccountIds}
+          onChange={handleBreakdownChange}
+        />
+      )}
     </div>
   );
 });

@@ -1,74 +1,38 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import httpClient from '#/src/libs/api/backendHttpClient';
-import { type UpliftDimension } from '../constants';
-
-export type UpliftScoresRequest = {
-  adsAccountId: string;
-  metric: string;
-  dimension: UpliftDimension;
-  filters: unknown[];
-  currentDate: string;
-  timeRange: string;
-};
+import {
+  RawUpliftScoresResponse,
+  UpliftScoresDoneSuccess,
+  UpliftScoresRequest,
+  UpliftScoresResponse
+} from '../../types';
 
 export const getUpliftQueryKey = (params: UpliftScoresRequest) =>
   ['uplift-scores', params] as const;
 
 export const getUpliftQueryUrl = () => `/uplift-scores` as const;
 
-type UpliftScoresWaiting = {
-  hash: string;
-  status: 'WAITING_RESULTS';
-  results: null;
-};
+function normalizeUpliftResponse(rawResponse: RawUpliftScoresResponse): UpliftScoresResponse {
+  if (rawResponse.status === 'DONE') {
+    return {
+      ...rawResponse,
+      results: {
+        ...rawResponse.results,
+        scores: rawResponse.results.scores.map((rawEntry) => ({
+          ...rawEntry,
+          ad_examples: rawEntry.ad_examples?.map((rawAdExample) => ({
+            adId: rawAdExample.adid,
+            adName: rawAdExample.adname,
+            thumbnailUrl: rawAdExample.thumbnailurl
+          }))
+        }))
+      }
+    } as UpliftScoresDoneSuccess;
+  }
 
-type UpliftScoreEntry = {
-  name: string;
-  score: number;
-  confidence_lower: number;
-  confidence_upper: number;
-  confidence?: string;
-  ad_examples?: string[];
-};
-
-export type UpliftScoresDoneSuccess = {
-  hash: string;
-  status: 'DONE';
-  results: {
-    status: 'CORRECT';
-    dimension: string;
-    metric: string;
-    scores: UpliftScoreEntry[];
-    impact_score: number;
-    summary?: {
-      headline: string;
-      bulletpoints: string[];
-    };
-    num_entries?: number;
-    error_message?: null;
-  };
-};
-
-type UpliftScoresDoneError = {
-  hash: string;
-  status: 'DONE';
-  results: {
-    status: 'INTERNAL_ERROR';
-    dimension: string;
-    metric: string;
-    scores: [];
-    impact_score: number;
-    summary: null;
-    num_entries: null;
-    error_message: string;
-  };
-};
-
-export type UpliftScoresResponse =
-  | UpliftScoresWaiting
-  | UpliftScoresDoneSuccess
-  | UpliftScoresDoneError;
+  return rawResponse;
+}
 
 export function useUpliftQuery(params: UpliftScoresRequest) {
   return useQuery<
@@ -78,8 +42,14 @@ export function useUpliftQuery(params: UpliftScoresRequest) {
     readonly [string, UpliftScoresRequest]
   >({
     queryKey: getUpliftQueryKey(params),
-    queryFn: ({ queryKey, signal }) =>
-      httpClient.post(getUpliftQueryUrl(), queryKey[1], { signal }),
+    queryFn: async ({ queryKey, signal }) => {
+      const rawResponse: RawUpliftScoresResponse = await httpClient.post(
+        getUpliftQueryUrl(),
+        queryKey[1],
+        { signal }
+      );
+      return normalizeUpliftResponse(rawResponse);
+    },
     enabled: Boolean(
       params?.adsAccountId &&
         params?.metric &&
