@@ -90,7 +90,9 @@ export const CategorizationReportTab = ({
           launchDateWithin={launchDateWithin}
         />
         <Skeleton active={isLoading} wFull className='w-12 h-10'>
-          <span className='text-[32px] font-medium'>{count || 0}</span>
+          <span className='text-[32px] font-medium'>
+            {typeof count === 'number' ? count : count?.count || 0}
+          </span>
         </Skeleton>
         <div className='flex flex-col items-start justify-center gap-0.5 truncate max-w-full'>
           <span className='font-semibold text-sm'>

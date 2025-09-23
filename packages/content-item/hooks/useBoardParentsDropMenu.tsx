@@ -1,13 +1,11 @@
 import { ChevronLeftIcon } from '@heroicons/react/20/solid';
-import { useFlag } from '@unleash/nextjs';
-import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Button } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useContentItems } from './useContentItems';
-import { useContentItemsActionsContext } from '../components/ContentItemActionsProvider';
 import { useUpdateContentItemsChildren } from '../queries/useUpdateContentItemsChildren';
 import { contentItemName, findParentPath, isFolderContentItem } from '../utils';
+import { useCreateReport } from './useCreateReport';
 
 export const useBoardParentsDropMenu = ({
   defaultHiddenKeys,
@@ -20,13 +18,10 @@ export const useBoardParentsDropMenu = ({
   id?: string;
   setDropOpened?: Dispatch<SetStateAction<boolean>>;
 }) => {
-  const isReportTypeModalEnabled = useFlag('superads.content-item.report-type-modal');
-
-  const navigate = useRouter();
+  const { createReport } = useCreateReport();
   const { contentItems, itemsParentMap, contentItemsMap } = useContentItems({});
   const { openFolder } = useOpenFolder();
   const { mutate: updateChildrens } = useUpdateContentItemsChildren();
-  const { setActionAndContentItem } = useContentItemsActionsContext();
   const [isBoardParents, setBoardParents] = useState(false);
 
   const boardOptions = useMemo(
@@ -79,14 +74,7 @@ export const useBoardParentsDropMenu = ({
 
                 setDropOpened?.(false);
               } else {
-                if (isReportTypeModalEnabled) {
-                  setActionAndContentItem({
-                    action: 'create',
-                    id: it.id
-                  });
-                } else {
-                  navigate.push(`/report/draft?parentId=${it.id}`);
-                }
+                createReport(it.id);
               }
             }
           };
@@ -101,9 +89,7 @@ export const useBoardParentsDropMenu = ({
       moveTo,
       updateChildrens,
       setDropOpened,
-      isReportTypeModalEnabled,
-      setActionAndContentItem,
-      navigate
+      createReport
     ]
   );
 

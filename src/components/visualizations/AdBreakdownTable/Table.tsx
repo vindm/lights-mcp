@@ -250,7 +250,10 @@ export const Table: React.FC<TableProps> = (props) => {
           </table>
 
           {!disableUI && data?.length && paginationMeta ? (
-            <TablePagination table={table} total={paginationMeta.count} />
+            <TablePagination
+              table={table}
+              total={typeof paginationMeta === 'number' ? paginationMeta : paginationMeta?.count}
+            />
           ) : null}
         </div>
       </div>

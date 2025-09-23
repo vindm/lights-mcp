@@ -8,6 +8,7 @@ import { IMenuItemsGroup } from '#/packages/ui';
 import { useOpenFolder } from '#/src/components/ReportMenu/hooks/useOpenFolder';
 import { useCreateContentItems } from './useCreateContentItems';
 import { ContentItem } from '../types';
+import { useCreateReport } from './useCreateReport';
 
 export enum ContentItemDropMenuItems {
   CREATE_REPORT = 'create-report',
@@ -35,6 +36,7 @@ export const useContentItemDropMenu = ({
   const navigate = useRouter();
   const { openFolder } = useOpenFolder();
   const { setActionAndContentItem } = useContentItemsActionsContext();
+  const { createReport } = useCreateReport();
   const { mutate: duplicateContentItemMutate, isPending: isDuplicating } =
     useDuplicateContentItemMutation({
       onCreated: (data) => {
@@ -68,7 +70,7 @@ export const useContentItemDropMenu = ({
             onClick: () => {
               openFolder(id, true);
               setDropOpened?.(false);
-              navigate.push(`/report/draft?parentId=${id}`);
+              createReport(id);
             }
           },
           {
@@ -85,7 +87,7 @@ export const useContentItemDropMenu = ({
         ]
       }
     ].filter(Boolean);
-  }, [createContentItem, id, openFolder, setDropOpened]) as IMenuItemsGroup[];
+  }, [createContentItem, createReport, id, openFolder, setDropOpened]) as IMenuItemsGroup[];
 
   return {
     folderActionItems,

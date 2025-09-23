@@ -13,7 +13,6 @@ type ActionAndContentItemType =
   | {
       id: string;
       action: 'create';
-      type: ContentItemType;
     }
   | {
       name: string;

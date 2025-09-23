@@ -1,5 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { useContext, useState } from 'react';
+import { useCreateReport } from '#/packages/content-item/hooks/useCreateReport';
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { Dropdown, DropdownMenu, classNames } from '#/packages/ui';
 import { LineChartIcon } from '#/packages/ui/src/icons/LineChartIcon';
@@ -11,6 +12,7 @@ export const AddReport: React.FC<{
   childIdAfter?: ContentItem['id'];
 }> = ({ boardId, childIdAfter }) => {
   const { createItem } = useContext(BoardContext);
+  const { createReport } = useCreateReport();
   const isVerticalButton = Boolean(childIdAfter);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -50,7 +52,7 @@ export const AddReport: React.FC<{
             id: 'report',
             label: 'Report',
             onClick: () => {
-              createItem({ isFolder: false, parentId: boardId, childIdAfter });
+              createReport(boardId);
             },
             buttonProps: {
               className: 'font-normal'
