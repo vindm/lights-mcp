@@ -21,7 +21,7 @@ export const FilteredOut: React.FC<ErrorMessageProps> = (props) => (
   <ErrorMessage
     {...props}
     title={props.size === 'xs' ? 'No ads found' : 'No ads found for your search'}
-    message={'Try another search term'}
+    message={props.message || 'Try another search term'}
   />
 );
 

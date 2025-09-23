@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
 import { useModelHashes } from '#/packages/model/hooks/AdBreakdownModel/useModelHashes';
 import {
@@ -23,8 +24,9 @@ export const useModel = (props: {
   value: AdBreakdownSpecs;
   setValue: Dispatch<SetStateAction<AdBreakdownSpecs>>;
   resetModelValue: (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => void;
+  reportType?: ContentItemType;
 }): AdBreakdownModel => {
-  const { id, value, setValue, resetModelValue } = props;
+  const { id, value, setValue, resetModelValue, reportType } = props;
   const { undo, undoAvailable } = useUndo({ value, setValue });
   const allAdsAccounts = useModelAdsAccounts(id);
   const adsAccounts = useModelAdsAccounts(id, value?.config?.adsAccountIds);
@@ -122,6 +124,7 @@ export const useModel = (props: {
       id,
       ...model,
       ...hashes,
+      reportType,
       adsAccounts,
       modelData: value,
       includeThumbnail,
@@ -140,6 +143,7 @@ export const useModel = (props: {
     isProcessingAdsAccountUpdate,
     undo,
     undoAvailable,
-    resetModelValue
+    resetModelValue,
+    reportType
   ]);
 };

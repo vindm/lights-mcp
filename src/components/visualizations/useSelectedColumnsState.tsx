@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { getLimitedVisualizationColumns } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/getLimitedVisualizationAxisColumns';
 import {
   AdBreakdownModel,
@@ -8,7 +9,7 @@ import {
   AxisAssignment
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
-import { isSuperadsMetric } from '#/packages/model-field';
+import { Breakdown, isSuperadsMetric } from '#/packages/model-field';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 
 export type UseSelectedColumnsState = [
@@ -22,7 +23,7 @@ export type UseSelectedColumnsState = [
 
 export const useSelectedColumns = (props: {
   model: AdBreakdownModel;
-  data: AdBreakdownResult;
+  data?: AdBreakdownResult;
 }): UseSelectedColumnsState => {
   const { model, data } = props;
   const { modelData } = model;
@@ -31,13 +32,24 @@ export const useSelectedColumns = (props: {
 
   const currentColumns = useMemo(
     () =>
-      getLimitedVisualizationColumns(
-        modelData,
-        AxisAssignment.Y,
-        modelData.config.selectedVisualization,
-        !(modelData.config.selectedVisualization === ChartType.LINE && data?.result?.length === 1)
-      ).map((column) => column.propertyName),
-    [modelData, data?.result?.length]
+      model.reportType === ContentItemType.CATEGORIZATION_REPORT
+        ? model.modelData.columns
+            .map((column) => column.propertyName)
+            .filter(
+              (column) =>
+                !model.modelData.config.breakdowns.includes(column as Breakdown) &&
+                !['countAdId', 'thumbnailUrl'].includes(column)
+            )
+        : getLimitedVisualizationColumns(
+            modelData,
+            AxisAssignment.Y,
+            modelData.config.selectedVisualization,
+            !(
+              modelData.config.selectedVisualization === ChartType.LINE &&
+              data?.result?.length === 1
+            )
+          ).map((column) => column.propertyName),
+    [model.reportType, model.modelData.columns, modelData, data?.result?.length]
   );
 
   const setSelectedColumns = useCallback(

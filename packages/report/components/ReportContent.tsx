@@ -7,7 +7,7 @@ import { ContentItemNameInput } from '#/packages/content-item/components/Content
 import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
 import { ReportContextProvider } from '#/packages/content-item/components/ReportContextProvider';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
-import { type ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { type ContentItem } from '#/packages/content-item/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
@@ -15,13 +15,14 @@ import { LogoFooter } from '#/src/components/Page/PageLayout/LogoFooter';
 import { Report, useReportModel } from '#/src/components/Report/Report';
 import { ReportContentProps } from '../types';
 
-export const ReportContentBreakdown: FC<ReportContentProps> = ({
+export const ReportContent: FC<ReportContentProps> = ({
   isLoading,
   report,
   isDraft,
   parentId,
   latestSelectedAdsAccountId,
-  childIdAfter
+  childIdAfter,
+  reportType
 }) => {
   const data = useMemo(
     () => (!report?.specs || Array.isArray(report?.specs) ? {} : report?.specs) as AdBreakdownSpecs,
@@ -49,12 +50,13 @@ export const ReportContentBreakdown: FC<ReportContentProps> = ({
     id: report?.id,
     block: isLoading ? undefined : finalData,
     updateFunction,
-    latestSelectedAdsAccountId
+    latestSelectedAdsAccountId,
+    reportType
   });
 
   return (
     <ReportContextProvider
-      type={ContentItemType.BREAKDOWN_REPORT}
+      type={model.reportType}
       uuid={report?.id as ContentItem['id']}
       candidateForSave={candidateForSave}
       setCandidateForSave={setCandidateForSave}
@@ -100,6 +102,7 @@ export const ReportContentBreakdown: FC<ReportContentProps> = ({
           loading={isLoading}
           updateFunction={updateFunction}
           blocked={blocked}
+          reportType={reportType}
         />
 
         <LogoFooter className='mt-6' />

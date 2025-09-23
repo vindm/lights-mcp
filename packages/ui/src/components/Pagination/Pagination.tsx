@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
+import React, { useMemo } from 'react';
 import { Button } from '../Button';
 import { getPageNavOptions } from './getPageNavOptions';
 

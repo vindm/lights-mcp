@@ -3,6 +3,7 @@ import { Key } from 'react-aria-components';
 import { useContentItemsQuery } from '#/packages/content-item/queries/useContentItemsQuery';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import {
+  isCategorizationReportContentItem,
   isFolderContentItem,
   isReportContentItem,
   isRootContentItem,
@@ -116,7 +117,7 @@ export const useContentItems = (props?: { enabled?: boolean }) => {
             ![SubscriberStatus.ACTIVE, SubscriberStatus.TRIALING].includes(
               subscriptionData?.status
             ) &&
-            isReportContentItem(item) &&
+            (isReportContentItem(item) || isCategorizationReportContentItem(item)) &&
             index >= limits.reports
         })),
     [loadedItems, itemsParentMap, isSubscriptionLoading, subscriptionData?.status, limits.reports]

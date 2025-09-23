@@ -9,6 +9,7 @@ export interface ActionButtonProps extends Omit<ButtonProps, 'icon'> {
   iconColor?: string;
   labelClassName?: string;
   withChevron?: boolean;
+  isPro?: boolean;
 }
 
 export const ActionButton: React.FC<ActionButtonProps> = (props) => {
@@ -20,6 +21,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
     labelClassName,
     className,
     withChevron = false,
+    isPro,
     ...rest
   } = props;
 
@@ -60,7 +62,14 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
                 className={classNames('w-4 h-4 m-2 text-black stroke-2', `text-${iconColor}`)}
               />
             </div>
-            <span className={classNames('text-sm text-black', labelClassName)}>{label}</span>
+            <div>
+              <span className={classNames('text-sm text-black', labelClassName)}>{label}</span>
+              {isPro ? (
+                <span className='inline-block text-xs bg-secondary-300 text-secondary-800 rounded-full px-2 py-1 ml-2 -translate-y-px'>
+                  Professional
+                </span>
+              ) : null}
+            </div>
           </div>
           <p className={'font-normal text-xs'}>{message}</p>
         </div>

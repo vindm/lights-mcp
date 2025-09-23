@@ -19,7 +19,8 @@ type ScoreRow = {
 
 export const UpliftScoresTable: React.FC<{
   rows: ScoreRow[];
-}> = ({ rows }) => {
+  openMediaModal: (data: any) => void;
+}> = ({ rows, openMediaModal }) => {
   const [showAll, setShowAll] = useState(false);
   const sorted = useMemo(() => {
     return [...(rows || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -112,7 +113,10 @@ export const UpliftScoresTable: React.FC<{
                 </td>
                 <td className='px-4 py-3 align-middle border-r border-gray-200 last:border-r-0'>
                   <div className='text-sm text-dark-700'>
-                    <UpliftAdExamples adExamples={r.ad_examples || []} />
+                    <UpliftAdExamples
+                      adExamples={r.ad_examples || []}
+                      openMediaModal={openMediaModal}
+                    />
                   </div>
                 </td>
               </tr>

@@ -1,4 +1,4 @@
-import { ParentSize, useParentSize } from '@visx/responsive';
+import { ParentSize } from '@visx/responsive';
 import React from 'react';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { useVisualizationFocusedAxesState } from '#/packages/model/hooks/AdBreakdownModel/visualization/useVisualizationFocusedAxesState';
@@ -37,15 +37,15 @@ export const ReportPreview: React.FC<{
   const focusedAxes = useVisualizationFocusedAxesState();
   const isTableMode = model.modelData.layout.mode === AdBreakdownSpecsLayoutMode.TABLE;
 
-  const { width } = useParentSize();
-
   return (
     <div
       className={classNames(
         'flex-0 w-full h-full relative rounded-t overflow-hidden',
         selectedVisualization === ChartType.GALLERY && !isTableMode
           ? 'p-2 pb-0'
-          : [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization) && !isTableMode
+          : selectedVisualization &&
+              [ChartType.BAR, ChartType.BAR_STACKED].includes(selectedVisualization) &&
+              !isTableMode
             ? 'px-1'
             : '',
         collectionPreview && 'rounded'

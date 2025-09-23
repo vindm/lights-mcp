@@ -1,6 +1,10 @@
 import { CalendarDate } from '@internationalized/date';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import {
+  ContentItem,
+  ContentItemPublicKey,
+  ContentItemType
+} from '#/packages/content-item/types/ContentItem';
 import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { MetricPreset } from '#/packages/metrics-presets/types';
 import { AxisConfig } from '#/packages/model/types/AdBreakdownChartSettingsModel';
@@ -50,7 +54,7 @@ export interface AdBreakdownSpecs {
   config: AdBreakdownSpecsConfig;
   columns: AdBreakdownSpecsColumn[];
   forceCrossplatform: boolean;
-  segments?: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[];
+  segments?: AdBreakdownSpecsSegment[];
   visualization?: AdBreakdownSpecsVisualization;
   visualizations: Partial<Record<ChartType | 'common', AdBreakdownSpecsVisualization>> | null;
 }
@@ -59,6 +63,18 @@ export enum AdBreakdownSpecsLayoutMode {
   FULL = 'ALL',
   CHART = 'CHART',
   TABLE = 'TABLE'
+}
+
+export interface AdBreakdownSpecsSegment {
+  icon: string;
+  name: string;
+  filters: AdBreakdownSpecsFilter[];
+  launchDateWithin?: AdBreakdownSpecsSegmentLaunchDateWithin;
+}
+
+export interface AdBreakdownSpecsSegmentLaunchDateWithin {
+  n: number;
+  unit: CUSTOM_LAST_UNIT;
 }
 
 export interface DynamicAdBreakdownSpecs {
@@ -147,6 +163,7 @@ export interface AdBreakdownModel extends AdBreakdownModelSetters {
   tableConfigHashWithoutPageNumber: number;
   visualizationConfigHash: number;
   resetModelValue: (initialModelData: Partial<AdBreakdownSpecs> | undefined | null) => void;
+  reportType?: ContentItemType;
 }
 
 export interface AdBreakdownModelSetters {
@@ -216,9 +233,7 @@ export interface AdBreakdownModelSetters {
 
   setMetricPreset(metricPreset: MetricPreset): void;
 
-  setCategorizationSegments(
-    segments: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[]
-  ): void;
+  setCategorizationSegments(segments: AdBreakdownSpecsSegment[]): void;
 
   setActiveTab(tab: number): void;
 

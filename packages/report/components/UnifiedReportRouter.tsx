@@ -9,18 +9,12 @@ import { getContentItemsQueryKey } from '#/packages/content-item/queries/useCont
 import { ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { useSessionWorkspaceId, useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
-import {
-  CONTENT_ITEM_TYPE_TO_REPORT_TYPE,
-  REPORT_TYPE_TO_CONTENT_ITEM_TYPE,
-  ReportType
-} from '../types';
-import { ReportContentBreakdown } from './ReportContentBreakdown';
-import { ReportContentCategorization } from './ReportContentCategorization';
+import { ReportContent } from './ReportContent';
 import { ReportContentUplift } from './ReportContentUplift';
 
 interface UnifiedReportRouterProps {
   uuid?: string;
-  reportType?: ReportType;
+  reportType?: ContentItemType;
   parentId?: string;
   childIdAfter?: string;
   latestSelectedAdsAccountId?: string;
@@ -64,7 +58,7 @@ export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
       specs: { content: '' },
       isRoot: false,
       isFolder: false,
-      type: REPORT_TYPE_TO_CONTENT_ITEM_TYPE[reportType],
+      type: reportType,
       published: false,
       publicKey: null,
       isDraft: true
@@ -131,9 +125,7 @@ export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
     );
   }
 
-  const finalReportType = isDraft
-    ? reportType
-    : CONTENT_ITEM_TYPE_TO_REPORT_TYPE[existingReport?.type as ContentItemType];
+  const finalReportType = isDraft ? reportType : existingReport?.type;
 
   const renderReportContent = () => {
     const commonProps = {
@@ -144,13 +136,11 @@ export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
     };
 
     switch (finalReportType) {
-      case ReportType.BREAKDOWN:
-        return <ReportContentBreakdown {...commonProps} />;
+      case ContentItemType.BREAKDOWN_REPORT:
+      case ContentItemType.CATEGORIZATION_REPORT:
+        return <ReportContent reportType={finalReportType} {...commonProps} />;
 
-      case ReportType.CATEGORIZATION:
-        return <ReportContentCategorization {...commonProps} />;
-
-      case ReportType.UPLIFT:
+      case ContentItemType.UPLIFT_REPORT:
         return <ReportContentUplift {...commonProps} />;
 
       default:

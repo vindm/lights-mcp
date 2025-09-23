@@ -1,3 +1,4 @@
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import {
   CustomBreakdown,
   CustomDimension
@@ -18,19 +19,22 @@ import { tablesConfig, visualizationsConfig } from '#/packages/model/visualizati
 import { ModelFieldType } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { CATEGORIZATION_CONFIG } from '#/packages/report/categorization/const';
 
 const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
 export const initColumns = (
   specs: Partial<AdBreakdownSpecs>,
-  context?: Pick<InitModelContext, 'modelFieldsMap'>
+  context?: Pick<InitModelContext, 'modelFieldsMap' | 'reportType'>
 ) => {
   const { modelFieldsMap } = context || {};
   const breakdowns = specs.config?.breakdowns;
   const selectedVisualization = specs.config?.selectedVisualization;
   const decl =
-    tablesConfig[(selectedVisualization || ChartType.TABLE) as keyof typeof tablesConfig] ||
-    tablesConfig[ChartType.TABLE];
+    context?.reportType === ContentItemType.CATEGORIZATION_REPORT
+      ? CATEGORIZATION_CONFIG
+      : tablesConfig[(selectedVisualization || ChartType.TABLE) as keyof typeof tablesConfig] ||
+        tablesConfig[ChartType.TABLE];
 
   let columns: AdBreakdownSpecsColumn[] = [];
 

@@ -1,13 +1,12 @@
-import {
-  ArrowsRightLeftIcon,
-  LightBulbIcon,
-  RocketLaunchIcon,
-  StarIcon
-} from '@heroicons/react/24/outline';
+import { ArrowsRightLeftIcon, RocketLaunchIcon, StarIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import { useAnalytics } from '#/packages/analytics';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { Modal } from '#/packages/ui';
+import { TabsIcon } from '#/packages/ui/src/icons/TabsIcon';
 import { ActionButton } from '#/src/components/ActionButton';
 import { useContentItemsActionsContext } from './ContentItemActionsProvider';
 
@@ -18,10 +17,15 @@ interface ContentCreateOption {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   url: string;
   iconColor?: string;
+  isPro?: boolean;
 }
 
 export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const isUpliftReportEnabled = useFlag('superads.content-item.uplift-report');
+  const analytics = useAnalytics();
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
+
   const navigate = useRouter();
   const { actionAndContentItem } = useContentItemsActionsContext();
   const { id } = actionAndContentItem ?? {};
@@ -30,29 +34,29 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
     {
       url: `/report/draft?parentId=${id}`,
       id: 'standard',
-      title: 'Standard report',
+      title: 'Discover top performers',
       description:
-        'Find your top ads and best creative elements using standard or AI-powered creative breakdowns.',
+        'Find your top ads and best creative elements using standard or AI-powered creative breakdowns',
       icon: StarIcon,
       iconColor: 'accent-3'
     },
     {
       url: `/report/draft?parentId=${id}&builder=1`,
       id: 'comparative',
-      title: 'Comparative report',
+      title: 'Compare custom groups',
       description:
-        'Use your naming convention or ad settings to compare different groups of ads, ad sets or campaigns to each other.',
+        'Use your naming convention or ad settings to compare different creative groups to each other',
       icon: ArrowsRightLeftIcon,
       iconColor: 'accent-5'
     },
     {
       url: `/report/draft?parentId=${id}&type=categorization`,
       id: 'creative-categorization',
-      title: 'Creative categorization report',
-      description:
-        'Get your ads classified into new, scaling, winners and losers. Criteria can be customized.',
-      icon: LightBulbIcon,
-      iconColor: 'accent-4'
+      title: 'Creative categorization',
+      description: 'Auto-classify your ads into different groups based on custom rules',
+      icon: TabsIcon,
+      iconColor: 'accent-4',
+      isPro: true
     },
     isUpliftReportEnabled
       ? {
@@ -62,7 +66,8 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
           description:
             'Predict the impact of creative elements on your ads performance using AI-powered analysis with confidence levels.',
           icon: RocketLaunchIcon,
-          iconColor: 'accent-6'
+          iconColor: 'accent-6',
+          isPro: true
         }
       : null
   ].filter(Boolean) as ContentCreateOption[];
@@ -72,7 +77,7 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
       <div className='p-8 mx-auto'>
         <div className='text-center mb-6'>
           <sup className='mb-1 font-medium text-sm text-gray-600'>Create report</sup>
-          <h2 className='text-2xl font-medium'>What type of report do you need? 🔍</h2>
+          <h2 className='text-2xl font-medium'>What would you like to do? 🔎</h2>
         </div>
 
         <div className='space-y-3'>
@@ -82,8 +87,18 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
               icon={option.icon}
               label={option.title}
               message={option.description}
+              isPro={option.isPro}
               onClick={() => {
-                navigate.push(option.url);
+                if (option.isPro && !subscription?.paid) {
+                  paywallTrigger(PAYWALL_TYPE.CATEGORIZATION_REPORT);
+                  analytics.track('upgrade.paywall', {
+                    currentSubscription: subscription?.type,
+                    paywallType: PAYWALL_TYPE.CATEGORIZATION_REPORT
+                  });
+                } else {
+                  navigate.push(option.url);
+                }
+
                 onClose();
               }}
               labelClassName='text-base'

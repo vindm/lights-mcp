@@ -31,6 +31,7 @@ export const AdBreakdownFilterCondition: React.FC<{
   }>;
   customOperatorOptions?: SelectOption[];
   forceCrossplatform?: boolean;
+  allowRemoveLastCondition?: boolean;
 }> = (props) => {
   const {
     value: propertyName,
@@ -44,7 +45,8 @@ export const AdBreakdownFilterCondition: React.FC<{
     contentItemId,
     propertyControlProps,
     CustomPropertyControl,
-    customOperatorOptions
+    customOperatorOptions,
+    allowRemoveLastCondition = false
   } = props;
 
   const conditions = watch('conditions') as AdBreakdownSpecsFilterCondition[];
@@ -143,7 +145,7 @@ export const AdBreakdownFilterCondition: React.FC<{
         forceCrossPlatform={props.forceCrossplatform}
       />
 
-      {conditions.length > 1 ? (
+      {conditions.length > 1 || allowRemoveLastCondition ? (
         <Button
           size={'xs'}
           weight={'ghost'}

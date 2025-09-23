@@ -19,6 +19,7 @@ import { Table } from './Table';
 import { useTableSort } from './useTableSort';
 import { useTableSummary } from './useTableSummary';
 import { getPlaceholderData } from './utils';
+import { usePageMainSize } from '../../Page/PageLayout/usePageMainSize';
 import { useIncludeData } from '../useIncludeData';
 import { DEFAULT_SELECTED_ITEMS_COUNT, buildDataAxisKey } from '../utils';
 
@@ -32,10 +33,10 @@ export interface AdBreakdownTableProps {
   isLoading: boolean;
   selectedRowsLimit: number;
   selectedColumnsLimit: number;
-  width: number;
+  width?: number;
   countAdId?: number;
-  selectedColumns: UseSelectedColumnsState[0];
-  setSelectedColumns: UseSelectedColumnsState[1];
+  selectedColumns?: UseSelectedColumnsState[0];
+  setSelectedColumns?: UseSelectedColumnsState[1];
   openData?: (item: any) => void;
   openMedia?: (item: any) => void;
   excludeData?: (key: string, value: any) => void;
@@ -57,7 +58,7 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     isLoading,
     selectedColumnsLimit,
     countAdId = DEFAULT_SELECTED_ITEMS_COUNT,
-    width,
+    width: initialWidth,
     focusedAxes,
     disabled,
     openData,
@@ -68,6 +69,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
     disableUI,
     isWidget
   } = props;
+  const { width: pageMainWidth } = usePageMainSize();
+  const width = initialWidth || pageMainWidth;
 
   const { modelData, adsAccounts } = model;
 
@@ -127,7 +130,8 @@ export const AdBreakdownTable: React.FC<AdBreakdownTableProps> = (props) => {
   const { scrollToRef, paginationMeta, handlePaginationChange } = useTablePagination({
     model,
     isPublic: disabled,
-    enabled: Boolean(data?.result?.length && !model.isProcessing)
+    enabled: Boolean(data?.result?.length && !model.isProcessing),
+    type
   });
 
   const summary = useTableSummary({

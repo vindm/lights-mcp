@@ -1,3 +1,4 @@
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import {
   useDynamicImageQuery,
   useDynamicVideoQuery,
@@ -6,12 +7,14 @@ import {
 
 export const useCreativeAssetQuery = (props) => {
   const { id, disabled, adId, videoId, imageHash, adsAccountId } = props;
+  const [workspace] = useWorkspace();
 
   const assetsQuery = useMetaAssetsQuery({
     id,
     public: disabled,
     adId: !imageHash && !videoId ? adId : null,
-    accountId: adsAccountId || ''
+    accountId: adsAccountId || '',
+    workspaceId: workspace?.id || ''
   });
 
   const dynamicImageAssetsQuery = useDynamicImageQuery({

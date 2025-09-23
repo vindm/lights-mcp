@@ -20,6 +20,7 @@ import {
   AdBreakdownSpecsColumn,
   AdBreakdownSpecsFilter,
   AdBreakdownSpecsPeriod,
+  AdBreakdownSpecsSegment,
   AdBreakdownSpecsSort,
   AdBreakdownSpecsVisualization,
   AxisAssignment,
@@ -324,9 +325,7 @@ export function createModel(
       );
     },
 
-    setCategorizationSegments(
-      segments: { icon: string; name: string; filters: AdBreakdownSpecsFilter[] }[]
-    ) {
+    setCategorizationSegments(segments: AdBreakdownSpecsSegment[]) {
       exec((modelData) => {
         return {
           ...modelData,

@@ -5,7 +5,7 @@ export const useTableColumnSelection = (props) => {
     props;
 
   const isOverLimit =
-    selectedColumns.length >= (selectedColumnsLimit === 1 ? Infinity : selectedColumnsLimit);
+    selectedColumns?.length >= (selectedColumnsLimit === 1 ? Infinity : selectedColumnsLimit);
 
   const isSelectionAllowed = !showHeaderPlaceholder && !isOverLimit;
 

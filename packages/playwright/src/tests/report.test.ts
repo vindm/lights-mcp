@@ -229,8 +229,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -265,8 +265,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -276,19 +276,19 @@ test.describe(`${specName}`, () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
-    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.affair);
+    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.globalTeam);
 
     // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
     // await reportsSteps.takeScreenshotAndStore(screenshotsPath.ReportPage);
@@ -306,14 +306,14 @@ test.describe(`${specName}`, () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
       [reportPipes.clicks]: 1,
       [reportPipes.spend]: 1
     });
-    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.affair);
+    await reportsSteps.openAdBreakdownModalByName(reportFilterValues.globalTeam);
 
     // uncomment when you need to update screenshot and run scenario locally, then push new screenshots to remote repo
     // await reportsSteps.takeScreenshotAndStore(screenshotsPath.PublishedReportPage);
@@ -349,7 +349,7 @@ test.describe(`${specName}`, () => {
       addAccounts.SupersideBySuperside,
       addFilterType.Default,
       addFilterConditions.Contains,
-      reportFilterValues.affair,
+      reportFilterValues.globalTeam,
       customDimensionsArray
     );
     await customDimensionsSteps.checkIfCustomDimensionIsDisplayedInTable(
@@ -382,8 +382,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -445,8 +445,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -456,12 +456,12 @@ test.describe(`${specName}`, () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -471,12 +471,12 @@ test.describe(`${specName}`, () => {
     await reportsSteps.deleteFilter(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair,
+      reportFilterValues.globalTeam,
       false
     );
     await reportsSteps.verifyPipesCount({
@@ -491,7 +491,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair,
+      reportFilterValues.globalTeam,
       false
     );
     await reportsSteps.verifyPipesCount({
@@ -526,8 +526,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -539,8 +539,8 @@ test.describe(`${specName}`, () => {
 
     let primaryDimension: CustomBreakdown = {
       groups: [
-        { name: 'a', operator: 'contains', value: 'a', matched: 310 },
-        { name: 'b', operator: 'not contains', value: 'a', matched: 48 }
+        { name: 'a', operator: 'contains', value: 'a', matched: 184 },
+        { name: 'b', operator: 'not contains', value: 'a', matched: 6 }
       ]
     };
 
@@ -570,8 +570,8 @@ test.describe(`${specName}`, () => {
     await reportsSteps.createCustomSecondaryBreakdown(
       {
         groups: [
-          { name: 'c', operator: 'contains', value: 'c', matched: 251 },
-          { name: 'd', operator: 'not contains', value: 'c', matched: 59 }
+          { name: 'c', operator: 'contains', value: 'c', matched: 154 },
+          { name: 'd', operator: 'not contains', value: 'c', matched: 30 }
         ]
       },
       primaryDimension

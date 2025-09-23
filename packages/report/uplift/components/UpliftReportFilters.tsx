@@ -13,11 +13,11 @@ import { AdAccountsCurrencySelect } from '#/src/components/filters/AdAccountsCur
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
 import { FiltersControl } from '#/src/components/filters/filter/FiltersControl';
 import { UpliftOptimizeForSelect } from './UpliftOptimizeForSelect';
-import { useUpliftMetricsQuery } from '../queries/useUpliftMetricsQuery';
-//
+import { UpliftMetric } from '../queries/useUpliftMetricsQuery';
 
 export const UpliftReportFilters: React.FC<{
   model: AdBreakdownModel;
+  upliftMetrics?: UpliftMetric[];
   loading?: boolean;
   disabled?: boolean;
   adsAccountIds: string[];
@@ -34,6 +34,7 @@ export const UpliftReportFilters: React.FC<{
 }> = memo((props) => {
   const {
     model,
+    upliftMetrics,
     disabled,
     loading = false,
     adsAccountIds,
@@ -53,7 +54,6 @@ export const UpliftReportFilters: React.FC<{
 
   const adsAccounts = useModelAdsAccounts(id);
   const { isLoading: isModelFieldsLoading } = useModelFieldsByAdsAccountIds(adsAccountIds);
-  const { data: upliftMetrics } = useUpliftMetricsQuery({ adsAccountId: adsAccountIds[0] });
 
   return (
     <div className='flex items-start'>
@@ -89,7 +89,7 @@ export const UpliftReportFilters: React.FC<{
 
         <Skeleton active={loading} width={'180px'}>
           <Select
-            label={'Date range'}
+            label={'Date range:'}
             options={[
               { id: 'LAST_THREE_MONTHS', label: 'Last 3 months', value: 'LAST_THREE_MONTHS' },
               { id: 'LAST_TWO_MONTHS', label: 'Last 2 months', value: 'LAST_TWO_MONTHS' },
@@ -97,6 +97,9 @@ export const UpliftReportFilters: React.FC<{
             ]}
             value={timeRange}
             onChange={(key) => onTimeRangeChange(String(key) as typeof timeRange)}
+            color={'white'}
+            size={'sm'}
+            weight={'outline'}
           />
         </Skeleton>
 

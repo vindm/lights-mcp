@@ -1,8 +1,10 @@
+import { Squares2X2Icon, TableCellsIcon } from '@heroicons/react/24/outline';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/solid';
 import React, { Dispatch, SetStateAction, memo } from 'react';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { AdBreakdownModel, TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
-import { Button, DropdownButton, Skeleton } from '#/packages/ui';
+import { Button, DropdownButton, Select, Skeleton } from '#/packages/ui';
 import { VIEWS_DECL } from '#/src/components/visualizations/Chart/ChartSwitcher';
 import { SideScreen } from '#/src/components/visualizations/Chart/types';
 import { SortBy } from './settings/SortBy';
@@ -26,6 +28,8 @@ export const ChartLayoutSettingButtons: React.FC<{
     isModelFieldsLoading,
     timeBucket
   } = props;
+
+  const isCategorization = model.reportType === ContentItemType.CATEGORIZATION_REPORT;
 
   return (
     <div className={'flex items-center gap-x-2'} data-userflow-id={'change-vizualization'}>
@@ -52,19 +56,43 @@ export const ChartLayoutSettingButtons: React.FC<{
         </Skeleton>
       ) : null}
       <Skeleton active={!selectedChartType}>
-        <DropdownButton
-          size={'sm'}
-          color={'white'}
-          weight={view === 'chart' ? 'solid' : 'outline'}
-          isOpen={view === 'chart'}
-          tip={'Chart style'}
-          icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
-          onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
-          data-testid={'change-chart-style-button'}
-          withChevron
-        >
-          {selectedChartType ? VIEWS_DECL[selectedChartType]?.title : 'placeholder'}
-        </DropdownButton>
+        {isCategorization ? (
+          <Select
+            color={'white'}
+            weight={'outline'}
+            withChevron
+            options={[
+              {
+                id: ChartType.TABLE,
+                label: 'Table',
+                value: ChartType.TABLE,
+                icon: TableCellsIcon
+              },
+              {
+                id: ChartType.GALLERY,
+                label: 'Gallery',
+                value: ChartType.GALLERY,
+                icon: Squares2X2Icon
+              }
+            ]}
+            onChange={(value) => model.setChartType(value as ChartType)}
+            value={model.modelData.config.selectedVisualization}
+          />
+        ) : (
+          <DropdownButton
+            size={'sm'}
+            color={'white'}
+            weight={view === 'chart' ? 'solid' : 'outline'}
+            isOpen={view === 'chart'}
+            tip={'Chart style'}
+            icon={selectedChartType && VIEWS_DECL[selectedChartType]?.Icon}
+            onClick={() => setView((prev) => (prev === SideScreen.CHART ? null : SideScreen.CHART))}
+            data-testid={'change-chart-style-button'}
+            withChevron
+          >
+            {selectedChartType ? VIEWS_DECL[selectedChartType]?.title : 'placeholder'}
+          </DropdownButton>
+        )}
       </Skeleton>
     </div>
   );

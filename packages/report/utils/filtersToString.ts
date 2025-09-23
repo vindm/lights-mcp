@@ -1,5 +1,9 @@
-import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
+import {
+  AdBreakdownSpecsFilter,
+  AdBreakdownSpecsSegmentLaunchDateWithin
+} from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field';
+import { CUSTOM_LAST_UNIT_LABELS } from '#/src/components/filters/date-range/consts';
 import {
   NUMERIC_OPERATOR_MATH_LABELS,
   STRING_OPERATOR_LABELS
@@ -27,9 +31,10 @@ const formatValue = (value: string | string[]): string => {
 
 export const filtersToString = (
   filters: AdBreakdownSpecsFilter[],
-  modelFieldsMap?: ModelFieldsMap
+  modelFieldsMap?: ModelFieldsMap,
+  launchDateWithin?: AdBreakdownSpecsSegmentLaunchDateWithin
 ): string => {
-  if (!filters || filters.length === 0) {
+  if ((!filters || filters.length === 0) && !launchDateWithin) {
     return 'No conditions';
   }
 
@@ -55,6 +60,12 @@ export const filtersToString = (
 
     return conditionStrings.join(', ');
   });
+
+  if (launchDateWithin) {
+    filterStrings.unshift(
+      `Within last ${launchDateWithin.n} ${CUSTOM_LAST_UNIT_LABELS[launchDateWithin.unit]}`
+    );
+  }
 
   return filterStrings.filter(Boolean).join(', ');
 };

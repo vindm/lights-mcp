@@ -2,6 +2,7 @@ import { UseQueryOptions, UseQueryResult, useQueries } from '@tanstack/react-que
 import { AxiosError } from 'axios';
 import type { AdBreakdownResultQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/getAdBreakdownResultQueryKey';
 import { compileRequestParams } from '#/packages/model/hooks/AdBreakdownModel/utils/compileRequestParams';
+import { compileSegmentRequestParams } from '#/packages/model/hooks/AdBreakdownModel/utils/complieSegmentRequestParams';
 import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import httpClient from '#/src/libs/api/backendHttpClient';
@@ -16,13 +17,7 @@ export const useTabsAnswers = ({ model }: { model: AdBreakdownModel }) => {
     number,
     AdBreakdownResultQueryKey
   >[] = segments.map((segment) => {
-    const segmentModelData = {
-      ...model.modelData,
-      config: {
-        ...model.modelData.config,
-        filters: [...model.modelData.config.filters, ...segment.filters]
-      }
-    };
+    const segmentModelData = compileSegmentRequestParams({ segment, modelData: model.modelData });
 
     const requestData = compileRequestParams(segmentModelData, ChartType.TABLE);
 

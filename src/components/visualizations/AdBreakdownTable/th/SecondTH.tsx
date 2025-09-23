@@ -1,8 +1,10 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Header } from '@tanstack/react-table';
-import React, { CSSProperties, memo, useMemo } from 'react';
+import React, { CSSProperties, memo, useContext, useMemo } from 'react';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ReportContext } from '#/packages/content-item/components/ReportContextProvider';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { isMeasurableField } from '#/packages/model-field/constants/modelFields';
 import { Skeleton, Tooltip, classNames, useToolTip } from '#/packages/ui';
 import { MetricCard } from '#/src/components/metrics/MetricCard';
@@ -36,6 +38,8 @@ export const SecondTH = memo<
     isStatic,
     ...rest
   } = props;
+
+  const { type } = useContext(ReportContext);
 
   const id = header?.column.id;
   const { attributes, isDragging, listeners, setNodeRef, transform } = useSortable({
@@ -84,7 +88,7 @@ export const SecondTH = memo<
             </div>
           ) : (
             <div className='flex items-center gap-x-1.5 w-full' data-tooltip-id={tooltip?.id}>
-              {rest.disableUI ? null : (
+              {rest.disableUI || type === ContentItemType.CATEGORIZATION_REPORT ? null : (
                 <MeasurementSelectionCheckbox
                   itemId={id}
                   isOverLimit={isOverLimit}

@@ -115,8 +115,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -126,12 +126,12 @@ test.describe(`${specName}`, () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -153,8 +153,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -164,12 +164,12 @@ test.describe(`${specName}`, () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -190,7 +190,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -202,7 +202,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -352,8 +352,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -363,12 +363,12 @@ test.describe(`${specName}`, () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -390,8 +390,8 @@ test.describe(`${specName}`, () => {
     );
     await reportsSteps.selectAddAccountDropdownShouldHaveValue(addAccounts.SupersideBySuperside);
     await reportsSteps.selectDateRange(
-      dateRange.Sunday_October_6_2024,
-      dateRange.Saturday_October_12_2024
+      dateRange.Sunday_July_6_2025,
+      dateRange.Saturday_July_12_2025
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 10,
@@ -401,12 +401,12 @@ test.describe(`${specName}`, () => {
     await reportsSteps.addFilter(
       addFilterType.Default,
       addFilterConditions.Default,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -430,7 +430,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,
@@ -443,7 +443,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.filterShouldBeDisplayed(
       addFilterType.AdName,
       addFilterConditions.Is,
-      reportFilterValues.affair
+      reportFilterValues.globalTeam
     );
     await reportsSteps.verifyPipesCount({
       [reportPipes.impressions]: 1,

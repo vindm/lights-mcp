@@ -1,11 +1,8 @@
-import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { ModelField, ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
-import { Breakdown } from '../types';
 
 export function getMeasurementOptions(
   modelFields?: ModelField[],
-  breakdowns?: (Breakdown | CustomDimension)[],
   clean?: boolean
 ): MetricsDropdownOption[] | undefined {
   const measurementFilter = (it: ModelField) =>

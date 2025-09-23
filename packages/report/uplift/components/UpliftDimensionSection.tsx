@@ -14,17 +14,18 @@ import {
   useUpliftQuery
 } from '#/packages/report/uplift/queries/useUpliftQuery';
 import { Button } from '#/packages/ui';
-import { UPLIFT_DIMENSION_OPTIONS, type UpliftDimension, type UpliftMetric } from '../constants';
+import { UPLIFT_DIMENSION_OPTIONS, type UpliftDimension } from '../constants';
 import { UpliftDimensionSectionSkeleton } from './UpliftDimensionSectionSkeleton';
 import { UpliftDimensionSectionWithData } from './UpliftDimensionSectionWithData';
 
 export const UpliftDimensionSection: React.FC<{
   adsAccountId: string;
   dimension: UpliftDimension;
-  metric: UpliftMetric;
+  metric?: string;
   filters: AdBreakdownSpecsFilter[];
   timeRange: string;
-}> = ({ adsAccountId, dimension, metric, filters, timeRange }) => {
+  openMediaModal: (data: any) => void;
+}> = ({ adsAccountId, dimension, metric, filters, timeRange, openMediaModal }) => {
   const [errorExpanded, setErrorExpanded] = useState(false); // Collapsed by default
 
   const params = useMemo<UpliftScoresRequest>(
@@ -39,7 +40,7 @@ export const UpliftDimensionSection: React.FC<{
     [adsAccountId, metric, dimension, filters, timeRange]
   );
 
-  const { data, isLoading, isFetching } = useUpliftQuery(params);
+  const { data, isLoading, isFetching, isError, error } = useUpliftQuery(params);
 
   // Determine loading state based on status
   const isWaiting = data && data.status === 'WAITING_RESULTS';
@@ -79,7 +80,7 @@ export const UpliftDimensionSection: React.FC<{
   return (
     <div className='flex flex-col gap-3'>
       <AnimatePresence>
-        {responseStatus.type === 'error' ? (
+        {responseStatus.type === 'error' || isError ? (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -118,7 +119,7 @@ export const UpliftDimensionSection: React.FC<{
                   <div className='px-4 pb-4'>
                     <div className='text-sm text-red-700'>
                       <pre className='whitespace-pre-wrap font-mono text-xs bg-red-100 p-2 rounded'>
-                        {responseStatus.message}
+                        {responseStatus.message || error?.response?.data?.trace || error?.message}
                       </pre>
                     </div>
                   </div>
@@ -129,8 +130,11 @@ export const UpliftDimensionSection: React.FC<{
         ) : null}
       </AnimatePresence>
 
-      {responseStatus.type === 'success' && responseStatus.data ? (
-        <UpliftDimensionSectionWithData responseStatus={responseStatus} />
+      {responseStatus.type === 'success' && responseStatus.data && !loading ? (
+        <UpliftDimensionSectionWithData
+          responseStatus={responseStatus}
+          openMediaModal={openMediaModal}
+        />
       ) : null}
 
       {loading && (

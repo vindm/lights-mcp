@@ -4,7 +4,11 @@ import { useIsSSR } from 'react-aria';
 import { AdCreativesModal } from '#/packages/ad-creative/components/AdCreativesModal';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import type { ContentItem, ContentItemPublicKey } from '#/packages/content-item/types/ContentItem';
+import type {
+  ContentItem,
+  ContentItemPublicKey,
+  ContentItemType
+} from '#/packages/content-item/types/ContentItem';
 import { useAdBreakdownModel } from '#/packages/model/hooks/AdBreakdownModel/useAdBreakdownModel';
 import type { AdBreakdownModel, AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccounts } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -26,6 +30,7 @@ export interface ReportProps {
   disableUI?: boolean;
   blocked?: boolean;
   isExport?: boolean;
+  reportType?: ContentItemType;
 }
 
 const chartLayoutStyle = { width: '100%' };
@@ -62,7 +67,7 @@ export const useReportModel = (props) => {
 };
 
 export const Report: React.FC<ReportProps> = React.memo((props) => {
-  const { id, model, loading, disabled, disableUI, blocked, isExport } = props;
+  const { id, model, loading, disabled, disableUI, blocked, isExport, reportType } = props;
 
   const isSSR = useIsSSR();
   const { width } = usePageMainSize();
@@ -103,6 +108,7 @@ export const Report: React.FC<ReportProps> = React.memo((props) => {
       openData={setBreakdownModalData}
       openMedia={openMediaModal}
       isStatic={blocked}
+      reportType={reportType}
       {...props}
     />
   );

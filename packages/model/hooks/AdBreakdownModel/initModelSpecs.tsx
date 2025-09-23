@@ -36,9 +36,9 @@ export function initModelSpecs(
     value?.config?.sort === null ||
     value.columns?.every((col) => col.propertyName !== value?.config?.sort?.[0]?.propertyName)
   ) {
-    const firstColName = value.visualization?.columns.find(
-      (col) => col.axisAssignment === AxisAssignment.Y
-    )?.propertyName;
+    const firstColName =
+      value.visualization?.columns.find((col) => col.axisAssignment === AxisAssignment.Y)
+        ?.propertyName || value.columns?.[0]?.propertyName;
 
     if (firstColName && value?.config) {
       value.config.sort = [
