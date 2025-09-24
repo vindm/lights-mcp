@@ -24,7 +24,23 @@ export const CategorizationReportTabEditLaunchDate: React.FC<{
         isActive={!hiddenFilter}
         size='xs'
         onClick={() => {
-          setHiddenFilter((prev) => !prev);
+          setHiddenFilter((prev) => {
+            const newValue = !prev;
+
+            setLaunchDateWithin((prev) => {
+              if (!newValue) {
+                return {
+                  ...prev,
+                  n: 7,
+                  unit: CUSTOM_LAST_UNIT.DAY
+                };
+              }
+
+              return undefined;
+            });
+
+            return newValue;
+          });
         }}
         className='z-10 relative h-7'
       />
@@ -78,7 +94,7 @@ export const CategorizationReportTabEditLaunchDate: React.FC<{
               setLaunchDateWithin((prev) => ({
                 ...prev,
                 unit: value as CUSTOM_LAST_UNIT,
-                n: prev?.n || 0
+                n: prev?.n || 7
               }));
             }}
             placeholder={'Select value'}

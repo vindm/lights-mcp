@@ -57,11 +57,13 @@ export function initModelSpecs(
   return value as AdBreakdownSpecs;
 }
 
+export const DEFAULT_PAGINATION = {
+  pageSize: 20,
+  pageNumber: 0
+};
+
 const initPagination = (value: Partial<AdBreakdownSpecs>) => {
-  value.pagination = {
-    pageSize: 20,
-    pageNumber: 0
-  };
+  value.pagination = DEFAULT_PAGINATION;
 };
 
 const initLayout = (value: Partial<AdBreakdownSpecs>, _context?: InitModelContext) => {

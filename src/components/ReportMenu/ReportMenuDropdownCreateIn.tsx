@@ -5,6 +5,7 @@ import { Dispatch, SetStateAction, useCallback } from 'react';
 import { ContentItem, isFolderContentItem } from '#/packages/content-item';
 import { ContentItemDropMenuItems } from '#/packages/content-item/hooks/useContentItemDropMenu';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { useCreateReport } from '#/packages/content-item/hooks/useCreateReport';
 import { Dropdown, DropdownMenu, classNames } from '#/packages/ui';
 import { useOpenFolder } from './hooks/useOpenFolder';
 
@@ -14,6 +15,7 @@ export const ReportMenuDropdownCreateIn: React.FC<{
   setDropOpened: Dispatch<SetStateAction<boolean>>;
 }> = ({ id, dropOpened, setDropOpened }) => {
   const navigate = useRouter();
+  const { createReport } = useCreateReport();
   const { createContentItem } = useCreateContentItems({
     source: 'board-actions-menu',
     onCreated: useCallback((data: ContentItem) => {
@@ -32,8 +34,7 @@ export const ReportMenuDropdownCreateIn: React.FC<{
           onClick: () => {
             openFolder(id, true);
             setDropOpened?.(false);
-            // createContentItem({ isFolder: false, parentId: id });
-            navigate.push(`/report/draft?parentId=${id}`);
+            createReport(id);
           }
         },
         {

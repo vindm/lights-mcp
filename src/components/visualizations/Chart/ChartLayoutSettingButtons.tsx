@@ -39,7 +39,8 @@ export const ChartLayoutSettingButtons: React.FC<{
       <Skeleton active={!selectedChartType || isModelFieldsLoading}>
         <SortBy model={model} />
       </Skeleton>
-      {withSettings ? (
+      {withSettings &&
+      !(isCategorization && model.modelData.config.selectedVisualization === ChartType.TABLE) ? (
         <Skeleton active={!selectedChartType}>
           <Button
             size={'sm'}
