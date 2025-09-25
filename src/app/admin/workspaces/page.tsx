@@ -135,8 +135,8 @@ export default function AdminWorkspaces() {
     )
   });
 
-  const handleFilterChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e?.target?.value || '';
+  const handleFilterChange = useCallback((newFilter: string) => {
+    const value = newFilter || '';
     setSearchQuery(value);
 
     // Debounce the search query

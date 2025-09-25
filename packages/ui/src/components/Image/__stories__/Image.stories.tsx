@@ -10,7 +10,8 @@ const meta = {
   tags: ['autodocs'],
   args: {
     src: '/illustrations/connection.png',
-    width: 200
+    width: 200,
+    height: 200
   }
 } satisfies Meta<typeof Image>;
 

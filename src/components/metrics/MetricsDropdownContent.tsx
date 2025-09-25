@@ -92,7 +92,7 @@ export const MetricsDropdownContent: React.FC<MetricsDropdownContentProps> = (pr
             value={filter}
             placeholder={placeholder}
             aria-label={placeholder}
-            onChange={(e) => onFilterChange(e?.target?.value)}
+            onChange={onFilterChange}
           />
         </div>
       )}

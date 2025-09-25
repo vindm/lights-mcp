@@ -103,9 +103,9 @@ export const Select: React.FC<
   };
 
   const handleFilterChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      onFilterChange(e?.target?.value);
-      onFilterChangeProp?.(e?.target?.value);
+    (newFilter: string) => {
+      onFilterChange(newFilter);
+      onFilterChangeProp?.(newFilter);
     },
     [onFilterChange, onFilterChangeProp]
   );

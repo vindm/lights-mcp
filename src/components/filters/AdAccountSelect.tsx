@@ -236,7 +236,7 @@ export const AdAccountSelect = React.forwardRef<
             value={filter}
             placeholder={'Search ad account...'}
             aria-label={'Search ad account'}
-            onChange={(e) => onFilterChange(e.target.value)}
+            onChange={onFilterChange}
           />
         ) : null}
         <DropdownMenu
