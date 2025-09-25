@@ -29,6 +29,7 @@ dist-ssr
 .jest-cache
 
 *storybook.log
+storybook-static
 
 **/coverage
 junit.xml

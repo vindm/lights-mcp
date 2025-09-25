@@ -1,9 +1,11 @@
-import type { Meta, StoryFn, StoryObj } from '@storybook/nextjs';
-import React from 'react';
+import type { Meta, StoryFn, StoryObj } from '@storybook/react';
+import { expect, screen, userEvent, within } from '@storybook/test';
+import React, { useState } from 'react';
 import { ButtonColor, ButtonWeight } from '../../Button/types';
 import { Dropdown } from '../Dropdown';
-import { DropdownMenu } from '../DropdownMenu';
+import { DropdownMenu, DropdownMenuProps } from '../DropdownMenu';
 import { DropdownMenuSearchField } from '../DropdownMenuSearchField';
+import { useDropdownMenu } from '../useDropdownMenu';
 
 const meta = {
   title: 'Navigation/Dropdown',
@@ -23,19 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const Template: StoryFn<typeof Dropdown> = (props) => {
-  const [filter, setFilter] = React.useState<string | undefined>(undefined);
-  const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
-  const hiddenFieldKeys = React.useMemo(() => {
-    return [];
-  }, []);
-
-  const handleFilterChange = React.useCallback((e) => {
-    setFilter(e.target.value);
-  }, []);
-
-  const handleChange = React.useCallback((item) => {
-    setSelectedKeys([item.id]);
-  }, []);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
 
   const fieldOptions = [
     { id: '1', label: 'Option 1' },
@@ -50,14 +40,23 @@ const Template: StoryFn<typeof Dropdown> = (props) => {
     { id: '10', label: 'Option 10' }
   ];
 
+  const handleChange: DropdownMenuProps['onAction'] = (item) => {
+    setSelectedKeys(item as string[]);
+  };
+
+  const { open, hiddenKeys, filter, onOpenChange, onFilterChange } = useDropdownMenu({
+    options: fieldOptions,
+    value: []
+  });
+
   return (
-    <Dropdown {...props}>
-      <DropdownMenuSearchField value={filter} onChange={handleFilterChange} autoFocus />
+    <Dropdown open={open} controlled onOpenChange={onOpenChange} {...props}>
+      <DropdownMenuSearchField value={filter} onChange={onFilterChange} autoFocus />
       <DropdownMenu
         collapseMode={'single'}
         selectionMode={'single'}
         selectedKeys={selectedKeys}
-        hiddenKeys={hiddenFieldKeys}
+        hiddenKeys={hiddenKeys}
         items={fieldOptions}
         withCheckMark={false}
         onAction={handleChange}
@@ -68,7 +67,25 @@ const Template: StoryFn<typeof Dropdown> = (props) => {
 };
 
 export const Default: Story = {
-  render: Template
+  render: Template,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const dropdownButton = canvas.getByText('Click me');
+    await userEvent.click(dropdownButton);
+
+    const searchInput = await screen.findByPlaceholderText('Search...');
+    expect(searchInput).toBeInTheDocument();
+
+    await userEvent.type(searchInput, '1');
+
+    expect(searchInput).toHaveValue('1');
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(screen.getByText('Option 1')).toBeVisible();
+    expect(screen.queryByText('Option 2')).not.toBeVisible();
+  }
 };
 
 export const AllStates: Story = {
@@ -114,7 +131,6 @@ export const AllStates: Story = {
                           color={color as ButtonColor}
                           weight={weight as ButtonWeight}
                           label={`Dropdown`}
-                          // @ts-expect-error  JSX element type 'Button' does not have any construct or call signatures.
                           buttonProps={{
                             ...stateProps
                           }}

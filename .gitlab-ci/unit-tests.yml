@@ -16,6 +16,12 @@ Unit tests:
   script:
     - yarn install --immutable
     - yarn test:ci
+    # reference: https://storybook.js.org/docs/writing-tests/integrations/test-runner#run-against-non-deployed-storybooks
+    - yarn build-storybook --quiet
+    - yarn playwright install --with-deps
+    - npx concurrently -k -s first -n "SB,TEST" -c "magenta,blue" \
+      "npx http-server storybook-static --port 6006 --silent" \
+      "npx wait-on tcp:127.0.0.1:6006 && yarn test-storybook"
 
   retry:
     max: 2
