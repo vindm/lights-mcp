@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 export const useOpenState = (props: {
   open?: boolean;
   controlled?: boolean;
-  onOpenChange: (isOpen: boolean) => void;
+  onOpenChange?: (isOpen: boolean) => void;
 }) => {
   const { open = false, controlled = false, onOpenChange } = props;
   const [isOpen, setIsOpen] = useState(open || false);
@@ -26,6 +26,7 @@ export const useOpenState = (props: {
 
   return {
     isOpen,
-    handleOpenChange
+    handleOpenChange,
+    setIsOpen
   };
 };

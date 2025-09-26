@@ -2,6 +2,7 @@ import React, { ComponentType, ElementType, ForwardedRef, SyntheticEvent, useMem
 import { Button as AriaButton, ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { ForwardRef } from 'react-is';
 
+import { mergeRefs } from 'react-merge-refs';
 import {
   getButtonBaseClasses,
   getButtonLayoutClasses,
@@ -17,7 +18,9 @@ import {
   ControlTooltipProps
 } from './types';
 import { classNames } from '../../utils/classNames';
+import { ActionButtonProps, Actions } from '../Dropdown/ActionButton';
 import { getIcon } from '../Icon';
+import { DragConfig } from '../ListReorderable';
 import { Tooltip, useToolTip } from '../Tooltip';
 
 export interface ButtonProps extends AriaButtonProps {
@@ -92,6 +95,8 @@ export interface ButtonProps extends AriaButtonProps {
   disableExtraIconPadding?: boolean;
   'data-testid'?: string;
   'data-state'?: string;
+  actions?: ActionButtonProps['action'][];
+  dragConfig?: DragConfig;
 }
 
 export const Button = React.forwardRef(
@@ -123,6 +128,8 @@ export const Button = React.forwardRef(
       component,
       className,
       onClick,
+      actions,
+      dragConfig,
       ...rest
     } = props;
 
@@ -158,13 +165,14 @@ export const Button = React.forwardRef(
     return (
       <>
         <Component
-          ref={ref}
+          ref={mergeRefs([ref, dragConfig?.draggableRef])}
+          style={dragConfig?.draggableStyle}
           type={type}
           href={href}
           data-tooltip-id={tooltip?.id}
           aria-selected={isActive || false}
           className={classNames(
-            'group/button',
+            'flex group/button',
             getButtonBaseClasses({ isDisabled, isStatic, clickArea }),
             getButtonLayoutClasses({ wFull, flex, justify }),
             getButtonSizeClasses({
@@ -176,7 +184,8 @@ export const Button = React.forwardRef(
               withIcon,
               iconOnly,
               noBorder,
-              disableExtraIconPadding
+              disableExtraIconPadding,
+              numberOfActions: actions?.length
             }),
             getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
             className
@@ -186,8 +195,10 @@ export const Button = React.forwardRef(
           {...{ [Component === AriaButton ? 'onPress' : 'onClick']: onClick }}
           {...rest}
         >
+          {dragConfig ? dragConfig.renderDragHandle?.() : null}
           {icon}
           {children}
+          {actions && <Actions actions={actions} isParentActive={!!isActive} />}
         </Component>
 
         {tooltip ? (

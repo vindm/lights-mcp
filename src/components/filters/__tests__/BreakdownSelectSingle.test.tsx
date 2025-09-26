@@ -1,64 +1,70 @@
 import { render, screen } from '@testing-library/react';
 import React, { act } from 'react';
-import { BreakdownSelect as ActualBreakdownSelect } from '#/src/components/filters/breakdown/BreakdownSelect';
+import { Breakdown } from '#/packages/model-field';
+import {
+  BreakdownSelectSingle,
+  BreakdownSelectSingleProps
+} from '#/src/components/filters/breakdown/BreakdownSelect';
 import { mockAdAccountsData } from '#/src/utils/test-utils/mocks/mockAdAccountsData';
 import { withMockedProviders } from '#/src/utils/test-utils/withMockedProviders';
 
 jest.mock('../../../../packages/model-field/hooks/useDimensionsOptions');
 
 describe('BreakdownSelect', () => {
-  const BreakdownSelect = (props: any) =>
+  const BreakdownSelectSingleWithOptions = (
+    props: Omit<BreakdownSelectSingleProps, 'options' | 'onChange' | 'adsAccounts' | 'onOpenChange'>
+  ) =>
     withMockedProviders(
-      <ActualBreakdownSelect
+      <BreakdownSelectSingle
         options={[
           {
-            id: 'adName',
-            value: 'adName',
+            id: Breakdown.AD_NAME,
             label: 'Ad name',
             tooltip: 'Group together ads with identical ad names',
             group: 'Channel dimensions'
           },
           {
-            id: 'adsetName',
-            value: 'adsetName',
+            id: Breakdown.ADSET_NAME,
             label: 'Adset name',
             tooltip: 'Group together ads with identical adset names',
             group: 'Channel dimensions'
           },
           {
-            id: 'campaignName',
-            value: 'campaignName',
+            id: Breakdown.CAMPAIGN_NAME,
             label: 'Campaign name',
             tooltip: 'Grouped together ads by campaign',
             group: 'Channel dimensions'
           },
           {
-            id: 'facebookPageName',
-            value: 'facebookPageName',
+            id: Breakdown.FACEBOOK_PAGE_NAME,
             label: 'Facebook page',
             tooltip: 'Group together ads by Facebook Page',
             group: 'Channel dimensions'
           }
         ]}
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
+        onChange={() => {}}
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
+        onOpenChange={() => {}}
         {...props}
-        adsAccount={mockAdAccountsData}
+        adsAccounts={mockAdAccountsData}
       />
     );
 
   it('should render correctly with default props', () => {
-    render(<BreakdownSelect />);
+    render(<BreakdownSelectSingleWithOptions />);
 
     expect(screen.getByText('Add breakdown')).toBeInTheDocument();
   });
 
   it('should render with supplied value', () => {
-    render(<BreakdownSelect value={['adName']} index={0} />);
+    render(<BreakdownSelectSingleWithOptions value={Breakdown.AD_NAME} />);
 
     expect(screen.getByText('Ad name')).toBeInTheDocument();
   });
 
   it('should render options from useDimensionsOptions', () => {
-    render(<BreakdownSelect />);
+    render(<BreakdownSelectSingleWithOptions />);
 
     act(() => {
       screen.getByRole('button').click();

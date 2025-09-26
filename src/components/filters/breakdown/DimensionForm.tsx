@@ -12,7 +12,6 @@ type DimensionFormProps = {
   suggestedDimensions?: Partial<CustomDimension>[];
   customDimension?: Partial<CustomDimension>;
   onCustomBreakdownSubmit: (value: Partial<CustomDimension>) => void | Promise<void>;
-  onCustomDimensionSubmit: (value: Partial<CustomDimension>) => void | Promise<void>;
   onDimensionSubmit: (value: CustomDimension) => void | Promise<void>;
   onClose: () => void;
 };
@@ -28,7 +27,6 @@ export const DimensionForm = memo<DimensionFormProps>((props) => {
     suggestionsWasShown,
     setSuggestionsWasShown,
     onCustomBreakdownSubmit,
-    onCustomDimensionSubmit,
     onDimensionSubmit,
     onClose
   } = props;
@@ -54,7 +52,7 @@ export const DimensionForm = memo<DimensionFormProps>((props) => {
         invalidNames={invalidNames}
         columns={columns}
         onClose={onClose}
-        onSubmit={customDimension?.id ? onCustomDimensionSubmit : onCustomBreakdownSubmit}
+        onSubmit={onCustomBreakdownSubmit}
         onDimensionSubmit={onDimensionSubmit}
         suggestionsWasShown={suggestionsWasShown}
         setSuggestionsWasShown={setSuggestionsWasShown}

@@ -1234,7 +1234,7 @@ export class ReportsSteps extends BaseSteps {
       resizedImagePath
     );
 
-    // Compare the screenshot with the resized downloaded image (85% threshold)
+    // Compare the screenshot with the resized downloaded image
     await this.compareImages(screenshotPath, resizedImagePath, 0.8);
   }
 
