@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { DropPosition } from 'react-aria-components';
+import { DropPosition } from 'react-aria';
 import { IMenuItem, MenuKey } from '#/packages/ui';
 
 export type UseChipsProps<T extends MenuKey> = {
@@ -72,7 +72,6 @@ export const useChips = <T extends MenuKey = MenuKey>(props: UseChipsProps<T>) =
       }
 
       newValue.splice(newIndex, 0, draggedItem);
-
       onChange(newValue);
     },
     [valueAsSet, onChange]

@@ -58,7 +58,7 @@ export const SaveDimensionButton: React.FC<
         key={fullDimension?.propertyName}
         value={fullDimension}
         onSubmit={handleSubmit}
-        mode={value?.id ? 'edit' : 'create'}
+        mode={value?.propertyName ? 'edit' : 'create'}
       />
     </Modal>
   );

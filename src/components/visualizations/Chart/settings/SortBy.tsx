@@ -65,11 +65,13 @@ export const SortBy = ({ model }: { model: AdBreakdownModel }) => {
           <div className='flex gap-1'>
             {sortDir !== false && sortConfig.length > 1 && (
               <ActionButton
-                showOnHover
-                size={'xs'}
-                icon={XMarkIcon}
-                onClick={() => handleSortItemClick(field, true)}
-                tip={{ content: 'Remove sort', positionStrategy: 'fixed' }}
+                action={{
+                  size: 'xs',
+                  icon: XMarkIcon,
+                  onClick: () => handleSortItemClick(field, true),
+                  tip: { content: 'Remove sort', positionStrategy: 'fixed' },
+                  showOnHover: true
+                }}
               />
             )}
             <ColSorter

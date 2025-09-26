@@ -1,7 +1,5 @@
-import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { AdBreakdownSpecsFilterCondition } from '#/packages/model/types/AdBreakdownModel';
 import { ModelField } from '#/packages/model-field';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { LOGICAL_OPERATOR } from '#/src/components/filters/filter/enums';
 
@@ -23,7 +21,7 @@ export type CustomDimension = Pick<
   | 'visible'
 > & {
   id: string;
-  propertyName: Breakdown;
+  propertyName: string;
   workspaceId?: Workspace['id'];
 } & {
   breakdownType: CustomDimensionType;

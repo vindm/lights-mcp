@@ -10,8 +10,6 @@ export type DropdownButtonProps = ButtonProps & {
   children: React.ReactNode;
   truncate?: boolean;
   withChevron?: boolean;
-  contentClassName?: string;
-  toggleIconProps?: ButtonProps['iconProps'];
   ToggleIcon?: React.FC<any>;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
@@ -35,8 +33,6 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       ToggleIcon,
       truncate = true,
       iconProps,
-      toggleIconProps,
-      contentClassName,
       ...rest
     } = props;
 
@@ -89,8 +85,7 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
           <div
             className={classNames(
               'flex flex-1 items-center justify-between max-w-full',
-              truncate ? 'truncate' : '',
-              contentClassName
+              truncate && 'truncate'
             )}
           >
             {children}
@@ -106,8 +101,7 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
                     : isActive
                       ? 'text-gray-400 group-hover/dropdown:text-gray-200'
                       : 'text-gray-500 group-hover/dropdown:text-secondary-950',
-                  'h-4 w-4 ml-2.5',
-                  toggleIconProps?.className
+                  'h-4 w-4 ml-2.5'
                 )}
                 aria-hidden='true'
               />

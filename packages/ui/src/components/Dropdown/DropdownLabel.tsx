@@ -6,6 +6,7 @@ export interface DropdownLabelProps {
   label: React.ReactNode;
   icon?: React.ReactNode | React.FC<any>;
   prefix?: React.ReactNode;
+  isActive?: boolean;
 }
 
 export const DropdownLabel: React.FC<DropdownLabelProps> = (props) => {
