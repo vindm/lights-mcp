@@ -1,4 +1,5 @@
-import { ArrowUpOnSquareIcon } from '@heroicons/react/24/outline';
+import { ArrowUpOnSquareIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import {
   BOOK_A_DEMO_LOWEST_ADSPENT,
@@ -7,13 +8,12 @@ import {
 } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { PAYWALL_TYPE, SubscriberStatus } from '#/packages/subscription/types/Checkout';
-import { Image, Modal, ModalCloseButton } from '#/packages/ui';
+import { Image, Modal, ModalCloseButton, useMobileDetect } from '#/packages/ui';
 import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
 import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
 import { SignalIcon } from '#/packages/ui/src/icons/SignalIcon';
 import waves2Svg from '#/packages/ui/src/illustrations/waves2.svg';
 import { NavButton } from '#/src/components/NavButton';
-import { PaywallMobileImage } from './PaywallMobileImage';
 
 const Loader = () => {
   return (
@@ -35,12 +35,53 @@ const Loader = () => {
   );
 };
 
+const FEATURES = [
+  {
+    icon: ReportIcon,
+    text: (
+      <>
+        Create <b>unlimited reports and boards</b>
+      </>
+    )
+  },
+  {
+    icon: CubeIcon,
+    text: (
+      <>
+        Get access to <b>AI-analyzed dimensions</b> like value propositions, emotional triggers,
+        hooks, and creative approaches
+      </>
+    )
+  },
+  {
+    icon: SignalIcon,
+    text: (
+      <>
+        Gain a complete view of your marketing performance with{' '}
+        <b>multi-channel and multi-account analysis</b>, all in one place
+      </>
+    )
+  },
+  {
+    icon: ArrowUpOnSquareIcon,
+    text: (
+      <>
+        Export results as <b>PDF</b>, <b>CSV</b> or <b>XLS</b>
+      </>
+    )
+  }
+];
+
 export const ContentItemLimitModalV2: React.FC<{
   onClose: () => void;
   paywallType?: PAYWALL_TYPE;
 }> = ({ onClose, paywallType }) => {
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
+  const isMobile = useMobileDetect('(max-width: 768px)');
+  const [showMore, setShowMore] = useState(false);
+
+  const visibleFeatures = isMobile && !showMore ? FEATURES.slice(0, 2) : FEATURES;
 
   return (
     <Modal
@@ -61,7 +102,16 @@ export const ContentItemLimitModalV2: React.FC<{
 
       <div className='flex flex-col md:flex-row rounded-sm overflow-hidden'>
         <div className='w-full md:hidden'>
-          <PaywallMobileImage className='w-full h-full min-h-36' />
+          <Image
+            fill
+            Loader={Loader}
+            className='w-full h-full min-h-[147px] aspect-[343/148]'
+            src={'/paywall-mobile.jpg'}
+            alt={
+              'Floating UI elements showing ad campaign performance across LinkedIn, Meta, and TikTok'
+            }
+            unoptimized
+          />
         </div>
 
         <div className='md:p-10 p-6 w-full'>
@@ -72,36 +122,27 @@ export const ContentItemLimitModalV2: React.FC<{
               `Unlock all Superads features and supercharge your creative and marketing teams${subscription?.status === SubscriberStatus.CANCELLED ? '.' : `, free for ${TRIAL_DAYS} days.`}`}
           </p>
 
-          <div className='flex flex-col gap-4 mt-6 mb-10'>
-            <div className='flex gap-3'>
-              <ReportIcon className='min-w-6 min-h-6 w-6 h-6' />
-              <span>
-                Create <b>unlimited reports and boards</b>
-              </span>
-            </div>
+          <div className='flex flex-col gap-4 mt-6 mb-7 md:mb-10'>
+            {visibleFeatures.map((feature, index) => (
+              <div key={index} className='flex gap-3'>
+                <feature.icon className='min-w-6 min-h-6 w-6 h-6' />
+                <span className='text-sm md:text-base'>{feature.text}</span>
+              </div>
+            ))}
 
-            <div className='flex gap-3'>
-              <CubeIcon className='min-w-6 min-h-6 w-6 h-6' />
-              <span>
-                Get access to <b>AI-analyzed dimensions</b> like value propositions, emotional
-                triggers, hooks, and creative approaches
-              </span>
-            </div>
-
-            <div className='flex gap-3'>
-              <SignalIcon className='min-w-6 min-h-6 w-6 h-6' />
-              <span>
-                Gain a complete view of your marketing performance with{' '}
-                <b>multi-channel and multi-account analysis</b>, all in one place
-              </span>
-            </div>
-
-            <div className='flex gap-3'>
-              <ArrowUpOnSquareIcon className='min-w-6 min-h-6 w-6 h-6' />
-              <span>
-                Export results as <b>PDF</b>, <b>CSV</b> or <b>XLS</b>
-              </span>
-            </div>
+            {isMobile && FEATURES.length > 2 && (
+              <button
+                onClick={() => setShowMore(!showMore)}
+                className='flex items-center gap-2 text-primary-800 hover:text-primary-900 font-semibold transition-colors self-start mt-0 ml-9'
+              >
+                <span className='text-sm'>{showMore ? 'See less' : 'See more'}</span>
+                {showMore ? (
+                  <ChevronUpIcon className='w-4 h-4' />
+                ) : (
+                  <ChevronDownIcon className='w-4 h-4' />
+                )}
+              </button>
+            )}
           </div>
 
           <NavButton
