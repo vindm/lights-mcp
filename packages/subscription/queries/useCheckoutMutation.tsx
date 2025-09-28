@@ -28,9 +28,12 @@ export const useCheckoutMutation = (props: {
 
       const baseDomain = window.location.origin;
 
+      const toltReferral =
+        typeof tolt_referral === 'string' ? tolt_referral : workspace.toltReferral;
+
       return httpClient.post<CheckoutResponse>('/stripe/checkout', {
         workspaceUuid: workspace.id,
-        toltReferral: tolt_referral || workspace.toltReferral,
+        toltReferral: toltReferral,
         successUrl: `${baseDomain}/settings/subscription?source=${source}&payment=${PaymentParams.SUCCESS}`,
         cancelUrl: `${baseDomain}/settings/upgrade?source=${source}&payment=${PaymentParams.CANCEL}`
       });
@@ -45,6 +48,9 @@ export const useCheckoutMutation = (props: {
       analytics.track('subscription.checkout', { subscriptionType: SubscriptionType.PROFESSIONAL });
 
       return props.onSuccess?.(checkout);
+    },
+    onError: (error) => {
+      console.error('error', error);
     }
   });
 };
