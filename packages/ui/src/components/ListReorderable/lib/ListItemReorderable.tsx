@@ -78,7 +78,7 @@ export const ListItemReorderable = ({
               ])}
             >
               {/* unsure to why, but slot='drag' is required for the drag handle to be draggable */}
-              <DragButton slot='drag' size='sm' />
+              <DragButton slot='drag' size='sm' component='span' />
             </span>
           </div>
         );
