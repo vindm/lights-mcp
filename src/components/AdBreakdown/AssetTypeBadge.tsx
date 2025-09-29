@@ -1,3 +1,4 @@
+import { DocumentTextIcon } from '@heroicons/react/24/solid';
 import React from 'react';
 import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 import { classNames } from '#/packages/ui';
@@ -21,7 +22,7 @@ export const AssetTypeBadge: React.FC<{
 
   const assetTypeConfig = AssetTypeOptions[assetType] || {
     label: toHumanLanguage(assetType),
-    icon: null
+    icon: DocumentTextIcon
   };
 
   return (
@@ -38,7 +39,7 @@ export const AssetTypeBadge: React.FC<{
         }
       )}
     >
-      {assetTypeConfig.icon && <assetTypeConfig.icon />}
+      <assetTypeConfig.icon />
       <span>{assetTypeConfig.label}</span>
     </div>
   );
