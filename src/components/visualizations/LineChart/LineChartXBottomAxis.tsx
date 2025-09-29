@@ -45,7 +45,17 @@ export const LineChartXBottomAxis = React.memo((props) => {
         tickValues={xDomain}
         tickFormat={(v: any, i) => {
           if (v && (isOverflow || i % widthRatio === 0)) {
-            return v && format(v, props.timeBucket === TimeBucket.DAILY ? 'EEE, MMM d' : 'MMM d');
+            return (
+              v &&
+              format(
+                v,
+                props.timeBucket === TimeBucket.DAILY
+                  ? 'EEE, MMM d'
+                  : props.timeBucket === TimeBucket.MONTHLY
+                    ? 'MMM'
+                    : 'MMM d'
+              )
+            );
           }
 
           return '';
