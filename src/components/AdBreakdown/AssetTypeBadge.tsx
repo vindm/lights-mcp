@@ -1,8 +1,16 @@
-import { QueueListIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 import { classNames } from '#/packages/ui';
 import { AssetTypeOptions } from '#/src/components/AdBreakdown/AssetTypeOptions';
+
+function toHumanLanguage(value: string) {
+  if (!value) return '';
+  return value
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ');
+}
 
 export const AssetTypeBadge: React.FC<{
   assetType: AdCreativeAssetType;
@@ -12,8 +20,8 @@ export const AssetTypeBadge: React.FC<{
   const { assetType, size = 'lg', color = 'secondary' } = props;
 
   const assetTypeConfig = AssetTypeOptions[assetType] || {
-    label: 'Image',
-    icon: QueueListIcon
+    label: toHumanLanguage(assetType),
+    icon: null
   };
 
   return (
@@ -30,7 +38,7 @@ export const AssetTypeBadge: React.FC<{
         }
       )}
     >
-      <assetTypeConfig.icon />
+      {assetTypeConfig.icon && <assetTypeConfig.icon />}
       <span>{assetTypeConfig.label}</span>
     </div>
   );
