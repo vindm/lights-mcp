@@ -20,6 +20,8 @@ const breakdownButtonProps = {
   'data-userflow-id': 'group-by'
 };
 
+export const BREAKDOWN_LIST_GAP_CLASSNAME = 'gap-2';
+
 export type BreakdownControlProps = {
   value?: (Breakdown | Partial<CustomDimension>)[];
   adsAccounts: AdBreakdownModel['adsAccounts'];
@@ -142,7 +144,14 @@ export const BreakdownControl = memo((props: BreakdownControlProps) => {
 
   return (
     <div className={'flex flex-col gap-2 w-full'}>
-      <div className={classNames('flex flex-wrap gap-3', className, styles.listBox)}>
+      <div
+        className={classNames(
+          'flex flex-wrap',
+          BREAKDOWN_LIST_GAP_CLASSNAME,
+          className,
+          styles.listBox
+        )}
+      >
         {loading || (selectedBreakdowns.length && isCustomBreakdownLoading) ? (
           selectedBreakdowns?.length ? (
             <div className={'flex gap-2 flex-wrap items-center'}>
