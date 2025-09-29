@@ -52,14 +52,7 @@ export const Actions = ({ actions, isParentActive }: ActionsProps) => {
       className={classNames('shrink-0 flex items-start absolute right-px pl-1 top-px bottom-px')}
     >
       {actions?.map((action) => (
-        <div
-          key={action.id}
-          className={classNames(
-            'flex justify-center items-center shrink-0 h-full relative transition-all',
-            'h-full pr-1',
-            isParentActive ? 'border-l-gray-600' : 'border-l-gray-300'
-          )}
-        >
+        <div key={action.id} className='flex justify-center items-center shrink-0 h-full pr-1'>
           <ActionButton action={action} clickArea isParentActive={isParentActive} />
         </div>
       ))}
