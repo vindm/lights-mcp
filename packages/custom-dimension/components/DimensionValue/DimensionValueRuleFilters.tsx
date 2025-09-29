@@ -141,6 +141,7 @@ export const DimensionValueRuleFilters = forwardRef<
             const customOperatorOptions = it.propertyName.includes('Id')
               ? BASE_STRING_COMPARISON_OPERATORS_OPTIONS
               : STRING_COMPARISON_OPERATORS_OPTIONS;
+
             return (
               <AdBreakdownFilterCondition
                 key={[it.propertyName, it.operator, index].join('')}
@@ -152,7 +153,6 @@ export const DimensionValueRuleFilters = forwardRef<
                 onSubOpenChange={setIsSubOpen}
                 adsAccountIds={adAccountIds}
                 removeCondition={removeCondition}
-                setValue={setValue}
                 CustomPropertyControl={DimensionValuePropertyControl}
                 forceCrossplatform={true}
                 customOperatorOptions={customOperatorOptions}

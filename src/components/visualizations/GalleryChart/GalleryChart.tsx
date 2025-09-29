@@ -14,7 +14,6 @@ import { getMeasurementOptions } from '#/packages/model-field/utils/getMeasureme
 import { classNames } from '#/packages/ui';
 import { ChartContextProvider } from '#/src/components/visualizations/Chart/ChartContextProvider';
 import { ChartProps } from '#/src/components/visualizations/Chart/types';
-import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 import { useVisualizationColorScales } from '#/src/components/visualizations/useVisualizationColorScales';
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
@@ -243,7 +242,8 @@ export const GalleryChart = (
         >
           {data?.map((item, i) =>
             item[xKeys?.[0]] ? (
-              <GallerySnippet
+              <GalleryS
+                ippet
                 key={`${buildDataAxisKey(item, xKeys)}_${i}`}
                 item={item}
                 xKeys={xKeys}
