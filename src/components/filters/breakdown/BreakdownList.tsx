@@ -10,6 +10,7 @@ import {
   ListReorderable,
   ListReorderableProps
 } from '#/packages/ui/src/components/ListReorderable';
+import { BREAKDOWN_LIST_GAP_CLASSNAME } from './BreakdownControl';
 import { BreakdownSelectSingle } from './BreakdownSelect';
 
 type CustomBreakdownConfig = {
@@ -154,7 +155,9 @@ export const BreakdownList = ({
 
   return (
     <ListReorderable
-      className={'max-w-full flex gap-2'}
+      // although the gap here hs no effect given display is being set to contents
+      // we still pass it through so that internally the drop indicator is computed correctly
+      className={classNames('max-w-full', BREAKDOWN_LIST_GAP_CLASSNAME, 'contents')}
       data-testid='breakdowns-list'
       aria-label='Groups tags'
       selectionMode={'single'}
