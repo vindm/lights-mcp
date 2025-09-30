@@ -10,6 +10,7 @@ import {
   VideoCameraIcon,
   ViewColumnsIcon
 } from '@heroicons/react/24/outline';
+import { RectangleStackIcon } from '@heroicons/react/24/solid';
 import React from 'react';
 import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 
@@ -27,6 +28,7 @@ export const AssetTypeOptions: Record<AdCreativeAssetType, { label: string; icon
     [AdCreativeAssetType.DYNAMIC_VIDEO]: { label: 'Video', icon: VideoCameraIcon },
     [AdCreativeAssetType.CAROUSEL]: { label: 'Carousel', icon: ViewColumnsIcon },
     [AdCreativeAssetType.MIXED]: { label: 'Mixed', icon: Square3Stack3DIcon },
+    [AdCreativeAssetType.PRODUCT_CATALOG]: { label: 'Product catalog', icon: RectangleStackIcon },
     [AdCreativeAssetType.ARTICLE]: { label: 'Article', icon: NewspaperIcon },
     [AdCreativeAssetType.AD_INMAIL]: { label: 'Ad In-mail', icon: ChatBubbleBottomCenterIcon },
     [AdCreativeAssetType.POLL]: { label: 'Poll', icon: ChartBarIcon },
