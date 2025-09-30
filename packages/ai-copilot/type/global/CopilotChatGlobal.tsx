@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import React, { useCallback, useContext, useEffect } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { ResearchChat } from '#/packages/ai-copilot/components/research/ResearchChat';
 import { useResearchChatMessages } from '#/packages/ai-copilot/components/research/useResearchChatMessages';
 import { useGlobalChats } from '#/packages/ai-copilot/type/global/useGlobalChats';
@@ -17,6 +18,7 @@ export const CopilotChatGlobal = (props) => {
   const [workspace] = useWorkspace();
   const { adsAccountIds, researchEffort } = useContext(UserPreferencesContext);
   const { addChatOptimistically, isChatInList, updateChatTitle } = useGlobalChats();
+  const { shared } = useContext(ChatWithDataContext);
 
   const pathname = usePathname();
   const currentReportId = /report\/(.*)/.exec(pathname)?.[1];
@@ -68,5 +70,5 @@ export const CopilotChatGlobal = (props) => {
     }
   }, [pathname]);
 
-  return <ResearchChat key={props.chatId} {...rest} {...chatMessagesState} />;
+  return <ResearchChat {...rest} {...chatMessagesState} shared={shared} />;
 };

@@ -26,8 +26,8 @@ export const RelatedTopic = (props: {
       color={'white'}
       weight={'outline'}
       className={classNames(
-        'text-xs font-normal rounded whitespace-normal break-words items-start w-full',
-        'text-black bg-neutral-50 border-neutral-50 ease-out',
+        'text-xs rounded whitespace-normal break-words items-start w-full',
+        'bg-neutral-50 border-neutral-50 ease-out',
         'px-2 py-2 pr-5 gap-2',
         buttonClassName
       )}
@@ -41,31 +41,38 @@ export const RelatedTopic = (props: {
   );
 };
 
-export const RelatedTopics = (props: { relatedTopics: { type: string; prompt: string }[] }) => (
+export const RelatedTopics = (props: {
+  relatedTopics: { type: string; prompt: string }[];
+  delay?: number;
+  initial?: boolean;
+}) => (
   <ul
     className={classNames(
       'flex flex-col flex-wrap justify-center items-center gap-2',
       props.className
     )}
   >
-    <AnimatePresence>
+    <AnimatePresence initial={props.initial}>
       {props?.relatedTopics?.map((hint, i: number) => (
-        <motion.li key={i} className={'w-full'}>
+        <motion.li
+          key={i}
+          className={'w-full'}
+          initial={{ translateY: '10%', opacity: 0 }}
+          animate={{
+            translateY: '0%',
+            opacity: 1,
+            transition: {
+              ease: 'easeIn',
+              delay: (props.delay ?? 0) + i * 0.2,
+              duration: 0.35
+            }
+          }}
+        >
           <RelatedTopic
             key={i}
             hint={hint.prompt}
             onSelect={props.selectSuggestion}
-            initial={{ translateY: '10%', opacity: 0 }}
             className={'w-full'}
-            animate={{
-              translateY: '0%',
-              opacity: 1,
-              transition: {
-                ease: 'easeIn',
-                delay: 0.65 + i * 0.2,
-                duration: 0.35
-              }
-            }}
           />
         </motion.li>
       ))}

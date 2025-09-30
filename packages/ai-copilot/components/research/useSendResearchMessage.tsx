@@ -26,7 +26,6 @@ export const useSendMessage = (props: {
     buildMessagePayload,
     addChatOptimistically,
     isChatInList,
-    onDelayedMessage,
     startResponse,
     streamResponse,
     stopResponse,
@@ -202,27 +201,6 @@ export const useSendMessage = (props: {
       }
     }
   });
-
-  // Effect to handle delayed message sending
-  useEffect(() => {
-    if (pendingMessageRef.current && !isDataLoading) {
-      // Clear timeout since we're now sending the message
-      if (pendingMessageTimerRef.current) {
-        clearTimeout(pendingMessageTimerRef.current);
-        pendingMessageTimerRef.current = null;
-      }
-
-      const messages = pendingMessageRef.current;
-      pendingMessageRef.current = null;
-
-      setChatState((prevState) => ({ ...prevState, streamedMessage: undefined }));
-      sendMessageMutation.mutate(messages);
-    }
-
-    if (!isDataLoading) {
-      onDelayedMessage?.();
-    }
-  }, [isDataLoading, sendMessageMutation]);
 
   return {
     sendMessage

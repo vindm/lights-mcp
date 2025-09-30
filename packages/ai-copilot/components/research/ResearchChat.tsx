@@ -2,30 +2,32 @@
 
 import { ParentSize } from '@visx/responsive';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useContext, useMemo } from 'react';
-import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
+import React, { memo, useMemo } from 'react';
 import { ChatCanvasSize } from '#/packages/ai-copilot/components/research/ChatCanvasSize';
 import { ChatInputForm } from '#/packages/ai-copilot/components/research/ChatInputForm';
 import { EmptyChat } from '#/packages/ai-copilot/components/research/EmptyChat';
 import { ResearchChatHeader } from '#/packages/ai-copilot/components/research/ResearchChatHeader';
 import { ChatMessage } from '#/packages/ai-copilot/components/research/ResearchChatMessage';
+import { useScrollOnResponseUpdate } from '#/packages/ai-copilot/components/research/useScrollOnResponseUpdate';
 import { ChatMessagesState } from '#/packages/ai-copilot/hooks/useChatMessages';
-import { useScrollToLastReadMessage } from '#/packages/ai-copilot/hooks/useScrollToLastReadMessage';
 import { IChatMessageRole } from '#/packages/ai-copilot/types';
 import { Spinner, classNames } from '#/packages/ui';
 import { groupMessagesByUser } from '../../utils';
 
 interface ResearchChatProps {
+  shared?: boolean;
   onClose?: () => void;
   chatTitle?: string;
   className?: string;
 }
 
-export function ResearchChat(props: ResearchChatProps & ChatMessagesState) {
+export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) => {
   const {
+    shared,
     chatId,
     chatState,
     chatTitle,
+    isNewChat,
     isLoadingChat,
     messages,
     inputMessage,
@@ -37,22 +39,23 @@ export function ResearchChat(props: ResearchChatProps & ChatMessagesState) {
     regenerateResponse
   } = props;
 
-  const { shared } = useContext(ChatWithDataContext);
+  const messageChunks = useMemo(
+    () =>
+      groupMessagesByUser(
+        messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)).filter(Boolean)
+      ),
+    [messages]
+  );
 
-  const { lastReadIndex, listRef, bottomRef, containerRef, lastMessageRef, lastReadMessageRef } =
-    useScrollToLastReadMessage({
-      chatId,
-      messages,
-      isLoadingChat,
-      enabled: true
-    });
-
-  const messageChunks = useMemo(() => groupMessagesByUser(messages.filter(Boolean)), [messages]);
+  const { containerRef, isAtBottom, scrollToEnd } = useScrollOnResponseUpdate({
+    message: messageChunks[messageChunks.length - 1]?.messages[1]
+  });
 
   return (
-    <div className={'flex flex-col w-full transition-all flex-1 h-full'}>
+    <div className={'flex flex-col w-full transition-all flex-1 h-screen'}>
       <ResearchChatHeader
         chatId={chatId}
+        shared={shared}
         chatTitle={chatTitle}
         className={classNames(
           'bg-white border-b border-neutral-100',
@@ -60,120 +63,124 @@ export function ResearchChat(props: ResearchChatProps & ChatMessagesState) {
         )}
       />
 
-      <ParentSize
-        className={'flex flex-col flex-1 overflow-y-auto'}
-        style={{ scrollbarGutter: 'stable' }}
-      >
-        {(parent) => (
-          <ChatCanvasSize value={parent}>
-            <div ref={containerRef} className={'flex flex-col flex-1 w-full'}>
-              {isLoadingChat && !messageChunks?.length ? (
-                <div className='flex flex-1 items-center justify-center'>
-                  <Spinner size={'lg'} />
-                </div>
-              ) : (
-                <div
-                  ref={listRef}
-                  className='flex flex-1 flex-col gap-3 relative w-full max-w-[800px] sm:max-w-[848px] self-center'
-                >
-                  <AnimatePresence key={chatId} initial={false}>
-                    {messageChunks.length ? (
-                      <div className='flex flex-col px-4 sm:px-10 pt-6'>
-                        {messageChunks.map((chunk, chunkIndex) => (
-                          <div
-                            key={chunk.id}
-                            style={
-                              chunkIndex === messageChunks.length - 1
-                                ? { minHeight: `${parent.height - 160}px` }
-                                : {}
-                            }
-                          >
-                            {chunk.messages.map((message, index) => (
-                              <motion.div
-                                key={message.id}
-                                data-message-id={message.id}
-                                data-message-index={index}
-                                ref={
-                                  chunkIndex === messageChunks.length - 1 &&
-                                  index === chunk.messages.length - 1
-                                    ? lastMessageRef
-                                    : null
-                                }
-                                className={classNames(
-                                  'pt-2',
-                                  message.role !== IChatMessageRole.ASSISTANT
-                                    ? 'mb-6'
-                                    : message.isUpdating
-                                      ? 'mb-2'
-                                      : 'mb-8'
-                                )}
-                                initial={{ opacity: 0, translateY: '20px' }}
-                                animate={{
-                                  opacity: 1,
-                                  translateY: 0,
-                                  transition: { delay: 0.2 }
-                                }}
-                              >
-                                <ChatMessage
-                                  chatId={chatId}
-                                  shared={shared}
-                                  message={message}
-                                  chatState={chatState}
-                                  isLast={
-                                    chunkIndex === messageChunks.length - 1 &&
-                                    index === chunk.messages.length - 1
-                                  }
-                                  selectSuggestion={selectSuggestion}
-                                  onResponseRegenerate={regenerateResponse}
-                                  onResponseClick={reportBadResponse}
-                                />
-                                {index === lastReadIndex ? (
-                                  <div ref={lastReadMessageRef} className='h-0 opacity-0' />
-                                ) : null}
-                              </motion.div>
-                            ))}
-                          </div>
-                        ))}
+      <div className={'flex flex-col flex-1 w-full overflow-hidden'}>
+        <ParentSize>
+          {(parent) => (
+            <ChatCanvasSize value={parent}>
+              <div
+                ref={containerRef}
+                style={{ scrollbarGutter: 'stable' }}
+                className={'flex flex-col-reverse flex-1 w-full h-full overflow-y-auto'} // REVERSED
+              >
+                {shared ? null : (
+                  <div
+                    className={classNames(
+                      'flex shrink-0 flex-col items-center justify-center w-full ',
+                      'sticky bottom-0 z-30'
+                    )}
+                  >
+                    <div
+                      className={classNames(
+                        'w-full h-2 shrink-0',
+                        'bg-gradient-to-t from-white via-white to-transparent from-0% via-10% to-100%'
+                      )}
+                    />
+                    <motion.div
+                      className={'w-full bg-white p-4 pt-0 px-4 sm:px-10 shrink-0'}
+                      initial={isNewChat ? { translateY: '10%', opacity: 0 } : false}
+                      exit={{ translateY: '10%', opacity: 0 }}
+                      animate={{
+                        translateY: '0',
+                        opacity: 1,
+                        transition: {
+                          ease: 'easeIn',
+                          delay: 0.35,
+                          duration: 0.35
+                        }
+                      }}
+                    >
+                      <div className={'w-full max-w-3xl m-auto'}>
+                        <ChatInputForm
+                          first={messages.length === 0}
+                          message={inputMessage}
+                          setMessage={setInputMessage}
+                          onSendMessage={sendMessage}
+                          isMessageComplete={isMessageComplete}
+                          disabled={isLoadingChat}
+                          scrollToEnd={isAtBottom ? undefined : scrollToEnd}
+                        />
                       </div>
+                    </motion.div>
+                  </div>
+                )}
+
+                {!messageChunks?.length && isLoadingChat ? (
+                  <div className='flex flex-1 items-center justify-center'>
+                    <Spinner size={'lg'} />
+                  </div>
+                ) : (
+                  <div className='flex flex-1 flex-col gap-3 relative w-full max-w-[800px] sm:max-w-[848px] self-center'>
+                    {messageChunks.length ? (
+                      <AnimatePresence key={chatId} initial={isNewChat}>
+                        <div className='flex flex-col px-4 sm:px-10 pt-6'>
+                          {messageChunks.map((chunk, chunkIndex) => (
+                            <div
+                              key={chunk.id}
+                              style={
+                                chunkIndex === messageChunks.length - 1
+                                  ? { minHeight: `${parent.height - 160}px` }
+                                  : {}
+                              }
+                            >
+                              {chunk.messages.map((message, index) => (
+                                <motion.div
+                                  key={message.id}
+                                  data-message-id={message.id}
+                                  data-message-index={index}
+                                  className={classNames(
+                                    'pt-2',
+                                    message.role !== IChatMessageRole.ASSISTANT
+                                      ? 'mb-6'
+                                      : message.isUpdating
+                                        ? 'mb-2'
+                                        : 'mb-8'
+                                  )}
+                                  initial={{ opacity: 0, translateY: '20px' }}
+                                  animate={{
+                                    opacity: 1,
+                                    translateY: 0,
+                                    transition: { delay: 0.2 }
+                                  }}
+                                >
+                                  <ChatMessage
+                                    chatId={chatId}
+                                    shared={shared}
+                                    message={message}
+                                    chatState={chatState}
+                                    isLast={
+                                      chunkIndex === messageChunks.length - 1 &&
+                                      index === chunk.messages.length - 1
+                                    }
+                                    selectSuggestion={selectSuggestion}
+                                    onResponseRegenerate={regenerateResponse}
+                                    onResponseClick={reportBadResponse}
+                                  />
+                                </motion.div>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      </AnimatePresence>
                     ) : (
                       <EmptyChat selectSuggestion={selectSuggestion} />
                     )}
-                  </AnimatePresence>
-                </div>
-              )}
-
-              {shared ? null : (
-                <div
-                  className={classNames(
-                    'flex shrink-0 flex-col items-center justify-center w-full ',
-                    'sticky bottom-0 z-30'
-                  )}
-                  ref={bottomRef}
-                >
-                  <div
-                    className={classNames(
-                      'w-full h-2 shrink-0',
-                      'bg-gradient-to-t from-white via-white to-transparent from-0% via-10% to-100%'
-                    )}
-                  />
-                  <div className={'w-full bg-white p-4 pt-0 px-4 sm:px-10 shrink-0'}>
-                    <div className={'w-full max-w-3xl m-auto'}>
-                      <ChatInputForm
-                        first={messages.length === 0}
-                        message={inputMessage}
-                        setMessage={setInputMessage}
-                        onSendMessage={sendMessage}
-                        isMessageComplete={isMessageComplete}
-                        disabled={isLoadingChat}
-                      />
-                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </ChatCanvasSize>
-        )}
-      </ParentSize>
+                )}
+              </div>
+            </ChatCanvasSize>
+          )}
+        </ParentSize>
+      </div>
 
       <style global jsx>{`
         .intercom-app,
@@ -185,4 +192,4 @@ export function ResearchChat(props: ResearchChatProps & ChatMessagesState) {
       `}</style>
     </div>
   );
-}
+});

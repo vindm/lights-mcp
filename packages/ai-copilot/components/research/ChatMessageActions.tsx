@@ -18,7 +18,7 @@ const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
       icon={icon}
       color='neutral'
       weight='outline'
-      className='w-fit rounded-full'
+      className='w-fit rounded-full p-1.5'
       aria-label={title}
       tip={!tip || typeof tip === 'string' ? { content: title } : tip}
       onClick={onClick}

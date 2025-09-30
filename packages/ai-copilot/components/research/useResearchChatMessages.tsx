@@ -1,15 +1,15 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
+import { useChatMessages } from '#/packages/ai-copilot/components/research/useChatMessages';
+import { useChatState } from '#/packages/ai-copilot/components/research/useChatState';
 import { usePusherChatMessages } from '#/packages/ai-copilot/components/research/usePusherResearcherChatMessages';
 import { useSendMessage } from '#/packages/ai-copilot/components/research/useSendResearchMessage';
 import { useChatBadResponse } from '#/packages/ai-copilot/hooks/useChatBadResponse';
 import { useChatEventHandlers } from '#/packages/ai-copilot/hooks/useChatEventHandlers';
 import { useChatHistory } from '#/packages/ai-copilot/hooks/useChatHistory';
 import {
-  IChat,
   IChatAction,
   IChatMessage,
   IChatMessageRole,
@@ -56,55 +56,18 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
   const [isNewChat, setIsNewChat] = useState(!initialChatId);
   const [inputMessage, setInputMessage] = useState('');
 
-  const { shared } = useContext(ChatWithDataContext);
-  const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, {
-    enabled: Boolean(chatId && !isNewChat),
-    shared
-  });
-
-  const queryClient = useQueryClient();
-  const messages = useMemo<IChatMessage[]>(() => selectedChat?.messages || [], [selectedChat]);
-  const setMessages = useCallback(
-    (setter: IChatMessage[] | ((prev: IChatMessage[]) => IChatMessage[])) => {
-      queryClient.setQueryData<IChat>(['chat', chatId], (prev) => {
-        return {
-          ...prev,
-          messages: typeof setter === 'function' ? setter(prev?.messages || []) : setter
-        } as IChat;
-      });
-    },
-    [chatId]
-  );
-
-  const chatState = useMemo<IChatState>(
-    () => selectedChat?.state || ({} as IChatState),
-    [selectedChat]
-  );
-  const setChatState = useCallback(
-    (setter: IChatState | ((prev: IChatState) => IChatState)) => {
-      queryClient.setQueryData<IChat>(['chat', chatId], (prev) => {
-        return {
-          ...prev,
-          state: typeof setter === 'function' ? setter(prev?.state || ({} as IChatState)) : setter
-        } as IChat;
-      });
-    },
-    [chatId]
-  );
-
   const resetChat = useCallback(() => {
-    setMessages([]);
     setInputMessage('');
-    setChatState({ status: null });
-  }, [setMessages, setInputMessage, setChatState]);
+  }, [setInputMessage]);
 
   const handleNewChat = useCallback(() => {
     const newChatId = uuidv7();
     setChatId(newChatId);
+
     setIsNewChat(true);
     resetChat();
     analytics.track('ai-copilot.research.chat.created');
-  }, [setChatId, setIsNewChat, resetChat, analytics]);
+  }, [setIsNewChat, resetChat, analytics]);
 
   const handleChatSelect = useCallback(
     (chatId: string) => {
@@ -112,8 +75,26 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
       setIsNewChat(false);
       analytics.track('ai-copilot.research.chat.selected');
     },
-    [setChatId, setIsNewChat, analytics]
+    [setIsNewChat, analytics]
   );
+
+  const { shared } = useContext(ChatWithDataContext);
+  const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, {
+    shared,
+    enabled: Boolean(chatId) && !isNewChat
+  });
+
+  const { messages, setMessages } = useChatMessages({
+    chatId,
+    shared,
+    enabled: Boolean(chatId) && !isNewChat
+  });
+
+  const { chatState, setChatState } = useChatState({
+    chatId,
+    shared,
+    enabled: Boolean(chatId) && !isNewChat
+  });
 
   const {
     responseMessage,
@@ -122,6 +103,7 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
     handle: streamResponse,
     complete: stopResponse
   } = useChatEventHandlers({
+    chatId,
     msgId: `msg_${chatId}_${messages.length + 1}`,
     setChatState,
     setMessages,
@@ -202,21 +184,15 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
   );
 
   useEffect(() => {
-    if (selectedChat?.state) {
-      setChatState(selectedChat.state);
-    }
-  }, [selectedChat]);
-
-  // Reset the chat when the component unmounts
-  useEffect(() => () => resetChat(), []);
-
-  useEffect(() => {
     onUpdateMessages?.({ messages });
   }, [messages, onUpdateMessages]);
 
   const chatTitle = selectedChat?.title;
 
   return {
+    chatId,
+    isNewChat,
+    isLoadingChat,
     messages,
     chatState,
     chatTitle,
@@ -228,9 +204,6 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
     selectSuggestion: handleSuggestionSelect,
     sendMessage: handleSendMessage,
     reportBadResponse: handleReportBadResponse,
-    chatId,
-    isNewChat,
-    isLoadingChat,
     startNewChat: handleNewChat,
     selectChat: handleChatSelect,
     regenerateResponse: handleRegenerateResponse

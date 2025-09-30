@@ -12,8 +12,17 @@ export const EmptyChat = (props) => {
         className={
           'flex flex-col items-center justify-center gap-4 max-w-48 pointer-events-none relative z-10'
         }
-        initial={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        initial={{ translateY: '-10%', opacity: 0 }}
+        animate={{
+          translateY: '0',
+          opacity: 1,
+          transition: {
+            ease: 'easeIn',
+            delay: 0,
+            duration: 0.35
+          }
+        }}
+        exit={{ translateY: '-10%', opacity: 0 }}
       >
         <AISparkIcon className={'w-12 h-12 text-dark-400'} />
         <h2 className={'text-center text-[16px] font-normal text-dark-800'}>
@@ -21,13 +30,28 @@ export const EmptyChat = (props) => {
         </h2>
       </motion.div>
 
-      <div className={'flex flex-col gap-4 w-full'}>
+      <motion.div
+        className={'flex flex-col gap-4 w-full'}
+        initial={{ translateY: '-10%', opacity: 0 }}
+        animate={{
+          translateY: '0',
+          opacity: 1,
+          transition: {
+            ease: 'easeIn',
+            delay: 0.7,
+            duration: 0.35
+          }
+        }}
+        exit={{ translateY: '-10%', opacity: 0 }}
+      >
         <h3 className={'text-center text-dark-800 text-sm font-normal'}>
           Try one of these research topics to get started
         </h3>
 
         <div className={'px-4 sm:px-10 w-full space-y-2'}>
           <RelatedTopics
+            delay={1}
+            className={'font-medium'}
             selectSuggestion={selectSuggestion}
             relatedTopics={[
               {
@@ -51,25 +75,7 @@ export const EmptyChat = (props) => {
             ]}
           />
         </div>
-
-        {/*{[*/}
-        {/*  RequestCategory.PERFORMANCE,*/}
-        {/*  RequestCategory.DIAGNOSTIC,*/}
-        {/*  RequestCategory.CREATIVE,*/}
-        {/*  RequestCategory.LOOKUP*/}
-        {/*].map((category) => {*/}
-        {/*  const Icon = requestCategoryIcon[category];*/}
-        {/*  return (*/}
-        {/*    <div key={category} className={'px-4 sm:px-10 w-full space-y-2'}>*/}
-        {/*      <div className={'flex items-center gap-2'}>*/}
-        {/*        <Icon className={'w-4 h-4 text-primary-600'} />*/}
-        {/*        <h3 className={'text-sm'}>{requestCategoryLabel[category]}</h3>*/}
-        {/*      </div>*/}
-        {/*      <RelatedTopics selectSuggestion={selectSuggestion} relatedTopics={TOPICS[category]} />*/}
-        {/*    </div>*/}
-        {/*  );*/}
-        {/*})}*/}
-      </div>
+      </motion.div>
     </div>
   );
 };

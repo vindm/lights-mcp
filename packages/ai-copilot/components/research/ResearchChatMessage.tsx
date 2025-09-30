@@ -99,7 +99,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
 
               {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (
                 <motion.div
-                  className={classNames('flex items-center justify-between mt-8 mb-1 -ml-2')}
+                  className={classNames('flex items-center justify-between mt-8 mb-1')}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 100, transition: { duration: 0.35, delay: 0.65 } }}
                 >
@@ -131,7 +131,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                           opacity: 1,
                           transition: {
                             ease: 'easeIn',
-                            delay: 0.65 + i * 0.2,
+                            delay: 1.65 + i * 0.2,
                             duration: 0.35
                           }
                         }}
@@ -143,6 +143,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
 
               {!shared && isLast && message?.relatedTopics?.length ? (
                 <ChatMessageRelatedTopics
+                  initial={loading ? true : false}
                   topics={message?.relatedTopics}
                   onSelect={selectSuggestion}
                 />

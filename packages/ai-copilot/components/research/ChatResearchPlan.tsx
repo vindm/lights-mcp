@@ -55,7 +55,7 @@ const ChatResearchPlanItem = (props: {
                 height: 0,
                 opacity: 0
               }}
-              className={'w-full'}
+              className={'w-full flex'}
             >
               <SubTask child={child} inProgress={inProgress} expanded={expanded} />
             </motion.li>

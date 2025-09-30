@@ -15,6 +15,7 @@ export type IChatMessage = {
   isUpdating?: boolean;
   status?: string | null;
   isBadResponse?: boolean;
+  timestamp?: string;
 };
 
 export type IChat = {

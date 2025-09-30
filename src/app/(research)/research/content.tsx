@@ -9,7 +9,7 @@ export default function Content(props: { chatId: string } = {}) {
   return (
     <ChatWithDataProvider>
       <CopilotTypeProvider copilotType={CopilotType.GLOBAL}>
-        <CopilotChatGlobal key={props.chatId} chatId={props.chatId} />
+        <CopilotChatGlobal chatId={props.chatId} />
       </CopilotTypeProvider>
     </ChatWithDataProvider>
   );

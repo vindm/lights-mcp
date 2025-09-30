@@ -57,7 +57,8 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
               ? {
                   width: width ? `${availableWidth}px` : '100%',
                   transform: `translateX(-${paddingLeft}px)`,
-                  paddingLeft: `${paddingLeft}px`
+                  paddingLeft: `${paddingLeft}px`,
+                  marginBottom: '24px'
                 }
               : {}
           }
@@ -86,12 +87,9 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
                     />
                   </div>
                 </div>
-                <div className={'relative min-h-[100px]'}>
+                <div className={'relative min-h-32 w-full'}>
                   {loading ? (
-                    <LoaderOverlay
-                      message={'Generating visualization...'}
-                      className={'relative h-[200px]'}
-                    />
+                    <LoaderOverlay isLoading message={'Generating visualization...'} />
                   ) : (
                     <InlineArtifactContent type={type} {...props} width={parent.width} />
                   )}

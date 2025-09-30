@@ -6,9 +6,9 @@ import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeC
 import { CopilotChatGlobal } from '#/packages/ai-copilot/type/global/CopilotChatGlobal';
 import { CopilotType } from '#/packages/ai-copilot/types';
 
-export default function Content(props: { chatId: string; shared?: boolean } = {}) {
+export default function Content(props: { chatId: string } = {}) {
   return (
-    <ChatWithDataProvider shared={props.shared}>
+    <ChatWithDataProvider shared>
       <CopilotTypeProvider copilotType={CopilotType.GLOBAL}>
         <ParentSize className={'flex flex-col flex-grow flex-1 w-full transition-all h-screen'}>
           {(parent) => (

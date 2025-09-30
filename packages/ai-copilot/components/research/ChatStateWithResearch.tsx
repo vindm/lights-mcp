@@ -72,37 +72,35 @@ export const ChatStateWithResearch = (props: {
   return (
     <AnimatePresence>
       {rootNodes.length || status ? (
-        <div className={'flex flex-col items-start'}>
-          <ChatState
-            progress={progress}
-            status={completedAt && hasResponse ? null : status}
-            className={'w-full'}
-            inProgress={inProgress}
-            children={
-              status && !(completedAt && hasResponse) ? null : (
-                <DropdownButton
-                  key={'chev'}
-                  isOpen={expanded}
-                  color={'primary'}
-                  weight={'inline'}
-                  noBorder
-                  className={'p-0 text-dark-800'}
-                  children={
-                    shared ? 'Research completed' : `Research completed in ${durationLabel}`
-                  }
-                  onClick={() => setExpanded((prev) => !prev)}
-                  icon={MagnifyingGlassIcon}
-                  toggleIconProps={{
-                    className: classNames(
-                      'p-0 text-dark-800 -rotate-90',
-                      expanded ? 'rotate-0' : ''
-                    )
-                  }}
-                  withChevron
-                />
-              )
-            }
-          />
+        <div className={'flex flex-col'}>
+          <div className={'flex flex-col items-start'}>
+            {completedAt ? (
+              <DropdownButton
+                key={'chev'}
+                isOpen={expanded}
+                color={'primary'}
+                weight={'inline'}
+                noBorder
+                className={'my-2 p-0 text-dark-800 gap-2'}
+                children={shared ? 'Research completed' : `Research completed in ${durationLabel}`}
+                onClick={() => setExpanded((prev) => !prev)}
+                icon={MagnifyingGlassIcon}
+                toggleIconProps={{
+                  className: classNames('p-0 text-dark-800 -rotate-90', expanded ? 'rotate-0' : '')
+                }}
+                withChevron
+              />
+            ) : null}
+
+            {(completedAt && hasResponse) || !status ? null : (
+              <ChatState
+                progress={progress}
+                status={completedAt && hasResponse ? null : status}
+                className={'w-full my-2'}
+                inProgress={inProgress}
+              />
+            )}
+          </div>
 
           <Collapsible
             expanded={expanded}

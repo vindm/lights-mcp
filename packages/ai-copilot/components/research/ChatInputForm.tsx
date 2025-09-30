@@ -1,4 +1,6 @@
+import { ChevronDownIcon } from '@heroicons/react/16/solid';
 import { ArrowUpIcon } from '@heroicons/react/20/solid';
+import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext } from 'react';
 import { AdAccountSelect } from '#/packages/ai-copilot/components/research/AdAccountSelect';
 import { EffortSelector } from '#/packages/ai-copilot/components/research/EffortSelector';
@@ -6,7 +8,15 @@ import { Button, TextArea, classNames } from '#/packages/ui';
 import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
 
 export const ChatInputForm = (props) => {
-  const { message, setMessage, isMessageComplete, onSendMessage, className, disabled } = props;
+  const {
+    message,
+    setMessage,
+    isMessageComplete,
+    onSendMessage,
+    className,
+    disabled,
+    scrollToEnd
+  } = props;
 
   const { adsAccountIds, setAccountIds, researchEffort, setResearchEffort } =
     useContext(UserPreferencesContext);
@@ -21,13 +31,35 @@ export const ChatInputForm = (props) => {
 
   return (
     <form
-      className={className}
+      className={classNames('relative', className)}
       onSubmit={(e) => {
         e.preventDefault();
         handleSendMessage();
       }}
     >
-      <div className='flex flex-col rounded-2xl shadow-xl bg-white border border-gray-200 hover:border-primary-500 focus-within:!border-primary-600 transition-all'>
+      <AnimatePresence>
+        {scrollToEnd ? (
+          <motion.div
+            initial={{ opacity: 0, y: '30px' }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 1 } }}
+            exit={{ opacity: 0, y: '30px' }}
+          >
+            <Button
+              icon={ChevronDownIcon}
+              tip={{
+                content: 'Scroll to bottom'
+              }}
+              size={'lg'}
+              className='absolute -top-11 left-1/2 z-10 -translate-x-1/2 rounded-full bg-neutral-600/70 hover:bg-neutral-700 text-white p-2 shadow-xl'
+              weight={'solid'}
+              color={'neutral'}
+              onClick={scrollToEnd}
+            />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <div className='relative z-10 flex flex-col rounded-2xl shadow-xl bg-white border border-gray-200 hover:border-primary-500 focus-within:!border-primary-600 transition-all'>
         <TextArea
           value={message}
           autoFocus
@@ -35,7 +67,10 @@ export const ChatInputForm = (props) => {
           data-test-id={'ask-ai-input'}
           onChange={(e) => setMessage(e.target.value)}
           placeholder='Ask anything...'
-          className='pb-2 pt-4 px-4 text-sm !border-0 w-full !ring-0 !outline-0 resize-none bg-transparent'
+          className={classNames(
+            'pb-2 pt-4 px-4 text-sm !border-0 w-full !ring-0 !outline-0 resize-none bg-transparent',
+            'focus:h-50'
+          )}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
@@ -54,7 +89,7 @@ export const ChatInputForm = (props) => {
               onChange={setAccountIds}
             />
             <EffortSelector
-              buttonClassName={'rounded-2xl pl-4 border-gray-200'}
+              buttonClassName={'rounded-2xl pl-2 border-gray-200'}
               weight={'solid'}
               color={'white'}
               value={researchEffort}

@@ -17,6 +17,12 @@ const useDrainStatusQueue = (msgId) => {
   const statusQueue = useRef<string[]>([]);
   const intervalRef = useRef<number>();
 
+  const reset = () => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = null;
+    statusQueue.current = [];
+  };
+
   const drainStatusQueue = useCallback(
     (setChatState: React.Dispatch<React.SetStateAction<IChatState>>) => {
       if (intervalRef.current || statusQueue.current.length === 0) return;
@@ -32,11 +38,7 @@ const useDrainStatusQueue = (msgId) => {
           }
 
           if (statusQueue.current.length === 0) {
-            if (intervalRef.current) {
-              clearInterval(intervalRef.current);
-              intervalRef.current = null;
-              statusQueue.current = [];
-            }
+            reset();
           }
         },
         5000 + Math.random() * 2000
@@ -45,26 +47,23 @@ const useDrainStatusQueue = (msgId) => {
     []
   );
 
-  useEffect(() => {
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-        statusQueue.current = [];
-      }
-    };
-  }, [msgId]);
+  useEffect(() => reset, [msgId]);
 
   return { statusQueue, drainStatusQueue };
 };
 
 export const useChatEventHandlers = (props: {
+  chatId: IChat['id'];
   msgId: IChatMessage['id'];
   setChatState: React.Dispatch<React.SetStateAction<IChatState>>;
   setMessages: Dispatch<SetStateAction<IChatMessage[]>>;
   onChatTitleUpdate: (chatId: IChat['id'], title: string) => Promise<void>;
 }) => {
   const { msgId, setChatState, setMessages, onChatTitleUpdate } = props;
+
+  const queryClient = useQueryClient();
+
+  const pathname = usePathname();
 
   const { statusQueue, drainStatusQueue } = useDrainStatusQueue(msgId);
 
@@ -103,10 +102,6 @@ export const useChatEventHandlers = (props: {
 
     return responseMessage.current;
   }, [msgId, setMessages, setIsMessageComplete]);
-
-  const queryClient = useQueryClient();
-
-  const pathname = usePathname();
 
   const handle = useCallback(
     (envelope: Envelope) => {
