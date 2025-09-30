@@ -276,7 +276,7 @@ export const GalleryChart = (
           )}
         </GalleryLayout>
 
-        <GalleryPagination model={model} isPublic={false} type={reportType} />
+        <GalleryPagination model={model} isPublic={Boolean(publicMode)} type={reportType} />
       </ChartLayout>
     </ChartContextProvider>
   );
