@@ -31,6 +31,8 @@ export const MetricsList: FC<MetricsListProps> = memo(
               ]
             : items
           )?.map((item, i) => {
+            const field = modelFieldsMap?.get(item.key as Breakdown) || {};
+
             return (
               <Component
                 key={item.key}
@@ -40,10 +42,10 @@ export const MetricsList: FC<MetricsListProps> = memo(
                 visible={!collapsible || item.key === focusedKey}
                 focused={item.key === focusedKey}
                 active={!focusedKey}
-                field={modelFieldsMap?.get(item.key as Breakdown)}
                 loading={loading}
                 colorScale={colorScale}
                 currency={currency}
+                field={field}
               />
             );
           })}

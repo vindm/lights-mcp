@@ -12,6 +12,8 @@ import { WithUserProvider } from '#/src/libs/session/enhancers/WithUserProvider'
 import { WithWorkspaceProvider } from '#/src/libs/session/enhancers/WithWorkspaceProvider';
 import { getSessionSubscription } from '#/src/libs/session/subscription';
 import { fetchSessionUser } from '#/src/libs/session/user/fetchSessionUser';
+import { UserPreferencesProvider } from '#/src/libs/session/user/UserPreferencesProvider';
+import { getWorkspaceLatestSelectedAdsAccountIds } from '#/src/libs/session/workspace/workspaceLatestSelectedAdsAccountId';
 import { compose } from '#/src/utils/enhance';
 
 interface LayoutProps {
@@ -32,12 +34,16 @@ const DashboardLayout = async (props: LayoutProps) => {
     ].filter(Boolean)
   );
 
+  const latestSelectedAdsAccountIds = await getWorkspaceLatestSelectedAdsAccountIds();
+
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ContentItemActionsProvider>
-        {props.children}
-        {props.settings}
-      </ContentItemActionsProvider>
+      <UserPreferencesProvider latestSelectedAdsAccountIds={latestSelectedAdsAccountIds || []}>
+        <ContentItemActionsProvider>
+          {props.children}
+          {props.settings}
+        </ContentItemActionsProvider>
+      </UserPreferencesProvider>
     </HydrationBoundary>
   );
 };

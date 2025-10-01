@@ -167,6 +167,7 @@ export function ChatWithDataWidget(
                         onActionsRevert={revertAction}
                         onResponseRegenerate={regenerateResponse}
                         onResponseClick={reportBadResponse}
+                        Component={ChatMessage}
                       />
                       {index === lastReadIndex ? (
                         <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />

@@ -1,6 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'react-toastify';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { uuidv7 } from 'uuidv7';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { useChatActions } from '#/packages/ai-copilot/hooks/useChatActions';
@@ -15,7 +13,6 @@ import {
   IChatState
 } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
-import backendHttpClient from '#/src/libs/api/backendHttpClient';
 
 export interface ChatMessagesState {
   messages: IChatMessage[];
@@ -60,7 +57,9 @@ export const useChatMessages = (props): ChatMessagesState => {
   const [isMessageComplete, setIsMessageComplete] = useState(true);
   const [suggestions, setSuggestions] = useState<ISuggestion[]>(getInitialSuggestions());
 
-  const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, !isNewChat);
+  const { data: selectedChat, isLoading: isLoadingChat } = useChatHistory(chatId, {
+    enabled: !isNewChat
+  });
   const initialMessages = useMemo(() => selectedChat?.messages || [], [selectedChat]);
 
   const {

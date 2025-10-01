@@ -33,6 +33,7 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       ToggleIcon,
       truncate = true,
       iconProps,
+      toggleIconProps,
       ...rest
     } = props;
 
@@ -91,17 +92,20 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
             {children}
             {withToggleIcon && ChevronIconComponent && (
               <ChevronIconComponent
+                {...(toggleIconProps || {})}
                 className={classNames(
                   'shrink-0 transition toggle-icon',
                   isOpen
                     ? {
-                        'text-gray-100': color !== 'neutral',
+                        'text-gray-100':
+                          color !== 'neutral' && color !== 'white' && rest.weight !== 'inline',
                         'rotate-180 toggle-icon-open': true
                       }
                     : isActive
                       ? 'text-gray-400 group-hover/dropdown:text-gray-200'
                       : 'text-gray-500 group-hover/dropdown:text-secondary-950',
-                  'h-4 w-4 ml-2.5'
+                  'h-4 w-4 ml-2.5',
+                  toggleIconProps?.className
                 )}
                 aria-hidden='true'
               />

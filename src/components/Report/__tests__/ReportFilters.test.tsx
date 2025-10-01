@@ -1,7 +1,10 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { screen, waitFor } from '@testing-library/react';
 import React, { act } from 'react';
-import { useWorkspaceLatestSelectedAdsAccountId } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
+import {
+  useWorkspaceLatestSelectedAdsAccountId,
+  useWorkspaceLatestSelectedAdsAccountIds
+} from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { useAdBreakdownResultInfiniteScroll } from '#/packages/answer/queries/useAdBreakdownResultInfiniteScroll';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
@@ -68,6 +71,8 @@ const mockUseDimensionsOptions = useDimensionsOptions as jest.Mock;
 const mockUseAdBreakdownResultInfiniteScroll = useAdBreakdownResultInfiniteScroll as jest.Mock;
 const mockUseWorkspaceLatestSelectedAdsAccountId =
   useWorkspaceLatestSelectedAdsAccountId as jest.Mock;
+const mockUseWorkspaceLatestSelectedAdsAccountIds =
+  useWorkspaceLatestSelectedAdsAccountIds as jest.Mock;
 
 describe('ReportFilters', () => {
   // @ts-expect-error mock data
@@ -84,6 +89,7 @@ describe('ReportFilters', () => {
     mockUseModelFields.mockReturnValue(mockUseModelFieldsReturnValue);
     mockUseDimensionsOptions.mockReturnValue(mockUseDimensionsOptionsReturnValue);
     mockUseWorkspaceLatestSelectedAdsAccountId.mockReturnValue(jest.fn());
+    mockUseWorkspaceLatestSelectedAdsAccountIds.mockReturnValue(jest.fn());
     mockUseAdBreakdownResultInfiniteScroll.mockReturnValue({
       data: {
         pages: [

@@ -1,4 +1,4 @@
-import { ModelAction } from '#/packages/ai-copilot/handleModelAction';
+import { ModelAction } from '#/packages/ai-copilot/utils/handleModelAction';
 import { AdBreakdownSpecsPeriod, TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
@@ -65,3 +65,25 @@ function formatDateRangeLabel(
     return 'Set date range (invalid arguments)';
   }
 }
+
+export const groupMessagesByUser = (messages) => {
+  const chunks: Array<{ id: string; messages: any[] }> = [];
+  let currentChunk: any[] = [];
+
+  messages.filter(Boolean).forEach((msg) => {
+    if (msg.role === 'user') {
+      if (currentChunk.length > 0) {
+        chunks.push({ id: currentChunk[0].id, messages: currentChunk });
+      }
+      currentChunk = [msg];
+    } else {
+      currentChunk.push(msg);
+    }
+  });
+
+  if (currentChunk.length > 0) {
+    chunks.push({ id: currentChunk[0].id, messages: currentChunk });
+  }
+
+  return chunks;
+};

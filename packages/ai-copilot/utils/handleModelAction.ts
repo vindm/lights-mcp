@@ -12,7 +12,7 @@ import {
 import { ChartType } from '#/packages/model/types/ChartType';
 import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
 import { COMPARE_RANGE_TYPE, TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
-import { Subscription } from '../subscription/types/subscription';
+import { Subscription } from '../../subscription/types/subscription';
 
 export type ModelAction = {
   name: string;

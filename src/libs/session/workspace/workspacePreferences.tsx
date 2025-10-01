@@ -1,0 +1,49 @@
+'use server';
+import { cookies } from 'next/headers';
+import { ResearchEffort } from '#/packages/ai-copilot/types';
+import { workspacePreferencesCookieName } from '../consts';
+import { getSessionWorkspaceId } from './workspaceId';
+
+export type Prefs = {
+  adsAccountIds: string[];
+  researchEffort: ResearchEffort;
+};
+
+export async function getWorkspacePreferences(): Promise<Prefs> {
+  const cookieStore = await cookies();
+  const workspaceId = await getSessionWorkspaceId();
+
+  let parsed: Prefs = {
+    adsAccountIds: [],
+    researchEffort: ResearchEffort.MEDIUM
+  };
+
+  const value = cookieStore.get(`${workspacePreferencesCookieName}-${workspaceId}`)?.value;
+
+  try {
+    parsed = JSON.parse(value || '') as Prefs;
+  } catch (error) {
+    console.warn('Unable to parse workspace prefs', error);
+  }
+
+  return parsed;
+}
+
+export async function setWorkspacePreferencesAction(prefs: Partial<Prefs>) {
+  const cookieStore = await cookies();
+  const workspaceId = await getSessionWorkspaceId();
+
+  cookieStore.set(`${workspacePreferencesCookieName}-${workspaceId}`, JSON.stringify(prefs), {
+    path: '/',
+    httpOnly: true
+  });
+}
+
+export async function updateWorkspacePreferencesAction(prefs: Partial<Prefs>) {
+  const prev = await getWorkspacePreferences();
+
+  return setWorkspacePreferencesAction({
+    ...prev,
+    ...prefs
+  });
+}

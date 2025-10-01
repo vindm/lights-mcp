@@ -34,7 +34,7 @@ export const GalleryChart = (
     model,
     countAdId,
     width,
-    height,
+    height = 400,
     publicMode,
     data: initialData,
     isDataError,
@@ -256,6 +256,10 @@ export const GalleryChart = (
                 includeThumbnail={includeThumbnail}
                 showPlaceholder={showPlaceholder}
                 colorScale={columnColorScale}
+                currency={data?.[0]?.currency}
+                focusedExternally={focusedExternally}
+                adsAccountIds={adsAccountIds}
+                modelFieldsMap={modelFieldsMap}
                 openMedia={
                   xKeys?.every((key) =>
                     [
@@ -282,7 +286,7 @@ export const GalleryChart = (
   );
 };
 
-const GalleryGrid = (props) => {
+export const GalleryGrid = (props) => {
   const { disableScales, itemsPerRow, ...rest } = props;
 
   return (

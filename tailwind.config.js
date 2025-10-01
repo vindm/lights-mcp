@@ -211,6 +211,14 @@ module.exports = {
         }
       },
       keyframes: {
+        shimmer: {
+          '0%': {
+            'background-position': '-100% 0'
+          },
+          '100%': {
+            'background-position': '250% 0'
+          }
+        },
         float: {
           '0%': { transform: 'translateY(4px) rotate(1deg)' },
           '100%': { transform: 'translateY(-4px) rotate(-1deg)' }
@@ -225,6 +233,7 @@ module.exports = {
         }
       },
       animation: {
+        shimmer: 'shimmer 2s linear infinite',
         float: 'float 2s ease-in-out infinite alternate ',
         'float-top': 'float-top 2s ease-in-out infinite alternate both',
         'float-bottom': 'float-bottom 2s ease-in-out infinite alternate both'

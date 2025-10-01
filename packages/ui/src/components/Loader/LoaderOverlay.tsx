@@ -38,33 +38,13 @@ export const LoaderOverlay: React.FC<LoaderOverlayProps> = React.memo((props) =>
         data-testid='loader-overlay'
       >
         <Loader size={size} />
-        {message ? <div className='text-sm text-center mt-2 text-gray-500'>{message}</div> : null}
+        {message ? (
+          <div className='text-sm text-center mt-2 text-gray-500 animate-shimmer loading-shimmer'>
+            {message}
+          </div>
+        ) : null}
         {/*<div className='text-xs text-center'>{statusPercentage}</div>*/}
       </div>
     </motion.div>
   ) : null;
 });
-
-function parseToNaturalLanguage(s: string) {
-  // Split by underscore
-  const words = s.split('_');
-
-  // Convert to title case
-  const titleCased = words
-    .map((word: string, index: number) => {
-      if (index == 0) {
-        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-      }
-      return word.toLowerCase();
-    })
-    .join(' ');
-
-  // Check for certain keywords to add ellipsis or other punctuation
-  if (titleCased.includes('Fetching')) {
-    return titleCased + '...';
-  } else if (titleCased.includes('Completed')) {
-    return titleCased;
-  } else {
-    return titleCased;
-  }
-}

@@ -7,8 +7,8 @@ import {
 import React, { useCallback } from 'react';
 import { ISuggestion } from '#/packages/ai-copilot/components/ChatSuggestions';
 import { ChatWithDataWidget } from '#/packages/ai-copilot/components/ChatWithData';
-import { useAdChatMessages } from '#/packages/ai-copilot/hooks/useAdChatMessages';
 import { useChatWithDataContext } from '#/packages/ai-copilot/hooks/useChatWithDataContext';
+import { useAdChatMessages } from '#/packages/ai-copilot/type/ad/useAdChatMessages';
 import { IChatMessage } from '#/packages/ai-copilot/types';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 

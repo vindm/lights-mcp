@@ -102,7 +102,7 @@ export const useReportAICopilotContext = (props: {
       model?.id,
       tableQueryKey[2],
       tableQueryKey[3],
-      contentItem?.specs.config.filters
+      contentItem?.specs.config?.filters
     ],
     [model?.id, tableQueryKey, contentItem?.specs?.config?.filters]
   );
@@ -116,7 +116,7 @@ export const useReportAICopilotContext = (props: {
       { queryKey: tablePaginationKey }
     ]);
 
-    const unsubscribe = observer.subscribe((result) => {
+    const unsubscribe = observer.subscribe(() => {
       // This is a hack to force the re-render with the new data from query cache
       setCounterHack((prev) => prev + 1);
     });

@@ -24,8 +24,6 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
     return null;
   }
 
-  const diff = item.compareValue ? (item.value - item.compareValue) / item.compareValue : Infinity;
-
   return (
     <div
       className={classNames(
@@ -78,7 +76,11 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
               className={classNames('shrink-0', ['xs', 'sm'].includes(size) ? 'my-0.5' : '')}
             >
               <ChangeLabel
-                diff={diff}
+                diff={
+                  item.compareValue
+                    ? (item.value - item.compareValue) / item.compareValue
+                    : Infinity
+                }
                 indicator={'icon'}
                 previousPeriodValue={item.compareValue}
                 className={'metricsList__item-value ml-2 min-w-[46px] text-right justify-end'}

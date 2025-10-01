@@ -10,7 +10,7 @@ export const AxisGridlinesControl: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
 }> = (props) => {
   const { axis, type, settingsModel } = props;
-  const { modelValue, config } = settingsModel;
+  const { modelValue, config, handleAxisSettingsChange } = settingsModel;
 
   const vizConfig: AxisDecl = config.axes[axis] ?? {};
   const settingDecl = vizConfig?.settings;
@@ -30,7 +30,7 @@ export const AxisGridlinesControl: React.FC<{
       size={'sm'}
       isSelected={!guidelines}
       onChange={(val) =>
-        settingsModel.handleAxisSettingsChange(axis, type, {
+        handleAxisSettingsChange(axis, type, {
           guidelines: !val
         })
       }

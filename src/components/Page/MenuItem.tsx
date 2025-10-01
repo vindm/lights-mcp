@@ -69,6 +69,7 @@ export default function MenuItem(props: {
     name,
     href,
     icon,
+    iconProps,
     current = getCurrent(href),
     withFrom,
     innerRef,
@@ -77,11 +78,12 @@ export default function MenuItem(props: {
     target,
     onClick,
     isLoading,
+    buttonClassName,
     ...rest
   } = props;
 
   return (
-    <li key={name} {...rest} ref={innerRef} style={{ margin: 0 }}>
+    <li key={name} {...rest} ref={innerRef} className={classNames('m-0', rest.className)}>
       <NavButton
         size={'sm'}
         color={'secondary'}
@@ -92,6 +94,7 @@ export default function MenuItem(props: {
         replace={replace}
         to={withFrom ? `${href}?from=${pathname}` : href}
         icon={icon}
+        iconProps={iconProps}
         onClick={() => {
           if (sidebarOpen) {
             setSidebarOpen?.(false);
@@ -100,7 +103,8 @@ export default function MenuItem(props: {
         }}
         className={classNames(
           'text-left flex flex-1 pl-2 group-hover:pr-16 py-1.5 font-normal',
-          !current && 'hover:bg-black/5'
+          !current && 'hover:bg-black/5',
+          buttonClassName
         )}
         target={target}
         isLoading={isLoading}

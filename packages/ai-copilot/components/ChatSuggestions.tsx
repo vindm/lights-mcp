@@ -5,7 +5,7 @@ import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
 import { useAnalytics } from '#/packages/analytics';
-import { Button, Skeleton, classNames } from '#/packages/ui';
+import { Button, classNames } from '#/packages/ui';
 import { UiSize } from '#/packages/ui/src/types';
 
 export type ISuggestion = {
@@ -94,7 +94,7 @@ export const Suggestion = (props: {
   className?: string;
   buttonClassName?: string;
 }) => {
-  const { hint, icon, size = 'md', onSelect, buttonClassName, ...rest } = props;
+  const { hint, icon, onSelect, buttonClassName, ...rest } = props;
 
   return (
     <motion.div key={hint} {...rest}>

@@ -1,8 +1,8 @@
 import React from 'react';
 import { AICopilotReportFlows } from '#/packages/ai-copilot/components/ChatWithData';
-import { CopilotChatWithAd } from '#/packages/ai-copilot/components/CopilotChatWithAd';
-import { CopilotChatWithReport } from '#/packages/ai-copilot/components/CopilotChatWithReport';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
+import { CopilotChatWithAd } from '#/packages/ai-copilot/type/ad/CopilotChatWithAd';
+import { CopilotChatWithReport } from '#/packages/ai-copilot/type/report/CopilotChatWithReport';
 import { CopilotType } from '#/packages/ai-copilot/types';
 
 interface CopilotChatProps {

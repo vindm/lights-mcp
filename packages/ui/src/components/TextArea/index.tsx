@@ -1,18 +1,39 @@
 'use client';
 
+import React, { useEffect, useRef } from 'react';
 import { TextArea as BaseTextArea } from 'react-aria-components';
+import { mergeRefs } from 'react-merge-refs';
 import { classNames, useTextAreaAutoSizer } from '#/packages/ui';
+
 export type { TextAreaProps } from 'react-aria-components';
 
 export const TextArea = (props) => {
-  const { size = 'medium', color = 'default', disabled, className, ...rest } = props;
+  const {
+    size = 'medium',
+    color = 'default',
+    disabled,
+    className,
+    autoFocusDelay = false,
+    ...rest
+  } = props;
 
   const ref = useTextAreaAutoSizer({ value: rest.value });
+  const localRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (autoFocusDelay) {
+      const timeout = setTimeout(() => {
+        localRef.current?.focus();
+      }, autoFocusDelay);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [autoFocusDelay]);
 
   return (
     <BaseTextArea
       key={rest.name}
-      ref={ref}
+      ref={mergeRefs([ref, localRef])}
       rows={1}
       data-gramm={'false'}
       {...rest}
