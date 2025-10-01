@@ -1,16 +1,8 @@
 import { config } from '#/src/config';
+import { fetchAuthHash } from './fetchAuthHash';
 
 export const initChurnkey = async (subscriptionId: string, customerId: string) => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  const authHash = await fetch('/api/churnkey', {
-    method: 'POST',
-    body: JSON.stringify({ customerId })
-  })
-    .then((res) => res.json())
-    .then((data) => data.userHash);
+  const authHash = await fetchAuthHash(customerId);
 
   if (!authHash) {
     return;

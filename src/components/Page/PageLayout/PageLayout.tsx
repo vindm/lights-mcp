@@ -24,6 +24,7 @@ import { ResizeHandler, Spinner, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';
+import { useChurnkeyFailedPayment } from '#/src/libs/churnkey/useChurnkeyFailedPayment';
 import { useUserflow } from '#/src/libs/userflow/useUserflow';
 import { AdminWarning } from './AdminWarning';
 import layoutStyles from './layout.module.css';
@@ -206,6 +207,7 @@ export default function PageLayout(props: PageLayoutProps) {
   useWorkspaceListener();
   useUserflow();
   useStopSyncingNotification();
+  useChurnkeyFailedPayment();
 
   const [isReportBlocked, setIsReportBlocked] = useState(false);
 
