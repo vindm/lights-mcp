@@ -20,7 +20,7 @@ _What are the steps to test this?_
 
 /assign me
 
-/reviewer @dima.vinokurov @daniel.zagidullin
+/reviewer @dima.vinokurov @daniel.zagidullin @sorsaffari1
 
 /unassign_reviewer me
 
