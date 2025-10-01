@@ -82,10 +82,7 @@ export const Text: React.FC<{
   children: any;
 }> = memo((props) => {
   return props.inProgress ? (
-    <AnimatedTyping
-      text={props.children}
-      className={classNames(props.className, 'loading-shimmer animate-shimmer')}
-    />
+    <AnimatedTyping text={props.children} className={classNames(props.className)} />
   ) : (
     <p children={props.children} className={classNames(props.className)} />
   );
@@ -129,7 +126,8 @@ export const SubTask = memo((props) => {
           inProgress={inProgress}
           className={classNames(
             'font-normal',
-            expanded ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis'
+            expanded ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis',
+            inProgress ? 'loading-shimmer animate-shimmer' : ''
           )}
         >
           {child.description}

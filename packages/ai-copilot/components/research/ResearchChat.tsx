@@ -48,7 +48,8 @@ export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) 
   );
 
   const { containerRef, isAtBottom, scrollToEnd } = useScrollOnResponseUpdate({
-    message: messageChunks[messageChunks.length - 1]?.messages[1]
+    message: messageChunks[messageChunks.length - 1]?.messages[1],
+    shared
   });
 
   return (
@@ -70,48 +71,22 @@ export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) 
               <div
                 ref={containerRef}
                 style={{ scrollbarGutter: 'stable' }}
-                className={'flex flex-col-reverse flex-1 w-full h-full overflow-y-auto'} // REVERSED
+                className={classNames(
+                  'flex flex-1 w-full h-full overflow-y-auto',
+                  shared ? 'flex-col' : 'flex-col-reverse'
+                )}
               >
                 {shared ? null : (
-                  <div
-                    className={classNames(
-                      'flex shrink-0 flex-col items-center justify-center w-full ',
-                      'sticky bottom-0 z-30'
-                    )}
-                  >
-                    <div
-                      className={classNames(
-                        'w-full h-2 shrink-0',
-                        'bg-gradient-to-t from-white via-white to-transparent from-0% via-10% to-100%'
-                      )}
-                    />
-                    <motion.div
-                      className={'w-full bg-white p-4 pt-0 px-4 sm:px-10 shrink-0'}
-                      initial={isNewChat ? { translateY: '10%', opacity: 0 } : false}
-                      exit={{ translateY: '10%', opacity: 0 }}
-                      animate={{
-                        translateY: '0',
-                        opacity: 1,
-                        transition: {
-                          ease: 'easeIn',
-                          delay: 0.35,
-                          duration: 0.35
-                        }
-                      }}
-                    >
-                      <div className={'w-full max-w-3xl m-auto'}>
-                        <ChatInputForm
-                          first={messages.length === 0}
-                          message={inputMessage}
-                          setMessage={setInputMessage}
-                          onSendMessage={sendMessage}
-                          isMessageComplete={isMessageComplete}
-                          disabled={isLoadingChat}
-                          scrollToEnd={isAtBottom ? undefined : scrollToEnd}
-                        />
-                      </div>
-                    </motion.div>
-                  </div>
+                  <ResearchChatInputForm
+                    isNewChat={isNewChat}
+                    first={messages.length === 0}
+                    message={inputMessage}
+                    setMessage={setInputMessage}
+                    onSendMessage={sendMessage}
+                    isMessageComplete={isMessageComplete}
+                    disabled={isLoadingChat}
+                    scrollToEnd={isAtBottom ? undefined : scrollToEnd}
+                  />
                 )}
 
                 {!messageChunks?.length && isLoadingChat ? (
@@ -193,3 +168,58 @@ export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) 
     </div>
   );
 });
+
+const ResearchChatInputForm = (props) => {
+  const {
+    first,
+    isNewChat,
+    inputMessage,
+    setMessage,
+    onSendMessage,
+    isMessageComplete,
+    disabled,
+    scrollToEnd
+  } = props;
+
+  return (
+    <div
+      className={classNames(
+        'flex shrink-0 flex-col items-center justify-center w-full ',
+        'sticky bottom-0 z-30'
+      )}
+    >
+      <div
+        className={classNames(
+          'w-full h-2 shrink-0',
+          'bg-gradient-to-t from-white via-white to-transparent from-0% via-10% to-100%'
+        )}
+      />
+      <motion.div
+        className={'w-full bg-white p-4 pt-0 px-4 sm:px-10 shrink-0'}
+        initial={isNewChat ? { translateY: '10%', opacity: 0 } : false}
+        exit={{ translateY: '10%', opacity: 0 }}
+        animate={{
+          translateY: '0',
+          opacity: 1,
+          transition: {
+            ease: 'easeIn',
+            delay: 0.35,
+            duration: 0.35
+          }
+        }}
+      >
+        <div className={'w-full max-w-3xl m-auto'}>
+          <ChatInputForm
+            first={first}
+            message={inputMessage}
+            setMessage={setMessage}
+            onSendMessage={onSendMessage}
+            isMessageComplete={isMessageComplete}
+            disabled={disabled}
+            scrollToEnd={scrollToEnd}
+          />
+        </div>
+      </motion.div>
+    </div>
+  );
+};

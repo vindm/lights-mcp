@@ -1,3 +1,4 @@
+import { LightBulbIcon } from '@heroicons/react/24/outline';
 import { motion } from 'framer-motion';
 import React from 'react';
 import { Progressbar, classNames } from '#/packages/ui';
@@ -35,7 +36,12 @@ export const ChatState = (props) => {
       <div className={'flex justify-between items-center'}>
         {children || (
           <div className={'flex items-start gap-2 min-h-7'}>
-            <CopilotIcon loading={progress < 100} className={'my-0.5'} />
+            {props.completedAt ? (
+              <LightBulbIcon className={'size-4 text-dark-800 my-0.5'} />
+            ) : (
+              <CopilotIcon loading={progress < 100} className={'my-0.5'} />
+            )}
+
             <div className='flex flex-row items-center gap-2 min-h-4'>
               <AnimatedTyping
                 key={status}

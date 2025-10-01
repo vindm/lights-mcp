@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { IChatMessage } from '#/packages/ai-copilot/types';
 
-export const useScrollOnResponseUpdate = (props: { message?: IChatMessage }) => {
-  const { message } = props;
+export const useScrollOnResponseUpdate = (props: { message?: IChatMessage; shared?: boolean }) => {
+  const { message, shared } = props;
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [isAtBottom, setIsAtBottom] = useState(true);
+  const [isAtBottom, setIsAtBottom] = useState(!shared);
 
   const scrollToEnd = () => {
     containerRef.current?.scrollTo({
