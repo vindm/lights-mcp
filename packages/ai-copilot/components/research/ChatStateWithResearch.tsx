@@ -97,7 +97,8 @@ export const ChatStateWithResearch = (props: {
                 progress={progress}
                 completedAt={completedAt}
                 status={completedAt && hasResponse ? null : status}
-                className={'w-full my-2'}
+                className={'w-full my-2 text-xs'}
+                statusClassName={completedAt ? 'text-xs' : ''}
                 inProgress={inProgress}
               />
             )}
@@ -116,7 +117,7 @@ export const ChatStateWithResearch = (props: {
               inProgress={inProgress}
               className={classNames(
                 'w-full',
-                inProgress ? '' : 'border-y border-y-gray-200 py-2 pb-4 mt-0'
+                inProgress ? 'py-2' : 'border-y border-y-gray-200 py-4 mt-0'
               )}
             />
           </Collapsible>

@@ -24,7 +24,7 @@ export const CopilotIcon = (props) => {
 };
 
 export const ChatState = (props) => {
-  const { progress, status, children, className, inProgress } = props;
+  const { progress, status, children, className, statusClassName, inProgress } = props;
 
   return (
     <motion.div
@@ -37,7 +37,7 @@ export const ChatState = (props) => {
         {children || (
           <div className={'flex items-start gap-2 min-h-7'}>
             {props.completedAt ? (
-              <LightBulbIcon className={'size-4 text-dark-800 my-0.5'} />
+              <LightBulbIcon className={'size-4 text-dark-800'} />
             ) : (
               <CopilotIcon loading={progress < 100} className={'my-0.5'} />
             )}
@@ -46,7 +46,7 @@ export const ChatState = (props) => {
               <AnimatedTyping
                 key={status}
                 text={`${status}...`}
-                className={'text-sm loading-shimmer animate-shimmer'}
+                className={classNames('text-sm loading-shimmer animate-shimmer', statusClassName)}
               />
             </div>
           </div>

@@ -10,7 +10,7 @@ const ChatResearchPlanItem = (props: {
   inProgress: any;
   expanded?: true | undefined;
 }) => {
-  const { index, item, inProgress, expanded: initialExpanded = true } = props;
+  const { item, inProgress, expanded: initialExpanded = true } = props;
 
   const expandable = true;
   const [expanded, setExpanded] = useState((!inProgress || !expandable) && initialExpanded);
@@ -26,10 +26,15 @@ const ChatResearchPlanItem = (props: {
     setExpanded((!inProgress || !expandable) && initialExpanded);
   }, [initialExpanded]);
 
+  const children = expanded ? item.children : progressing;
+
   return (
-    <div className={'flex flex-col shrink-0 relative z-10'}>
+    <div
+      className={
+        'flex flex-col gap-2 shrink-0 relative z-10 bg-dark-10 border border-dark-50 rounded py-2 pr-4'
+      }
+    >
       <Task
-        index={index}
         item={item}
         inProgress={Boolean(item.children.length)}
         expanded={expanded}
@@ -37,12 +42,54 @@ const ChatResearchPlanItem = (props: {
         onClick={expandable ? toggleExpanded : undefined}
       />
 
-      <ol className={'flex flex-col list-decimal shrink-0'}>
+      {children.length ? (
+        <ol
+          className={classNames(
+            'flex gap-2 flex-col list-decimal shrink-0',
+            expanded ? '' : 'h-4 overflow-hidden'
+          )}
+        >
+          <AnimatePresence initial={inProgress ? undefined : false}>
+            {children.map((child) => (
+              <motion.li
+                key={child.task_id}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{
+                  height: 'auto',
+                  opacity: 1,
+                  transition: {
+                    opacity: { delay: 0.1 }
+                  }
+                }}
+                exit={{
+                  height: 0,
+                  opacity: 0
+                }}
+                className={'w-full flex overflow-hidden'}
+              >
+                <SubTask child={child} inProgress={inProgress} expanded={expanded} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ol>
+      ) : null}
+    </div>
+  );
+};
+
+export const ChatResearchPlan = (props) => {
+  const { nodes, inProgress, className, expanded } = props;
+
+  return (
+    <div className={'w-full relative'}>
+      <div className={'absolute z-0 top-0 bottom-0 left-[16px] w-px bg-dark-50'} />
+      <ol className={classNames('flex flex-col gap-2 list-decimal w-full', className)}>
         <AnimatePresence initial={inProgress ? undefined : false}>
-          {(expanded ? item.children : progressing).map((child) => (
+          {nodes.map((item, j) => (
             <motion.li
+              key={j}
               layout
-              key={child.task_id}
+              className={'flex flex-col overflow-hidden relative w-full '}
               initial={{ height: 0, opacity: 0 }}
               animate={{
                 height: 'auto',
@@ -55,56 +102,12 @@ const ChatResearchPlanItem = (props: {
                 height: 0,
                 opacity: 0
               }}
-              className={'w-full flex'}
             >
-              <SubTask child={child} inProgress={inProgress} expanded={expanded} />
+              <ChatResearchPlanItem item={item} inProgress={inProgress} expanded={expanded} />
             </motion.li>
           ))}
         </AnimatePresence>
       </ol>
     </div>
-  );
-};
-
-export const ChatResearchPlan = (props) => {
-  const { nodes, inProgress, className, expanded } = props;
-
-  return (
-    <ol className={classNames('flex flex-col list-decimal w-full', className)}>
-      <AnimatePresence initial={inProgress ? undefined : false}>
-        {nodes.map((item, j) => (
-          <motion.li
-            layout
-            key={j}
-            className={
-              'flex flex-col relative w-full '
-              // + 'before:absolute before:z-0 before:content-[""] before:-inset-2 before:top-4 before:-bottom-2 before:bg-neutral-50/50 before:rounded'
-            }
-            initial={{ height: 0, opacity: 0 }}
-            animate={{
-              height: 'auto',
-              opacity: 1,
-              transition: {
-                opacity: { delay: 0.1 }
-              }
-            }}
-            exit={{
-              height: 0,
-              opacity: 0,
-              transition: {
-                height: { delay: 0.1 }
-              }
-            }}
-          >
-            <ChatResearchPlanItem
-              index={j}
-              item={item}
-              inProgress={inProgress}
-              expanded={expanded}
-            />
-          </motion.li>
-        ))}
-      </AnimatePresence>
-    </ol>
   );
 };
