@@ -1,27 +1,35 @@
 import React, { ReactNode, memo, useEffect, useMemo, useState } from 'react';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useModelAdsAccounts } from '#/packages/model/hooks/AdBreakdownModel/useModelAdsAccount';
+import {
+  AdBreakdownSpecsLayoutMode,
+  AdBreakdownSpecsPeriod
+} from '#/packages/model/types/AdBreakdownModel';
+import { ChartType } from '#/packages/model/types/ChartType';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ChartContext } from '#/src/components/visualizations/Chart/ChartContext';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const ChartContextProvider = memo<{
-  id;
-  adsAccountIds;
-  selectedChartType;
+  id?: string;
+  adsAccountIds?: AdsAccount['id'][];
+  selectedChartType: ChartType;
   disableUI?: boolean;
   disableScales?: boolean;
   isWidget?: boolean;
   isStatic?: boolean;
-  size: 'small' | 'medium' | 'large';
-  currency;
-  period;
-  timeRangeType;
-  comparePeriod;
-  compareTo;
-  chartContainerRef;
-  layoutMode?: string;
+  size: 'xs' | 'sm' | 'md';
+  currency: string;
+  period: AdBreakdownSpecsPeriod | null;
+  timeRangeType: TIME_RANGE_TYPE;
+  comparePeriod: AdBreakdownSpecsPeriod | null;
+  compareTo?: TIME_RANGE_TYPE | null;
+  chartContainerRef: React.RefObject<HTMLDivElement>;
+  layoutMode?: AdBreakdownSpecsLayoutMode;
   breakdowns: Breakdown[];
   children: ReactNode;
+  disableGuidelines?: boolean;
 }>((props) => {
   const {
     id,

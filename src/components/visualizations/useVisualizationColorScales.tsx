@@ -11,7 +11,7 @@ import { placeholderColorScale } from '#/src/components/visualizations/utils';
 
 export const useVisualizationColorScales = (props: {
   rows?: string[];
-  columns: string[];
+  columns?: string[];
   selectedVisualization: ChartType;
   showPlaceholder?: boolean;
   modelFieldsMap?: ModelFieldsMap;

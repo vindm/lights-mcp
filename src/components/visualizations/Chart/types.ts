@@ -1,5 +1,7 @@
 import { ScaleLinear, ScaleLogarithmic } from 'd3-scale';
 import { AdBreakdownResult } from '#/packages/answer/types/AdBreakdownResult';
+import { ContentItemType } from '#/packages/content-item';
+import { AdBreakdownSpecsLayoutMode } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { MetricsDropdownOption } from '#/src/components/metrics/MetricsDropdown';
 import { UseSelectedColumnsState } from '#/src/components/visualizations/useSelectedColumnsState';
@@ -24,7 +26,7 @@ export interface ChartProps {
   onExclude?: (key: string, value: any) => void;
   onExcludeOthers?: () => void;
 
-  data?: Pick<AdBreakdownResult, 'result'>;
+  data?: AdBreakdownResult;
   isDataEmpty?: boolean;
   isDataError?: boolean;
   isDataLoading?: boolean;
@@ -42,6 +44,13 @@ export interface ChartProps {
   disableScales?: boolean;
   disableGuidelines?: boolean;
   size?: 'xs' | 'sm' | 'md';
+
+  chartViewportRef?: React.RefObject<HTMLDivElement>;
+  layoutMode?: AdBreakdownSpecsLayoutMode;
+  focusedExternally?: boolean;
+  focusedSeriesAxisKey?: string;
+  setFocusedAxisKey?: (axisKey: string) => void;
+  reportType?: ContentItemType;
 }
 
 export enum SideScreen {
