@@ -41,9 +41,6 @@ export const Task = memo((props) => {
       <div
         className={classNames(
           'flex gap-2 items-center justify-between w-full overflow-hidden',
-          item.status === IChatExecutableTaskStatus.PENDING && !inProgress
-            ? 'opacity-75'
-            : 'opacity-100',
           'leading-5 transition-all text-sm text-black'
         )}
       >
