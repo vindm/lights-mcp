@@ -5,7 +5,7 @@ import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownCha
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Button } from '#/packages/ui';
 import { useColumnsColorScale } from '#/src/components/visualizations/Chart/scale/useColorScale';
-import { GalleryGrid } from '#/src/components/visualizations/GalleryChart/GalleryChart';
+import { GalleryGrid } from '#/src/components/visualizations/GalleryChart/GalleryLayout';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 
 export const ArtifactGallery = (props) => {
