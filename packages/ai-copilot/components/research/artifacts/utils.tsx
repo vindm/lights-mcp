@@ -72,7 +72,8 @@ export function parseArtifactAttributes(input: string): Record<string, string | 
   const result: Record<string, string | object> = {};
 
   // Extract props manually
-  const propsMatch = input.match(/props="({[\S\s]*})"/);
+  const propsMatch = input.match(/props=['"]({[\S\s]*})['"]/);
+
   if (propsMatch) {
     try {
       // Unescape \" → ", \\ → \

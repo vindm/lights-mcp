@@ -85,6 +85,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                   message.role === IChatMessageRole.USER,
                 'border-none bg-none w-full': message.role === IChatMessageRole.ASSISTANT,
                 'mb-2': loading,
+                'mb-8': loading && message.role === IChatMessageRole.ASSISTANT,
                 'mb-12': shared
               },
               'leading-[22px] min-h-6 flex flex-col justify-center'
