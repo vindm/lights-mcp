@@ -87,7 +87,7 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
                     />
                   </div>
                 </div>
-                <div className={'relative min-h-32 w-full'}>
+                <div className={classNames('relative w-full', loading ? 'min-h-32' : '')}>
                   {loading ? (
                     <LoaderOverlay isLoading message={'Generating visualization...'} />
                   ) : (

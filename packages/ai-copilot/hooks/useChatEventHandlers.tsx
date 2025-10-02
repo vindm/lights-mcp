@@ -185,7 +185,12 @@ export const useChatEventHandlers = (props: {
 
           setResponseMessage((prev) => {
             const tasksStream = (prev.tasksStream ?? '') + delta;
-            const parsedTasks: null | IChatExecutableTask[] = parse(tasksStream)?.tasks;
+            const cleaned = tasksStream
+              .replace(/\\"/g, '"')
+              .replace(/,\s*}/g, '}')
+              .replace(/,\s*]/g, ']');
+
+            const parsedTasks: null | IChatExecutableTask[] = parse(cleaned);
 
             const nextTasks = parsedTasks?.map((task) => ({
               ...task,

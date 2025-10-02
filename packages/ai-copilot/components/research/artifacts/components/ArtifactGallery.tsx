@@ -32,6 +32,15 @@ export const ArtifactGallery = (props) => {
     [data, breakdownKeys]
   );
 
+  const xKeys = useMemo(
+    () =>
+      Object.keys(data?.[0]).filter(
+        (key) =>
+          ![...metricKeys, 'thumbnailUrl', 'assetType'].includes(key) && !key.endsWith('_prev')
+      ),
+    [data, metricKeys]
+  );
+
   const columnColorsScale = useColumnsColorScale({
     columns: metricKeys
   });
@@ -42,22 +51,24 @@ export const ArtifactGallery = (props) => {
   const itemsPerRow = Math.max(1, Math.floor(width / itemWidth));
 
   const finalItems = data.map((item) => {
-    return [...columns, ...['name', 'thumbnailUrl', 'assetType'].map((key) => ({ key }))].reduce(
-      (acc, column) => {
-        return {
-          ...acc,
-          [column.key]: item[column.key],
-          previousPeriod:
-            typeof item[`${column.key}_prev`] !== 'undefined'
-              ? {
-                  ...acc.previousPeriod,
-                  [column.key]: item[`${column.key}_prev`]
-                }
-              : acc.previousPeriod
-        };
-      },
-      {}
-    );
+    return [
+      ...columns,
+      ...[...xKeys, 'thumbnailUrl', 'assetType'].map(
+        (key) => columns.find((c) => c.key === key) || { key }
+      )
+    ].reduce((acc, column) => {
+      return {
+        ...acc,
+        [column.key]: item[column.key],
+        previousPeriod:
+          typeof item[`${column.key}_prev`] !== 'undefined'
+            ? {
+                ...acc.previousPeriod,
+                [column.key]: item[`${column.key}_prev`]
+              }
+            : acc.previousPeriod
+      };
+    }, {});
   });
 
   return (
@@ -67,7 +78,7 @@ export const ArtifactGallery = (props) => {
           <GallerySnippet
             key={item.id || index}
             item={item}
-            xKeys={['name']}
+            xKeys={xKeys}
             isStatic
             size={size}
             currency={currency}
