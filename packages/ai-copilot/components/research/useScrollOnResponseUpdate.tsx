@@ -15,13 +15,23 @@ export const useScrollOnResponseUpdate = (props: { message?: IChatMessage; share
     });
   };
 
+  const isScrolling = useRef(false);
+
   useEffect(() => {
     const el = containerRef.current;
+    let timeout;
 
     const handleScroll = () => {
       if (!el) return;
 
-      const threshold = 100;
+      clearTimeout(timeout);
+      isScrolling.current = true;
+
+      setTimeout(() => {
+        isScrolling.current = false;
+      }, 1000);
+
+      const threshold = 10;
       const isAtBottom = 0 - el.scrollTop < threshold;
 
       setIsAtBottom(isAtBottom);
@@ -31,11 +41,12 @@ export const useScrollOnResponseUpdate = (props: { message?: IChatMessage; share
 
     return () => {
       el?.removeEventListener('scroll', handleScroll);
+      clearTimeout(timeout);
     };
   }, []);
 
   useEffect(() => {
-    if (isAtBottom) {
+    if (isAtBottom && !isScrolling) {
       scrollToEnd();
     }
   }, [message?.content, message?.hints, message?.relatedTopics, message?.status]);

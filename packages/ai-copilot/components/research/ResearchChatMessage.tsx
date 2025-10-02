@@ -62,6 +62,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
     <div className={classNames('flex flex-col gap-2 group', isLast ? 'flex-1' : '', className)}>
       {message?.role === IChatMessageRole.ASSISTANT ? (
         <ChatStateWithResearch
+          loading={loading}
           status={isLast ? chatState.status : undefined}
           tasks={message.tasks}
           startedAt={message.researchStartedTime}
@@ -70,88 +71,92 @@ export const ChatMessage: React.FC<MessageProps> = ({
         />
       ) : null}
 
-      <div
-        className={classNames('w-full flex flex-row justify-start items-start', {
-          'flex-row-reverse': message?.role === IChatMessageRole.USER
-        })}
-      >
+      {message.content?.length ? (
         <div
-          className={classNames(
-            'border w-fit max-w-full break-words text-sm text-black',
-            {
-              'border-none bg-secondary-300 px-5 py-2.5 max-w-[80%] rounded-3xl rounded-br-none':
-                message.role === IChatMessageRole.USER,
-              'border-none bg-none w-full': message.role === IChatMessageRole.ASSISTANT,
-              'mb-2': loading,
-              'mb-12': shared
-            },
-            'leading-[22px] min-h-6 flex flex-col justify-center'
-          )}
-          data-test-id={`ask-ai-message-${message.role}` + (loading ? '-loading' : '')}
+          className={classNames('w-full flex flex-row justify-start items-start', {
+            'flex-row-reverse': message?.role === IChatMessageRole.USER
+          })}
         >
-          {children || (
-            <>
-              {message.role === IChatMessageRole.USER ? (
-                <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
-              ) : (
-                <ChatMessageResponse inited={inited} ref={markdownRef} message={message} />
-              )}
+          <div
+            className={classNames(
+              'border w-fit max-w-full break-words text-sm text-black',
+              {
+                'border-none bg-secondary-300 px-5 py-2.5 max-w-[80%] rounded-3xl rounded-br-none':
+                  message.role === IChatMessageRole.USER,
+                'border-none bg-none w-full': message.role === IChatMessageRole.ASSISTANT,
+                'mb-2': loading,
+                'mb-12': shared
+              },
+              'leading-[22px] min-h-6 flex flex-col justify-center'
+            )}
+            data-test-id={`ask-ai-message-${message.role}` + (loading ? '-loading' : '')}
+          >
+            {children || (
+              <>
+                {message.role === IChatMessageRole.USER ? (
+                  <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
+                ) : (
+                  <ChatMessageResponse inited={inited} ref={markdownRef} message={message} />
+                )}
 
-              {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (
-                <motion.div
-                  className={classNames('flex items-center justify-between mt-8 mb-1')}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 100, transition: { duration: 0.35, delay: 0.65 } }}
-                >
-                  <ChatMessageActions
-                    chatId={chatId}
-                    message={message}
-                    isCopied={isCopied}
-                    copyTip={copyTip}
-                    handleCopy={handleCopy}
-                    onResponseClick={onResponseClick}
-                    onResponseRegenerate={onResponseRegenerate}
+                {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (
+                  <motion.div
+                    className={classNames('flex items-center justify-between mt-8 mb-1')}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 100, transition: { duration: 0.35, delay: 0.65 } }}
+                  >
+                    <ChatMessageActions
+                      chatId={chatId}
+                      message={message}
+                      isCopied={isCopied}
+                      copyTip={copyTip}
+                      handleCopy={handleCopy}
+                      onResponseClick={onResponseClick}
+                      onResponseRegenerate={onResponseRegenerate}
+                    />
+                  </motion.div>
+                ) : null}
+
+                {!shared && isLast && message?.hints?.length ? (
+                  <div
+                    className={
+                      'flex flex-row flex-wrap justify-center items-center gap-2 mt-4 mx-4'
+                    }
+                  >
+                    <AnimatePresence>
+                      {message?.hints.map((hint: string, i: number) => (
+                        <Suggestion
+                          key={`${hint}_${i}`}
+                          hint={hint}
+                          onSelect={selectSuggestion}
+                          initial={{ translateY: '10%', opacity: 0 }}
+                          animate={{
+                            translateY: '0%',
+                            opacity: 1,
+                            transition: {
+                              ease: 'easeIn',
+                              delay: 1.65 + i * 0.2,
+                              duration: 0.35
+                            }
+                          }}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                ) : null}
+
+                {!shared && isLast && message?.relatedTopics?.length ? (
+                  <ChatMessageRelatedTopics
+                    initial={loading ? true : false}
+                    topics={message?.relatedTopics}
+                    onSelect={selectSuggestion}
                   />
-                </motion.div>
-              ) : null}
-
-              {!shared && isLast && message?.hints?.length ? (
-                <div
-                  className={'flex flex-row flex-wrap justify-center items-center gap-2 mt-4 mx-4'}
-                >
-                  <AnimatePresence>
-                    {message?.hints.map((hint: string, i: number) => (
-                      <Suggestion
-                        key={`${hint}_${i}`}
-                        hint={hint}
-                        onSelect={selectSuggestion}
-                        initial={{ translateY: '10%', opacity: 0 }}
-                        animate={{
-                          translateY: '0%',
-                          opacity: 1,
-                          transition: {
-                            ease: 'easeIn',
-                            delay: 1.65 + i * 0.2,
-                            duration: 0.35
-                          }
-                        }}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </div>
-              ) : null}
-
-              {!shared && isLast && message?.relatedTopics?.length ? (
-                <ChatMessageRelatedTopics
-                  initial={loading ? true : false}
-                  topics={message?.relatedTopics}
-                  onSelect={selectSuggestion}
-                />
-              ) : null}
-            </>
-          )}
+                ) : null}
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 };

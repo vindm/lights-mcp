@@ -19,7 +19,7 @@ export const Task = memo((props) => {
     >
       <div
         className={classNames(
-          'flex items-center justify-center relative z-1 w-8 h-5 transition-all'
+          'flex shrink-0 items-center justify-center relative z-1 w-8 h-5 transition-all'
         )}
       >
         {status === IChatExecutableTaskStatus.PROGRESS ||
@@ -31,7 +31,7 @@ export const Task = memo((props) => {
         ) : null}
         <Circle
           className={classNames(
-            'size-[7px]',
+            'size-[6px]',
             status === IChatExecutableTaskStatus.PROGRESS ? 'animate-pulse' : ''
           )}
           status={status}
@@ -40,16 +40,19 @@ export const Task = memo((props) => {
 
       <div
         className={classNames(
-          'flex gap-2 items-center justify-between w-full',
+          'flex gap-2 items-center justify-between w-full overflow-hidden',
           item.status === IChatExecutableTaskStatus.PENDING && !inProgress
             ? 'opacity-75'
             : 'opacity-100',
-          'leading-5 transition-all text-sm text-dark-950'
+          'leading-5 transition-all text-sm text-black'
         )}
       >
         <p
           inProgress={item.status === IChatExecutableTaskStatus.PROGRESS}
-          className={classNames('text-sm', expanded ? '' : 'whitespace-nowrap overflow-ellipsis')}
+          className={classNames(
+            'shrink-1 text-sm overflow-hidden text-ellipsis max-w-fit',
+            expanded ? '' : 'whitespace-nowrap overflow-ellipsis'
+          )}
         >
           {item.title}
         </p>
@@ -57,7 +60,7 @@ export const Task = memo((props) => {
         {expandable ? (
           <ChevronDownIcon
             className={classNames(
-              'w-4 h-4 text-gray-400 transition-all',
+              'shrink-0 w-4 h-4 text-gray-400 transition-all',
               expanded ? 'rotate-180' : ''
             )}
           />
@@ -86,11 +89,11 @@ export const SubTask = memo((props) => {
 
   return (
     <div className='flex shrink-0 items-stretch ps-[calc(calc(var(--tree-item-level)_-_1)_*_calc(var(--spacing)_*_3))] max-w-full'>
-      <div className={'flex items-center justify-center w-8 h-4'}>
+      <div className={'flex shrink-0 items-center justify-center w-8 h-4'}>
         <Circle
           status={status}
           className={classNames(
-            'size-[5px]',
+            'size-[4px]',
             !expanded
               ? 'bg-transparent'
               : status === IChatExecutableTaskStatus.PROGRESS
@@ -105,7 +108,9 @@ export const SubTask = memo((props) => {
           className={classNames(
             'text-xs font-normal',
             expanded ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis',
-            inProgress ? 'loading-shimmer animate-shimmer' : 'text-dark-900'
+            status === IChatExecutableTaskStatus.PROGRESS
+              ? 'loading-shimmer animate-shimmer'
+              : 'text-black'
           )}
         >
           {child.description}

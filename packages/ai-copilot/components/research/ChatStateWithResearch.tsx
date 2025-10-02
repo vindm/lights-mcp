@@ -1,6 +1,5 @@
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 import { differenceInSeconds, formatDistance } from 'date-fns';
-import { AnimatePresence } from 'framer-motion';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { ChatResearchPlan } from '#/packages/ai-copilot/components/research/ChatResearchPlan';
 import { ChatState } from '#/packages/ai-copilot/components/research/ChatState';
@@ -16,22 +15,23 @@ export const ChatStateWithResearch = (props: {
   status?: string;
   startedAt?: string;
   completedAt?: string;
+  loading?: boolean;
   hasResponse?: boolean;
 }) => {
   let { tasks = EMPTY_TASKS } = props;
-  const { status, startedAt, completedAt, hasResponse } = props;
+  tasks = tasks || EMPTY_TASKS;
+
+  const { status, startedAt, completedAt, hasResponse, loading } = props;
 
   const { shared } = useContext(ChatWithDataContext);
 
-  tasks = tasks || [];
-
   const inProgress = tasks.length && !completedAt;
 
-  const [expanded, setExpanded] = useState(inProgress);
+  const [expanded, setExpanded] = useState(Boolean(loading));
 
   useEffect(() => {
-    setExpanded(inProgress);
-  }, [inProgress]);
+    setExpanded(Boolean(loading));
+  }, [loading]);
 
   const totalTasks = tasks?.length;
   const completedTasks = tasks?.filter(
@@ -70,60 +70,72 @@ export const ChatStateWithResearch = (props: {
   }
 
   return (
-    <AnimatePresence>
+    <>
       {rootNodes.length || status ? (
         <div className={'flex flex-col'}>
-          <div className={'flex flex-col items-start'}>
-            {completedAt ? (
-              <DropdownButton
-                key={'chev'}
-                isOpen={expanded}
-                color={'primary'}
-                weight={'inline'}
-                noBorder
-                className={'my-2 p-0 text-dark-800 gap-2'}
-                children={shared ? 'Research completed' : `Research completed in ${durationLabel}`}
-                onClick={() => setExpanded((prev) => !prev)}
-                icon={MagnifyingGlassIcon}
-                toggleIconProps={{
-                  className: classNames('p-0 text-dark-800 -rotate-90', expanded ? 'rotate-0' : '')
-                }}
-                withChevron
-              />
-            ) : null}
+          {completedAt ? (
+            <DropdownButton
+              key={'chev'}
+              isOpen={expanded}
+              color={'primary'}
+              weight={'inline'}
+              noBorder
+              className={'my-2 p-0 text-dark-800 gap-2 shrink-0 self-start'}
+              children={shared ? 'Research completed' : `Research completed in ${durationLabel}`}
+              onClick={() => setExpanded((prev) => !prev)}
+              icon={MagnifyingGlassIcon}
+              toggleIconProps={{
+                className: classNames('p-0 text-dark-800 -rotate-90', expanded ? 'rotate-0' : '')
+              }}
+              withChevron
+            />
+          ) : null}
 
-            {(completedAt && hasResponse) || !status ? null : (
-              <ChatState
-                progress={progress}
-                completedAt={completedAt}
-                status={completedAt && hasResponse ? null : status}
-                className={'w-full my-2 text-xs'}
-                statusClassName={completedAt ? 'text-xs' : ''}
+          {completedAt && rootNodes?.length ? (
+            <Collapsible
+              expanded={expanded}
+              animatePresenceProps={{ presenceAffectsLayout: true }}
+              className={'overflow-hidden -ml-2'}
+              duration={tasks.length * 0.01}
+              exitDuration={tasks.length * 0.01}
+            >
+              <ChatResearchPlan
+                expanded={expanded && !loading && completedAt}
+                nodes={rootNodes}
                 inProgress={inProgress}
+                className={classNames(
+                  'w-full',
+                  inProgress ? 'py-2' : 'border-y border-y-gray-100 py-2 mt-0'
+                )}
               />
-            )}
-          </div>
+            </Collapsible>
+          ) : null}
 
-          <Collapsible
-            expanded={expanded}
-            animatePresenceProps={{ presenceAffectsLayout: true }}
-            className={'overflow-hidden w-full'}
-            duration={tasks.length * 0.01}
-            exitDuration={tasks.length * 0.01}
-          >
+          {(completedAt && hasResponse) || !status ? null : (
+            <ChatState
+              progress={progress}
+              completedAt={completedAt}
+              status={completedAt && hasResponse ? null : status}
+              className={'w-full my-2 text-xs shrink-0'}
+              statusClassName={completedAt ? 'text-xs' : ''}
+              inProgress={inProgress}
+            />
+          )}
+
+          {!completedAt && rootNodes?.length ? (
             <ChatResearchPlan
               expanded={expanded}
               nodes={rootNodes}
               inProgress={inProgress}
               className={classNames(
-                'w-full',
-                inProgress ? 'py-2' : 'border-y border-y-gray-200 py-4 mt-0'
+                '-ml-2',
+                inProgress ? 'py-2' : 'border-y border-y-gray-200 py-2 mt-0 '
               )}
             />
-          </Collapsible>
+          ) : null}
         </div>
       ) : null}
-    </AnimatePresence>
+    </>
   );
 };
 

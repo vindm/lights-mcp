@@ -1,7 +1,5 @@
-import { LightBulbIcon } from '@heroicons/react/24/outline';
-import { motion } from 'framer-motion';
 import React from 'react';
-import { Progressbar, classNames } from '#/packages/ui';
+import { Progressbar, Spinner, classNames } from '#/packages/ui';
 import { AnimatedTyping } from '#/packages/ui/src/components/AnimatedTyping';
 import { SuperAdsIconWithBgSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 
@@ -27,17 +25,12 @@ export const ChatState = (props) => {
   const { progress, status, children, className, statusClassName, inProgress } = props;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      className={classNames('flex flex-col gap-2 transition-all', className)}
-    >
+    <div className={classNames('flex flex-col gap-2 transition-all', className)}>
       <div className={'flex justify-between items-center'}>
         {children || (
           <div className={'flex items-start gap-2 min-h-7'}>
             {props.completedAt ? (
-              <LightBulbIcon className={'size-4 text-dark-800'} />
+              <Spinner size={'sm'} className={'m-0.5'} />
             ) : (
               <CopilotIcon loading={progress < 100} className={'my-0.5'} />
             )}
@@ -51,15 +44,10 @@ export const ChatState = (props) => {
             </div>
           </div>
         )}
-        {/*{isResearching ? (*/}
-        {/*  <div>*/}
-        {/*    <Button icon={ChevronDoubleRightIcon}>Skip remaining steps</Button>*/}
-        {/*  </div>*/}
-        {/*) : null}*/}
       </div>
       {inProgress ? (
         <Progressbar className='flex-1 rounded-full' percentage={progress} disablePulse fake />
       ) : null}
-    </motion.div>
+    </div>
   );
 };

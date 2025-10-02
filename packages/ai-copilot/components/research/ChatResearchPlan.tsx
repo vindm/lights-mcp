@@ -5,7 +5,6 @@ import { IChatExecutableTaskStatus } from '#/packages/ai-copilot/types';
 import { classNames } from '#/packages/ui';
 
 const ChatResearchPlanItem = (props: {
-  index: any;
   item: any;
   inProgress: any;
   expanded?: true | undefined;
@@ -30,9 +29,10 @@ const ChatResearchPlanItem = (props: {
 
   return (
     <div
-      className={
-        'flex flex-col gap-2 shrink-0 relative z-10 bg-dark-10 border border-dark-50 rounded py-2 pr-4'
-      }
+      className={classNames(
+        'flex flex-col shrink-0 relative z-10 bg-neutral-10 rounded py-2.5 pr-4',
+        expanded ? 'gap-2.5' : 'gap-1.5'
+      )}
     >
       <Task
         item={item}
@@ -45,32 +45,15 @@ const ChatResearchPlanItem = (props: {
       {children.length ? (
         <ol
           className={classNames(
-            'flex gap-2 flex-col list-decimal shrink-0',
+            'flex gap-2.5 flex-col list-decimal shrink-0',
             expanded ? '' : 'h-4 overflow-hidden'
           )}
         >
-          <AnimatePresence initial={inProgress ? undefined : false}>
-            {children.map((child) => (
-              <motion.li
-                key={child.task_id}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{
-                  height: 'auto',
-                  opacity: 1,
-                  transition: {
-                    opacity: { delay: 0.1 }
-                  }
-                }}
-                exit={{
-                  height: 0,
-                  opacity: 0
-                }}
-                className={'w-full flex overflow-hidden'}
-              >
-                <SubTask child={child} inProgress={inProgress} expanded={expanded} />
-              </motion.li>
-            ))}
-          </AnimatePresence>
+          {children.map((child) => (
+            <li key={child.task_id} className={'w-full flex overflow-hidden'}>
+              <SubTask child={child} inProgress={inProgress} expanded={expanded} />
+            </li>
+          ))}
         </ol>
       ) : null}
     </div>
@@ -82,24 +65,19 @@ export const ChatResearchPlan = (props) => {
 
   return (
     <div className={'w-full relative'}>
-      <div className={'absolute z-0 top-0 bottom-0 left-[16px] w-px bg-dark-50'} />
-      <ol className={classNames('flex flex-col gap-2 list-decimal w-full', className)}>
+      <div className={'absolute z-0 top-px bottom-px left-4 w-px bg-gray-100'} />
+      <ol className={classNames('flex flex-col gap-1.5 list-decimal w-full', className)}>
         <AnimatePresence initial={inProgress ? undefined : false}>
           {nodes.map((item, j) => (
             <motion.li
               key={j}
               layout
-              className={'flex flex-col overflow-hidden relative w-full '}
-              initial={{ height: 0, opacity: 0 }}
+              className={'list-none'}
+              initial={{ opacity: 0 }}
               animate={{
-                height: 'auto',
-                opacity: 1,
-                transition: {
-                  opacity: { delay: 0.1 }
-                }
+                opacity: 1
               }}
               exit={{
-                height: 0,
                 opacity: 0
               }}
             >
