@@ -64,9 +64,9 @@ export const ChatResearchPlan = (props) => {
   const { nodes, inProgress, className, expanded } = props;
 
   return (
-    <div className={'w-full relative'}>
+    <div className={classNames('w-full relative', className)}>
       <div className={'absolute z-0 top-px bottom-px left-4 w-px bg-gray-100'} />
-      <ol className={classNames('flex flex-col gap-1.5 list-decimal w-full', className)}>
+      <ol className={'flex flex-col gap-1.5 list-decimal w-full'}>
         <AnimatePresence initial={inProgress ? undefined : false}>
           {nodes.map((item, j) => (
             <motion.li

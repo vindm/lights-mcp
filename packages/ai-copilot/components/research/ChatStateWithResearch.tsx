@@ -30,8 +30,8 @@ export const ChatStateWithResearch = (props: {
   const [expanded, setExpanded] = useState(Boolean(loading));
 
   useEffect(() => {
-    setExpanded(Boolean(loading));
-  }, [loading]);
+    setExpanded(!(completedAt && hasResponse));
+  }, [hasResponse, completedAt]);
 
   const totalTasks = tasks?.length;
   const completedTasks = tasks?.filter(
@@ -104,8 +104,8 @@ export const ChatStateWithResearch = (props: {
                 nodes={rootNodes}
                 inProgress={inProgress}
                 className={classNames(
-                  'w-full',
-                  inProgress ? 'py-2' : 'border-y border-y-gray-100 py-2 mt-0'
+                  'w-full relative py-2',
+                  inProgress ? '' : 'border-y border-y-gray-100 mt-0'
                 )}
               />
             </Collapsible>
@@ -128,8 +128,8 @@ export const ChatStateWithResearch = (props: {
               nodes={rootNodes}
               inProgress={inProgress}
               className={classNames(
-                '-ml-2',
-                inProgress ? 'py-2' : 'border-y border-y-gray-200 py-2 mt-0 '
+                '-ml-2 w-[calc(100%+8px)] relative py-2',
+                inProgress ? '' : 'border-y border-y-gray-200 mt-0 '
               )}
             />
           ) : null}
