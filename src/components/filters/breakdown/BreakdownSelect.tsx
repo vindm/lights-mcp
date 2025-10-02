@@ -186,7 +186,7 @@ export const BreakdownSelectBase = memo((props: BreakdownSelectBaseProps) => {
         value={filter || ''}
         placeholder={'Search breakdowns...'}
         aria-label={'Search breakdowns'}
-        onChange={(e) => onFilterChange?.(e?.target?.value)}
+        onChange={onFilterChange}
       />
       {withCreate ? (
         <div className={'mx-2 mt-1 gap-2 flex flex-grow flex-col'}>
