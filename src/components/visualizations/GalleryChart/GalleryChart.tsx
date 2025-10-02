@@ -19,6 +19,7 @@ import { useVisualizationColorScales } from '#/src/components/visualizations/use
 import { useVisualizationData } from '#/src/components/visualizations/useVisualizationData/useVisualizationData';
 import { buildDataAxisKey } from '#/src/components/visualizations/utils';
 import { GalleryChartSettings } from './GalleryChartSettings';
+import { GalleryGrid, GallerySlider } from './GalleryLayout';
 import { GalleryPagination } from './GalleryPagination';
 import { MeasurementsSelect } from './MeasurementsSelect';
 import { usePlaceholder } from './usePlaceholder';
@@ -108,14 +109,14 @@ export const GalleryChart = (
   const itemsPerRow = size === 'xs' ? Math.min(_itemsPerRow, 4) : _itemsPerRow;
   const placeholder = usePlaceholder({
     count: disableScales ? itemsPerRow * 2 : countAdId || selectedRows?.length || itemsPerRow,
-    breakdowns: xKeys as Breakdown,
+    breakdowns: xKeys as Breakdown[],
     model
   });
 
   const data = (showPlaceholder ? placeholder.data : loadedData) as Record<string, any>[];
 
   const { columnColorScale } = useVisualizationColorScales({
-    rows: data.map((item) => buildDataAxisKey(item, xKeys)),
+    rows: data.map((item) => buildDataAxisKey(item, xKeys as Breakdown[])),
     columns: selectedColumns,
     showPlaceholder,
     selectedVisualization,
@@ -241,79 +242,43 @@ export const GalleryChart = (
           disableScales={disableScales}
           itemsPerRow={itemsPerRow}
         >
-          {data?.map((item, i) =>
-            item[xKeys?.[0]] ? (
-              <GallerySnippet
-                key={`${buildDataAxisKey(item, xKeys)}_${i}`}
-                item={item}
-                xKeys={xKeys}
-                parentHeight={height}
-                size={size}
-                focused={focusedSeriesAxisKey === buildDataAxisKey(item, xKeys)}
-                selectedColumns={selectedColumns}
-                adsAccounts={model.adsAccounts}
-                adsAccountIds={adsAccountIds}
-                includeThumbnail={includeThumbnail}
-                showPlaceholder={showPlaceholder}
-                colorScale={columnColorScale}
-                currency={data?.[0]?.currency}
-                focusedExternally={focusedExternally}
-                adsAccountIds={adsAccountIds}
-                modelFieldsMap={modelFieldsMap}
-                openMedia={
-                  xKeys?.every((key) =>
-                    [
-                      Breakdown.AD_ACCOUNT_ID,
-                      Breakdown.AD_ACCOUNT_NAME,
-                      Breakdown.PLATFORM
-                    ].includes(key)
+          {data?.map((item, i) => (
+            <GallerySnippet
+              key={`${buildDataAxisKey(item, xKeys)}_${i}`}
+              item={item}
+              xKeys={xKeys}
+              parentHeight={height}
+              size={size}
+              focused={focusedSeriesAxisKey === buildDataAxisKey(item, xKeys)}
+              selectedColumns={selectedColumns}
+              adsAccounts={model.adsAccounts}
+              adsAccountIds={adsAccountIds}
+              includeThumbnail={includeThumbnail}
+              showPlaceholder={showPlaceholder}
+              colorScale={columnColorScale}
+              currency={data?.[0]?.currency}
+              focusedExternally={focusedExternally}
+              adsAccountIds={adsAccountIds}
+              modelFieldsMap={modelFieldsMap}
+              openMedia={
+                xKeys?.every((key) =>
+                  [Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+                    key
                   )
-                    ? openData
-                    : openMedia
-                }
-                openData={openData}
-                galleryCardsOrientation={galleryCardsOrientation}
-                onExclude={onExclude}
-                setFocusedAxisKey={setFocusedAxisKey}
-              />
-            ) : null
-          )}
+                )
+                  ? openData
+                  : openMedia
+              }
+              openData={openData}
+              galleryCardsOrientation={galleryCardsOrientation}
+              onExclude={onExclude}
+              setFocusedAxisKey={setFocusedAxisKey}
+            />
+          ))}
         </GalleryLayout>
 
         <GalleryPagination model={model} isPublic={Boolean(publicMode)} type={reportType} />
       </ChartLayout>
     </ChartContextProvider>
-  );
-};
-
-export const GalleryGrid = (props) => {
-  const { disableScales, itemsPerRow, ...rest } = props;
-
-  return (
-    <div
-      {...rest}
-      className={classNames(
-        rest.className,
-        'max-w-full grid',
-        disableScales ? 'max-h-full overflow-hidden gap-1' : 'gap-4 py-4 max-sm:!grid-cols-1'
-      )}
-      style={{
-        gridTemplateColumns: `repeat(${itemsPerRow}, minmax(0, 1fr))`
-      }}
-    >
-      {props.children}
-    </div>
-  );
-};
-
-const GallerySlider = (props) => {
-  const { disableScales: _, itemsPerRow: __, ...rest } = props;
-
-  return (
-    <div {...rest} className={classNames(rest.className, 'max-w-full h-full')}>
-      <div className='h-full max-w-full overflow-auto snap-x scrollbar scroll-px-4 flex gap-2 md:gap-4 [&>div]:shrink-0 [&>div]:snap-always [&>div]:snap-start '>
-        {props.children}
-      </div>
-    </div>
   );
 };

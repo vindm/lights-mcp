@@ -6,7 +6,7 @@ import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 
 export const ChartContext = createContext<{
-  id: string;
+  id?: string;
   disableScales?: boolean;
   isWidget?: boolean;
   isStatic?: boolean;
