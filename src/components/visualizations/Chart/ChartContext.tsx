@@ -31,7 +31,6 @@ export const ChartContext = createContext<{
   disableToolTip: true,
   breakdowns: [],
   setDisableToolTip: () => {
-    // eslint-disable-next-line no-console
-    console.log('setDisableToolTip');
+    return;
   }
 });

@@ -9,13 +9,12 @@ export const initChurnkeyFailedPayment = async (customerId: string) => {
   }
 
   window.churnkey.check('failed-payment', {
-    // Required - Authentication & identification
     customerId,
     authHash,
     appId: config.churnkeyAppId,
     provider: 'stripe',
     softWall: true,
 
-    mode: 'test'
+    mode: 'live'
   });
 };
