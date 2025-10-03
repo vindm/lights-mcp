@@ -26,6 +26,7 @@ const ChatResearchPlanItem = (props: {
   }, [initialExpanded]);
 
   const children = expanded ? item.children : progressing;
+  const isThinking = progressing.length === 0 && item.status === IChatExecutableTaskStatus.PROGRESS;
 
   return (
     <div
@@ -42,7 +43,7 @@ const ChatResearchPlanItem = (props: {
       />
 
       <Collapsible
-        expanded={children.length && (expanded || inProgress)}
+        expanded={(children.length && (expanded || inProgress)) || isThinking}
         className={'overflow-hidden'}
       >
         <ol
@@ -56,6 +57,17 @@ const ChatResearchPlanItem = (props: {
               <SubTask child={child} inProgress={inProgress} expanded={expanded} />
             </li>
           ))}
+          {isThinking && (
+            <SubTask
+              child={{
+                task_id: 'system',
+                status: IChatExecutableTaskStatus.PROGRESS,
+                description: 'Thinking...'
+              }}
+              inProgress={inProgress}
+              expanded={expanded}
+            />
+          )}
         </ol>
       </Collapsible>
     </div>

@@ -66,6 +66,12 @@ export const ArtifactGallery = (props) => {
       return {
         ...acc,
         [column.key]: item[column.key],
+        thumbnailUrl:
+          item.thumbnailUrl?.includes('.png') ||
+          item.thumbnailUrl?.includes('.jpg') ||
+          item.thumbnailUrl?.includes('.jpeg')
+            ? item.thumbnailUrl
+            : undefined,
         previousPeriod:
           typeof item[`${column.key}_prev`] !== 'undefined'
             ? {
@@ -122,7 +128,8 @@ export const ArtifactGallery = (props) => {
                   </h3>
                   <div className='grid grid-cols-2 gap-3 text-sm'>
                     {Object.entries(selectedAd).map(([key, value]) => {
-                      if (key.includes('thumbnail') || key === 'adName') return null;
+                      if (key.includes('thumbnail') || key === 'adName' || key === 'previousPeriod')
+                        return null;
                       return (
                         <div key={key}>
                           <span className='text-gray-600'>{key}:</span>
