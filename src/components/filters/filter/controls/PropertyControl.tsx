@@ -109,11 +109,7 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
       onOpenChange={onOpenChange}
       {...rest}
     >
-      <DropdownMenuSearchField
-        value={filter}
-        onChange={(e) => onFilterChange(e?.target?.value)}
-        autoFocus={false}
-      />
+      <DropdownMenuSearchField value={filter} onChange={onFilterChange} autoFocus={false} />
       <DropdownMenu
         groups={groups}
         collapseMode={'single'}

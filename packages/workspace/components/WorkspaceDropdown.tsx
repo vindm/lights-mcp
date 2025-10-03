@@ -243,7 +243,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
                 value={filter}
                 placeholder={'Search workspace...'}
                 aria-label={'Search workspace'}
-                onChange={(e) => onFilterChange(e?.target?.value)}
+                onChange={onFilterChange}
               />
             ) : null}
             <DropdownMenu
