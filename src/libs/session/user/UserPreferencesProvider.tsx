@@ -44,7 +44,7 @@ export const UserPreferencesProvider = ({
   );
 
   const [researchEffort, setResearchEffort] = useState<ResearchEffort>(
-    initialResearchEffort || ResearchEffort.MEDIUM
+    initialResearchEffort || ResearchEffort.MINIMAL
   );
   const handleEffortChange = useCallback(
     (researchEffort: ResearchEffort) => {

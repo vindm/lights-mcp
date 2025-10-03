@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
+import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Button } from '#/packages/ui';
@@ -9,7 +10,12 @@ import { GalleryGrid } from '#/src/components/visualizations/GalleryChart/Galler
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 
 export const ArtifactGallery = (props) => {
-  const { data = [], columns = [], breakdownKeys = ['adName'], width } = props;
+  const { data: initialData, columns: initialColumns, breakdownKeys = ['adName'], width } = props;
+
+  const { data, columns } = useNormalizedDataAndColumns({
+    columns: initialColumns,
+    data: initialData
+  });
 
   const { adsAccountIds, currency = 'USD' } = useContext(ChatWithDataContext);
   const enhancedModelFieldsMap = useEnhancedModelFields({ columns });
@@ -24,7 +30,7 @@ export const ArtifactGallery = (props) => {
 
   const metricKeys = useMemo(
     () =>
-      Object.keys(data?.[0]).filter(
+      Object.keys(data?.[0] || {}).filter(
         (key) =>
           ![...breakdownKeys, 'name', 'thumbnailUrl', 'assetType'].includes(key) &&
           !key.endsWith('_prev')
@@ -34,7 +40,7 @@ export const ArtifactGallery = (props) => {
 
   const xKeys = useMemo(
     () =>
-      Object.keys(data?.[0]).filter(
+      Object.keys(data?.[0] || {}).filter(
         (key) =>
           ![...metricKeys, 'thumbnailUrl', 'assetType'].includes(key) && !key.endsWith('_prev')
       ),

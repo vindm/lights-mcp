@@ -1,7 +1,8 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useRef } from 'react';
+import React, { useContext, useRef } from 'react';
+import { ChatCanvasSize } from '#/packages/ai-copilot/components/research/ChatCanvasSize';
 import { ChatMessageActions } from '#/packages/ai-copilot/components/research/ChatMessageActions';
 import { ChatMessageRelatedTopics } from '#/packages/ai-copilot/components/research/ChatMessageRelatedTopics';
 import { ChatMessageResponse } from '#/packages/ai-copilot/components/research/ChatMessageResponse';
@@ -35,6 +36,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
   className,
   children
 }) => {
+  const { width } = useContext(ChatCanvasSize);
   const markdownRef = useRef<HTMLDivElement>(null);
   const loading = message.status === 'pending' || message.status === 'progress';
 
@@ -97,7 +99,12 @@ export const ChatMessage: React.FC<MessageProps> = ({
                 {message.role === IChatMessageRole.USER ? (
                   <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
                 ) : (
-                  <ChatMessageResponse inited={inited} ref={markdownRef} message={message} />
+                  <ChatMessageResponse
+                    inited={inited}
+                    ref={markdownRef}
+                    message={message}
+                    width={width}
+                  />
                 )}
 
                 {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (

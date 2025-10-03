@@ -88,11 +88,10 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
                   </div>
                 </div>
                 <div className={classNames('relative w-full', loading ? 'min-h-32' : '')}>
+                  {type && <InlineArtifactContent type={type} {...props} width={parent.width} />}
                   {loading ? (
                     <LoaderOverlay isLoading message={'Generating visualization...'} />
-                  ) : (
-                    <InlineArtifactContent type={type} {...props} width={parent.width} />
-                  )}
+                  ) : null}
                 </div>
               </div>
             )}
@@ -137,7 +136,7 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
 
 const InlineArtifactContent = memo(({ type, ...props }) => {
   try {
-    if (!type || !props?.data.length) {
+    if (!type) {
       throw new Error('Missing or invalid type/data');
     }
 

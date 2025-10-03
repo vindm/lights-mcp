@@ -1,3 +1,4 @@
+import { parse } from 'best-effort-json-parser';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 
 export interface ParsedArtifact {
@@ -55,8 +56,11 @@ export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
         chunks.push({ type: 'text', content: before });
       }
 
+      const shallowAttrs = parseArtifactAttributes(artifactText, { safeOnly: true });
+
       chunks.push({
         type: 'artifact',
+        attrs: shallowAttrs,
         content: artifactText,
         loading: true
       });
@@ -71,8 +75,23 @@ export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
 export function parseArtifactAttributes(input: string): Record<string, string | object> {
   const result: Record<string, string | object> = {};
 
+  input = input.replace(/^<artifact\s?\n?/, '').replace(/\/>$/, '');
+
+  const attrRegex = /(identifier|type|title)="([^"]*?)"/;
+  let match;
+
+  while ((match = attrRegex.exec(input)) !== null) {
+    const key = match[1];
+    const rawValue = match[2];
+
+    result[key] = rawValue;
+    input = input.replace(match[0], '');
+  }
+
+  input = input.trim();
+
   // Extract props manually
-  const propsMatch = input.match(/props=['"]({[\S\s]*})['"]/);
+  const propsMatch = input.match(/props=['"]({[\S\s]*)['"]?/);
 
   if (propsMatch) {
     try {
@@ -82,29 +101,18 @@ export function parseArtifactAttributes(input: string): Record<string, string | 
         .replace(/,\s*}/g, '}')
         .replace(/,\s*]/g, ']');
 
-      result['props'] = JSON.parse(cleaned);
+      result['props'] = parse(cleaned);
     } catch (e) {
       try {
         // Unescape \" → ", \\ → \
         const cleaned = propsMatch[1].replace(/,\s*}/g, '}').replace(/,\s*]/g, ']');
 
-        result['props'] = JSON.parse(cleaned);
+        result['props'] = parse(cleaned);
       } catch (e) {
         console.warn('Failed to parse props JSON:', e);
         result['props'] = {};
       }
     }
-
-    // Remove props from input so regex doesn't try to re-parse it
-    input = input.replace(propsMatch[0], '');
-  }
-
-  const attrRegex = /(\w+)=("((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')/g;
-  let match;
-  while ((match = attrRegex.exec(input)) !== null) {
-    const key = match[1];
-    const rawValue = match[3] || match[4];
-    result[key] = rawValue;
   }
 
   return result;

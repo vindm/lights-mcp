@@ -1,24 +1,5 @@
 import { useMemo } from 'react';
 
-export const useNormalizedColumns = (props) => {
-  return useMemo(
-    () =>
-      props.columns
-        .map((column, i, columns) => {
-          if (
-            column.key.split('_')[1] === 'prev' &&
-            columns.some((c) => c.key === column.key.split('_')[0])
-          ) {
-            return null;
-          }
-
-          return column;
-        })
-        .filter(Boolean),
-    [props.columns]
-  );
-};
-
 const normalizeKey = (key) =>
   ['style']
     .map((k) => [k, `${k}_prev`])
@@ -36,12 +17,12 @@ export const useNormalizedDataAndColumns = (props) => {
         .map((column, i, columns) => {
           column = {
             ...column,
-            key: normalizeKey(column.key)
+            key: normalizeKey(column.key || `key_${i}`)
           };
 
           if (
-            column.key.split('_')[1] === 'prev' &&
-            columns.some((c) => c.key === column.key.split('_')[0])
+            (column.key || `key_${i}`).split('_')[1] === 'prev' &&
+            columns.some((c) => c.key === (column.key || `key_${i}`).split('_')[0])
           ) {
             return null;
           }

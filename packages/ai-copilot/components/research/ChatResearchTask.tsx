@@ -5,7 +5,7 @@ import { Spinner, classNames } from '#/packages/ui';
 import { AnimatedTyping } from '#/packages/ui/src/components/AnimatedTyping';
 
 export const Task = memo((props) => {
-  const { item, inProgress, expanded, expandable, onClick } = props;
+  const { item, expanded, expandable, onClick } = props;
 
   const status = item.status;
 
@@ -22,19 +22,21 @@ export const Task = memo((props) => {
           'flex shrink-0 items-center justify-center relative z-1 w-8 h-5 transition-all'
         )}
       >
-        {status === IChatExecutableTaskStatus.PROGRESS ||
-        (status === IChatExecutableTaskStatus.PENDING && inProgress) ? (
+        {status === IChatExecutableTaskStatus.PROGRESS ? (
           <Spinner
             size={'sm'}
             className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'}
           />
         ) : null}
         <Circle
+          status={status}
           className={classNames(
             'size-[6px]',
-            status === IChatExecutableTaskStatus.PROGRESS ? 'animate-pulse' : ''
+            status === IChatExecutableTaskStatus.PROGRESS ||
+              status === IChatExecutableTaskStatus.PENDING
+              ? 'animate-pulse'
+              : ''
           )}
-          status={status}
         />
       </div>
 
@@ -45,7 +47,6 @@ export const Task = memo((props) => {
         )}
       >
         <p
-          inProgress={item.status === IChatExecutableTaskStatus.PROGRESS}
           className={classNames(
             'shrink-1 text-sm overflow-hidden text-ellipsis max-w-fit',
             expanded ? '' : 'whitespace-nowrap overflow-ellipsis'
@@ -54,7 +55,7 @@ export const Task = memo((props) => {
           {item.title}
         </p>
 
-        {expandable ? (
+        {expandable && Boolean(item.children.length) ? (
           <ChevronDownIcon
             className={classNames(
               'shrink-0 w-4 h-4 text-gray-400 transition-all',

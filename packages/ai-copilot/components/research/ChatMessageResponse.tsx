@@ -1,4 +1,4 @@
-import React, { memo, useContext, useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import { mdComponents } from '#/packages/ai-copilot/components/MessageMarkdown';
@@ -7,12 +7,10 @@ import {
   ParsedArtifact,
   processMessageWithArtifacts
 } from '#/packages/ai-copilot/components/research/artifacts/utils';
-import { ChatCanvasSize } from '#/packages/ai-copilot/components/research/ChatCanvasSize';
 import { IChatMessageRole } from '#/packages/ai-copilot/types';
 
 export const ChatMessageResponse = memo((props) => {
-  const { message, inited, ...rest } = props;
-  const { width } = useContext(ChatCanvasSize);
+  const { message, inited, width, ...rest } = props;
 
   const messageParts = useMemo(() => {
     if (message.role !== IChatMessageRole.ASSISTANT) {

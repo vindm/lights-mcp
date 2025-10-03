@@ -36,7 +36,6 @@ const ChatResearchPlanItem = (props: {
     >
       <Task
         item={item}
-        inProgress={Boolean(item.children.length)}
         expanded={expanded}
         expandable={expandable}
         onClick={expandable ? toggleExpanded : undefined}

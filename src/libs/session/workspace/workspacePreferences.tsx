@@ -15,7 +15,7 @@ export async function getWorkspacePreferences(): Promise<Prefs> {
 
   let parsed: Prefs = {
     adsAccountIds: [],
-    researchEffort: ResearchEffort.MEDIUM
+    researchEffort: ResearchEffort.MINIMAL
   };
 
   const value = cookieStore.get(`${workspacePreferencesCookieName}-${workspaceId}`)?.value;
