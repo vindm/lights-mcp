@@ -201,7 +201,7 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
           value={filter}
           placeholder={'Search workspace...'}
           aria-label={'Search workspace'}
-          onChange={(e) => onFilterChange(e?.target?.value)}
+          onChange={onFilterChange}
         />
         <SearchResultsMenu
           emptyList={

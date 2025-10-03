@@ -49,7 +49,7 @@ export const MetricsCurrentPreset = () => {
             value={filter}
             placeholder={'Search metrics...'}
             aria-label={'Search metrics'}
-            onChange={(e) => onFilterChange(e?.target?.value)}
+            onChange={onFilterChange}
           />
           <DropdownMenu
             groups={groups.map((group) => ({
