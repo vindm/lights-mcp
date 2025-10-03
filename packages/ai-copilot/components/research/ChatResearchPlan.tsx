@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SubTask, Task } from '#/packages/ai-copilot/components/research/ChatResearchTask';
 import { IChatExecutableTaskStatus } from '#/packages/ai-copilot/types';
-import { classNames } from '#/packages/ui';
+import { Collapsible, classNames } from '#/packages/ui';
 
 const ChatResearchPlanItem = (props: {
   item: any;
@@ -42,7 +42,10 @@ const ChatResearchPlanItem = (props: {
         onClick={expandable ? toggleExpanded : undefined}
       />
 
-      {children.length ? (
+      <Collapsible
+        expanded={children.length && (expanded || inProgress)}
+        className={'overflow-hidden'}
+      >
         <ol
           className={classNames(
             'flex gap-2.5 flex-col list-decimal shrink-0',
@@ -55,7 +58,7 @@ const ChatResearchPlanItem = (props: {
             </li>
           ))}
         </ol>
-      ) : null}
+      </Collapsible>
     </div>
   );
 };

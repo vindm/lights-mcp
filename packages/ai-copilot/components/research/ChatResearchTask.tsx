@@ -101,10 +101,10 @@ export const SubTask = memo((props) => {
       </div>
       <div className={'flex flex-1 overflow-hidden'}>
         <Text
-          inProgress={inProgress}
+          inProgress={inProgress && status === IChatExecutableTaskStatus.PROGRESS}
           className={classNames(
             'text-xs font-normal',
-            expanded ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis',
+            expanded ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis max-w-[700px]',
             status === IChatExecutableTaskStatus.PROGRESS
               ? 'loading-shimmer animate-shimmer'
               : 'text-black'
