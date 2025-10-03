@@ -82,7 +82,7 @@ export const useActions = (props: UseActionsProps) => {
   const finalToggleIconProps = useMemo(() => {
     return {
       ...toggleIconProps,
-      className: classNames(toggleIconProps?.className, '-mr-1')
+      className: classNames(toggleIconProps?.className)
     };
   }, [toggleIconProps]);
 

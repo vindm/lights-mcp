@@ -12,7 +12,6 @@ export const getButtonSizeClasses = (props: {
   withIcon?: boolean;
   iconOnly?: boolean;
   disableExtraIconPadding?: boolean;
-  numberOfActions?: number;
 }) => {
   const {
     plain,
@@ -23,8 +22,7 @@ export const getButtonSizeClasses = (props: {
     noBorder,
     withIcon,
     iconOnly,
-    disableExtraIconPadding = false,
-    numberOfActions = 0
+    disableExtraIconPadding = false
   } = props;
 
   if (plain) {
@@ -54,8 +52,7 @@ export const getButtonSizeClasses = (props: {
           noBorder,
           withIcon,
           iconOnly,
-          disableExtraIconPadding,
-          numberOfActions
+          disableExtraIconPadding
         })
       : null
   );

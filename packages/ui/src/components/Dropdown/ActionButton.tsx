@@ -53,7 +53,7 @@ export const Actions = ({ actions, isParentActive }: ActionsProps) => {
     >
       {actions?.map((action) => (
         <div key={action.id} className='flex justify-center items-center shrink-0 h-full pr-1'>
-          <ActionButton action={action} clickArea isParentActive={isParentActive} />
+          <ActionButton action={action} isParentActive={isParentActive} />
         </div>
       ))}
     </div>

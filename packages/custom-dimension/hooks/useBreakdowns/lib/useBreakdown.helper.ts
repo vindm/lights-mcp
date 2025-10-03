@@ -2,6 +2,11 @@ import { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel'
 import { IMenuItem } from '#/packages/ui';
 import type { SelectedBreakdown } from '../useBreakdowns';
 
+export const resetCustomBreakdownFormProperties = {
+  shouldShowCustomBreakdownForm: false,
+  shouldReplace: false
+};
+
 export const enrichSelectedBreakdownOptionsWithCustomData = (
   selectedBreakdowns: SelectedBreakdown[],
   customBreakdowns: AdBreakdownSpecsColumn[]
@@ -27,11 +32,11 @@ export const enrichSelectedBreakdownOptionsWithCustomData = (
         type,
         value: id,
         label: selectedBreakdownName || label,
-        shouldShowCustomBreakdownForm: false,
         name,
         propertyName,
         expressions,
-        customBreakdown: expressions
+        customBreakdown: expressions,
+        ...resetCustomBreakdownFormProperties
       };
     }
     return selectedBreakdown;
@@ -54,7 +59,7 @@ export const buildSelectedBreakdownOptionsFromIds = (
         return {
           ...preProcessedBreakdownOption,
           label: preProcessedBreakdownOption.name || preProcessedBreakdownOption.label,
-          shouldShowCustomBreakdownForm: false
+          ...resetCustomBreakdownFormProperties
         };
       }
 

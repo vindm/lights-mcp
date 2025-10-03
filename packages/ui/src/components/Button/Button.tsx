@@ -18,7 +18,6 @@ import {
   ControlTooltipProps
 } from './types';
 import { classNames } from '../../utils/classNames';
-import { ActionButtonProps, Actions } from '../Dropdown/ActionButton';
 import { getIcon } from '../Icon';
 import { DragConfig } from '../ListReorderable';
 import { Tooltip, useToolTip } from '../Tooltip';
@@ -95,7 +94,6 @@ export interface ButtonProps extends AriaButtonProps {
   disableExtraIconPadding?: boolean;
   'data-testid'?: string;
   'data-state'?: string;
-  actions?: ActionButtonProps['action'][];
   dragConfig?: DragConfig;
 }
 
@@ -128,7 +126,6 @@ export const Button = React.forwardRef(
       component,
       className,
       onClick,
-      actions,
       dragConfig,
       ...rest
     } = props;
@@ -162,57 +159,42 @@ export const Button = React.forwardRef(
       initialFlex || withIcon || href || (Array.isArray(children) && children.length > 1)
     );
 
-    const buttonElement = (
-      <Component
-        ref={mergeRefs([ref, dragConfig?.draggableRef])}
-        style={dragConfig?.draggableStyle}
-        type={type}
-        href={href}
-        data-tooltip-id={tooltip?.id}
-        aria-selected={isActive || false}
-        className={classNames(
-          'flex',
-          getButtonBaseClasses({ isDisabled, isStatic, clickArea }),
-          getButtonLayoutClasses({ wFull, flex, justify }),
-          getButtonSizeClasses({
-            color,
-            weight,
-            size,
-            side,
-            plain,
-            withIcon,
-            iconOnly,
-            noBorder,
-            disableExtraIconPadding,
-            numberOfActions: actions?.length
-          }),
-          getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
-          className
-        )}
-        {...{ [Component === AriaButton ? 'isDisabled' : 'disabled']: isDisabled || isStatic }}
-        // onClick is deprecated. Use onPress instead
-        {...{ [Component === AriaButton ? 'onPress' : 'onClick']: onClick }}
-        {...rest}
-      >
-        {dragConfig ? dragConfig.renderDragHandle?.() : null}
-        {icon}
-        {children}
-      </Component>
-    );
-
     return (
       <>
-        {actions?.length ? (
-          <span
-            className={classNames(wFull ? 'inline-grid w-full' : 'inline-flex')}
-            style={wFull ? { gridTemplateColumns: '1fr auto' } : undefined}
-          >
-            <span className='relative'>{buttonElement}</span>
-            <Actions actions={actions} isParentActive={!!isActive} />
-          </span>
-        ) : (
-          buttonElement
-        )}
+        <Component
+          ref={mergeRefs([ref, dragConfig?.draggableRef])}
+          style={dragConfig?.draggableStyle}
+          type={type}
+          href={href}
+          data-tooltip-id={tooltip?.id}
+          aria-selected={isActive || false}
+          className={classNames(
+            'group/button',
+            getButtonBaseClasses({ isDisabled, isStatic, clickArea }),
+            getButtonLayoutClasses({ wFull, flex, justify }),
+            getButtonSizeClasses({
+              color,
+              weight,
+              size,
+              side,
+              plain,
+              withIcon,
+              iconOnly,
+              noBorder,
+              disableExtraIconPadding
+            }),
+            getButtonViewClasses({ color, weight, plain, isActive, isDisabled, noBorder }),
+            className
+          )}
+          {...{ [Component === AriaButton ? 'isDisabled' : 'disabled']: isDisabled || isStatic }}
+          // onClick is deprecated. Use onPress instead
+          {...{ [Component === AriaButton ? 'onPress' : 'onClick']: onClick }}
+          {...rest}
+        >
+          {dragConfig ? dragConfig.renderDragHandle?.() : null}
+          {icon}
+          {children}
+        </Component>
 
         {tooltip ? (
           <Tooltip key={isActive ? 'checked' : 'unchecked'} {...tooltip}>

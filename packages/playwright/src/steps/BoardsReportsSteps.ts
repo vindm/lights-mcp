@@ -520,7 +520,7 @@ export class ReportsSteps extends BaseSteps {
     const dropdown = this.page.locator(this.reportsPage.groupBySecondaryDropdownLocator);
     const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
     const breakdownsList = this.page.locator(this.reportsPage.breakdownListLocator);
-    const firstTag = breakdownsList.getByRole('option').nth(0);
+    const firstTag = breakdownsList.getByRole('button').nth(0);
 
     // await expect(form).toBeVisible();
 
@@ -655,6 +655,9 @@ export class ReportsSteps extends BaseSteps {
 
         const filtersForm = await this.page.locator(this.reportsPage.customBreakdownFiltersForm);
 
+        // we need to a short delay before opening a second filter condition popover
+        // or we'll end up with two of them in the DOM leading the following locator to fail
+        await BaseSteps.waitForMiliseconds(300);
         await this.page.locator(this.reportsPage.selectFilterConditionDroprownLocator).click();
 
         const itemLocator = await this.reportsPage.getDropdownItemLocatorByName(group.operator);

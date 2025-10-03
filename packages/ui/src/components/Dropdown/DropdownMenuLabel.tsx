@@ -11,7 +11,7 @@ export interface SelectLabelProps {
   prefix?: React.ReactNode;
   placeholder?: React.ReactNode;
   multiple?: boolean;
-  selectedProperties: IMenuItem[];
+  selectedProperties: IMenuItem<string>[];
 }
 
 export const DropdownMenuLabel: React.FC<SelectLabelProps> = React.memo((props) => {

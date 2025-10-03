@@ -2,6 +2,7 @@ import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { memo, useCallback } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { useAnalytics } from '#/packages/analytics';
+import { UNSAVED_CUSTOM_BREAKDOWN_ID } from '#/packages/custom-dimension/hooks/useBreakdowns';
 import { CustomBreakdown } from '#/packages/custom-dimension/types/CustomDimension';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import {
@@ -30,6 +31,30 @@ const dedupe = <T,>(items: T[]) => Array.from(new Set(items));
 const normalize = (value: Breakdown | Breakdown[] | null | undefined): Breakdown | null => {
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
+};
+
+const getSelectedProperties = ({
+  value,
+  selectedBreakdown,
+  selectedProperties
+}: {
+  shouldShowCustomBreakdown?: boolean;
+  value?: string;
+  selectedBreakdown?: IMenuItem<string>;
+  selectedProperties?: IMenuItem<string>[];
+}) => {
+  const isUnsavedCustomBreakdown =
+    value === UNSAVED_CUSTOM_BREAKDOWN_ID || selectedBreakdown?.shouldReplace;
+
+  if (isUnsavedCustomBreakdown || selectedBreakdown?.shouldReplace) {
+    return [{ label: 'Custom breakdown', id: UNSAVED_CUSTOM_BREAKDOWN_ID }];
+  }
+
+  if (selectedBreakdown) {
+    return [selectedBreakdown];
+  }
+
+  return selectedProperties || [];
 };
 
 const computeNextBreakdowns = (
@@ -89,6 +114,7 @@ export type BreakdownSelectBaseProps = Omit<
     onBreakdownCreate?: (index: number, customBreakdow?: CustomBreakdown) => void;
     sort?: UseMenuSearch<IMenusItem>['sort'];
     onClose?: () => void;
+    selectedBreakdown?: IMenuItem<string>;
   };
 
 export const BreakdownSelectBase = memo((props: BreakdownSelectBaseProps) => {
@@ -113,6 +139,7 @@ export const BreakdownSelectBase = memo((props: BreakdownSelectBaseProps) => {
     dependencies,
     shouldShowCustomBreakdown,
     selectedProperties,
+    selectedBreakdown,
     ...rest
   } = props;
 
@@ -150,7 +177,11 @@ export const BreakdownSelectBase = memo((props: BreakdownSelectBaseProps) => {
           <DropdownMenuLabel
             placeholder={'Custom breakdown'}
             prefix={prefix}
-            selectedProperties={selectedProperties || []}
+            selectedProperties={getSelectedProperties({
+              value: allBreakdowns?.[index],
+              selectedBreakdown,
+              selectedProperties
+            })}
             open={open || isActive}
             multiple={selectionMode === 'multiple'}
           />
@@ -307,6 +338,7 @@ export const BreakdownSelectSingle = memo((props: BreakdownSelectSingleProps) =>
       adsAccounts={props.adsAccounts}
       maxSelectedPropertiesToShow={maxSelectedPropertiesToShow}
       selectedProperties={selectedProperties}
+      selectedBreakdown={props.selectedBreakdown}
       disabledKeys={props.disabledKeys as Breakdown[]}
       withAdId={props.withAdId}
       exclude={props.exclude}

@@ -11,6 +11,8 @@ export type DropdownButtonProps = ButtonProps & {
   truncate?: boolean;
   withChevron?: boolean;
   ToggleIcon?: React.FC<any>;
+  toggleIconProps?: ButtonProps['iconProps'];
+  contentClassName?: string;
   onClick?: () => void;
   onOpen?: (isOpen: boolean) => void;
   'data-tooltip-id'?: string;
@@ -34,6 +36,7 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
       truncate = true,
       iconProps,
       toggleIconProps,
+      contentClassName,
       ...rest
     } = props;
 
@@ -86,7 +89,8 @@ export const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButton
           <div
             className={classNames(
               'flex flex-1 items-center justify-between max-w-full',
-              truncate && 'truncate'
+              truncate && 'truncate',
+              contentClassName
             )}
           >
             {children}

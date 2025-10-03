@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { PREDEFINED_BREAKDOWN_SUGGESTIONS } from '#/packages/custom-dimension/components/InlineForm/constants';
-import { useBreakdown } from '#/packages/custom-dimension/hooks/useBreakdowns';
+import { useBreakdowns } from '#/packages/custom-dimension/hooks/useBreakdowns';
 import { useNamingBreakdownQueries } from '#/packages/custom-dimension/queries/useNamingBreakdownQueries';
 import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import { AdBreakdownModel, AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
@@ -76,6 +76,7 @@ export const BreakdownControl = memo((props: BreakdownControlProps) => {
         defaultValues: customBreakdownDefaultValues
       },
       actions: {
+        replace: handleCustomBreakdownReplace,
         open: handleCustomBeakdownFormOpen,
         close: handleCustomBeakdownFormClose,
         add: handleCustomBreakdownAdd,
@@ -84,7 +85,7 @@ export const BreakdownControl = memo((props: BreakdownControlProps) => {
         saveAsGlobal: handleCustomBreakdownSaveAsGlobal
       }
     }
-  } = useBreakdown({
+  } = useBreakdowns({
     columns,
     breakdownIds: initialValue as Breakdown[],
     adsAccounts,
@@ -166,23 +167,19 @@ export const BreakdownControl = memo((props: BreakdownControlProps) => {
             breakdowns={selectedBreakdowns}
             onReorder={handleBreakdownsReorder}
             renderBreakdownItemConfig={{
-              customBreakdown: {
-                isLoading: loading,
-                onFormOpen: handleCustomBeakdownFormOpen,
-                onFormClose: handleCustomBeakdownFormClose,
-                onRemove: handleBreakdownRemove,
-                onEdit: onCustomBreakdownEdit
-              },
-              regularBreakdown: {
-                dimensionsOptions: breakdownOptions,
-                isDisabled: disabled,
-                adsAccounts: adsAccounts,
-                triggerButtonProps: breakdownButtonProps,
-                onOpenChange: handleSelectOpen,
-                onChange: handleBreakdownChangeOne,
-                onBreakdownCreate: handleCustomBeakdownFormOpen,
-                onRemove: handleBreakdownRemove
-              }
+              isLoading: loading,
+              breakdownOptions,
+              isDisabled: disabled,
+              adsAccounts: adsAccounts,
+              triggerButtonProps: breakdownButtonProps,
+              onSelectOpen: handleSelectOpen,
+              onBreakdownChange: handleBreakdownChangeOne,
+              onCustomBreakdownReplace: handleCustomBreakdownReplace,
+              onBreakdownRemove: handleBreakdownRemove,
+              onCustomBreakdownFormOpen: handleCustomBeakdownFormOpen,
+              onCustomBreakdownFormClose: handleCustomBeakdownFormClose,
+              onBreakdownRemove: handleBreakdownRemove,
+              onCustomBreakdownEdit: onCustomBreakdownEdit
             }}
           />
         )}
