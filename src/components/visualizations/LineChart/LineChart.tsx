@@ -104,6 +104,8 @@ export const LineChart = (
     [initialData, loadedBreakdowns]
   );
 
+  const currency = model.modelData.config.convertToCurrency ?? model?.adsAccounts?.[0]?.currency;
+
   return (
     <ChartContextProvider
       id={id}
@@ -115,7 +117,7 @@ export const LineChart = (
       isWidget={isWidget}
       isStatic={isStatic}
       size={size}
-      currency={data?.[0]?.currency}
+      currency={currency}
       period={period}
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}

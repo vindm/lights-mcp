@@ -70,6 +70,8 @@ export const BarChartWrapper = (
     modelFieldsMap
   });
 
+  const currency = model.modelData.config.convertToCurrency ?? model?.adsAccounts?.[0]?.currency;
+
   return (
     <ChartLayout
       id={id}
@@ -107,7 +109,7 @@ export const BarChartWrapper = (
           modelFieldsMap={modelFieldsMap}
         />
       }
-      currency={data?.[0]?.currency}
+      currency={currency}
       model={model}
     >
       <BarChartLayout

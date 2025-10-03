@@ -33,7 +33,7 @@ export const TableChart = (
     countAdId,
     width,
     height,
-    publicMode,
+    // publicMode,
 
     isDataError,
     isDataEmpty,
@@ -99,6 +99,8 @@ export const TableChart = (
   const metricPreset = model.modelData.config.metricPreset;
   const setMetricPreset = model.setMetricPreset;
 
+  const currency = model.modelData.config.convertToCurrency ?? model?.adsAccounts?.[0]?.currency;
+
   return (
     <ChartContextProvider
       id={id}
@@ -109,7 +111,7 @@ export const TableChart = (
       isWidget={isWidget}
       isStatic={isStatic}
       size={size}
-      currency={data?.result?.[0]?.currency}
+      currency={currency}
       period={period}
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
