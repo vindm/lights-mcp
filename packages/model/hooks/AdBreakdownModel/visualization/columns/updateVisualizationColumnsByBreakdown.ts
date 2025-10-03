@@ -13,6 +13,7 @@ import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { shouldIncludeThumbnail } from '../../utils';
 
 export const updateVisualizationColumnsByBreakdown = (
   visualizationType: ChartType,
@@ -93,14 +94,7 @@ export const updateVisualizationColumnsByBreakdown = (
       }
     });
 
-  if (
-    breakdowns.every(
-      (breakdown) =>
-        ![Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
-          breakdown
-        )
-    )
-  ) {
+  if (shouldIncludeThumbnail(breakdowns as Breakdown[], modelFieldsMap)) {
     appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
 
     if (visualizationType === ChartType.GALLERY) {
@@ -108,7 +102,7 @@ export const updateVisualizationColumnsByBreakdown = (
         appendColumn(columns, createSeriesAxisColumn(field));
       });
     }
-  } else if (visualizationType === ChartType.GALLERY && breakdowns.includes('assetType')) {
+  } else if (visualizationType === ChartType.GALLERY && breakdowns.includes(Breakdown.ASSET_TYPE)) {
     appendColumn(columns, createSeriesAxisColumn('assetType'));
   }
 
