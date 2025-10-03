@@ -94,7 +94,14 @@ export const updateVisualizationColumnsByBreakdown = (
       }
     });
 
-  if (shouldIncludeThumbnail(breakdowns as Breakdown[], modelFieldsMap)) {
+  const includeThumbnail = breakdowns.every(
+    (breakdown) =>
+      ![Breakdown.AD_ACCOUNT_ID, Breakdown.AD_ACCOUNT_NAME, Breakdown.PLATFORM].includes(
+        breakdown as Breakdown
+      )
+  );
+
+  if (includeThumbnail && shouldIncludeThumbnail(breakdowns as Breakdown[], modelFieldsMap)) {
     appendColumn(columns, createSeriesAxisColumn('thumbnailUrl'));
 
     if (visualizationType === ChartType.GALLERY) {
