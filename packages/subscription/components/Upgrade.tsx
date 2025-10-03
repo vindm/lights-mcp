@@ -54,13 +54,14 @@ export const Upgrade = () => {
         <Plan
           type={SubscriptionType.COMMUNITY}
           advantages={[
-            'Connect your Facebook, TikTok, and LinkedIn accounts',
+            'Unlimited ad accounts',
+            `Up to ${subscription?.limits.reports} reports`,
+            'Last 30 days of ads data',
             'AI Copilot (chat with your data)',
-            'Create custom breakdowns',
-            `Create up to ${subscription?.limits.reports} reports`,
-            'Publish reports to the web',
-            'Access to Superads Scores',
-            'Unlimited team members'
+            'Superads Scores',
+            'Custom breakdowns',
+            'Unlimited team members',
+            'Unlimited spend'
           ]}
           actionsHeader={'Free, forever'}
         />
@@ -70,15 +71,14 @@ export const Upgrade = () => {
         <Plan
           type={SubscriptionType.PROFESSIONAL}
           advantages={[
-            'Includes all Free features',
-            'Create unlimited reports',
-            'Analyze data across multiple ad accounts',
-            'Unlimited date range and date comparison',
-            'AI-analyzed breakdown',
-            'Export reports to PDF, CSV, XLS',
-            'Multiple breakdowns within same report',
+            'Everything in free plan',
+            'Unlimited reports and boards',
+            'Last 365 days of ads data',
+            'AI Creative Breakdowns & AI Assistant for Custom Breakdowns',
+            'Multi-account & multi-breakdown reporting',
             'Date comparison',
-            'Priority support and onboarding'
+            'Export reports',
+            'Priority support'
           ]}
           actionsHeader={<span>Based on your monthly ad spend:</span>}
           actions={<UpgradeSlider />}

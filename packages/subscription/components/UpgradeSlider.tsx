@@ -31,11 +31,15 @@ export const UpgradeSlider: React.FC = () => {
         </Skeleton>
 
         <div className='flex justify-between w-full text-[11px] text-opacity-50'>
-          <div>$0</div>
+          <div>{` `}</div>
+          <div>$25K</div>
+          <div>$100K</div>
+          <div>$150K</div>
+          <div>$200K</div>
           <div>$250K</div>
-          <div>$1M</div>
-          <div>$2M</div>
-          <div>$3M</div>
+          <div>$350K</div>
+          <div>$500K</div>
+          <div>{`>$1M`}</div>
           <div>{` `}</div>
         </div>
       </div>
