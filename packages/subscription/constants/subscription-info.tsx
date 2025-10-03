@@ -20,26 +20,45 @@ export const SUBSCRIPTION_TYPE_TITLE = {
 export const PROFESSIONAL_PRICE_SCALE: {
   percentage: number;
   value: number;
-  price: number | string;
+  price: number | string | React.ReactNode;
 }[] = [
   { percentage: 0, value: 0, price: 49 },
-  { percentage: 4, value: 25000, price: 49 },
-  { percentage: 8, value: 50000, price: 99 },
-  { percentage: 21, value: 250000, price: 249 },
-  { percentage: 32.5, value: 500000, price: 499 },
-  { percentage: 42, value: 1000000, price: 799 },
-  { percentage: 49.25, value: 1250000, price: 999 },
-  { percentage: 54.5, value: 1500000, price: 1199 },
-  { percentage: 59.75, value: 1750000, price: 1399 },
-  { percentage: 63, value: 2000000, price: 1599 },
-  { percentage: 70, value: 2250000, price: 1799 },
-  { percentage: 75, value: 2500000, price: 1999 },
-  { percentage: 80, value: 2750000, price: 2199 },
-  { percentage: 85, value: 3000000, price: 2399 },
-  { percentage: 90, value: 3250000, price: 2599 },
-  { percentage: 95, value: 3500000, price: 2799 },
-  { percentage: 100, value: 3750000, price: 2999 }
+  { percentage: 8, value: 25000, price: 49 },
+  { percentage: 20, value: 100000, price: 99 },
+  { percentage: 31, value: 150000, price: 149 },
+  { percentage: 43, value: 200000, price: 199 },
+  { percentage: 56, value: 250000, price: 249 },
+  { percentage: 68, value: 350000, price: 349 },
+  { percentage: 80, value: 500000, price: 499 },
+  { percentage: 92, value: 1000000, price: 799 },
+  {
+    percentage: 100,
+    value: 1000000000000,
+    price: (
+      <span
+        className='cursor-pointer font-medium hover:text-gray-600 transition-colors after:w-full after:h-full after:block after:absolute relative after:top-0 after:bg-[linear-gradient(currentColor,currentColor)] after:opacity-40 after:bg-[length:100%_1.3px] after:bg-bottom after:bg-no-repeat after:transition-[background] after:duration-300 hover:after:bg-[length:0%_1.3px] group-hover:after:bg-[length:0%_1.3px]'
+        onClick={() => {
+          Intercom(
+            `showNewMessage`,
+            `Hi! I'd like to talk about a subscription with a monthly ad spend higher than $1M.`
+          );
+        }}
+      >
+        Contact Us
+      </span>
+    )
+  }
 ];
+
+// $0-$25 -> $49
+// $25-$100 -> $99
+// $100-$150 -> $149
+// $150-$200 -> $199
+// $200-$250 -> $249
+// $250-$350 -> $349
+// $350-$500 -> $499
+// $500-$1M -> $799
+// $1M+  -> Custom
 
 export const BREAKDOWN_LIMIT = 1;
 export const TRIAL_DAYS = 14;

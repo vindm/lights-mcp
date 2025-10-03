@@ -21,7 +21,7 @@ export const usePriceRange = () => {
     value,
     setValue,
     price: rangeData.price,
-    monthlyAdSpend: monthlyAdSpend >= 3500000 ? 'More than $3.5M' : monthlyAdSpend,
+    monthlyAdSpend: monthlyAdSpend >= 1000000 ? 'More than $1M' : monthlyAdSpend,
     isLoading,
     sum,
     scaledSum: scaledSum.percentage
