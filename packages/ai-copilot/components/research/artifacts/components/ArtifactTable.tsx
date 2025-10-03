@@ -1,6 +1,4 @@
 import React from 'react';
-import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
-import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { useSortedData } from '#/packages/ai-copilot/components/research/artifacts/useSortedData';
 import { formatValue } from '#/packages/ai-copilot/components/research/artifacts/utils';
 import { FieldGoalDirection } from '#/packages/model-field';
@@ -9,17 +7,7 @@ import { ChangeLabel } from '#/src/components/metrics/ChangeLabel';
 import { TableCell } from '#/src/components/visualizations/AdBreakdownTable/TableCell';
 import { TH } from '#/src/components/visualizations/AdBreakdownTable/th/TH';
 
-export const ArtifactTable = ({
-  data: initialData,
-  columns: initialColumns,
-  expanded = false,
-  maxRows = 100
-}) => {
-  const { data, columns } = useNormalizedDataAndColumns({
-    columns: initialColumns,
-    data: initialData
-  });
-  const enhancedModelFields = useEnhancedModelFields({ columns });
+export const ArtifactTable = ({ data, columns, modelFields, expanded = false, maxRows = 100 }) => {
   const { data: sortedData, sortConfig, handleSort } = useSortedData({ data });
 
   const displayData = sortedData.slice(0, maxRows);
@@ -67,9 +55,9 @@ export const ArtifactTable = ({
                 {typeof row[`${column.key}_prev`] !== 'undefined' ? (
                   <div className={'flex items-center w-full justify-between'}>
                     <span className={'whitespace-nowrap'}>
-                      {formatValue(row[`${column.key}_prev`], enhancedModelFields?.get(column.key))}
+                      {formatValue(row[`${column.key}_prev`], modelFields?.get(column.key))}
                       {' -> '}
-                      {formatValue(row[column.key], enhancedModelFields?.get(column.key))}
+                      {formatValue(row[column.key], modelFields?.get(column.key))}
                     </span>
                     <ChangeLabel
                       diff={
@@ -84,13 +72,12 @@ export const ArtifactTable = ({
                       previousPeriodValue={row[`${column.key}_prev`]}
                       className={'metricsList__item-value ml-2 text-right justify-end'}
                       shouldBePositive={
-                        enhancedModelFields.get(column.key)?.goalDirection ===
-                        FieldGoalDirection.HIGHER
+                        modelFields.get(column.key)?.goalDirection === FieldGoalDirection.HIGHER
                       }
                     />
                   </div>
                 ) : (
-                  formatValue(row[column.key], enhancedModelFields?.get(column.key))
+                  formatValue(row[column.key], modelFields?.get(column.key))
                 )}
               </TableCell>
             ))}

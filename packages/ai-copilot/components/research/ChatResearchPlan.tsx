@@ -26,7 +26,8 @@ const ChatResearchPlanItem = (props: {
   }, [initialExpanded]);
 
   const children = expanded ? item.children : progressing;
-  const isThinking = progressing.length === 0 && item.status === IChatExecutableTaskStatus.PROGRESS;
+  const isThinking =
+    children.length && !progressing.length && item.status === IChatExecutableTaskStatus.PROGRESS;
 
   return (
     <div

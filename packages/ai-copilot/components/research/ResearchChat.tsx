@@ -173,7 +173,7 @@ const ResearchChatInputForm = (props) => {
   const {
     first,
     isNewChat,
-    inputMessage,
+    message,
     setMessage,
     onSendMessage,
     isMessageComplete,
@@ -211,7 +211,7 @@ const ResearchChatInputForm = (props) => {
         <div className={'w-full max-w-3xl m-auto'}>
           <ChatInputForm
             first={first}
-            message={inputMessage}
+            message={message}
             setMessage={setMessage}
             onSendMessage={onSendMessage}
             isMessageComplete={isMessageComplete}

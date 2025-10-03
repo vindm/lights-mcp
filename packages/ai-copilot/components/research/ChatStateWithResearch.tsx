@@ -115,7 +115,7 @@ export const ChatStateWithResearch = (props: {
             <ChatState
               progress={progress}
               completedAt={completedAt}
-              status={completedAt && hasResponse ? null : status}
+              status={status === 'Researching' ? 'Thinking' : status}
               className={'w-full my-2 text-xs shrink-0'}
               statusClassName={completedAt ? 'text-xs' : ''}
               inProgress={inProgress}

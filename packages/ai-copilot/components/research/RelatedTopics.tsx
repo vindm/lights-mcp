@@ -42,7 +42,7 @@ export const RelatedTopic = (props: {
 };
 
 export const RelatedTopics = (props: {
-  relatedTopics: { type: string; prompt: string }[];
+  relatedTopics: { prompt: string }[];
   delay?: number;
   initial?: boolean;
 }) => (

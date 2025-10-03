@@ -1,7 +1,5 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
-import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Button } from '#/packages/ui';
@@ -10,15 +8,9 @@ import { GalleryGrid } from '#/src/components/visualizations/GalleryChart/Galler
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
 
 export const ArtifactGallery = (props) => {
-  const { data: initialData, columns: initialColumns, breakdownKeys = ['adName'], width } = props;
-
-  const { data, columns } = useNormalizedDataAndColumns({
-    columns: initialColumns,
-    data: initialData
-  });
+  const { data, columns, modelFields, breakdownKeys = ['adName'], width } = props;
 
   const { adsAccountIds, currency = 'USD' } = useContext(ChatWithDataContext);
-  const enhancedModelFieldsMap = useEnhancedModelFields({ columns });
 
   const [selectedAd, setSelectedAd] = useState(null);
 
@@ -95,12 +87,12 @@ export const ArtifactGallery = (props) => {
             size={size}
             currency={currency}
             adsAccountIds={adsAccountIds}
-            includeThumbnail={true}
+            includeThumbnail={Boolean(item.thumbnailUrl)}
             showPlaceholder={false}
             selectedColumns={metricKeys}
             colorScale={columnColorsScale}
             parentHeight={280}
-            modelFieldsMap={enhancedModelFieldsMap}
+            modelFieldsMap={modelFields}
             galleryCardsOrientation={GALLERY_CARDS_ORIENTATION.VERTICAL}
             {...safeCallbacks}
           />

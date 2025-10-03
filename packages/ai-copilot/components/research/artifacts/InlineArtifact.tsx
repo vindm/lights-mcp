@@ -6,6 +6,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { ParentSize } from '@visx/responsive';
 import React, { memo, useState } from 'react';
+import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
+import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { Button, LoaderOverlay, classNames } from '#/packages/ui';
 import { ArtifactBarChart } from './components/ArtifactBarChart';
 import { ArtifactGallery } from './components/ArtifactGallery';
@@ -133,6 +135,15 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
 );
 
 const InlineArtifactContent = memo(({ type, ...props }) => {
+  const { data, columns } = useNormalizedDataAndColumns({
+    columns: props.columns,
+    data: props.data
+  });
+
+  const modelFields = useEnhancedModelFields({
+    columns
+  });
+
   try {
     if (!type) {
       throw new Error('Missing or invalid type/data');
@@ -143,7 +154,7 @@ const InlineArtifactContent = memo(({ type, ...props }) => {
       throw new Error(`Unknown type: ${type}`);
     }
 
-    return <Component {...props} />;
+    return <Component {...props} data={data} columns={columns} modelFields={modelFields} />;
   } catch (err) {
     return (
       <div className='p-4 bg-red-50 border border-red-200 rounded-b'>

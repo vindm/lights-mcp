@@ -11,8 +11,6 @@ import {
   YAxis
 } from 'recharts';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
-import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { getToolltipItems } from '#/packages/ai-copilot/components/research/artifacts/utils';
 import { YAxisLabel } from '#/packages/ai-copilot/components/research/artifacts/YAxisLabel';
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
@@ -27,19 +25,14 @@ import {
 import { tickLabelClassName, tickLineClassName } from '#/src/components/visualizations/utils';
 
 export const ArtifactLineChart = ({
-  data: initialData,
-  columns: initialColumns,
+  data,
+  columns,
   timeBucket,
+  modelFields,
   xKey = 'dateStart',
   height = 400
 }) => {
   const { currency = 'USD' } = useContext(ChatWithDataContext);
-
-  const { data, columns } = useNormalizedDataAndColumns({
-    columns: initialColumns,
-    data: initialData
-  });
-  const enhancedModelFields = useEnhancedModelFields({ columns });
 
   const xKeys = useMemo(() => columns.filter((c) => c.axis === 'x').map((c) => c.key), [columns]);
   const yKeys = useMemo(() => columns.filter((c) => c.axis === 'y').map((c) => c.key), [columns]);
@@ -140,7 +133,7 @@ export const ArtifactLineChart = ({
               label={(props) => (
                 <YAxisLabel
                   index={index}
-                  title={enhancedModelFields.get(yKey)?.name}
+                  title={modelFields.get(yKey)?.name}
                   color={columnColorsScale(yKey)}
                   viewBox={props.viewBox}
                 />
@@ -149,7 +142,7 @@ export const ArtifactLineChart = ({
               tickLine={{ className: tickLineClassName }}
               axisLine={{ className: tickLineClassName }}
               tickFormatter={(value) => {
-                const field = enhancedModelFields?.get(yKey);
+                const field = modelFields?.get(yKey);
 
                 return field ? formatValueFull(value, field.renderFormat) : value;
               }}
@@ -193,7 +186,7 @@ export const ArtifactLineChart = ({
                     className={'[&>*:first-child]:pt-2'}
                     items={items}
                     currency={currency}
-                    modelFieldsMap={enhancedModelFields}
+                    modelFieldsMap={modelFields}
                     colorScale={xColorsScale}
                     size={'sm'}
                   />

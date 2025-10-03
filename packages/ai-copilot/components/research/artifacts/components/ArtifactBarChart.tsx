@@ -1,8 +1,6 @@
 import React, { Fragment, memo, useContext, useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
-import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { getToolltipItems } from '#/packages/ai-copilot/components/research/artifacts/utils';
 import { YAxisLabel } from '#/packages/ai-copilot/components/research/artifacts/YAxisLabel';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
@@ -17,15 +15,9 @@ import {
 } from '#/src/components/visualizations/utils';
 
 export const ArtifactBarChart = memo((props) => {
-  const { data: initialData, columns: initialColumns, height = 400 } = props;
-
-  const { data, columns } = useNormalizedDataAndColumns({
-    columns: initialColumns,
-    data: initialData
-  });
+  const { data, columns, height = 400, modelFields } = props;
 
   const { currency = 'USD' } = useContext(ChatWithDataContext);
-  const enhancedModelFields = useEnhancedModelFields({ columns });
 
   const xKeys = useMemo(() => columns.filter((c) => c.axis === 'x').map((c) => c.key), [columns]);
   const yKeys = useMemo(() => columns.filter((c) => c.axis === 'y').map((c) => c.key), [columns]);
@@ -68,13 +60,13 @@ export const ArtifactBarChart = memo((props) => {
               label={(props) => (
                 <YAxisLabel
                   index={index}
-                  title={enhancedModelFields.get(yKey)?.name}
+                  title={modelFields.get(yKey)?.name}
                   color={columnColorsScale(yKey)}
                   viewBox={props.viewBox}
                 />
               )}
               tickFormatter={(value) => {
-                const field = enhancedModelFields?.get(yKey);
+                const field = modelFields?.get(yKey);
 
                 if (field?.renderFormat) {
                   return formatValueFull(value, field.renderFormat);
@@ -114,7 +106,7 @@ export const ArtifactBarChart = memo((props) => {
                     className={'[&>*:first-child]:pt-2'}
                     items={items}
                     currency={currency}
-                    modelFieldsMap={enhancedModelFields}
+                    modelFieldsMap={modelFields}
                     colorScale={columnColorsScale}
                     size={'sm'}
                   />
