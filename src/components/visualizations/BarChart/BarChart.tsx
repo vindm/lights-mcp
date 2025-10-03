@@ -76,6 +76,8 @@ export const BarChart = memo(
     const { selectedVisualization, period, timeRangeType, comparePeriod, compareTo } =
       modelData.config;
 
+    const currency = modelData.config.convertToCurrency ?? model?.adsAccounts?.[0]?.currency;
+
     return (
       <ChartContextProvider
         id={id}
@@ -86,7 +88,7 @@ export const BarChart = memo(
         disableUI={disableUI}
         disableScales={disableScales}
         size={size}
-        currency={data?.[0]?.currency}
+        currency={currency}
         period={period}
         timeRangeType={timeRangeType}
         comparePeriod={comparePeriod}

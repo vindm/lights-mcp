@@ -153,6 +153,8 @@ export const GalleryChart = (
   const metricPreset = model.modelData.config.metricPreset;
   const setMetricPreset = model.setMetricPreset;
 
+  const currency = model.modelData.config.convertToCurrency ?? model?.adsAccounts?.[0]?.currency;
+
   return (
     <ChartContextProvider
       id={id}
@@ -163,7 +165,7 @@ export const GalleryChart = (
       isWidget={isWidget}
       isStatic={isStatic}
       size={size}
-      currency={data?.[0]?.currency}
+      currency={currency}
       period={period}
       timeRangeType={timeRangeType}
       comparePeriod={comparePeriod}
@@ -256,7 +258,7 @@ export const GalleryChart = (
               includeThumbnail={includeThumbnail}
               showPlaceholder={showPlaceholder}
               colorScale={columnColorScale}
-              currency={data?.[0]?.currency}
+              currency={currency}
               focusedExternally={focusedExternally}
               adsAccountIds={adsAccountIds}
               modelFieldsMap={modelFieldsMap}

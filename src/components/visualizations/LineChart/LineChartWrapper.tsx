@@ -86,6 +86,8 @@ export const LineChartWrapper = (
     modelFieldsMap
   });
 
+  const currency = model.modelData.config.convertToCurrency ?? model?.adsAccounts?.[0]?.currency;
+
   return (
     <ChartLayout
       id={id}
@@ -123,7 +125,7 @@ export const LineChartWrapper = (
           multipleLineMetricsMode={multipleLineMetricsMode}
         />
       }
-      currency={data?.[0]?.currency}
+      currency={currency}
       model={model}
     >
       <LineChartLayout
