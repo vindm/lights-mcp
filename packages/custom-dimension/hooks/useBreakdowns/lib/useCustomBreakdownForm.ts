@@ -18,7 +18,7 @@ import type { UseBreakdownArgs, UseBreakdownReturn } from '../useBreakdowns';
 export type UseCustomBreakdownFormArgs = {
   adsAccounts: UseBreakdownArgs['adsAccounts'];
   breakdowns: UseBreakdownReturn['breakdowns']['data']['selected'];
-  onCustomBreakdownFormShow: (breakdownId?: string) => void;
+  onCustomBreakdownFormShow: (breakdownId?: string, options?: { shouldReplace?: boolean }) => void;
   onCustomBreakdownFormHide: () => void;
   onCustomBreakdownApply: (values: Partial<CustomDimension>) => void;
   onCustomBreakdownSaveAndApply: (breakdownIdToApply: {
@@ -37,6 +37,7 @@ export type UseCustomBreakdownFormReturn = {
     defaultValues: Partial<CustomDimension> | null;
   };
   actions: {
+    replace: (breakdownId: string) => void;
     open: (breakdownId: string) => void;
     close: () => void;
     add: () => void;
@@ -64,6 +65,19 @@ export const useCustomBreakdownForm = ({
   const isOpen = useMemo(() => {
     return breakdowns.some(({ shouldShowCustomBreakdownForm }) => shouldShowCustomBreakdownForm);
   }, [breakdowns]);
+
+  const handleReplace = useCallback(
+    (breakdownId: string) => {
+      onCustomBreakdownFormShow(breakdownId, { shouldReplace: true });
+      setDefaultValues({
+        name: '',
+        propertyName: '',
+        description: '',
+        expressions: []
+      });
+    },
+    [onCustomBreakdownFormShow]
+  );
 
   const handleOpen = useCallback(
     (breakdownId: string) => {
@@ -167,6 +181,7 @@ export const useCustomBreakdownForm = ({
       defaultValues
     },
     actions: {
+      replace: handleReplace,
       open: handleOpen,
       close: onCustomBreakdownFormHide,
       add: handleAdd,

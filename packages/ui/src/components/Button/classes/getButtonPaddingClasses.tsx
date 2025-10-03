@@ -8,17 +8,8 @@ export function getButtonPaddingClasses(props: {
   withIcon?: boolean;
   iconOnly?: boolean;
   disableExtraIconPadding?: boolean;
-  numberOfActions: number;
 }) {
-  const {
-    size = 'sm',
-    noBorder,
-    color,
-    withIcon,
-    iconOnly,
-    disableExtraIconPadding,
-    numberOfActions
-  } = props;
+  const { size = 'sm', noBorder, color, withIcon, iconOnly, disableExtraIconPadding } = props;
 
   const needIncreasePadding =
     !disableExtraIconPadding && withIcon && !iconOnly && color === 'secondary';
@@ -49,13 +40,5 @@ export function getButtonPaddingClasses(props: {
     pr = iconOnly ? 'pr-3' : needIncreasePadding ? 'pr-5' : 'pr-4';
   }
 
-  let additionalActionSpace = '';
-  if (numberOfActions > 0) {
-    // in order to not interfer with rather complex logic for determining the (right) padding,
-    // we add the additional action space as a pseudo-element
-    const actionWidthClasses = ['after:w-4', 'after:w-3.5', 'after:w-5'][numberOfActions - 1];
-    additionalActionSpace = `after:content-[''] after:block ${actionWidthClasses} after:h-full after:shrink-0`;
-  }
-
-  return classNames(pl, pr, py, additionalActionSpace);
+  return classNames(pl, pr, py);
 }

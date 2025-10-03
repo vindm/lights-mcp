@@ -8,6 +8,7 @@ import { useOpenState } from '#/packages/ui/src/hooks/useOpenState';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 import { classNames } from '../../utils/classNames';
 import { ConditionalWrapper } from '../ConditionalWrapper';
+import { Actions } from './ActionButton';
 import { useActions } from './useActions';
 
 export type DropdownProps = Pick<
@@ -105,7 +106,7 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
 
   const { isOpen, handleOpenChange, setIsOpen } = useOpenState({ open, controlled, onOpenChange });
 
-  const { actions } = useActions({
+  const { actions, contentClassName, toggleIconProps } = useActions({
     actions: initialActions,
     withToggle: !disabled && !isStatic && withChevron,
     toggleIconVisible: isOpen || triggerButtonProps?.isActive,
@@ -159,6 +160,8 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
             iconProps={iconProps}
             ToggleIcon={ToggleIcon}
             {...triggerButtonProps}
+            toggleIconProps={toggleIconProps}
+            contentClassName={contentClassName}
             className={classNames(triggerButtonProps?.className, buttonClassName)}
             onClick={handleTriggerButtonClick}
             dragConfig={dragConfig}
@@ -194,6 +197,13 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
               className='hidden'
             />
           </Popover>
+          {isStatic || disabled || !actions?.length ? null : (
+            <Actions
+              actions={actions}
+              isParentActive={isOpen || triggerButtonProps?.isActive}
+              withChevron={withChevron}
+            />
+          )}
         </>
       </ConditionalWrapper>
     </div>

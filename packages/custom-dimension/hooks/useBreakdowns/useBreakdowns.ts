@@ -6,7 +6,8 @@ import { IMenuItem, useChips, useImmediateItemState } from '#/packages/ui';
 import type { BreakdownControlProps } from '#/src/components/filters/breakdown/BreakdownControl';
 import {
   buildSelectedBreakdownOptionsFromIds,
-  enrichSelectedBreakdownOptionsWithCustomData
+  enrichSelectedBreakdownOptionsWithCustomData,
+  resetCustomBreakdownFormProperties
 } from './lib/useBreakdown.helper';
 import {
   UseCustomBreakdownFormArgs,
@@ -21,7 +22,7 @@ import {
 
 const OPTIONS_TO_EXCLUDE = ['currency'];
 
-const UNSAVED_CUSTOM_BREAKDOWN_ID = 'custom-breakdown';
+export const UNSAVED_CUSTOM_BREAKDOWN_ID = 'custom-breakdown';
 
 export type UseBreakdownArgs = Required<Pick<BreakdownControlProps, 'adsAccounts' | 'columns'>> & {
   breakdownIds: string[];
@@ -33,6 +34,7 @@ export type UseBreakdownArgs = Required<Pick<BreakdownControlProps, 'adsAccounts
 export type SelectedBreakdown = IMenuItem<string> & {
   id: string;
   shouldShowCustomBreakdownForm?: boolean;
+  shouldReplace?: boolean;
   type: 'custom' | 'regular';
   expressions?: DimensionFilterExpression[] | null;
   name?: string | null;
@@ -107,12 +109,14 @@ export const useBreakdowns = ({
 
   const handleCustomBreakdownFormShow: UseCustomBreakdownFormArgs['onCustomBreakdownFormShow'] =
     useCallback(
-      (breakdownId) => {
+      (breakdownId, options = {}) => {
+        const { shouldReplace = false } = options;
+
         setSelectedBreakdowns((previousBreakdowns) => {
           const resetBreakdowns = previousBreakdowns
             .map((breakdown) => ({
               ...breakdown,
-              shouldShowCustomBreakdownForm: false
+              ...resetCustomBreakdownFormProperties
             }))
             // removes unsaved custom breakdown when another saved custom breakdown is selected
             .filter((breakdown) => breakdown.id !== UNSAVED_CUSTOM_BREAKDOWN_ID);
@@ -124,6 +128,7 @@ export const useBreakdowns = ({
           if (existingBreakdownIndex !== -1) {
             resetBreakdowns[existingBreakdownIndex] = {
               ...resetBreakdowns[existingBreakdownIndex],
+              shouldReplace,
               shouldShowCustomBreakdownForm: true
             };
             return resetBreakdowns;
@@ -146,7 +151,7 @@ export const useBreakdowns = ({
   const handleCustombreakdownFormHide: UseCustomBreakdownFormArgs['onCustomBreakdownFormHide'] =
     useCallback(() => {
       setSelectedBreakdowns((prev) => {
-        return prev.map((breakdown) => ({ ...breakdown, shouldShowCustomBreakdownForm: false }));
+        return prev.map((breakdown) => ({ ...breakdown, ...resetCustomBreakdownFormProperties }));
       });
       discardUnsavedCustomBreakdown(selectedBreakdownsIds);
     }, [discardUnsavedCustomBreakdown, selectedBreakdownsIds]);

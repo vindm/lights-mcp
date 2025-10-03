@@ -4,39 +4,31 @@ import React from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { SelectedBreakdown } from '#/packages/custom-dimension/hooks/useBreakdowns';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { Button, IMenuItem, classNames } from '#/packages/ui';
+import { IMenuItem, classNames } from '#/packages/ui';
 import {
   ListItem,
   ListReorderable,
   ListReorderableProps
 } from '#/packages/ui/src/components/ListReorderable';
+import { MaximizeIcon } from '#/packages/ui/src/icons/MaximizeIcon';
+import { MinimizeIcon } from '#/packages/ui/src/icons/MinimizeIcon';
 import { BREAKDOWN_LIST_GAP_CLASSNAME } from './BreakdownControl';
 import { BreakdownSelectSingle } from './BreakdownSelect';
-
-type CustomBreakdownConfig = {
-  isLoading: boolean;
-  onFormOpen: (id: string) => void;
-  onEdit: (id: string) => void;
-  onFormClose: () => void;
-  onRemove: (id: Breakdown) => void;
-};
-
-type RegularBreakdownConfig = {
-  dimensionsOptions: IMenuItem<Breakdown>[];
-  triggerButtonProps: Record<string, unknown>;
-  isDisabled?: boolean;
-  adsAccounts?: AdsAccount[];
-  onOpenChange: (open: boolean) => void;
-  onChange: (newValue: Breakdown | null, index: number) => void;
-  onRemove: (id: Breakdown) => void;
-  onBreakdownCreate: (id: string) => void;
-};
 
 type BreakdownListProps = {
   breakdowns: SelectedBreakdown[];
   renderBreakdownItemConfig: {
-    customBreakdown: CustomBreakdownConfig;
-    regularBreakdown: RegularBreakdownConfig;
+    breakdownOptions: IMenuItem<Breakdown>[];
+    triggerButtonProps: Record<string, unknown>;
+    isDisabled?: boolean;
+    adsAccounts?: AdsAccount[];
+    onSelectOpen: (open: boolean) => void;
+    onBreakdownChange: (newValue: Breakdown | null, index: number) => void;
+    onBreakdownRemove: (id: Breakdown) => void;
+    onCustomBreakdownReplace: (id: string) => void;
+    onCustomBreakdownFormOpen: (id: string) => void;
+    onCustomBreakdownEdit: (id: string) => void;
+    onCustomBreakdownFormClose: () => void;
   };
   onReorder: (reorderedItems: Breakdown[]) => void;
 };
@@ -48,12 +40,11 @@ const prefixLabel = (index: number) => (index === 0 ? 'Group by:' : '');
 
 export const BreakdownList = ({
   breakdowns,
-  renderBreakdownItemConfig: {
-    customBreakdown: customBreakdownConfig,
-    regularBreakdown: regularBreakdownConfig
-  },
+  renderBreakdownItemConfig,
   onReorder
 }: BreakdownListProps) => {
+  const isSingleBreakdown = breakdowns.length === 1;
+
   const handleReorder: ListReorderableProps['onReorder'] = (reorderedItems) => {
     onReorder(reorderedItems.map((item) => item.id as Breakdown));
   };
@@ -75,52 +66,18 @@ export const BreakdownList = ({
 
     const breakdownItem = breakdowns[index];
 
-    if (item.type === 'custom') {
-      const {
-        isLoading,
-        onEdit,
-        onFormClose,
-        onRemove: onRemoveCustomBreakdown
-      } = customBreakdownConfig;
-      return (
-        <Button
-          key={item.id}
-          size='sm'
-          component={'div'}
-          color='white'
-          weight='outline'
-          isActive={item.shouldShowCustomBreakdownForm}
-          isLoading={isLoading}
-          className={classNames('sm:max-w-[360px] max-w-[90vw]')}
-          onClick={() => onEdit(item.id)}
-          actions={
-            breakdowns.length > 1
-              ? [
-                  createRemoveAction(
-                    item,
-                    isCustomBreakdownDraftApplied(item) ? onRemoveCustomBreakdown : onFormClose
-                  )
-                ]
-              : []
-          }
-        >
-          <div className={classNames('truncate')} data-tooltip-id={`group-tag-tooltip-${item.id}`}>
-            {`${prefixLabel(index)} ${item.label || 'Custom breakdown'}`}
-          </div>
-        </Button>
-      );
-    }
-
     const {
-      dimensionsOptions,
+      breakdownOptions: dimensionsOptions,
       triggerButtonProps,
       isDisabled = false,
       adsAccounts = [],
-      onOpenChange,
-      onChange,
-      onBreakdownCreate,
-      onRemove: onRemoveRegularBreakdown
-    } = regularBreakdownConfig;
+      onSelectOpen,
+      onBreakdownChange,
+      onCustomBreakdownReplace,
+      onBreakdownRemove,
+      onCustomBreakdownEdit,
+      onCustomBreakdownFormClose
+    } = renderBreakdownItemConfig;
 
     const remainingBreakdownOptions = dimensionsOptions.filter(
       (option) => !breakdowns.some((breakdown) => breakdown.id === option.id)
@@ -134,6 +91,25 @@ export const BreakdownList = ({
       ? [selectedBreakdownOption, ...remainingBreakdownOptions]
       : remainingBreakdownOptions;
 
+    const actions = [];
+
+    if (breakdownItem.type === 'custom') {
+      const isExpanded = breakdownItem.shouldShowCustomBreakdownForm;
+
+      actions.push({
+        id: 'edit',
+        tip: [isExpanded ? 'Minimize' : 'Expand', item.label].filter(Boolean).join(' '),
+        icon: isExpanded ? MinimizeIcon : MaximizeIcon,
+        onClick: isExpanded ? onCustomBreakdownFormClose : () => onCustomBreakdownEdit(item.id)
+      });
+
+      if (isCustomBreakdownDraftApplied(breakdownItem) && !isSingleBreakdown) {
+        actions.push(createRemoveAction(item, onBreakdownRemove));
+      }
+    } else if (!isSingleBreakdown) {
+      actions.push(createRemoveAction(item, onBreakdownRemove));
+    }
+
     return (
       <BreakdownSelectSingle
         key={item.id}
@@ -142,13 +118,14 @@ export const BreakdownList = ({
         options={finalBreakdownOptions}
         isActive={breakdownItem.shouldShowCustomBreakdownForm}
         isStatic={isDisabled}
-        onOpenChange={onOpenChange}
+        onOpenChange={onSelectOpen}
         adsAccounts={adsAccounts}
         buttonProps={triggerButtonProps}
-        onChange={(newValue) => onChange(newValue, index)}
+        onChange={(newValue) => onBreakdownChange(newValue, index)}
         shouldShowCustomBreakdown={breakdownItem.shouldShowCustomBreakdownForm}
-        onBreakdownCreate={() => onBreakdownCreate(item.id)}
-        actions={breakdowns.length > 1 ? [createRemoveAction(item, onRemoveRegularBreakdown)] : []}
+        selectedBreakdown={item}
+        onBreakdownCreate={() => onCustomBreakdownReplace(item.id)}
+        actions={actions}
       />
     );
   };
