@@ -42,10 +42,10 @@ export const initConfig = (
         !dimension?.[0]?.startsWith('ai')
     );
 
-    if (firstVisibleDimension) {
-      config.breakdowns = [firstVisibleDimension[0]];
-    } else {
+    if (modelFieldsMap.get(Breakdown.AD_NAME)) {
       config.breakdowns = [Breakdown.AD_NAME];
+    } else if (firstVisibleDimension) {
+      config.breakdowns = [firstVisibleDimension[0]];
     }
   }
 

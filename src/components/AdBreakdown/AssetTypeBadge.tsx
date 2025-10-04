@@ -25,6 +25,10 @@ export const AssetTypeBadge: React.FC<{
     icon: DocumentTextIcon
   };
 
+  if (!assetType) {
+    return null;
+  }
+
   return (
     <div
       className={classNames(

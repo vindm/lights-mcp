@@ -96,6 +96,9 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
                     paywallType: PAYWALL_TYPE.CATEGORIZATION_REPORT
                   });
                 } else {
+                  analytics.track('contentItem.draft.create', {
+                    type: option.id
+                  });
                   navigate.push(option.url);
                 }
 

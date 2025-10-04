@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { ReportContext } from '#/packages/content-item/components/ReportContextProvider';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import {
   AdBreakdownChartSettingsModel,
   GALLERY_CARDS_ORIENTATION
@@ -19,6 +22,7 @@ const MIN_ITEMS_PER_ROW = 1;
 export const GalleryChartSettings: React.FC<{
   settingsModel: AdBreakdownChartSettingsModel;
 }> = ({ settingsModel }) => {
+  const { type: reportType } = useContext(ReportContext);
   const xAxisSettings = settingsModel?.modelValue?.[AxisAssignment.X]?.[0];
 
   const setOrientation = (orientation: GALLERY_CARDS_ORIENTATION) => {
@@ -74,9 +78,9 @@ export const GalleryChartSettings: React.FC<{
 
         <Slider
           value={
-            xAxisSettings.itemsPerRow === undefined
+            xAxisSettings?.itemsPerRow === undefined
               ? 5
-              : MAX_ITEMS_PER_ROW + 1 - xAxisSettings.itemsPerRow
+              : MAX_ITEMS_PER_ROW + 1 - xAxisSettings?.itemsPerRow
           }
           isDisabled={!xAxisSettings.itemsPerRow}
           setValue={setModelItemsPerRow}
@@ -104,26 +108,28 @@ export const GalleryChartSettings: React.FC<{
       </div>
 
       <div className={'flex flex-col gap-y-4'}>
-        <div className={'flex flex-col gap-2'}>
-          <span className={'text-xs font-medium text-gray-500 tracking-wide'}>
-            Amount of items loaded in gallery
-          </span>
+        {reportType !== ContentItemType.CATEGORIZATION_REPORT && (
+          <div className={'flex flex-col gap-2'}>
+            <span className={'text-xs font-medium text-gray-500 tracking-wide'}>
+              Amount of items loaded in gallery
+            </span>
 
-          <NumericValueControl
-            format={FieldRenderFormat.NUMBER}
-            size={'small'}
-            type={'number'}
-            step={'1'}
-            max={MAX_NUMBER_ADS_LOADED.toString()}
-            min={MIN_NUMBER_ADS_LOADED.toString()}
-            placeholder={'10, e.g.'}
-            className={'max-w-32'}
-            value={xAxisSettings.numberAdsLoaded ?? DEFAULT_SELECTED_ITEMS_COUNT}
-            onChange={(event) => {
-              setNumberAdsLoaded(event.target.value);
-            }}
-          />
-        </div>
+            <NumericValueControl
+              format={FieldRenderFormat.NUMBER}
+              size={'sm'}
+              type={'number'}
+              step={'1'}
+              max={MAX_NUMBER_ADS_LOADED.toString()}
+              min={MIN_NUMBER_ADS_LOADED.toString()}
+              placeholder={'10, e.g.'}
+              className={'max-w-32'}
+              value={xAxisSettings.numberAdsLoaded ?? DEFAULT_SELECTED_ITEMS_COUNT}
+              onChange={(event) => {
+                setNumberAdsLoaded(event.target.value);
+              }}
+            />
+          </div>
+        )}
 
         <GalleryThumbnailsControl settingsModel={settingsModel} />
       </div>
