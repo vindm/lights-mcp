@@ -14,7 +14,6 @@ export const initChurnkeyFailedPayment = async (customerId: string) => {
     appId: config.churnkeyAppId,
     provider: 'stripe',
     softWall: true,
-
     mode: 'live'
   });
 };

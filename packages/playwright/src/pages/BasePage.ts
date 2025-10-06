@@ -86,7 +86,7 @@ export class BasePage {
   }
 
   async selectAdAccountCheckboxLocator(categoryName: string, adAccount: string) {
-    return `//span[text()="${categoryName}"]/ancestor::section[@role="group"]//span[text()="${adAccount}"]/ancestor::button/..`;
+    return `//span[text()="${categoryName}"]/ancestor::section[@role="group"]//span[text()="${adAccount}"]/ancestor::div[@role="menuitemradio"]`;
   }
 
   async getUiElementLocator(elementText: string) {

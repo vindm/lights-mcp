@@ -226,7 +226,6 @@ export const Table: React.FC<TableProps> = (props) => {
                 disableUI && 'pr-0 lg:pr-0'
               )}
               disableUI={disableUI}
-              sortConfig={sortConfig}
             />
             <TableBody
               ref={secondRef}

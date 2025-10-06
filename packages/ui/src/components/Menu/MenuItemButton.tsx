@@ -11,6 +11,8 @@ export const MenuItemButton: React.FC<
     selectionMode?: MenuSelectionMode;
     withCheckMark?: boolean;
     item?: IMenuItem;
+    searchKey?: string;
+    label?: React.ReactNode;
   }
 > = memo((props) => {
   const {
@@ -22,11 +24,15 @@ export const MenuItemButton: React.FC<
     withCheckMark,
     icon,
     item,
+    searchKey,
+    label,
     ...rest
   } = props;
 
   return (
     <Button
+      component={!(item?.onClick || item?.to || item?.href) ? 'div' : undefined}
+      role='button'
       color={'secondary'}
       weight={'ghost'}
       size={size}
@@ -54,6 +60,7 @@ export const MenuItemButton: React.FC<
         className
       )}
       {...rest}
+      label={typeof label === 'string' ? label : searchKey}
       icon={
         withCheckMark ? (
           <CheckboxTick
@@ -68,7 +75,7 @@ export const MenuItemButton: React.FC<
         )
       }
     >
-      {rest.children || <MenuItemLabel item={item} />}
+      {rest.children || (item && <MenuItemLabel item={item} />)}
     </Button>
   );
 });
