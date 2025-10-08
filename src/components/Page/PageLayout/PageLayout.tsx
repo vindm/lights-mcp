@@ -17,6 +17,7 @@ import { CopilotTypeProvider } from '#/packages/ai-copilot/hooks/useCopilotTypeC
 import { CopilotType } from '#/packages/ai-copilot/types';
 import { useAnalytics } from '#/packages/analytics';
 import { isFolderContentItem } from '#/packages/content-item';
+import { UpcomingLimitUpdateModal } from '#/packages/content-item/components/UpcomingLimitUpdateModal';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
 import { UpgradePromoModal } from '#/packages/subscription/components/UpgradePromoModal';
@@ -352,6 +353,7 @@ export default function PageLayout(props: PageLayoutProps) {
           ) : null}
         </div>
         <UpgradePromoModal />
+        <UpcomingLimitUpdateModal />
       </AICopilotContext.Provider>
     </LayoutContext.Provider>
   );

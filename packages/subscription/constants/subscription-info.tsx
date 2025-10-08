@@ -1,3 +1,7 @@
+import { ArrowUpOnSquareIcon } from '@heroicons/react/24/outline';
+import { CubeIcon } from '#/packages/ui/src/icons/CubeIcon';
+import { ReportIcon } from '#/packages/ui/src/icons/ReportIcon';
+import { SignalIcon } from '#/packages/ui/src/icons/SignalIcon';
 import { PAYWALL_TYPE, SubscriberStatus, SubscriptionType } from '../types/Checkout';
 
 export const SUBSCRIPTION_BADGES: Record<
@@ -50,16 +54,6 @@ export const PROFESSIONAL_PRICE_SCALE: {
   }
 ];
 
-// $0-$25 -> $49
-// $25-$100 -> $99
-// $100-$150 -> $149
-// $150-$200 -> $199
-// $200-$250 -> $249
-// $250-$350 -> $349
-// $350-$500 -> $499
-// $500-$1M -> $799
-// $1M+  -> Custom
-
 export const BREAKDOWN_LIMIT = 1;
 export const TRIAL_DAYS = 14;
 
@@ -83,3 +77,40 @@ export const limitsData = {
 
 export const BOOK_A_DEMO_LOWEST_ADSPENT = 25000;
 export const WHITE_LABEL_LOWEST_ADSPENT = 250000;
+
+export const PRO_PLAN_FEATURES_FOR_MODAL = [
+  {
+    icon: ReportIcon,
+    text: (
+      <>
+        Create and access <b>unlimited reports and boards</b>
+      </>
+    )
+  },
+  {
+    icon: CubeIcon,
+    text: (
+      <>
+        Get access to <b>AI-analyzed dimensions</b> like value propositions, emotional triggers,
+        hooks, and creative approaches
+      </>
+    )
+  },
+  {
+    icon: SignalIcon,
+    text: (
+      <>
+        Gain a complete view of your marketing performance with{' '}
+        <b>multi-channel and multi-account analysis</b>, all in one place
+      </>
+    )
+  },
+  {
+    icon: ArrowUpOnSquareIcon,
+    text: (
+      <>
+        Export results as <b>PDF</b>, <b>CSV</b> or <b>XLS</b>
+      </>
+    )
+  }
+];
