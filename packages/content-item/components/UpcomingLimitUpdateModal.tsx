@@ -27,7 +27,7 @@ export const UpcomingLimitUpdateModal: React.FC = () => {
   const cookieKey = `${COOKIE_NAME}-${workspace?.id}`;
 
   useEffect(() => {
-    if (subscription?.paid || !showModalFlag) {
+    if (subscription?.paid !== false || !showModalFlag) {
       return;
     }
 
