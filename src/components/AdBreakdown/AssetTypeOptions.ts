@@ -1,16 +1,17 @@
 import { DocumentTextIcon, UserPlusIcon } from '@heroicons/react/16/solid';
 import {
+  BriefcaseIcon,
   CalendarIcon,
   ChartBarIcon,
   ChatBubbleBottomCenterIcon,
   NewspaperIcon,
   PhotoIcon,
   QueueListIcon,
+  RectangleStackIcon,
   Square3Stack3DIcon,
   VideoCameraIcon,
   ViewColumnsIcon
 } from '@heroicons/react/24/outline';
-import { RectangleStackIcon } from '@heroicons/react/24/solid';
 import React from 'react';
 import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 
@@ -23,9 +24,12 @@ export const AssetTypeOptions: Record<AdCreativeAssetType, { label: string; icon
     [AdCreativeAssetType.SPOTLIGHT]: { label: 'Spotlight', icon: PhotoIcon },
     [AdCreativeAssetType.IMAGE]: { label: 'Image', icon: PhotoIcon },
     [AdCreativeAssetType.DYNAMIC_IMAGE]: { label: 'Image', icon: PhotoIcon },
+    [AdCreativeAssetType.MULTI_IMAGE]: { label: 'Multi image', icon: PhotoIcon },
     [AdCreativeAssetType.DYNAMIC_CREATIVE]: { label: 'Image', icon: PhotoIcon },
     [AdCreativeAssetType.VIDEO]: { label: 'Video', icon: VideoCameraIcon },
+    [AdCreativeAssetType.JOB]: { label: 'Job', icon: BriefcaseIcon },
     [AdCreativeAssetType.DYNAMIC_VIDEO]: { label: 'Video', icon: VideoCameraIcon },
+    [AdCreativeAssetType.LIVE_VIDEO]: { label: 'Live video', icon: VideoCameraIcon },
     [AdCreativeAssetType.CAROUSEL]: { label: 'Carousel', icon: ViewColumnsIcon },
     [AdCreativeAssetType.MIXED]: { label: 'Mixed', icon: Square3Stack3DIcon },
     [AdCreativeAssetType.PRODUCT_CATALOG]: { label: 'Product catalog', icon: RectangleStackIcon },
