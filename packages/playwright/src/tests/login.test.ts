@@ -129,7 +129,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await signUpSteps.userMenuShouldHaveText(signUpUser.userWebsite);
+    await signUpSteps.userMenuShouldHaveText(signUpUser.userWorkspaceName);
     await signUpSteps.signOut();
     await loginSteps.fillLoginForm(signUpUser.userEmail, signUpUser.userPassword);
     await loginSteps.clickOnSignInButton();

@@ -84,7 +84,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(reportsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(reportsTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
   });
 
@@ -139,7 +139,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(reportsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(reportsTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
     await reportsSteps.checkIfBoardIsDisplayedInTable(reportsTestUser.boardName);
     await reportsSteps.deleteBoard(reportsTestUser.boardName);
@@ -361,7 +361,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(reportsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(reportsTestUser.userWorkspaceName);
     await reportsSteps.createBoard(
       reportsTestUser.boardName,
       reportsTestUser.boardDescription,

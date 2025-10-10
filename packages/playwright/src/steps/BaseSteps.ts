@@ -170,7 +170,7 @@ export class BaseSteps {
     );
   }
 
-  async fillCreateYourWorkspaceForm(workspaceName: string, website: string) {
+  async fillCreateYourWorkspaceForm(website: string, workspaceName: string) {
     Logger.log(
       `Filling create your workspace form with workspace name '${workspaceName}' and website '${website}'`
     );
@@ -670,7 +670,7 @@ export class BaseSteps {
     let useremail = `${userFirstName}@${config.mailgunDomain}`;
     let userPassword = `TestPass+${randomValue}`;
     let userWorkspace = `Workspace+${userFirstName}`;
-    let userWebsite = `wwwwebsite${userFirstName}com`;
+    const userWebsite = `wwwwebsite${userFirstName}com`;
     const boardName = `board+${randomValue}`;
     const boardDescription = `board description ${randomValue}`;
     const reportName = `report+${randomValue}`;
@@ -682,40 +682,35 @@ export class BaseSteps {
       userLastName = `${config.devLastName}`;
       useremail = `${config.devEmail}`;
       userPassword = `${config.devPassword}`;
-      userWorkspace = `Workspace+${randomValue}`;
-      userWebsite = `${config.devWebsite}`;
+      userWorkspace = `${config.devWorkspace}`;
     }
     if (name.startsWith('reports')) {
       userFirstName = `${config.devFirstName}`;
       userLastName = `${config.devLastName}`;
       useremail = `${config.reportEmail}`;
       userPassword = `${config.reportPassword}`;
-      userWorkspace = `Workspace+${randomValue}`;
-      userWebsite = `${config.reportWebsite}`;
+      userWorkspace = `${config.reportWorkspace}`;
     }
     if (name.startsWith('boards')) {
       userFirstName = `${config.devFirstName}`;
       userLastName = `${config.devLastName}`;
       useremail = `${config.boardEmail}`;
       userPassword = `${config.boardPassword}`;
-      userWorkspace = `Workspace+${randomValue}`;
-      userWebsite = `${config.boardWebsite}`;
+      userWorkspace = `${config.boardWorkspace}`;
     }
     if (name.startsWith('subUnpaid')) {
       userFirstName = `${config.devFirstName}`;
       userLastName = `${config.devLastName}`;
       useremail = `${config.subEmail}`;
       userPassword = `${config.subPassword}`;
-      userWorkspace = `Workspace+${randomValue}`;
-      userWebsite = `${config.subUnpaidWebsite}`;
+      userWorkspace = `${config.subUnpaidWorkspace}`;
     }
     if (name.startsWith('subPaid')) {
       userFirstName = `${config.devFirstName}`;
       userLastName = `${config.devLastName}`;
       useremail = `${config.subEmail}`;
       userPassword = `${config.subPassword}`;
-      userWorkspace = `Workspace+${randomValue}`;
-      userWebsite = `${config.subPaidWebsite}`;
+      userWorkspace = `${config.subPaidWorkspace}`;
     }
     Logger.log('Create user:');
     Logger.log(`User first name: ${userFirstName}`);

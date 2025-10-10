@@ -14,7 +14,7 @@ export class SettingsAndMembersPage extends BasePage {
   }
 
   async getWorkspaceItemLocatorByName(workspaceName: string) {
-    return `//span[text()="${workspaceName}"]/../../../..`;
+    return `//div[@data-testid="workspaces-page"]//span[text()="${workspaceName}"]/../../../..`;
   }
 
   async getStatusBarByValue(status: string) {
