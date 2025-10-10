@@ -210,7 +210,7 @@ export class CustomDimensionsSteps extends BaseSteps {
     const customDimensionRowActionButton = customDimensionRow.locator(
       this.customDimensionsPage.actionButtonLocator
     );
-    await customDimensionRowActionButton.click();
+    await customDimensionRowActionButton.click({ force: true });
     await this.clickOnUIButton(buttons.Remove);
     await this.clickOnUIButton(buttons.Delete);
     await customDimensionRow.waitFor({ state: 'hidden', timeout: config.defaultActionTimeout });

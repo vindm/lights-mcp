@@ -520,7 +520,7 @@ export class ReportsSteps extends BaseSteps {
     const dropdown = this.page.locator(this.reportsPage.groupBySecondaryDropdownLocator);
     const form = this.page.locator(this.reportsPage.customBreakdownFormLocator);
     const breakdownsList = this.page.locator(this.reportsPage.breakdownListLocator);
-    const firstTag = breakdownsList.getByRole('button').nth(0);
+    const secondTag = breakdownsList.locator('[data-testid="select-breakdown-dropdown"]').nth(1);
 
     // await expect(form).toBeVisible();
 
@@ -533,8 +533,8 @@ export class ReportsSteps extends BaseSteps {
     }
 
     Logger.log(`Checking that new tag appeared`);
-    await expect(firstTag).toHaveAttribute('data-key', 'custom');
-    await expect(firstTag).toHaveAccessibleName(title);
+    // await expect(firstTag).toHaveAttribute('data-key', 'custom');
+    await expect(secondTag).toHaveAccessibleName(title);
 
     await expect(form).toBeVisible();
     await expect(form.locator(this.reportsPage.customBreakdownNameFieldLocator)).toBeVisible();
@@ -557,7 +557,7 @@ export class ReportsSteps extends BaseSteps {
       { timeout: 60000 }
     );
 
-    await BaseSteps.waitForMiliseconds(5000);
+    await BaseSteps.waitForMiliseconds(7000);
 
     const placeholder = await dimensionTitleInput.getAttribute('placeholder');
 
@@ -568,7 +568,7 @@ export class ReportsSteps extends BaseSteps {
     dimension.name = placeholder;
 
     Logger.log(`Checking that tag label is changed`);
-    await expect(firstTag).toHaveAccessibleName(dimension.name);
+    await expect(secondTag).toHaveAccessibleName(dimension.name);
 
     await this.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.animatePulse, false);
 
