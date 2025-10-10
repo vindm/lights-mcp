@@ -94,7 +94,8 @@ export const AnalyticsProvider = ({
         mixpanel.people.set({
           $name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           $email: userAttributes.email,
-          $workspace_id: workspaceId
+          $workspace_id: workspaceId,
+          $groupId: workspaceId
         });
 
         datadogRum.setUser({

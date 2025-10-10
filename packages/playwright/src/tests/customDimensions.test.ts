@@ -84,7 +84,7 @@ test.skip('Custom Dimensions Tests', () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(devDefineDimensionUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(devDefineDimensionUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
@@ -123,7 +123,7 @@ test.skip('Custom Dimensions Tests', () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(devExtractDimensionUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(devExtractDimensionUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);
@@ -162,7 +162,7 @@ test.skip('Custom Dimensions Tests', () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(devDefineDimensionUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(devDefineDimensionUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
     await loginSteps.openSettingsAndMembersPage();
     await settingsAndMembersSteps.clickOnUIElement(buttons.CustomDimensions);

@@ -50,7 +50,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(aiCopilotTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(aiCopilotTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
   });
 

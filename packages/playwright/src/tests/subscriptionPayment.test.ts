@@ -76,11 +76,11 @@ test.describe(`${specName}`, () => {
     const subUser = await BaseSteps.createUser('subUnpaidUser');
     await loginSteps.fillLoginForm(subUser.userEmail, subUser.userPassword);
     await loginSteps.clickOnSignInButton();
-    await loginSteps.clickOnUIButton(subUser.userWebsite);
+    await loginSteps.clickOnUIButton(subUser.userWorkspaceName);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(subUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(subUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
     await subscriptionSteps.UIElementShouldBeDisplayed(messages.FreePlan);
 
@@ -127,11 +127,11 @@ test.describe(`${specName}`, () => {
     const subUser = await BaseSteps.createUser('subPaidUser');
     await loginSteps.fillLoginForm(subUser.userEmail, subUser.userPassword);
     await loginSteps.clickOnSignInButton();
-    await loginSteps.clickOnUIButton(subUser.userWebsite);
+    await loginSteps.clickOnUIButton(subUser.userWorkspaceName);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(subUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(subUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
     await subscriptionSteps.UIElementShouldBeDisplayed(messages.FreePlan, false);
 
@@ -144,7 +144,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(subUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(subUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
 
     //check if multiple selection is enabled

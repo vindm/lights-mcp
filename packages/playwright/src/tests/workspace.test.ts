@@ -32,7 +32,7 @@ let loginSteps: LoginSteps;
 let signUpSteps: SignUpSteps;
 let settingsAndMembersSteps: SettingsAndMembersSteps;
 
-test.describe(`${specName}`, () => {
+test.describe.serial(`${specName}`, () => {
   test.beforeAll(async () => {
     Logger.log(`
 
@@ -177,7 +177,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWebsite, false);
+    await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWorkspaceName, false);
     await signUpSteps.signOut();
 
     await loginSteps.switchToPreviewUrl();
@@ -186,7 +186,7 @@ test.describe(`${specName}`, () => {
 
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWebsite);
+    await signUpSteps.userMenuShouldHaveText(mainInviteUser.userWorkspaceName);
     await signUpSteps.signOut();
 
     await loginSteps.fillLoginForm(mainInviteUser.userEmail, mainInviteUser.userPassword);
@@ -349,7 +349,7 @@ test.describe(`${specName}`, () => {
     );
     await loginSteps.clickOnSignInButton();
     await loginSteps.shouldHaveLabel(labels.SelectYourWorkspace);
-    await loginSteps.clickOnUIButton(mainInviteUser.userWebsite);
+    await loginSteps.clickOnUIButton(mainInviteUser.userWorkspaceName);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -454,8 +454,8 @@ test.describe(`${specName}`, () => {
       messages.inviteFrom,
       mainInviteUser.userFirstName
     );
-    await loginSteps.UIElementShouldBeDisplayed(mainInviteUser.userWebsite);
-    await loginSteps.clickOnUIButton(mainInviteUser.userWebsite);
+    await loginSteps.UIElementShouldBeDisplayed(mainInviteUser.userWorkspaceName);
+    await loginSteps.clickOnUIButton(mainInviteUser.userWorkspaceName);
 
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
@@ -557,7 +557,7 @@ test.describe(`${specName}`, () => {
       messages.inviteFrom,
       mainInviteUser.userFirstName
     );
-    await loginSteps.clickOnUIButton(inviteUserWithWorkspace.userWebsite);
+    await loginSteps.clickOnUIButton(inviteUserWithWorkspace.userWorkspaceName);
 
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);

@@ -57,7 +57,7 @@ test.describe(`${specName}`, () => {
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
   });
 
@@ -217,7 +217,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
 
     await reportsSteps.checkIfBoardIsDisplayedInTable(boardsTestUser.boardName);
@@ -287,7 +287,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
 
     await reportsSteps.checkIfBoardIsDisplayedInTable(boardsTestUser.boardName);
@@ -457,7 +457,7 @@ test.describe(`${specName}`, () => {
     await reportsSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.default, false);
     await loginSteps.shouldHaveLabel(labels.Home);
     await loginSteps.waitUntilLoadingSpinnerIsDisplayed(loadingSpinnerValues.sideBar, false);
-    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWebsite);
+    await loginSteps.userMenuShouldHaveText(boardsTestUser.userWorkspaceName);
     await BaseSteps.waitForMiliseconds(3000);
 
     await reportsSteps.checkIfBoardIsDisplayedInTable(boardsTestUser.boardName);
