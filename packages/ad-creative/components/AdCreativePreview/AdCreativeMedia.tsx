@@ -1,9 +1,11 @@
 import { useFlag } from '@unleash/nextjs';
+import dynamic from 'next/dynamic';
 import React from 'react';
 import type { AdCreativeAsset } from '#/packages/ad-creative/types/AdCreative';
 import { AdCreativeAssetType } from '#/packages/ad-creative/types/AdCreative';
 import { Image } from '#/packages/ui';
 import { AdCreativeMediaVideo } from './AdCreativeMediaVideo';
+const AdCreativeMediaDocument = dynamic(() => import('./AdCreativeMediaDocument'), { ssr: false });
 import { AdCreativeUnknown } from './AdCreativeUnknown';
 import { detectPlatformByPermalinkUrl } from '../../utils/detectPlatformByPermalinkUrl';
 
@@ -30,7 +32,15 @@ export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, 
 
   if (asset.type === AdCreativeAssetType.VIDEO) {
     return <AdCreativeMediaVideo asset={asset} onLoad={onLoad} width={width} />;
-  } else {
+  } else if (asset.type === AdCreativeAssetType.DOCUMENT) {
+    return (
+      <AdCreativeMediaDocument // lazy-loaded, client-only
+        asset={asset as any}
+        width={width}
+        onLoad={onLoad}
+      />
+    );
+  } else if (asset.type == AdCreativeAssetType.IMAGE) {
     const ratio =
       asset.imageHeight && asset.imageWidth
         ? parseInt(asset.imageHeight || '1') / parseInt(asset.imageWidth || '1')
@@ -49,5 +59,7 @@ export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, 
         />
       </div>
     );
+  } else {
+    return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
   }
 };
