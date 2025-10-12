@@ -174,7 +174,7 @@ export const AdCreativesGallery = (props) => {
             color={'neutral'}
             weight={'ghost'}
             className={classNames(
-              '-translate-y-2.5 p-2',
+              '-translate-y-2.5 p-2 -ml-4 sm:-ml-6',
               (prevAd && setAdId) || isNotCarouselWithMultipleAssets ? '' : 'hidden'
             )}
             noBorder
