@@ -48,7 +48,7 @@ export const FacebookFeed: React.FC<{
       className={'w-full overflow-hidden rounded-lg shadow-xl bg-white'}
     >
       {ad?.[Breakdown.FACEBOOK_PAGE_NAME] ? (
-        <div className={'flex gap-3 px-3 pt-4'}>
+        <div className={'flex gap-3 px-3 pt-4 pb-4'}>
           <AvatarInitials
             size={'lg'}
             className={'text-secondary-950 border'}

@@ -16,7 +16,6 @@ import {
 } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { tablesConfig, visualizationsConfig } from '#/packages/model/visualizationsConfig';
-import { ModelFieldType } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { CATEGORIZATION_CONFIG } from '#/packages/report/categorization/const';
@@ -127,15 +126,6 @@ export const updateSpecsColumnsByBreakdown = (
       !clearColumns.includes(column.propertyName) &&
       !customBreakdownColumns.some((c) => c.propertyName === column.propertyName)
   );
-
-  columns = columns.filter((column) => {
-    const field = modelFieldsMap?.get(column.propertyName);
-    const fieldIsDimension = [ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-      field?.fieldType as ModelFieldType
-    );
-
-    return !fieldIsDimension;
-  });
 
   if (breakdowns.length) {
     breakdowns.forEach((breakdown) => {
