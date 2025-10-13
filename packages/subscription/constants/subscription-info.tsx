@@ -70,7 +70,7 @@ export const PAYWALL_DATA = (daysInDateRangeLimit: number) =>
 
 export const limitsData = {
   current: {
-    reports: 3,
+    reports: 1,
     daysInDateRange: 30
   }
 };
