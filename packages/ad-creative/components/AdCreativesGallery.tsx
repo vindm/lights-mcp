@@ -173,7 +173,7 @@ export const AdCreativesGallery = (props) => {
             color={'neutral'}
             weight={'ghost'}
             className={classNames(
-              '-translate-y-2.5 p-2 -ml-4 sm:-ml-6',
+              '-translate-y-2.5 p-2',
               (prevAd && setAdId) || isNotCarouselWithMultipleAssets ? '' : 'hidden'
             )}
             noBorder
@@ -186,7 +186,7 @@ export const AdCreativesGallery = (props) => {
         </div>
 
         {/* Main Content */}
-        <div className={'h-full flex-1'} style={{ maxWidth: `calc(100% - 64px)` }}>
+        <div className={'flex-1'} style={{ maxWidth: `calc(100% - 64px)` }}>
           <div
             className={classNames(
               `absolute inset-0 bg-secondary-50 opacity-50`,
@@ -203,8 +203,8 @@ export const AdCreativesGallery = (props) => {
               maskRepeat: 'repeat-y'
             }}
           />
-          <div className={'flex h-full sm:min-h-[600px]'}>
-            <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
+          <div className={'flex sm:min-h-[600px]'}>
+            <div className={'flex flex-1 min-h-full max-w-full justify-center items-start'}>
               <div className={'flex flex-col flex-1 w-full max-h-full  gap-x-6 rounded-b-lg'}>
                 {/* Undo/Redo Controls */}
                 {imageHistory.length > 0 && (

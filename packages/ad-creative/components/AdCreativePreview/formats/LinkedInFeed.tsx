@@ -54,7 +54,7 @@ export const LinkedInFeed: React.FC<{
         <AnimatePresence>
           {asset && width ? (
             <motion.div
-              className={'flex-1 w-full rounded-lg h-full'}
+              className={'flex-1 w-full rounded-lg'}
               initial={{ opacity: 0 }}
               animate={{ opacity: isLoading ? 0.5 : 1 }}
               exit={{ opacity: 0 }}
