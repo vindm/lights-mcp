@@ -137,7 +137,7 @@ export const AdCreativesGallery = (props) => {
       }
 
       setIsTransition(true);
-      setAdId(next ? nextAd?.adId : prevAd?.adId);
+      setAdId(next ? nextAd?.[idAttr] : prevAd?.[idAttr]);
       setAdChatState((prevState) => ({
         ...prevState,
         adgen_urls: [],
@@ -145,12 +145,13 @@ export const AdCreativesGallery = (props) => {
       }));
     },
     [
-      assets?.length,
       isNotCarouselWithMultipleAssets,
-      prevAd?.adId,
-      nextAd?.adId,
+      nextAd,
+      prevAd,
+      setAdId,
+      idAttr,
       setAdChatState,
-      setAdId
+      assets?.length
     ]
   );
 
