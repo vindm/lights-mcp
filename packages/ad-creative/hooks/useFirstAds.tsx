@@ -26,6 +26,7 @@ export const useFirstAds = (props) => {
         Breakdown.AD_ACCOUNT_ID,
         Breakdown.AD_ACCOUNT_NAME,
         Breakdown.PLATFORM,
+        Breakdown.ASSET_TYPE,
         parentBreakdowns?.includes(Breakdown.DYNAMIC_IMAGE_ASSET) && Breakdown.DYNAMIC_IMAGE_HASH,
         parentBreakdowns?.includes(Breakdown.DYNAMIC_VIDEO_ASSET) && Breakdown.DYNAMIC_VIDEO_ID
       ]
