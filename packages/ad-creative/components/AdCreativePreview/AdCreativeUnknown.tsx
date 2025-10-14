@@ -21,18 +21,18 @@ export const AdCreativeUnknown: React.FC<{
   const videoIdMatch = asset?.permalinkUrl?.match(/v=([^&]+)/);
   const videoId = videoIdMatch ? videoIdMatch[1] : null;
 
-  useEffect(() => {
-    if ((isInstagram || isFacebook) && (asset?.permalinkUrl || asset?.embedHtml)) {
-      onLoad();
-    }
-  }, [isInstagram, isFacebook, asset?.permalinkUrl, asset?.embedHtml, onLoad]);
-
   const embedUrl =
     isYouTube && videoId
       ? `https://www.youtube.com/embed/${videoId}`
       : isLinkedIn
         ? asset?.permalinkUrl?.replace('linkedin.com/', 'linkedin.com/embed/')
         : asset?.permalinkUrl;
+
+  useEffect(() => {
+    if (!embedUrl || ((isInstagram || isFacebook) && (asset?.permalinkUrl || asset?.embedHtml))) {
+      onLoad();
+    }
+  }, [isInstagram, isFacebook, asset?.permalinkUrl, asset?.embedHtml, onLoad, embedUrl]);
 
   if (isLinkedIn || isYouTube) {
     if (iframeError) {
@@ -84,7 +84,14 @@ export const AdCreativeUnknown: React.FC<{
 
   return (
     <div className='flex flex-col justify-center items-center gap-y-4 w-full h-full p-4 text-center'>
-      <iframe src={embedUrl} onLoad={onLoad} className='hidden' title={'onload-placeholder'} />
+      <iframe
+        src={embedUrl}
+        onLoad={() => {
+          onLoad();
+        }}
+        className='hidden'
+        title={'onload-placeholder'}
+      />
       <p className='text-sm text-gray-500'>
         We couldn't display this creative.
         <br />
