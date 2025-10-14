@@ -75,7 +75,8 @@ export const AdCreatives: React.FC<{
   const { ads, isAdsError, isAdsLoading } = usePreviewAds({
     model,
     enabled: Boolean(adId),
-    publicMode: disabled
+    publicMode: disabled,
+    idAttr
   });
 
   const adIndex = ads?.findIndex((item) => item[idAttr as keyof AdCreative] === adId);

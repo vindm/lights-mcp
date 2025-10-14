@@ -43,6 +43,10 @@ export const useCreativeAssetQuery = (props) => {
   return {
     data: assets,
     isLoading,
-    isError: isError || (isSuccess && !assets.length)
+    isError:
+      isError ||
+      (isSuccess && !assets.length) ||
+      (isSuccess &&
+        assets?.every((asset) => !asset.source && !asset.permalinkUrl && !asset.embedHtml))
   };
 };
