@@ -10,24 +10,27 @@ import {
 } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { SubscriberStatus } from '#/packages/subscription/types/Checkout';
-import { Image, Modal, ModalCloseButton } from '#/packages/ui';
+import { Image, Modal, ModalCloseButton, useMobileDetect } from '#/packages/ui';
 import { ImageLoaderPlaceholder } from '#/packages/ui/src/components/Loader/ImageLoaderPlaceholder';
 import { NavButton } from '#/src/components/NavButton';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+import { useContentItems } from '../hooks/useContentItems';
 
-const COOKIE_NAME = 'upcoming_limit_modal_seen';
+const COOKIE_NAME = 'free_limit_modal_seen';
 
 export const UpcomingLimitUpdateModal: React.FC = () => {
   const showModalFlag = useFlag('superads.modal.upcoming-limit-update');
   const analytics = useAnalytics();
   const [workspace] = useWorkspace();
   const { subscription } = useSubscription();
+  const { sidebarContentItems } = useContentItems();
+  const isMobile = useMobileDetect('(max-width: 768px)');
   const [showMore, setShowMore] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const cookieKey = `${COOKIE_NAME}-${workspace?.id}`;
 
   useEffect(() => {
-    if (subscription?.paid !== false || !showModalFlag) {
+    if (subscription?.paid !== false || sidebarContentItems.length === 0 || !showModalFlag) {
       return;
     }
 
@@ -36,22 +39,20 @@ export const UpcomingLimitUpdateModal: React.FC = () => {
       analytics.track('upgrade.upcoming-limit-update.modal.shown');
       setShowModal(true);
     }
-  }, [analytics, subscription?.paid, cookieKey, showModalFlag]);
+  }, [analytics, subscription?.paid, cookieKey, showModalFlag, sidebarContentItems.length]);
 
   const handleClose = () => {
     cookie.set(cookieKey, 'true', { expires: 365 });
     setShowModal(false);
   };
 
-  const visibleFeatures = !showMore
-    ? PRO_PLAN_FEATURES_FOR_MODAL.slice(0, 2)
-    : PRO_PLAN_FEATURES_FOR_MODAL;
+  const visibleFeatures =
+    isMobile && !showMore ? PRO_PLAN_FEATURES_FOR_MODAL.slice(0, 2) : PRO_PLAN_FEATURES_FOR_MODAL;
 
   return (
     <Modal
       size={'5xl'}
       show={showModal}
-      // onClose={handleClose}
       overflowHidden={false}
       dialogClassName={'overflow-y-auto bg-secondary-100 relative'}
       noPadding
@@ -80,21 +81,11 @@ export const UpcomingLimitUpdateModal: React.FC = () => {
 
         <div className='md:p-10 p-6 w-full'>
           <h1 className='text-2xl font-medium text-gray-900'>
-            Free plan will be limited to <b>one</b> report
+            Free plan includes <b>one</b> report
           </h1>
 
           <div className='mt-4 md:mt-8 text-sm md:text-base'>
-            <p>
-              Starting next <b>Monday (October 13)</b> our free plan will support one report, not
-              three.
-            </p>
-            <p className='mt-4'>
-              We have also lowered our prices to make Pro even more accessible.{' '}
-            </p>
-            <p className='mt-4'>
-              This is the perfect chance to try everything Pro adds and access unlimited reports and
-              boards.
-            </p>
+            <p>Use one report on the free plan. Upgrade to Pro for unlimited reports and boards.</p>
           </div>
 
           <div className='flex flex-col gap-4 mt-6 mb-7 md:mb-10'>
@@ -105,7 +96,7 @@ export const UpcomingLimitUpdateModal: React.FC = () => {
               </div>
             ))}
 
-            {PRO_PLAN_FEATURES_FOR_MODAL.length > 2 && (
+            {isMobile && PRO_PLAN_FEATURES_FOR_MODAL.length > 2 && (
               <button
                 onClick={() => setShowMore(!showMore)}
                 className='flex items-center gap-2 text-primary-800 hover:text-primary-900 font-semibold transition-colors self-start mt-0 ml-9'
