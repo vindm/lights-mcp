@@ -15,13 +15,13 @@ const SPEND_THRESHOLD = 1000;
 // Map previous month's spend (in USD) to plan value
 const getPlanValue = (spendUSD?: number | null): number => {
   const s = typeof spendUSD === 'number' && isFinite(spendUSD) ? spendUSD : 0;
-  if (s < 25) return 49; // $0 - <$25
-  if (s < 100) return 99; // $25 - <$100
-  if (s < 150) return 149; // $100 - <$150
-  if (s < 200) return 199; // $150 - <$200
-  if (s < 250) return 249; // $200 - <$250
-  if (s < 350) return 349; // $250 - <$350
-  if (s < 500) return 499; // $350 - <$500
+  if (s < 25000) return 49; // $0 - <$25
+  if (s < 100000) return 99; // $25 - <$100
+  if (s < 150000) return 149; // $100 - <$150
+  if (s < 200000) return 199; // $150 - <$200
+  if (s < 250000) return 249; // $200 - <$250
+  if (s < 350000) return 349; // $250 - <$350
+  if (s < 500000) return 499; // $350 - <$500
   return 799; // $500+
 };
 
