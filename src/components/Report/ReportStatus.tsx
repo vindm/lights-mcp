@@ -1,3 +1,4 @@
+import { Bars3CenterLeftIcon } from '@heroicons/react/20/solid';
 import {
   AdBreakdownResult,
   AdBreakdownResultStatus
@@ -16,20 +17,40 @@ const REPORT_STATUS_TEXT = {
     title: 'Partial data available',
     description:
       'Only creatives from the past month have been analyzed. Some data may be missing or incomplete outside this range.'
-  }
+  },
+  [AdBreakdownResultStatus.NOT_SET]: undefined
 };
-const ReportStatusIcon = () => {
-  return <AISparkIcon className='animate-pulse' />;
+const AnimatedQueueListIcon = ({ className }: { className?: string }) => (
+  <Bars3CenterLeftIcon className={`animate-pulse ${className}`} />
+);
+
+const AnimatedAISparkIcon = ({ className }: { className?: string }) => (
+  <AISparkIcon className={`animate-pulse ${className}`} />
+);
+
+const reportStatusIcon = ({ hasMultipleNullTitles }: { hasMultipleNullTitles: boolean }) => {
+  return hasMultipleNullTitles ? AnimatedQueueListIcon : AnimatedAISparkIcon;
 };
 
 export const ReportStatus = ({
+  result,
   status,
   completed
 }: {
+  result?: AdBreakdownResult['result'];
   status?: AdBreakdownResult['status'];
   completed?: AdBreakdownResult['completed'];
 }) => {
-  const reportStatusText = REPORT_STATUS_TEXT[status ?? AdBreakdownResultStatus.COMPLETED];
+  const nullTitleCount =
+    result?.filter((item) => item.title === null || item.body === null).length ?? 0;
+  const hasMultipleNullTitles = nullTitleCount > 2 || nullTitleCount === result?.length;
+
+  const reportStatusText = hasMultipleNullTitles
+    ? {
+        title: 'Some of your ads are using multiple headlines or primary texts',
+        description: `For now we can’t breakdown data based on Facebook’s API restrictions, but we’re actively looking for a solution.`
+      }
+    : REPORT_STATUS_TEXT[status ?? AdBreakdownResultStatus.COMPLETED];
 
   if (!status || !reportStatusText || !completed) {
     return null;
@@ -37,7 +58,11 @@ export const ReportStatus = ({
 
   return (
     <div className='mt-2'>
-      <Alert icon={ReportStatusIcon} color={'neutral'} data-testid={'report-status-alert'}>
+      <Alert
+        icon={reportStatusIcon({ hasMultipleNullTitles })}
+        color={'neutral'}
+        data-testid={'report-status-alert'}
+      >
         <div className={'w-full'}>
           {reportStatusText?.title && (
             <h3 className={'text-sm font-medium'}>{reportStatusText?.title}</h3>

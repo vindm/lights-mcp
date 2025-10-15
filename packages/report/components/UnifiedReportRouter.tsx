@@ -42,7 +42,9 @@ export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
   } = useContentItemQuery(!isDraft && uuid ? uuid : undefined);
 
   useEffect(() => {
-    if (!isDraft || !workspaceId || !reportType || !parentId) return;
+    if (!isDraft || !workspaceId || !reportType || !parentId) {
+      return;
+    }
 
     const tempId = 'draft';
     const item = {

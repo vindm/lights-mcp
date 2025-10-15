@@ -130,7 +130,7 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
         layoutMode === AdBreakdownSpecsLayoutMode.CHART ? 'flex flex-col flex-1' : ''
       )}
     >
-      <ReportStatus status={data?.status} completed={data?.completed} />
+      <ReportStatus result={data?.result} status={data?.status} completed={data?.completed} />
 
       {isCategorization ? <CategorizationReportTabs model={model} /> : null}
 
