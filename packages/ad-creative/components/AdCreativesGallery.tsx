@@ -205,7 +205,7 @@ export const AdCreativesGallery = (props) => {
             }}
           />
           <div className={'flex sm:min-h-[600px]'}>
-            <div className={'flex flex-1 min-h-full max-w-full justify-center items-center'}>
+            <div className={'flex flex-1 min-h-full max-w-full justify-center items-start'}>
               <div className={'flex flex-col flex-1 w-full max-h-full  gap-x-6 rounded-b-lg'}>
                 {/* Undo/Redo Controls */}
                 {imageHistory.length > 0 && (
