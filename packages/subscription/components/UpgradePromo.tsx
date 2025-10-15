@@ -3,14 +3,15 @@
 import { useAnalytics } from '#/packages/analytics';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { Button, Skeleton } from '#/packages/ui';
-import { NavButton } from '#/src/components/NavButton';
 import { useSubscription } from '../hooks/useSubscription';
-import { PAYWALL_TYPE, SubscriberStatus, SubscriptionType } from '../types/Checkout';
+import { PAYWALL_TYPE, SubscriberStatus } from '../types/Checkout';
 
 export const UpgradePromo = () => {
   const analytics = useAnalytics();
   const { subscription, isLoading } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
+
+  const userHadPro = subscription?.status === SubscriberStatus.CANCELLED;
 
   if (isLoading) {
     return (
@@ -35,13 +36,9 @@ export const UpgradePromo = () => {
           }
         />
       </div>
-      <b>
-        {!subscription?.flags.contentItemsCreation
-          ? 'Upgrade to Professional'
-          : 'Try Professional for free'}
-      </b>
+      <b>{userHadPro ? 'Upgrade to Professional' : 'Try Professional for free'}</b>
       <span>
-        {!subscription?.flags.contentItemsCreation
+        {userHadPro
           ? 'Get unlimited reports, AI breakdowns, longer data history, and Pro features like comparisons, exports and more.'
           : 'Get unlimited reports, AI-powered breakdowns, longer date ranges and full access to all Pro features.'}
       </span>
@@ -58,10 +55,7 @@ export const UpgradePromo = () => {
           });
         }}
       >
-        {subscription?.status === SubscriberStatus.CANCELLED ||
-        !subscription?.flags.contentItemsCreation
-          ? 'Upgrade now'
-          : 'Start free trial'}
+        {userHadPro ? 'Upgrade now' : 'Start free trial'}
       </Button>
     </div>
   );
