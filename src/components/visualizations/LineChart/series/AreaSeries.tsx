@@ -7,6 +7,17 @@ import { MotionAreaPath } from '#/src/components/visualizations/LineChart/Motion
 import { SeriesConfig } from '#/src/components/visualizations/LineChart/types';
 import { normalizeKey } from '#/src/components/visualizations/utils';
 
+const gradientColors = {
+  positive: {
+    dark: '#2f4536',
+    light: '#c2e0cc '
+  },
+  negative: {
+    dark: '#3d2828',
+    light: '#f5c9c9'
+  }
+};
+
 export const AreaSeries: React.FC<
   SeriesConfig & {
     id: string;
@@ -17,6 +28,7 @@ export const AreaSeries: React.FC<
   }
 > = memo((props) => {
   const { id, series, scales, focusedKey, colorScale, gradient, positive } = props;
+  const isDark = document.body.classList.contains('dark');
 
   return (
     <AnimatePresence>
@@ -29,8 +41,14 @@ export const AreaSeries: React.FC<
             {gradient ? (
               <LinearGradient
                 id={`gradient-${s.key}`}
-                from={positive === undefined ? colorScale(s.key) : positive ? '#c2e0cc' : '#f5c9c9'}
-                to={'white'}
+                from={
+                  positive === undefined
+                    ? colorScale(s.key)
+                    : positive
+                      ? gradientColors.positive[isDark ? 'dark' : 'light']
+                      : gradientColors.negative[isDark ? 'dark' : 'light']
+                }
+                to={isDark ? 'black' : 'white'}
               />
             ) : null}
             <MotionAreaPath
