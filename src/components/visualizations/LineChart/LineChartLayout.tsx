@@ -234,6 +234,12 @@ export const LineChartLayout = (
   );
 
   const yScale = useMemo(() => {
+    const rightAxisKeys = rightAxisConfigs[0]?.keys || [];
+    const leftAxisKeys =
+      rightAxisKeys.length > 0 && withRightYAxis
+        ? yKeys.filter((key) => !rightAxisKeys.includes(key.replace('-prev', '')))
+        : yKeys;
+
     const scale = createYScale({
       data: compareDateRange
         ? [
@@ -243,7 +249,7 @@ export const LineChartLayout = (
             )
           ]
         : data,
-      keys: yKeys,
+      keys: leftAxisKeys,
       type: scaleType,
       yMin: offset.top,
       yMax: yMax - offset.bottom,
@@ -252,7 +258,18 @@ export const LineChartLayout = (
     });
 
     return scale;
-  }, [stacked, xKey, yKeys, data, yMax, scaleType, offset, compareDateRange]);
+  }, [
+    stacked,
+    xKey,
+    yKeys,
+    data,
+    yMax,
+    scaleType,
+    offset,
+    compareDateRange,
+    rightAxisConfigs,
+    withRightYAxis
+  ]);
 
   const yScaleBySeries = useMemo<Record<number, any>>(() => {
     return xDomain.reduce<Record<string, number>>((acc, series) => {
@@ -262,6 +279,43 @@ export const LineChartLayout = (
       };
     }, {});
   }, [yScale, xDomain]);
+
+  const rightAxisYScale = useMemo(() => {
+    const rightAxisKeys = rightAxisConfigs[0]?.keys || [];
+    if (rightAxisKeys.length === 0) {
+      return yScale;
+    }
+
+    const scale = createYScale({
+      data: compareDateRange
+        ? [
+            ...data,
+            ...data.map((d) =>
+              d.previousPeriod && rightAxisKeys[0]
+                ? { ...d, [rightAxisKeys[0]]: d.previousPeriod[rightAxisKeys[0]], y: d.prev?.y }
+                : d
+            )
+          ]
+        : data,
+      keys: rightAxisKeys,
+      type: rightAxisConfigs[0]?.scale || scaleType,
+      yMin: offset.top,
+      yMax: yMax - offset.bottom,
+      calcTotal: false,
+      seriesKey: xKey as string
+    });
+
+    return scale;
+  }, [data, rightAxisConfigs, scaleType, offset, yMax, xKey, yScale, compareDateRange]);
+
+  const rightAxisYScaleBySeries = useMemo<Record<number, any>>(() => {
+    return xDomain.reduce<Record<string, number>>((acc, series) => {
+      return {
+        ...acc,
+        [series]: rightAxisYScale
+      };
+    }, {});
+  }, [rightAxisYScale, xDomain]);
 
   const firstMeasurementLabel =
     measurementOptions?.find((it) => it.value === yKeys[0])?.label || '';
@@ -298,7 +352,7 @@ export const LineChartLayout = (
     tickValues: rightAxisTickValues
   } = useAxisScale({
     key: !showPlaceholder && rightAxisKeyGroup?.keys?.[0]?.replace('-prev', ''),
-    scale: yScaleBySeries[xDomain[0]],
+    scale: rightAxisYScaleBySeries[xDomain[0]],
     scaleType: rightAxisKeyGroup?.scale || scaleType,
     relative: rightAxisKeyGroup?.relative || relative,
     height
@@ -307,6 +361,29 @@ export const LineChartLayout = (
   const axisScale = leftAxisScale;
   const tickFormat = leftAxisTickFormat;
   const tickValues = leftAxisTickValues;
+
+  const combinedYScale = useMemo(() => {
+    const rightAxisKeys = rightAxisConfigs[0]?.keys || [];
+    const scaleMap: Record<string, any> = {};
+
+    if (rightAxisKeys.length === 0 || !withRightYAxis) {
+      yKeys.forEach((key) => {
+        scaleMap[key] = yScale;
+      });
+      return scaleMap;
+    }
+
+    yKeys.forEach((key) => {
+      const cleanKey = key.replace('-prev', '');
+      if (rightAxisKeys.includes(cleanKey)) {
+        scaleMap[key] = rightAxisYScale;
+      } else {
+        scaleMap[key] = yScale;
+      }
+    });
+
+    return scaleMap;
+  }, [yScale, rightAxisYScale, yKeys, rightAxisConfigs, withRightYAxis]);
 
   const buildSeries = stacked ? buildAreaStackedSeries : buildLineSeries;
   const { series, ancestors, scales } = useMemo(
@@ -318,10 +395,22 @@ export const LineChartLayout = (
         yKeys: yKeys as string[],
         seriesKeys: seriesKeys as string[],
         xScale,
-        yScale: yScaleBySeries,
+        yScale: stacked ? yScaleBySeries : combinedYScale,
         relative
       }),
-    [keys, data, xKey, xScale, yKeys, yScaleBySeries, seriesKeys, relative, buildSeries]
+    [
+      keys,
+      data,
+      xKey,
+      xScale,
+      yKeys,
+      combinedYScale,
+      yScaleBySeries,
+      seriesKeys,
+      relative,
+      buildSeries,
+      stacked
+    ]
   );
 
   return (
