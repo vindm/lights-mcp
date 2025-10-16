@@ -55,7 +55,7 @@ export const EmptyChat = (props) => {
             selectSuggestion={selectSuggestion}
             relatedTopics={[
               {
-                prompt: 'What’s driving performance last 14 days?'
+                prompt: 'What’s driving performance last month?'
               },
               {
                 prompt: 'Which campaigns are wasting budget?'

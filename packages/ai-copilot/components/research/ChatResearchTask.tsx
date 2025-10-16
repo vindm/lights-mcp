@@ -12,8 +12,9 @@ export const Task = memo((props) => {
   return (
     <div
       className={classNames(
-        'flex  shrink-0 items-stretch ps-[calc(calc(var(--tree-item-level)_-_1)_*_calc(var(--spacing)_*_3))]',
-        expandable ? 'cursor-pointer' : ''
+        'flex shrink-0 items-stretch',
+        expandable ? 'cursor-pointer' : '',
+        'before:absolute before:inset-0'
       )}
       onClick={onClick}
     >
@@ -86,7 +87,7 @@ export const SubTask = memo((props) => {
   const status = child.status;
 
   return (
-    <div className='flex shrink-0 items-stretch ps-[calc(calc(var(--tree-item-level)_-_1)_*_calc(var(--spacing)_*_3))] max-w-full'>
+    <div className='flex shrink-0 items-stretch max-w-full'>
       <div className={'flex shrink-0 items-center justify-center w-8 h-4'}>
         <Circle
           status={status}

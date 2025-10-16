@@ -1,12 +1,8 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
-import React, { useCallback, useMemo } from 'react';
+import React, { forwardRef, useCallback, useMemo } from 'react';
 import { Key } from 'react-aria-components';
-import { Platform } from '#/packages/ads-account/constants/Platform';
 import { usePlatformOptions } from '#/packages/ads-account/hooks/usePlatformOptions';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
-import { useAnalytics } from '#/packages/analytics';
-import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import {
   Dropdown,
   DropdownMenu,
@@ -19,30 +15,64 @@ import {
   MenuSectionHeader,
   MenuSectionHeaderProps,
   Switch,
+  pluralize,
   useDropdownMenu
 } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+import {
+  useWorkspaceLatestSelectedAdsAccountId,
+  useWorkspaceLatestSelectedAdsAccountIds
+} from '../hooks/useWorkspaceLatestSelectedAdsAccountId';
 
-export const AdAccountSelect = React.forwardRef<
+export const AdAccountSelector = forwardRef<
   HTMLButtonElement,
   {
     adsAccounts?: AdsAccount[];
     value?: AdsAccount['id'][];
-    onChange: (value: Key[]) => void;
-  } & Omit<DropdownProps, 'options' | 'children'>
+    onChange: (value: string[]) => void;
+    onMultipleSwitch?: ({
+      isSelected,
+      setMultiple,
+      onOpenChange
+    }: {
+      isSelected: boolean;
+      setMultiple: (isSelected: boolean) => void;
+      onOpenChange: (isOpen: boolean) => void;
+    }) => void;
+  } & Omit<DropdownProps, 'options' | 'children' | 'onOpenChange' | 'actions'>
 >((props, ref) => {
-  const analytics = useAnalytics();
   const [workspace] = useWorkspace();
-  const { subscription } = useSubscription();
 
-  const { adsAccounts = workspace?.adsAccount, onChange, value: initialValue, ...rest } = props;
+  const {
+    adsAccounts = workspace?.adsAccount,
+    onChange,
+    onMultipleSwitch: initialOnMultipleSwitch,
+    ...rest
+  } = props;
 
-  const withMultipleSelection = subscription?.flags.multiAccount;
+  const setLatestSelectedAdsAccountId = useWorkspaceLatestSelectedAdsAccountId();
+  const setLatestSelectedAdsAccountIds = useWorkspaceLatestSelectedAdsAccountIds();
+
+  const handleChange = useCallback(
+    (adsAccountIds: Key[]) => {
+      adsAccountIds = Array.from(adsAccountIds) as string[];
+      onChange(adsAccountIds as string[]);
+      setLatestSelectedAdsAccountId(adsAccountIds[0] as string);
+      setLatestSelectedAdsAccountIds(adsAccountIds as string[]);
+    },
+    [onChange, setLatestSelectedAdsAccountId, setLatestSelectedAdsAccountIds]
+  );
+
+  const onMultipleSwitch =
+    initialOnMultipleSwitch ||
+    (({ isSelected, setMultiple }) => {
+      setMultiple(isSelected);
+    });
 
   const platformOptions = usePlatformOptions();
 
-  const accountOptions = useMemo<IMenuItem[]>(() => {
+  const accountOptions = useMemo<IMenuItem<string>[]>(() => {
     return (
       (adsAccounts || [])
         .filter(Boolean)
@@ -51,7 +81,7 @@ export const AdAccountSelect = React.forwardRef<
           const platform = platformOptions.find((v) => v?.value == a.type);
 
           return {
-            id: a.id,
+            id: String(a.id),
             label: `${a.adsAccountName}`,
             selectedIcon: platform?.Icon,
             group: platform?.label,
@@ -59,17 +89,10 @@ export const AdAccountSelect = React.forwardRef<
               className: 'cursor-pointer'
             },
             type: a.type
-          } as IMenuItem;
+          } as IMenuItem<string>;
         }) || []
     );
   }, [adsAccounts, platformOptions]);
-
-  const handleChange = useCallback(
-    (adsAccountIds: Key[]) => {
-      onChange(Array.from(adsAccountIds) as string[]);
-    },
-    [onChange]
-  );
 
   const {
     open,
@@ -88,40 +111,13 @@ export const AdAccountSelect = React.forwardRef<
     sort
   } = useDropdownMenu({
     options: accountOptions,
-    value: initialValue,
-    onChange: handleChange
+    value: rest.value,
+    onChange: handleChange as (value: Key | Key[]) => void
   });
 
   const disabledKeys = useMemo(() => {
-    return [
-      ...disabledKeysFromDropdown,
-      ...accountOptions
-        .filter((a) => {
-          const platform = platformOptions.find((v) => v?.value == a.type);
-
-          return multiple && platform && platform.value === Platform.GOOGLE_ADS;
-        })
-        .map((a) => a.id)
-    ].filter(Boolean);
-  }, [disabledKeysFromDropdown, accountOptions, platformOptions, multiple]);
-
-  const switchMultipleSelection = useMemo(
-    () =>
-      setMultiple &&
-      ((isSelected: boolean) => {
-        if (!withMultipleSelection) {
-          analytics.track('upgrade.paywall', {
-            currentSubscription: subscription?.type,
-            paywallType: PAYWALL_TYPE.MULTI_ACCOUNT
-          });
-          onOpenChange(false);
-          return;
-        }
-
-        setMultiple(isSelected);
-      }),
-    [setMultiple, withMultipleSelection, subscription?.type, onOpenChange]
-  );
+    return [...disabledKeysFromDropdown].filter(Boolean);
+  }, [disabledKeysFromDropdown]);
 
   const onAction = useCallback(
     (accountId: Key | Key[]) => {
@@ -136,21 +132,14 @@ export const AdAccountSelect = React.forwardRef<
         }
 
         if (selection) {
-          const value = !multiple
-            ? selection
-            : selection.filter(
-                (accountId) =>
-                  adsAccounts?.find((acc) => acc.id === accountId)?.type !== Platform.GOOGLE_ADS
-              );
-
-          setValue?.(value);
+          setValue?.(selection);
         }
       } else {
         setValue?.([accountId]);
         onOpenChange(false);
       }
     },
-    [onOpenChange, selectedKeys, multiple, adsAccounts]
+    [multiple, selectedKeys, setValue, onOpenChange]
   );
 
   const MenuSectionHeaderComponent = useCallback(
@@ -186,10 +175,11 @@ export const AdAccountSelect = React.forwardRef<
 
   const label = (
     <DropdownMenuLabel
-      selectedProperties={selectedProperties}
+      selectedProperties={selectedProperties as IMenuItem<string>[]}
       placeholder={'Select ad account'}
       multiple
       open={open}
+      prefix={`${pluralize(selectedProperties.length, 'Account')}:`}
     />
   );
 
@@ -208,6 +198,7 @@ export const AdAccountSelect = React.forwardRef<
       open={open}
       controlled={true}
       onOpenChange={onOpenChange}
+      actions={[]}
     >
       <div className={'overflow-y-auto'}>
         {accountOptions?.length > 5 ? (
@@ -216,9 +207,10 @@ export const AdAccountSelect = React.forwardRef<
             value={filter}
             placeholder={'Search ad account...'}
             aria-label={'Search ad account'}
-            onChange={(e) => onFilterChange(e.target.value)}
+            onChange={onFilterChange}
           />
         ) : null}
+
         <DropdownMenu
           groups={groups}
           autoFocus={false}
@@ -226,7 +218,7 @@ export const AdAccountSelect = React.forwardRef<
           disabledKeys={disabledKeys}
           hiddenKeys={hiddenKeys}
           collapseMode={'multiple'}
-          selectionMode={multiple && withMultipleSelection ? 'multiple' : 'single'}
+          selectionMode={multiple && Boolean(onMultipleSwitch) ? 'multiple' : 'single'}
           emptyList={
             filter ? (
               <MenuSearchEmptyResult />
@@ -253,12 +245,17 @@ export const AdAccountSelect = React.forwardRef<
           sortFn={sort}
         />
       </div>
-      {adsAccounts?.length && adsAccounts?.length > 1 ? (
-        <div className={'px-4 py-3 border-t sticky bottom-0 z-50'}>
+      {Boolean(onMultipleSwitch) && adsAccounts?.length && adsAccounts?.length > 1 ? (
+        <div
+          data-userflow-id={'multiple-selection-switch'}
+          className={'px-4 py-3 border-t sticky bottom-0 z-50'}
+        >
           <Switch
             className={'cursor-pointer w-fit'}
             isSelected={multiple}
-            onChange={switchMultipleSelection}
+            onChange={(isSelected) => {
+              onMultipleSwitch?.({ isSelected, setMultiple, onOpenChange });
+            }}
           >
             <span className={'text-xs font-medium'}>Multiple selection</span>
             {value && value?.length > 1 && !multiple ? (

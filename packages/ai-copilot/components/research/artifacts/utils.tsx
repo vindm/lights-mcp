@@ -2,7 +2,7 @@ import { parse } from 'best-effort-json-parser';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 
 export interface ParsedArtifact {
-  type: 'text' | 'artifact';
+  type: 'text' | 'visualization';
   content: string;
   loading?: boolean;
   attrs?: {
@@ -16,7 +16,7 @@ export interface ParsedArtifact {
 export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
   const chunks: ParsedArtifact[] = [];
 
-  const regex = /<artifact\b[\s\S]*?\/>/gi;
+  const regex = /<visualization\b[\s\S]*?\/>/gi;
   let lastIndex = 0;
   let match;
 
@@ -34,7 +34,7 @@ export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
     const attrs = parseArtifactAttributes(artifactText);
 
     chunks.push({
-      type: 'artifact',
+      type: 'visualization',
       content: artifactText,
       attrs
     });
@@ -46,7 +46,7 @@ export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
   if (lastIndex < message.length) {
     const tail = message.slice(lastIndex);
 
-    const artifactStart = tail.lastIndexOf('<artifact');
+    const artifactStart = tail.lastIndexOf('<visualization');
 
     if (artifactStart !== -1) {
       const before = tail.slice(0, artifactStart);
@@ -59,7 +59,7 @@ export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
       const shallowAttrs = parseArtifactAttributes(artifactText, { safeOnly: true });
 
       chunks.push({
-        type: 'artifact',
+        type: 'visualization',
         attrs: shallowAttrs,
         content: artifactText,
         loading: true
@@ -75,7 +75,7 @@ export function processMessageWithArtifacts(message: string): ParsedArtifact[] {
 export function parseArtifactAttributes(input: string): Record<string, string | object> {
   const result: Record<string, string | object> = {};
 
-  input = input.replace(/^<artifact\s?\n?/, '').replace(/\/>$/, '');
+  input = input.replace(/^<visualization\s?\n?/, '').replace(/\/>$/, '');
 
   const attrRegex = /(identifier|type|title)="([^"]*?)"/;
   let match;

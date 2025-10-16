@@ -1,10 +1,17 @@
 import { useContext, useMemo } from 'react';
-import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useEnhancedModelFields = (props) => {
-  const { adsAccountIds } = useContext(ChatWithDataContext);
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+  const { adsAccount } = useWorkspace();
+  const { adsAccountIds } = useContext(UserPreferencesContext);
+
+  const finalAdsAccountIds = useMemo(() => {
+    return adsAccountIds?.length ? adsAccountIds : adsAccount.map((acc) => acc.id);
+  }, [adsAccountIds, adsAccount]);
+
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(finalAdsAccountIds);
 
   const { columns } = props;
 
