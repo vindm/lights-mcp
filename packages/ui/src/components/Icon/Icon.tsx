@@ -4,7 +4,7 @@ import { UiSize } from '../../types';
 import { classNames } from '../../utils/classNames';
 
 export interface IconProps {
-  icon?: React.ReactNode | React.FC<any> | typeof ForwardRef;
+  icon?: React.ReactNode | React.FC<any> | typeof ForwardRef | React.ComponentType<>;
   iconProps?: { className?: string; size?: UiSize; color?: 'neutral' };
   size?: UiSize;
   color?: 'neutral';

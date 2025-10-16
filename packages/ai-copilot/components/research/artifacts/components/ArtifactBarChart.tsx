@@ -105,6 +105,7 @@ export const ArtifactBarChart = memo((props) => {
                   <MetricsList
                     className={'[&>*:first-child]:pt-2'}
                     items={items}
+                    withPrevValue
                     currency={currency}
                     modelFieldsMap={modelFields}
                     colorScale={columnColorsScale}

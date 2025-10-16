@@ -14,6 +14,7 @@ export interface MetricsListProps {
   ListItem?: React.FC<MetricsListItemProps>;
   focusedKey?: string;
   collapsible?: boolean;
+  withPrevValue?: boolean;
   children?: React.ReactNode;
 }
 
@@ -36,5 +37,6 @@ export interface MetricsListItemProps {
   className?: string;
   colorScale?: (key: string) => string;
   disableMetricLabelIcon?: boolean;
+  withPrevValue?: boolean;
   children?: React.ReactNode;
 }

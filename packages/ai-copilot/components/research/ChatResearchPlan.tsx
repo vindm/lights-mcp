@@ -32,7 +32,7 @@ const ChatResearchPlanItem = (props: {
   return (
     <div
       className={classNames(
-        'flex flex-col shrink-0 relative z-10 bg-neutral-10 rounded py-2.5 pr-4',
+        'flex flex-col shrink-0 relative z-10 bg-neutral-10 hover:bg-neutral-50 transition-colors rounded py-2.5 pr-4',
         expanded ? 'gap-2.5' : 'gap-1.5'
       )}
     >

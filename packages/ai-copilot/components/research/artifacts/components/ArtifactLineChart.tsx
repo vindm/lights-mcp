@@ -188,6 +188,7 @@ export const ArtifactLineChart = ({
                     currency={currency}
                     modelFieldsMap={modelFields}
                     colorScale={xColorsScale}
+                    withPrevValue
                     size={'sm'}
                   />
                 </div>

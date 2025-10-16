@@ -173,7 +173,8 @@ export const useChatEventHandlers = (props: {
 
           setResponseMessage((prev) => ({
             ...prev,
-            content: (prev.content ?? '') + delta
+            content:
+              ((prev.content || (prev.report?.title && `# ${prev.report?.title}`)) ?? '') + delta
           }));
 
           break;
@@ -201,6 +202,30 @@ export const useChatEventHandlers = (props: {
               ...prev,
               tasksStream,
               tasks: nextTasks || prev.tasks || []
+            };
+          });
+
+          break;
+        }
+
+        case 'report_plan_token': {
+          const delta = String(envelope.d ?? '');
+
+          setResponseMessage((prev) => {
+            const stream = (prev.reportStream ?? '') + delta;
+            const cleaned = stream
+              .replace(/\\"/g, '"')
+              .replace(/,\s*}/g, '}')
+              .replace(/,\s*]/g, ']');
+
+            const parsed: null = parse(cleaned);
+
+            const nextReport = parsed;
+
+            return {
+              ...prev,
+              reportStream: stream,
+              report: nextReport || prev.report || { title: '', sections: [] }
             };
           });
 

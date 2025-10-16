@@ -72,6 +72,7 @@ export const ArtifactTable = ({ data, columns, modelFields, expanded = false, ma
                       previousPeriodValue={row[`${column.key}_prev`]}
                       className={'metricsList__item-value ml-2 text-right justify-end'}
                       shouldBePositive={
+                        !modelFields.get(column.key)?.goalDirection ||
                         modelFields.get(column.key)?.goalDirection === FieldGoalDirection.HIGHER
                       }
                     />
