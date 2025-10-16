@@ -117,9 +117,7 @@ export const ActiveSubscriptionSnippet = () => {
                     subscription.status === SubscriberStatus.TRIALING && 'line-through'
                   )}
                 >
-                  {typeof subscription?.subscriptionCost === 'number'
-                    ? formatValueFull(subscription?.subscriptionCost, FieldRenderFormat.USD)
-                    : subscription?.subscriptionCost}
+                  {formatValueFull(subscription?.subscriptionCost, FieldRenderFormat.USD)}
                 </span>
 
                 {subscription.status === SubscriberStatus.TRIALING ? (

@@ -46,7 +46,7 @@ export const useSubscription = () => {
   // TODO: Move price fetching to the backend
   const scaledValue = getScaledValue(subscriptionData?.currentAdsSpent || 0);
   const subscriptionCostLimit = scaledValue.value;
-  const subscriptionCost = typeof scaledValue.price === 'number' ? scaledValue.price : 'Custom';
+  const subscriptionCost = scaledValue.price;
 
   const subscription = useMemo<Subscription>(() => {
     if (!subscriptionData) return undefined;
