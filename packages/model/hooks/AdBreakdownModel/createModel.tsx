@@ -67,7 +67,7 @@ export function createModel(
         resetModelPagination,
         resetModelSort,
         resetModelSelectedRows,
-        resetModelFilters,
+        (modelData) => resetModelFilters(modelData, modelFieldsMap),
         (modelData) => setAdsAccountId(modelData, adsAccountIds, { onAccountChange })
       );
     },
