@@ -43,7 +43,8 @@ export const ReportStatus = ({
 }) => {
   const nullTitleCount =
     result?.filter((item) => item.title === null || item.body === null).length ?? 0;
-  const hasMultipleNullTitles = nullTitleCount > 2 || nullTitleCount === result?.length;
+  const hasMultipleNullTitles =
+    nullTitleCount > 2 || (nullTitleCount === result?.length && nullTitleCount > 0);
 
   const reportStatusText = hasMultipleNullTitles
     ? {
