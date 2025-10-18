@@ -6,7 +6,6 @@ import {
   useWorkspaceLatestSelectedAdsAccountIds
 } from '#/packages/ads-account/hooks/useWorkspaceLatestSelectedAdsAccountId';
 import { useAnalytics } from '#/packages/analytics';
-import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import {
   AdBreakdownModel,
@@ -23,9 +22,7 @@ import {
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
-import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-info';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {
@@ -33,7 +30,6 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
   const config = model.modelData.config;
   const analytics = useAnalytics();
   const { subscription } = useSubscription();
-  const { paywallTrigger } = useContentItemsActionsContext();
   const setLatestSelectedAdsAccountId = useWorkspaceLatestSelectedAdsAccountId();
   const setLatestSelectedAdsAccountIds = useWorkspaceLatestSelectedAdsAccountIds();
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(config.adsAccountIds);
@@ -154,37 +150,9 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
     ) => {
       const breakdowns = Array.isArray(breakdown) ? breakdown : [breakdown].filter(Boolean);
 
-      if (
-        !subscription?.flags?.aiDimension &&
-        breakdowns.some((breakdown) => breakdown.toString().startsWith('ai'))
-      ) {
-        paywallTrigger(PAYWALL_TYPE.AI_DIMENSION);
-        analytics.track('upgrade.paywall', {
-          currentSubscription: subscription?.type,
-          paywallType: PAYWALL_TYPE.AI_DIMENSION
-        });
-
-        return;
-      }
-
       const changedBreakdowns = breakdowns.filter(
         (breakdown) => !model.modelData.config.breakdowns.includes(breakdown)
       );
-
-      if (
-        !subscription?.paid &&
-        breakdowns.length > model.modelData.config.breakdowns.length &&
-        breakdowns.length > BREAKDOWN_LIMIT
-      ) {
-        paywallTrigger(PAYWALL_TYPE.MULTIPLE_DIMENSIONS);
-
-        analytics.track('upgrade.paywall', {
-          currentSubscription: subscription?.type,
-          paywallType: PAYWALL_TYPE.MULTIPLE_DIMENSIONS
-        });
-
-        return;
-      }
 
       analytics.track('dimension.use', {
         source: 'breakdown',
@@ -233,7 +201,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
 
       model.setBreakdown(breakdowns, opts);
     },
-    [analytics, model, paywallTrigger, subscription, modelFieldsMap]
+    [analytics, model, subscription, modelFieldsMap]
   );
 
   const handleValuedFiltersChange = useCallback(

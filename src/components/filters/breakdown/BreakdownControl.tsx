@@ -167,7 +167,6 @@ export const BreakdownControl = memo((props: BreakdownControlProps) => {
             breakdowns={selectedBreakdowns}
             onReorder={handleBreakdownsReorder}
             renderBreakdownItemConfig={{
-              isLoading: loading,
               breakdownOptions,
               isDisabled: disabled,
               adsAccounts: adsAccounts,
@@ -178,7 +177,6 @@ export const BreakdownControl = memo((props: BreakdownControlProps) => {
               onBreakdownRemove: handleBreakdownRemove,
               onCustomBreakdownFormOpen: handleCustomBeakdownFormOpen,
               onCustomBreakdownFormClose: handleCustomBeakdownFormClose,
-              onBreakdownRemove: handleBreakdownRemove,
               onCustomBreakdownEdit: onCustomBreakdownEdit
             }}
           />

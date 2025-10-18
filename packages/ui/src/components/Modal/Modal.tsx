@@ -11,7 +11,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { ModalProps } from './types';
 import { classNames } from '../../utils';
 
-export const Modal: React.FC<ModalProps> = (props) => {
+export const Modal: React.FC<ModalProps & { overlayStyle?: React.CSSProperties }> = (props) => {
   const {
     show,
     size = 'lg',
@@ -26,6 +26,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
     dialogClassName,
     ariaLabel,
     overlayClassName,
+    overlayStyle,
     ...rest
   } = props;
 
@@ -36,6 +37,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
       className={classNames('p-4', size === 'full' && 'p-0', overlayClassName)}
       position={position}
       onOpenChange={(isOpen) => !isOpen && onClose?.()}
+      style={overlayStyle}
     >
       <ModalContainer size={size} wFull={wFull} hFull={hFull} animate={animate} position={position}>
         <ModalDialog
