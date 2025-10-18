@@ -40,7 +40,7 @@ export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, 
         onLoad={onLoad}
       />
     );
-  } else if (asset.type == AdCreativeAssetType.IMAGE) {
+  } else if (asset.type == AdCreativeAssetType.IMAGE && asset.source) {
     const ratio =
       asset.imageHeight && asset.imageWidth
         ? parseInt(asset.imageHeight || '1') / parseInt(asset.imageWidth || '1')
