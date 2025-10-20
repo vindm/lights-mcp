@@ -5,12 +5,15 @@ type Artifact = {
   id: string;
 };
 
-export const MessageContext = React.createContext<IChatMessage>(null);
+export const MessageContext = React.createContext<{
+  message: IChatMessage;
+  artifactsMap: Map<string, Artifact>;
+}>(null);
 
 export const MessageContextProvider = ({ children, message }) => {
   const artifactsMap = useMemo(() => {
     return new Map<string, Artifact>(
-      message.tasks
+      (message?.tasks || [])
         .map((task) => task.artifacts)
         .flat()
         .filter(Boolean)

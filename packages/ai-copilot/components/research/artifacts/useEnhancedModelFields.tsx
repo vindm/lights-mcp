@@ -1,19 +1,9 @@
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
-import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useEnhancedModelFields = (props) => {
-  const { adsAccount } = useWorkspace();
-  const { adsAccountIds } = useContext(UserPreferencesContext);
-
-  const finalAdsAccountIds = useMemo(() => {
-    return adsAccountIds?.length ? adsAccountIds : adsAccount.map((acc) => acc.id);
-  }, [adsAccountIds, adsAccount]);
-
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(finalAdsAccountIds);
-
-  const { columns } = props;
+  const { columns, adsAccountIds } = props;
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const enhancedModelFieldsMap = useMemo(() => {
     const newMap = new Map(modelFieldsMap?.entries());

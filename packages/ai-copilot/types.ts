@@ -4,12 +4,25 @@ export type IChatMessage = {
   id: string;
   role: IChatMessageRole;
   content: string;
+  context: {
+    adsAccountIds?: string[];
+    researchEffort?: string;
+  };
   hints?: string[];
   relatedTopics?: string[];
   researchStartedTime?: string;
   researchCompletedTime?: string;
   tasks?: IChatExecutableTask[];
   tasksStream?: string;
+  report?: {
+    title?: string;
+    sections?: {
+      title: string;
+      hint: string;
+      content?: string;
+    }[];
+  };
+  reportStream?: string;
   actions?: IChatAction[];
   hasAppliedActions?: boolean;
   isUpdating?: boolean;

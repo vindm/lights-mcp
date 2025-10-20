@@ -23,15 +23,26 @@ export const normalizeChat = (rawChat) => {
         research_started_time,
         research_completed_time,
         ...message
-      }) => ({
-        ...message,
-        relatedTopics: related_topics,
-        researchStartedTime: research_started_time,
-        researchCompletedTime: research_completed_time,
-        hasAppliedActions: has_applied_actions,
-        hasAppliedInPast: has_applied_actions,
-        isBadResponse: is_bad_response
-      })
+      }) => {
+        let context = {};
+
+        try {
+          context = JSON.parse(message.context || '{}');
+        } catch (e) {
+          context = {};
+        }
+
+        return {
+          ...message,
+          context,
+          relatedTopics: related_topics,
+          researchStartedTime: research_started_time,
+          researchCompletedTime: research_completed_time,
+          hasAppliedActions: has_applied_actions,
+          hasAppliedInPast: has_applied_actions,
+          isBadResponse: is_bad_response
+        };
+      }
     )
   };
 };
