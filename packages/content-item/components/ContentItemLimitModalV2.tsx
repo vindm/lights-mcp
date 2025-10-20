@@ -102,6 +102,7 @@ export const ContentItemLimitModalV2: React.FC<{
               analytics.track(
                 `upgrade.paywall.${subscription?.status === SubscriberStatus.CANCELLED ? 'upgrade-now' : 'start-trial'}`
               );
+              onClose();
             }}
           >
             {subscription?.status === SubscriberStatus.CANCELLED
