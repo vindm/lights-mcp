@@ -19,8 +19,8 @@ export const ActionsMenu: React.FC<{
   name: string;
   published?: boolean;
   publicKey?: string | null;
-  undo: () => void;
-  undoAvailable: boolean;
+  undo?: () => void;
+  undoAvailable?: boolean;
 }> = ({ id, type, name, isFolder, published, publicKey, undo, undoAvailable }) => {
   const [dropOpened, setDropOpened] = useState(false);
   const currentKey = useRef<string>('');
