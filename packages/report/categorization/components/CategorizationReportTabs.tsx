@@ -1,16 +1,14 @@
 import React from 'react';
 import { AdBreakdownModel, AdBreakdownSpecsSegment } from '#/packages/model/types/AdBreakdownModel';
-import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { classNames } from '#/packages/ui';
+import { AdBreakdownFilterLabel } from '#/src/components/filters/filter/AdBreakdownFilterLabel';
 import { CategorizationReportTab } from './CategorizationReportTab';
-import { filtersToString } from '../../utils/filtersToString';
 import { useTabsAnswers } from '../hooks/useTabsAnswers';
 
 export const CategorizationReportTabs = ({ model }: { model: AdBreakdownModel }) => {
   const { tabsAnswers } = useTabsAnswers({ model });
 
   const adsAccountIds = model.modelData.config.adsAccountIds || [];
-  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
   const activeTab = model.modelData.config.activeTab || 0;
   const setActiveTab = model.setActiveTab;
@@ -31,7 +29,15 @@ export const CategorizationReportTabs = ({ model }: { model: AdBreakdownModel })
     count: tabsAnswers[index]?.data,
     isLoading: tabsAnswers[index]?.isLoading,
     icon: segment.icon,
-    condition: filtersToString(segment.filters, modelFieldsMap, segment.launchDateWithin),
+    // condition: filtersToString(segment.filters, modelFieldsMap, segment.launchDateWithin),
+    condition: (
+      <AdBreakdownFilterLabel
+        value={segment.filters[0]}
+        adsAccounts={model.adsAccounts}
+        currency={model.modelData.config.convertToCurrency}
+        launchDateWithin={segment.launchDateWithin}
+      />
+    ),
     filters: segment.filters,
     launchDateWithin: segment.launchDateWithin
   }));

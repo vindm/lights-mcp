@@ -1,10 +1,13 @@
 import { redirect } from 'next/navigation';
 import React from 'react';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import {
   REPORT_TYPE_TO_CONTENT_ITEM_TYPE,
   ReportType,
   UnifiedReportRouter
 } from '#/packages/report';
+import { CategorizationReportRules } from '#/packages/report/categorization/types';
+import { fetchCategorizationRules } from '#/packages/report/categorization/utils/fetchCategorizationRules';
 import { getWorkspaceLatestSelectedAdsAccountId } from '#/src/libs/session/workspace/workspaceLatestSelectedAdsAccountId';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +37,13 @@ export default async function DashboardReportPage(props: {
     return redirect(`/`);
   }
 
+  let categorizationRules: CategorizationReportRules | undefined;
+
+  if (reportType === ContentItemType.CATEGORIZATION_REPORT) {
+    const adsAccountIds = latestSelectedAdsAccountId ? [latestSelectedAdsAccountId] : [];
+    categorizationRules = await fetchCategorizationRules(adsAccountIds);
+  }
+
   return (
     <UnifiedReportRouter
       uuid={uuid}
@@ -41,6 +51,7 @@ export default async function DashboardReportPage(props: {
       parentId={parentId}
       childIdAfter={childIdAfter}
       latestSelectedAdsAccountId={latestSelectedAdsAccountId}
+      categorizationRules={categorizationRules}
     />
   );
 }
