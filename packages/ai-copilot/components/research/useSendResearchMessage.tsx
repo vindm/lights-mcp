@@ -176,20 +176,6 @@ export const useSendMessage = (props: {
         }
       }
     },
-    // onSuccess: () => {
-    //   setMessages((prev) =>
-    //     prev.map((m) =>
-    //       m.id === responseMessageId && m.status !== 'completed'
-    //         ? {
-    //             ...m,
-    //             status: 'completed'
-    //           }
-    //         : m
-    //     )
-    //   );
-    //
-    //   queryClient.invalidateQueries({ queryKey: ['global-chats'] });
-    // },
     onError: (error) => {
       toast.error(`Something went wrong. Please try again later`);
       console.error('Error sending message:', error);

@@ -38,7 +38,7 @@ export const CopilotChatGlobal = (props) => {
         current_report_id: currentReportId,
         workspace: {
           id: workspace?.id,
-          name: 'Superside',
+          name: workspace?.name,
           active_subscription: payload.subscription?.status === SubscriberStatus.ACTIVE
         },
         chat_id: payload.chat_id,

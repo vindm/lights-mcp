@@ -4,13 +4,14 @@ import {
   ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
 import { ParentSize } from '@visx/responsive';
-import React, { memo, useContext, useState } from 'react';
+import React, { memo, useContext, useMemo, useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
 import { useEnhancedModelFields } from '#/packages/ai-copilot/components/research/artifacts/useEnhancedModelFields';
 import { useNormalizedDataAndColumns } from '#/packages/ai-copilot/components/research/artifacts/useNormalizedColumns';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { Button, LoaderOverlay, Modal, classNames } from '#/packages/ui';
 import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
+import { MessageContext } from '../MessageContext';
 import { ArtifactBarChart } from './components/ArtifactBarChart';
 import { ArtifactGallery } from './components/ArtifactGallery';
 import { ArtifactLineChart } from './components/ArtifactLineChart';
@@ -129,8 +130,15 @@ export const InlineArtifactContent = memo(({ type, ...props }) => {
     modelFieldsMap
   });
 
+  const { message } = useContext(MessageContext);
+  const finalAdsAccountIds = useMemo(
+    () => message.context?.adsAccountIds ?? adsAccountIds,
+    [message.context?.adsAccountIds, adsAccountIds]
+  );
+
   const modelFields = useEnhancedModelFields({
-    columns
+    columns,
+    adsAccountIds: finalAdsAccountIds
   });
 
   try {

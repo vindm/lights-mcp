@@ -92,7 +92,10 @@ export const ArtifactBarChart = memo((props) => {
                   className={classNames(
                     'rounded !p-2 !z-[100] !text-[11px] !font-normal sm:max-w-lg',
                     '!bg-white !shadow-2xl !text-black',
-                    'flex flex-col gap-y-2 w-[300px]'
+                    'flex flex-col gap-y-2 w-[300px]',
+                    Object.keys(items?.[0]).some((key) => key === 'compareValue')
+                      ? 'w-[400px]'
+                      : 'w-[300px]'
                   )}
                 >
                   <ChartSeriesSnippet
