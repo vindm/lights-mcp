@@ -84,11 +84,13 @@ export const CategorizationReportTabEditLaunchDate: React.FC<{
             color={'white'}
             weight={'outline'}
             dropdownMenuClassName='max-w-[400px]'
-            options={Object.values(CUSTOM_LAST_UNIT).map((option) => ({
-              id: option,
-              value: option,
-              label: CUSTOM_LAST_UNIT_LABELS[option]
-            }))}
+            options={[CUSTOM_LAST_UNIT.DAY, CUSTOM_LAST_UNIT.WEEK, CUSTOM_LAST_UNIT.MONTH].map(
+              (option) => ({
+                id: option,
+                value: option,
+                label: CUSTOM_LAST_UNIT_LABELS[option]
+              })
+            )}
             value={launchDateWithin?.unit || CUSTOM_LAST_UNIT.DAY}
             onChange={(value) => {
               setLaunchDateWithin((prev) => ({

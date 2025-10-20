@@ -7,6 +7,7 @@ import {
 import { Dropdown, TextInput, classNames } from '#/packages/ui';
 import { EmojiPicker } from '#/packages/ui/src/components/EmojiPicker';
 import { AdBreakdownFilterForm } from '#/src/components/filters/filter/AdBreakdownFilterForm';
+import { LOGICAL_OPERATOR, NUMERIC_COMPARISON } from '#/src/components/filters/filter/enums';
 import { CategorizationReportTabEditLaunchDate } from './CategorizationReportTabEditLaunchDate';
 
 export const CategorizationReportTabEdit = ({
@@ -132,6 +133,16 @@ export const CategorizationReportTabEdit = ({
           }}
           className='p-0'
           allowRemoveLastCondition={true}
+          customDefaultValue={{
+            operator: LOGICAL_OPERATOR.AND,
+            conditions: [
+              {
+                propertyName: 'spend',
+                operator: NUMERIC_COMPARISON.GREATER_THAN,
+                value: ''
+              }
+            ]
+          }}
         />
       </div>
     </Dropdown>

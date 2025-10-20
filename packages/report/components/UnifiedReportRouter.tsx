@@ -11,6 +11,8 @@ import { EmptyScreen } from '#/src/components/Page/EmptyScreen';
 import { useSessionWorkspaceId, useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { ReportContent } from './ReportContent';
 import { ReportContentUplift } from './ReportContentUplift';
+import { defaultSegments } from '../categorization/const';
+import { CategorizationReportRules } from '../categorization/types';
 
 interface UnifiedReportRouterProps {
   uuid?: string;
@@ -18,6 +20,7 @@ interface UnifiedReportRouterProps {
   parentId?: string;
   childIdAfter?: string;
   latestSelectedAdsAccountId?: string;
+  categorizationRules?: CategorizationReportRules;
 }
 
 export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
@@ -25,7 +28,8 @@ export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
   reportType,
   parentId,
   childIdAfter,
-  latestSelectedAdsAccountId
+  latestSelectedAdsAccountId,
+  categorizationRules
 }) => {
   const queryClient = useQueryClient();
   const [workspace] = useWorkspace();
@@ -85,7 +89,12 @@ export const UnifiedReportRouter: FC<UnifiedReportRouterProps> = ({
     });
   }, [workspaceId, parentId, reportType, queryClient, isDraft]);
 
-  const report = isDraft ? ({ id: 'draft' } as ContentItem) : existingReport;
+  const report = isDraft
+    ? ({
+        id: 'draft',
+        specs: { segments: categorizationRules ? defaultSegments(categorizationRules) : [] }
+      } as ContentItem)
+    : existingReport;
   const isLoading = isDraft ? false : !existingReport || isLoadingReport;
 
   useEffect(() => {

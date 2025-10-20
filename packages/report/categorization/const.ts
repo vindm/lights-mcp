@@ -1,18 +1,20 @@
 import { CUSTOM_LAST_UNIT } from '#/packages/model/types/CustomLastUnitType';
+import { LOGICAL_OPERATOR, NUMERIC_COMPARISON } from '#/src/components/filters/filter/enums';
+import { CategorizationReportRules } from './types';
 
-export const DEFAULT_SEGMENTS = [
-  { icon: '🚀', name: 'New', filters: [], launchDateWithin: { n: 7, unit: CUSTOM_LAST_UNIT.DAY } },
+export const defaultSegments = ({ scaledSpendThreshold, roas }: CategorizationReportRules) => [
+  { icon: '🚀', name: 'New', filters: [], launchDateWithin: { n: 14, unit: CUSTOM_LAST_UNIT.DAY } },
   {
     icon: '🎢',
     name: 'Scaled',
     filters: [
       {
-        operator: 'AND',
+        operator: LOGICAL_OPERATOR.AND,
         conditions: [
           {
             propertyName: 'spend',
-            operator: 'GREATER_THAN',
-            value: '500'
+            operator: NUMERIC_COMPARISON.GREATER_THAN,
+            value: scaledSpendThreshold || '500'
           }
         ]
       }
@@ -23,33 +25,44 @@ export const DEFAULT_SEGMENTS = [
     name: 'Winners',
     filters: [
       {
-        operator: 'AND',
+        operator: LOGICAL_OPERATOR.AND,
         conditions: [
           {
             propertyName: 'spend',
-            operator: 'GREATER_THAN_EQUAL',
-            value: '500'
+            operator: NUMERIC_COMPARISON.GREATER_THAN_EQUAL,
+            value: scaledSpendThreshold || '500'
           },
-          {
-            propertyName: 'roas',
-            operator: 'GREATER_THAN',
-            value: '3'
-          }
+          roas
+            ? {
+                propertyName: 'roas',
+                operator: NUMERIC_COMPARISON.GREATER_THAN,
+                value: roas
+              }
+            : {
+                propertyName: 'clickScore',
+                operator: NUMERIC_COMPARISON.GREATER_THAN,
+                value: '50'
+              }
         ]
       }
     ]
   },
   {
     icon: '👎 ',
-    name: 'Failed',
+    name: 'Losers',
     filters: [
       {
-        operator: 'AND',
+        operator: LOGICAL_OPERATOR.AND,
         conditions: [
           {
-            propertyName: 'clicksCost',
-            operator: 'GREATER_THAN',
-            value: '10'
+            propertyName: 'spend',
+            operator: NUMERIC_COMPARISON.GREATER_THAN_EQUAL,
+            value: scaledSpendThreshold || '500'
+          },
+          {
+            propertyName: 'conversionScore',
+            operator: NUMERIC_COMPARISON.LESS_THAN,
+            value: '40'
           }
         ]
       }
@@ -58,6 +71,14 @@ export const DEFAULT_SEGMENTS = [
 ];
 
 export const CATEGORIZATION_CONFIG = {
-  defaultColumns: ['lifetimeSpend', 'spend', 'clicks', 'impressions'],
+  defaultColumns: [
+    'spend',
+    'clicks',
+    'hookScore',
+    'clickScore',
+    'conversionScore',
+    'purchases',
+    'roas'
+  ],
   requiredColumns: ['countAdId']
 };

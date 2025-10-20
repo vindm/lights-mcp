@@ -1,6 +1,6 @@
 import { PlusIcon } from '@heroicons/react/20/solid';
 import React, { memo, useCallback, useEffect } from 'react';
-import { FieldErrors } from 'react-hook-form';
+import { FieldError, FieldErrors } from 'react-hook-form';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
 import { Button, classNames } from '#/packages/ui';
@@ -17,6 +17,7 @@ export const AdBreakdownFilterForm: React.FC<{
   onChange?: (value: AdBreakdownSpecsFilter) => void;
   className?: string;
   allowRemoveLastCondition?: boolean;
+  customDefaultValue?: AdBreakdownSpecsFilter;
 }> = memo((props) => {
   const {
     value,
@@ -27,7 +28,8 @@ export const AdBreakdownFilterForm: React.FC<{
     onChange,
     contentItemId,
     className,
-    allowRemoveLastCondition
+    allowRemoveLastCondition,
+    customDefaultValue
   } = props;
 
   const {
@@ -45,12 +47,13 @@ export const AdBreakdownFilterForm: React.FC<{
   } = useAdBreakdownFilters({
     adsAccountsIds,
     value,
+    customDefaultValue,
     onChange: useCallback(
       (value) => {
         onChange?.(value);
         setIsOpen(false);
       },
-      [onChange]
+      [onChange, setIsOpen]
     )
   });
 
@@ -58,6 +61,7 @@ export const AdBreakdownFilterForm: React.FC<{
     if (!isOpen) {
       cancelChanges();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   return (
@@ -113,19 +117,20 @@ const ErrorMessages: React.FC<{ errors: FieldErrors<AdBreakdownSpecsFilter> }> =
   return (
     <ul className={'flex flex-col gap-y-2'}>
       {errors.conditions
-        ? // @ts-expect-error - TS doesn't know that errors is a FieldErrors object
-          errors.conditions?.map((condition: any, idx) => {
-            if (!condition) {
-              return null;
-            }
+        ? (errors.conditions as Array<{ value?: FieldError } | undefined>)?.map(
+            (condition, idx) => {
+              if (!condition) {
+                return null;
+              }
 
-            return (
-              <li key={idx} className='text-xs text-red-500'>
-                {`Condition ${idx + 1}: `}
-                {condition.value?.message}
-              </li>
-            );
-          })
+              return (
+                <li key={idx} className='text-xs text-red-500'>
+                  {`Condition ${idx + 1}: `}
+                  {condition.value?.message}
+                </li>
+              );
+            }
+          )
         : null}
     </ul>
   );
