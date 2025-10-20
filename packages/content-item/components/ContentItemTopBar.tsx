@@ -17,8 +17,8 @@ export const ContentItemTopBar = ({
 }: {
   contentItem?: ContentItem;
   isLoading: boolean;
-  undo: () => void;
-  undoAvailable: boolean;
+  undo?: () => void;
+  undoAvailable?: boolean;
 }) => {
   const { isDraft } = useReportContext();
   const inited = useComponentInitialized();

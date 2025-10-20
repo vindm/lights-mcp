@@ -7,7 +7,7 @@ import { ContentItemNameInput } from '#/packages/content-item/components/Content
 import { ContentItemTopBar } from '#/packages/content-item/components/ContentItemTopBar';
 import { ReportContextProvider } from '#/packages/content-item/components/ReportContextProvider';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
-import { type ContentItem } from '#/packages/content-item/types/ContentItem';
+import { type ContentItem, ContentItemType } from '#/packages/content-item/types/ContentItem';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { Skeleton } from '#/packages/ui';
 import { PageHeader } from '#/src/components/Page/PageHeader';
@@ -56,7 +56,7 @@ export const ReportContent: FC<ReportContentProps> = ({
 
   return (
     <ReportContextProvider
-      type={model.reportType}
+      type={model.reportType || reportType || ContentItemType.BREAKDOWN_REPORT}
       uuid={report?.id as ContentItem['id']}
       candidateForSave={candidateForSave}
       setCandidateForSave={setCandidateForSave}
@@ -65,6 +65,8 @@ export const ReportContent: FC<ReportContentProps> = ({
       isDraft={isDraft}
       parentId={parentId}
       childIdAfter={childIdAfter}
+      savedName={report?.name}
+      savedDescription={report?.description}
     >
       <div className='flex flex-1 flex-col relative' data-updated-at={updatedAt}>
         <PageHeader

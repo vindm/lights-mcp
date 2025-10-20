@@ -1,22 +1,46 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemDescriptionMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { RichTextEditor } from '#/packages/ui/src/components/RichTextEditor';
 import { ContentItem } from '../types';
-import { useReportContext } from './ReportContextProvider';
+import { ReportContext, useReportContext } from './ReportContextProvider';
 
 export const ContentItemDescriptionInput: React.FC<{
   contentItem?: ContentItem;
   disabled?: boolean;
 }> = ({ contentItem: savedContentItem, disabled }) => {
-  const { isDraft, draftContentItem, setDraftContentItem } = useReportContext();
+  const reportContext = useContext(ReportContext);
+  const isInReportContext = reportContext !== undefined && reportContext.type !== undefined;
+
+  const {
+    isDraft,
+    draftContentItem,
+    setDraftContentItem,
+    pendingDescription,
+    setPendingDescription
+  } = useReportContext();
   const contentItem = useMemo(
     () => (isDraft ? draftContentItem : savedContentItem),
     [isDraft, draftContentItem, savedContentItem]
   );
 
+  const [localPendingDescription, setLocalPendingDescription] = useState<string | null>(null);
+
   const analytics = useAnalytics();
   const updateDescription = useUpdateContentItemDescriptionMutation(contentItem?.id);
+
+  const displayContent = useMemo(() => {
+    if (isInReportContext && pendingDescription !== null) {
+      return pendingDescription;
+    }
+    if (!isInReportContext && localPendingDescription !== null) {
+      if (localPendingDescription === contentItem?.description) {
+        return contentItem?.description || '';
+      }
+      return localPendingDescription;
+    }
+    return contentItem?.description || '';
+  }, [isInReportContext, pendingDescription, localPendingDescription, contentItem?.description]);
 
   const handleContentChange = useCallback(
     (content: string) => {
@@ -24,23 +48,37 @@ export const ContentItemDescriptionInput: React.FC<{
         setDraftContentItem(
           (prevContentItem) => ({ ...prevContentItem, description: content }) as ContentItem
         );
+      } else if (isInReportContext) {
+        setPendingDescription(content);
       } else {
+        if (content === contentItem?.description) {
+          return;
+        }
+        setLocalPendingDescription(content);
         if (contentItem) {
           analytics.track('contentItem.updateDescription', contentItem);
         }
         updateDescription.mutate(content);
       }
     },
-    [isDraft, setDraftContentItem, contentItem, analytics, updateDescription]
+    [
+      isDraft,
+      isInReportContext,
+      setDraftContentItem,
+      setPendingDescription,
+      contentItem,
+      analytics,
+      updateDescription
+    ]
   );
 
-  if (disabled && !contentItem?.description) {
+  if (disabled && !displayContent) {
     return null;
   }
 
   return (
     <RichTextEditor
-      content={contentItem?.description || ''}
+      content={displayContent || ''}
       setContent={handleContentChange}
       placeholder='Add description...'
       editorClassName='p-0 text-sm text-gray-600 cursor-text leading-6 [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500'
