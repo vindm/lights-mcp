@@ -24,7 +24,7 @@ export const UpgradeButton: React.FC<ButtonProps> = (props) => {
       onClick={handleClick}
       {...props}
     >
-      {subscription?.status === SubscriberStatus.CANCELLED || subscription?.cancelAtPeriodEnd
+      {subscription?.status === SubscriberStatus.CANCELLED
         ? 'Upgrade now'
         : `Start ${TRIAL_DAYS}-day free trial`}
     </Button>

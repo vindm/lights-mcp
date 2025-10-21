@@ -34,7 +34,9 @@ export const useSubscription = () => {
   const paid =
     subscriptionData?.type &&
     [SubscriptionType.PROFESSIONAL, SubscriptionType.AGENCY].includes(subscriptionData?.type) &&
-    [SubscriberStatus.ACTIVE, SubscriberStatus.TRIALING].includes(subscriptionData.status);
+    [SubscriberStatus.ACTIVE, SubscriberStatus.TRIALING, SubscriberStatus.PAST_DUE].includes(
+      subscriptionData.status
+    );
 
   const createdReports = sidebarContentItems?.filter(isReportContentItem)?.length || 0;
   const contentItemReportsLeft = calculateContentItemReportsLeft(

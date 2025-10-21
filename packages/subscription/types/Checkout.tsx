@@ -12,6 +12,7 @@ export type CheckoutResponse = {
 export enum SubscriberStatus {
   FREE = 'FREE',
   TRIALING = 'TRIALING',
+  PAST_DUE = 'PAST_DUE',
   ACTIVE = 'ACTIVE',
   CANCELLED = 'CANCELLED',
   UNKNOWN = 'UNKNOWN'

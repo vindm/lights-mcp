@@ -3,19 +3,17 @@
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { FieldRenderFormat } from '#/packages/model-field';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
-import { Button, DropdownButton, Progressbar, Skeleton, Tooltip, classNames } from '#/packages/ui';
-import { NavButton } from '#/src/components/NavButton';
+import { Button, Skeleton, Tooltip, classNames } from '#/packages/ui';
 import { Snippet } from '#/src/components/Snippet';
 import { initChurnkey } from '#/src/libs/churnkey/initChurnkey';
-import { useUser } from '#/src/libs/session/user/useUser';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { ActiveSubscriptionHeader } from './ActiveSubscriptionHeader';
 import { UpgradeButton } from './UpgradeButton';
-import { STRIPE_MANAGE_SUBSCRIPTION_URL } from '../constants/stripe';
+import { useBillingPortal } from '../hooks/useBillingPortal';
 import { useSubscription } from '../hooks/useSubscription';
 import { SubscriberStatus } from '../types/Checkout';
 
@@ -30,15 +28,19 @@ const formatInvoiceDate = (date?: string, formatMask = 'MMM d') => {
 export const ActiveSubscriptionSnippet = () => {
   const router = useRouter();
   const analytics = useAnalytics();
-  const [user] = useUser();
   const [workspace] = useWorkspace();
   const { subscription, isLoading } = useSubscription();
 
-  const invoiceDateStart = formatInvoiceDate(subscription?.invoiceDateStart);
   const invoiceDateEnd = formatInvoiceDate(subscription?.invoiceDateEnd);
   const trialDateEnd = formatInvoiceDate(subscription?.invoiceDateEnd, 'MMM d y');
 
-  const [openUsageDetails, setOpenUsageDetails] = useState(false);
+  const { mutateAsync: openBillingPortal, isPending: isOpeningBillingPortal } = useBillingPortal({
+    onSuccess: (resp) => {
+      if (resp?.success && resp.url) {
+        window.location.assign(resp.url);
+      }
+    }
+  });
 
   useEffect(() => {
     if (!isLoading && !subscription?.paid) {
@@ -55,14 +57,6 @@ export const ActiveSubscriptionSnippet = () => {
     return null;
   }
 
-  const currentAdsSpentPercentage = subscription.subscriptionCostLimit
-    ? Math.round((100 * subscription?.currentAdsSpent) / subscription.subscriptionCostLimit)
-    : undefined;
-
-  const notEligibleToManageSubscription = !(
-    STRIPE_MANAGE_SUBSCRIPTION_URL && subscription.subscriptionOwnerIsMe
-  );
-
   return (
     <Snippet className='p-4' data-testid={'active-subscription-snippet'}>
       <div className='flex justify-between w-full gap-8 flex-col md:flex-row'>
@@ -75,24 +69,7 @@ export const ActiveSubscriptionSnippet = () => {
 
           <p className='text-xs text-gray-500 mt-1 mb-4'>{workspace?.name}</p>
 
-          {subscription?.currentAdsSpent !== undefined &&
-          subscription?.subscriptionCostLimit &&
-          currentAdsSpentPercentage !== undefined ? (
-            <Progressbar
-              className='flex-1'
-              percentage={currentAdsSpentPercentage}
-              disablePulse
-              tip={`You have spent ${currentAdsSpentPercentage}% out of quota`}
-            />
-          ) : null}
-
           <div className='justify-between flex mt-1.5'>
-            {invoiceDateStart && invoiceDateEnd ? (
-              <span className='text-xs text-gray-500'>
-                From {invoiceDateStart} to {invoiceDateEnd}
-              </span>
-            ) : null}
-
             {subscription.cancelAtPeriodEnd ? (
               <span className='text-gray-500 text-xs'>Expires on {invoiceDateEnd}</span>
             ) : null}
@@ -109,14 +86,9 @@ export const ActiveSubscriptionSnippet = () => {
             </div>
 
             <div className='flex flex-col gap-1'>
-              <span className='text-xs font-medium'>Subscription cost:</span>
+              <span className='text-xs font-medium'>Estimated subscription cost:</span>
               <div className='h-6 flex items-center'>
-                <span
-                  className={classNames(
-                    'text-sm font-medium',
-                    subscription.status === SubscriberStatus.TRIALING && 'line-through'
-                  )}
-                >
+                <span className={classNames('text-sm font-medium')}>
                   {formatValueFull(subscription?.subscriptionCost, FieldRenderFormat.USD)}
                 </span>
 
@@ -141,61 +113,30 @@ export const ActiveSubscriptionSnippet = () => {
               </div>
             </div>
           </div>
-
-          <div>
-            <DropdownButton
-              withChevron
-              weight={'inline'}
-              className={'font-normal text-xs text-gray-500'}
-              onClick={() => setOpenUsageDetails((open) => !open)}
-              isOpen={openUsageDetails}
-            >
-              Expand usage details
-            </DropdownButton>
-
-            {openUsageDetails ? (
-              <div className='mt-2 flex flex-col gap-2'>
-                <div className='flex items-center text-xs gap-1'>
-                  <div className='inline-block w-2 h-2 bg-primary-500 rounded-full' />{' '}
-                  <span>
-                    Current month spend :{' '}
-                    {formatValueFull(subscription?.currentAdsSpent, FieldRenderFormat.USD)}
-                  </span>
-                </div>
-
-                <div className='flex items-center text-xs gap-1'>
-                  <div className='inline-block w-2 h-2 bg-neutral-200 rounded-full' />{' '}
-                  <span>
-                    Your monthly quota:{' '}
-                    {formatValueFull(subscription.subscriptionCostLimit, FieldRenderFormat.USD)}
-                  </span>
-                </div>
-              </div>
-            ) : null}
-          </div>
         </div>
 
         <div className='flex flex-col gap-2 items-center justify-start md:max-w-60 md:pt-7'>
-          <NavButton
-            to={notEligibleToManageSubscription ? undefined : STRIPE_MANAGE_SUBSCRIPTION_URL}
-            target={'_blank'}
-            weight={'solid'}
-            size={'xl'}
-            color={'primary'}
-            wFull
-            data-testid={'see-invoices'}
-            className='justify-center'
-            isDisabled={notEligibleToManageSubscription}
-            tip={
-              notEligibleToManageSubscription
-                ? 'Only the user who subscribed to Superads has access to these'
-                : "You'll be redirected to Stripe.com"
-            }
-          >
-            Manage payment and invoices
-          </NavButton>
+          {subscription.id && (
+            <Button
+              weight={'solid'}
+              size={'xl'}
+              color={'primary'}
+              wFull
+              data-testid={'see-invoices'}
+              className='justify-center'
+              isLoading={isOpeningBillingPortal}
+              onClick={async () => {
+                const resp = await openBillingPortal();
+                if (resp?.success && resp.url) {
+                  window.location.assign(resp.url);
+                }
+              }}
+            >
+              Manage payment and invoices
+            </Button>
+          )}
 
-          {!subscription.cancelAtPeriodEnd ? (
+          {!subscription.cancelAtPeriodEnd && (
             <Button
               weight={'outline'}
               size={'xl'}
@@ -203,16 +144,7 @@ export const ActiveSubscriptionSnippet = () => {
               wFull
               data-testid={'cancel-subscription'}
               className='justify-center'
-              isDisabled={notEligibleToManageSubscription}
               onClick={async () => {
-                if (
-                  notEligibleToManageSubscription ||
-                  !user?.user?.id ||
-                  !STRIPE_MANAGE_SUBSCRIPTION_URL
-                ) {
-                  return;
-                }
-
                 await initChurnkey(
                   subscription.stripeSubscriptionId,
                   subscription.stripeCustomerId
@@ -225,7 +157,8 @@ export const ActiveSubscriptionSnippet = () => {
             >
               Cancel subscription
             </Button>
-          ) : (
+          )}
+          {[SubscriberStatus.FREE, SubscriberStatus.CANCELLED].includes(subscription.status) && (
             <UpgradeButton
               weight={'outline'}
               size={'xl'}
@@ -234,12 +167,6 @@ export const ActiveSubscriptionSnippet = () => {
               className='justify-center min-w-40'
             />
           )}
-
-          <span className='text-xs text-gray-500 text-center'>
-            {notEligibleToManageSubscription
-              ? 'Only the user who subscribed to Superads has access to these'
-              : null}
-          </span>
         </div>
       </div>
     </Snippet>
