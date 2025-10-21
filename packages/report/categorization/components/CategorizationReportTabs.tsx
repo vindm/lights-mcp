@@ -1,3 +1,4 @@
+import { ExclamationCircleIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 import { AdBreakdownModel, AdBreakdownSpecsSegment } from '#/packages/model/types/AdBreakdownModel';
 import { classNames } from '#/packages/ui';
@@ -5,8 +6,14 @@ import { AdBreakdownFilterLabel } from '#/src/components/filters/filter/AdBreakd
 import { CategorizationReportTab } from './CategorizationReportTab';
 import { useTabsAnswers } from '../hooks/useTabsAnswers';
 
-export const CategorizationReportTabs = ({ model }: { model: AdBreakdownModel }) => {
-  const { tabsAnswers } = useTabsAnswers({ model });
+export const CategorizationReportTabs = ({
+  model,
+  isPublic
+}: {
+  model: AdBreakdownModel;
+  isPublic: boolean;
+}) => {
+  const { tabsAnswers } = useTabsAnswers({ model, isPublic });
 
   const adsAccountIds = model.modelData.config.adsAccountIds || [];
 
@@ -29,15 +36,19 @@ export const CategorizationReportTabs = ({ model }: { model: AdBreakdownModel })
     count: tabsAnswers[index]?.data,
     isLoading: tabsAnswers[index]?.isLoading,
     icon: segment.icon,
-    // condition: filtersToString(segment.filters, modelFieldsMap, segment.launchDateWithin),
-    condition: (
-      <AdBreakdownFilterLabel
-        value={segment.filters[0]}
-        adsAccounts={model.adsAccounts}
-        currency={model.modelData.config.convertToCurrency}
-        launchDateWithin={segment.launchDateWithin}
-      />
-    ),
+    condition:
+      (!segment.filters || segment.filters.length === 0) && !segment.launchDateWithin ? (
+        <span className='text-xs text-gray-500'>
+          <ExclamationCircleIcon className='w-4 h-4' /> Conditions not set
+        </span>
+      ) : (
+        <AdBreakdownFilterLabel
+          value={segment.filters[0]}
+          adsAccounts={model.adsAccounts}
+          currency={model.modelData.config.convertToCurrency}
+          launchDateWithin={segment.launchDateWithin}
+        />
+      ),
     filters: segment.filters,
     launchDateWithin: segment.launchDateWithin
   }));
@@ -71,6 +82,7 @@ export const CategorizationReportTabs = ({ model }: { model: AdBreakdownModel })
             adsAccountIds={adsAccountIds}
             onSave={handleSaveSegment}
             isLast={index === displaySegments.length - 1}
+            isPublic={isPublic}
             {...tab}
           />
         ))}

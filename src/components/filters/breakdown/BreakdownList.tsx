@@ -124,7 +124,7 @@ export const BreakdownList = ({
         onChange={(newValue) => onBreakdownChange(newValue, index)}
         shouldShowCustomBreakdown={breakdownItem.shouldShowCustomBreakdownForm}
         selectedBreakdown={item}
-        onBreakdownCreate={() => onCustomBreakdownReplace(item.id)}
+        onBreakdownCreate={isDisabled ? undefined : () => onCustomBreakdownReplace(item.id)}
         actions={actions}
       />
     );

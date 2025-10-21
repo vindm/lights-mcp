@@ -7,10 +7,15 @@ import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import httpClient from '#/src/libs/api/backendHttpClient';
 
-export const useTabsAnswers = ({ model }: { model: AdBreakdownModel }) => {
+export const useTabsAnswers = ({
+  model,
+  isPublic
+}: {
+  model: AdBreakdownModel;
+  isPublic: boolean;
+}) => {
   const segments = model.modelData.segments || [];
 
-  const isPublic = false;
   const queries: UseQueryOptions<
     number,
     AxiosError<unknown, unknown>,

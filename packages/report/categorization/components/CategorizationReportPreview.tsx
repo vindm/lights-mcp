@@ -3,7 +3,7 @@ import { Skeleton } from '#/packages/ui';
 import { useTabsAnswers } from '../hooks/useTabsAnswers';
 
 export const CategorizationReportPreview = ({ model }: { model: AdBreakdownModel }) => {
-  const { tabsAnswers } = useTabsAnswers({ model });
+  const { tabsAnswers } = useTabsAnswers({ model, isPublic: false });
   const segments = model.modelData.segments || [];
   const displaySegments = segments.map((segment, index) => ({
     title: segment.name,

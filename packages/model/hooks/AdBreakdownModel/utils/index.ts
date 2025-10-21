@@ -2,6 +2,7 @@ import { modelDefaultSort } from '#/packages/model/hooks/AdBreakdownModel/utils/
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
+import { defaultSegments } from '#/packages/report/categorization/const';
 
 export const shouldIncludeThumbnail = (breakdowns: Breakdown[], modelFieldsMap?: ModelFieldsMap) =>
   breakdowns?.some((breakdown) => modelFieldsMap?.get(breakdown)?.includeThumbnail || false);
@@ -57,6 +58,14 @@ export const resetModelFilters = (modelData: AdBreakdownSpecs, modelFieldsMap?: 
     }
   };
 };
+
+export const resetModelSegments = (modelData: AdBreakdownSpecs) => {
+  return {
+    ...modelData,
+    segments: defaultSegments({})
+  };
+};
+
 export const resetPagination = (
   pagination: AdBreakdownSpecs['pagination']
 ): AdBreakdownSpecs['pagination'] => ({

@@ -10,6 +10,7 @@ import {
   resetModelFilters,
   resetModelGalleryThumbnails,
   resetModelPagination,
+  resetModelSegments,
   resetModelSelectedRows,
   resetModelSort
 } from '#/packages/model/hooks/AdBreakdownModel/utils';
@@ -68,6 +69,7 @@ export function createModel(
         resetModelSort,
         resetModelSelectedRows,
         (modelData) => resetModelFilters(modelData, modelFieldsMap),
+        (modelData) => resetModelSegments(modelData),
         (modelData) => setAdsAccountId(modelData, adsAccountIds, { onAccountChange })
       );
     },

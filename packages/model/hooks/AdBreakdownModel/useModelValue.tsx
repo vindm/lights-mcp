@@ -7,7 +7,6 @@ import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
-import { useDefineCategorizationReportRules } from './useDefineCategorizationReportRules';
 
 export const useModelValue = (props: {
   allAdsAccounts: AdsAccount[] | undefined;
@@ -44,18 +43,13 @@ export const useModelValue = (props: {
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(modelData?.config?.adsAccountIds);
   const modelFieldsMapRef = useRef(modelFieldsMap);
 
-  const categorizationReportRules = useDefineCategorizationReportRules({
-    adsAccountIds: modelData.config.adsAccountIds || []
-  });
-
   const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(() =>
     initSpecs(modelData, {
       adsAccounts: allAdsAccounts,
       workspace,
       modelFieldsMap,
       withCompare: true,
-      reportType,
-      categorizationReportRules
+      reportType
     })
   );
 
@@ -72,6 +66,7 @@ export const useModelValue = (props: {
         })
       );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspace, allAdsAccounts, modelFieldsMap]);
 
   // call once if initial modelData is null
@@ -87,6 +82,7 @@ export const useModelValue = (props: {
         })
       );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelData, workspace, allAdsAccounts, modelFieldsMap]);
 
   const resetModelValue = useCallback(

@@ -62,6 +62,7 @@ export function useAdBreakdownResultQuery(
     refetchInterval?: number;
     refetchOnWindowFocus?: boolean;
     type?: ContentItemType;
+    source?: string;
   }
 ): UseQueryResult<AdBreakdownResult | undefined, AxiosError<unknown, any>> & {
   isWaiting: boolean;

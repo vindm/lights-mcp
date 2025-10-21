@@ -1,4 +1,4 @@
 export type CategorizationReportRules = {
-  scaledSpendThreshold: string | undefined;
-  roas: string | undefined;
+  scaledSpendThreshold?: string;
+  roas?: string;
 };

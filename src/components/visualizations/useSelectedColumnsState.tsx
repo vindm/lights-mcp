@@ -49,7 +49,13 @@ export const useSelectedColumns = (props: {
               data?.result?.length === 1
             )
           ).map((column) => column.propertyName),
-    [model.reportType, model.modelData.columns, modelData, data?.result?.length]
+    [
+      model.reportType,
+      model.modelData.columns,
+      model.modelData.config.breakdowns,
+      modelData,
+      data?.result?.length
+    ]
   );
 
   const setSelectedColumns = useCallback(

@@ -284,7 +284,8 @@ export const BreakdownSelectSingle = memo((props: BreakdownSelectSingleProps) =>
     dragConfig,
     actions,
     shouldShowCustomBreakdown,
-    prefix
+    prefix,
+    isStatic
   } = props;
 
   const allBreakdowns = singleValue ? [singleValue] : [];
@@ -331,6 +332,7 @@ export const BreakdownSelectSingle = memo((props: BreakdownSelectSingleProps) =>
       shouldShowCustomBreakdown={shouldShowCustomBreakdown}
       prefix={prefix}
       isActive={isActive}
+      isStatic={isStatic}
       buttonProps={triggerButtonProps}
       onChange={() => undefined}
       onBreakdownCreate={props.onBreakdownCreate}
