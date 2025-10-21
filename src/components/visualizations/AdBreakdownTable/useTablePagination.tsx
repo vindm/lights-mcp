@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useAdBreakdownQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
+import { ContentItemType } from '#/packages/content-item';
 import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { usePaginationMetaQuery } from '#/src/components/visualizations/AdBreakdownTable/pagination/usePaginationMetaQuery';
-import { ContentItemType } from '#/packages/content-item';
 
 export type TablePaginationState = {
   pageIndex: number;

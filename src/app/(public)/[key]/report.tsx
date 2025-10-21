@@ -34,13 +34,21 @@ export const PublicReport = (props: { uuid: string; isExport?: boolean }) => {
 
   const model = useReportModel({
     id: publicKey,
-    block: reportData
+    block: reportData,
+    reportType: report?.type
   });
 
   const updatedAt = report?.updatedAt ? Number(`${report?.updatedAt}000`) : null;
 
   const reportComponent = (props?: Partial<ReportProps>) => (
-    <Report id={publicKey} model={model} adAccounts={[adAccount]} disabled={true} {...props} />
+    <Report
+      id={publicKey}
+      model={model}
+      adAccounts={[adAccount]}
+      disabled={true}
+      reportType={report?.type}
+      {...props}
+    />
   );
   if (isLoading) {
     return <AuthLoading />;

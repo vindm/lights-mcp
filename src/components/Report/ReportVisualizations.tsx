@@ -132,7 +132,9 @@ export const ReportVisualizations: React.FC<ReportVisualizationsProps> = memo((p
     >
       <ReportStatus result={data?.result} status={data?.status} completed={data?.completed} />
 
-      {isCategorization ? <CategorizationReportTabs model={model} /> : null}
+      {isCategorization ? (
+        <CategorizationReportTabs model={model} isPublic={Boolean(disabled)} />
+      ) : null}
 
       {!isReportLoading && (
         <div

@@ -20,14 +20,15 @@ export const CategorizationReportTab = ({
   filters,
   onSave,
   launchDateWithin,
-  isLast
+  isLast,
+  isPublic
 }: {
   onClick: () => void;
   title: string;
   count?: number;
   isLoading: boolean;
   icon: string;
-  condition: string;
+  condition: React.ReactNode;
   activeTab: number;
   index: number;
   adsAccountIds: string[];
@@ -35,6 +36,7 @@ export const CategorizationReportTab = ({
   onSave: (segmentIndex: number, segment: AdBreakdownSpecsSegment) => void;
   launchDateWithin?: AdBreakdownSpecsSegmentLaunchDateWithin;
   isLast: boolean;
+  isPublic: boolean;
 }) => {
   const active = activeTab === index;
   const [isOpen, setIsOpen] = useState(false);
@@ -76,22 +78,26 @@ export const CategorizationReportTab = ({
         )}
         onClick={onClick}
       >
-        <CategorizationReportTabEdit
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
-          _isSubOpen={isSubOpen}
-          setIsSubOpen={setIsSubOpen}
-          adsAccountIds={adsAccountIds}
-          icon={icon}
-          name={title}
-          filters={filters || []}
-          segmentIndex={index}
-          onSave={onSave}
-          launchDateWithin={launchDateWithin}
-        />
+        {isPublic ? null : (
+          <CategorizationReportTabEdit
+            isOpen={isOpen}
+            setIsOpen={setIsOpen}
+            _isSubOpen={isSubOpen}
+            setIsSubOpen={setIsSubOpen}
+            adsAccountIds={adsAccountIds}
+            icon={icon}
+            name={title}
+            filters={filters || []}
+            segmentIndex={index}
+            onSave={onSave}
+            launchDateWithin={launchDateWithin}
+          />
+        )}
         <Skeleton active={isLoading} wFull className='w-12 h-10'>
           <span className='text-[32px] font-medium'>
-            {typeof count === 'number' ? count : count?.count || 0}
+            {typeof count === 'number'
+              ? count
+              : (count as unknown as { count: number })?.count || 0}
           </span>
         </Skeleton>
         <div className='flex flex-col items-start justify-center gap-0.5 truncate max-w-full'>

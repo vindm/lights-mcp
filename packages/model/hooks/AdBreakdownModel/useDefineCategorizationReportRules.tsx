@@ -6,9 +6,11 @@ import { ChartType } from '../../types/ChartType';
 import { TIME_RANGE_TYPE } from '../../types/TimeRangeType';
 
 export const useDefineCategorizationReportRules = ({
-  adsAccountIds
+  adsAccountIds,
+  isPublic
 }: {
   adsAccountIds: string[];
+  isPublic?: boolean;
 }): { isLoading: boolean; data: CategorizationReportRules } => {
   const requestData = {
     config: {
@@ -21,10 +23,12 @@ export const useDefineCategorizationReportRules = ({
     pagination: { pageSize: 1, pageNumber: 0 },
     columns: ['clicksCost', 'spend', 'roas'].map(createBaseColumn)
   } as unknown as AdBreakdownSpecs;
+
   const { data, isLoading } = useSimpleAdBreakdownResultQuery(
     'analyze-request',
     requestData,
-    ChartType.TABLE
+    ChartType.TABLE,
+    { enabled: !isPublic }
   );
   const result = data?.result?.[0];
 

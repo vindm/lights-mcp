@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { usePlatforms } from '#/packages/ads-account/hooks/usePlatforms';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useReportContext } from '#/packages/content-item/components/ReportContextProvider';
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 import { ModelFieldGroupName, ModelFieldType } from '#/packages/model-field/types/ModelField';
@@ -42,6 +44,9 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
     ...rest
   } = props;
 
+  const { type } = useReportContext();
+  const isCategorizationReport = type === ContentItemType.CATEGORIZATION_REPORT;
+
   const platforms = usePlatforms();
   const { modelFields } = useModelFieldsByAdsAccountIds(adsAccountIds);
 
@@ -65,7 +70,11 @@ export const PropertyControl: React.FC<PropertyControlProps> = (props) => {
     excludeGroups
   });
 
-  const allItems = useMemo(() => [...fieldItems, ...metricItems], [fieldItems, metricItems]);
+  const allItems = useMemo(
+    () =>
+      isCategorizationReport ? [...metricItems, ...fieldItems] : [...fieldItems, ...metricItems],
+    [fieldItems, isCategorizationReport, metricItems]
+  );
 
   const options = useSelectItems({ options: allItems });
 

@@ -33,7 +33,7 @@ export const TableChart = (
     countAdId,
     width,
     height,
-    // publicMode,
+    publicMode,
 
     isDataError,
     isDataEmpty,
@@ -41,7 +41,7 @@ export const TableChart = (
 
     openData,
     openMedia,
-    disabled,
+    disabled = publicMode,
     disableUI,
     disableScales,
     isStatic,
@@ -67,7 +67,7 @@ export const TableChart = (
 
   const { data, isError, isLoading, selectedRowsLimit, selectedColumnsLimit } = useTableData({
     model,
-    disabled,
+    disabled: publicMode,
     type: ContentItemType.CATEGORIZATION_REPORT
   });
 

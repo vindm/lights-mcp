@@ -32,7 +32,8 @@ export const useTableData = (props: {
       public: disabled,
       refetchInterval: isDataPending ? 10000 : undefined,
       keepPreviousData: true,
-      type
+      type,
+      source: 'useTableData'
     }
   );
 

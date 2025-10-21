@@ -5,7 +5,6 @@ import { initConfig } from '#/packages/model/hooks/AdBreakdownModel/config/initC
 import { initVisualization } from '#/packages/model/hooks/AdBreakdownModel/visualization/initVisualization';
 import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
-import { CategorizationReportRules } from '#/packages/report/categorization/types';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { initLayout } from './initLayout';
 import { initPagination } from './initPagination';
@@ -18,7 +17,6 @@ export type InitModelContext = {
   adsAccounts?: AdsAccount[];
   withCompare?: boolean;
   reportType?: ContentItemType;
-  categorizationReportRules?: CategorizationReportRules;
 };
 
 export function initModelSpecs(

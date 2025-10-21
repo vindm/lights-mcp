@@ -1,4 +1,5 @@
 import { getLocalTimeZone, today } from '@internationalized/date';
+import { Platform } from '#/packages/ads-account/constants/Platform';
 import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
 import { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
@@ -18,7 +19,7 @@ export const initConfig = (
   const config = value.config || (value.config = {} as AdBreakdownSpecs['config']);
 
   if (!config.breakdowns) {
-    config.breakdowns = [config.breakdown].filter(Boolean);
+    config.breakdowns = [config.breakdown].filter(Boolean) as Breakdown[];
   }
 
   if (
@@ -51,13 +52,7 @@ export const initConfig = (
 
   config.selectedRows = null;
 
-  config.selectedVisualization =
-    config.selectedVisualization ??
-    (context?.reportType === ContentItemType.CATEGORIZATION_REPORT
-      ? ChartType.TABLE
-      : value
-        ? ChartType.GALLERY
-        : undefined);
+  config.selectedVisualization = config.selectedVisualization ?? ChartType.GALLERY;
 
   config.filters = (config.filters || []).filter((filter) =>
     filter.conditions.every(
@@ -127,5 +122,16 @@ export const initConfig = (
     }
 
     config.compareTo = config.compareTo ?? null;
+  }
+
+  const isCategorizationReport = context?.reportType === ContentItemType.CATEGORIZATION_REPORT;
+
+  if (isCategorizationReport) {
+    const isLinkedinAds = context?.adsAccounts?.every(
+      (account) => account.type === Platform.LINKEDIN
+    );
+
+    config.breakdowns = isLinkedinAds ? [Breakdown.CREATIVE_NAME] : [Breakdown.AD_NAME];
+    config.selectedVisualization = ChartType.TABLE;
   }
 };

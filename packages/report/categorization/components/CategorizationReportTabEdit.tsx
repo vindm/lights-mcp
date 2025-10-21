@@ -41,13 +41,6 @@ export const CategorizationReportTabEdit = ({
 
   const handleApply = useCallback(
     (filter: AdBreakdownSpecsFilter) => {
-      // const now = Number(new Date());
-      // const diff =
-      //   launchDate && CUSTOM_LAST_UNIT_MS[launchDate?.unit] * Number(launchDate?.n) * 1000;
-      // const compareValue = now - (diff || 0);
-
-      // const compareDate = format(compareValue, 'yyyy-MM-dd');
-
       onSave(segmentIndex, {
         icon: editingIcon,
         name: editingName,
@@ -67,11 +60,6 @@ export const CategorizationReportTabEdit = ({
           }
         ],
         launchDateWithin
-        // launchDate:   {
-        //   propertyName: 'launchDate',
-        //   operator: NUMERIC_COMPARISON.GREATER_THAN,
-        //   value: compareDate
-        // }
       });
       setIsOpen(false);
     },
