@@ -41,12 +41,19 @@ export const resetModelSelectedRows = (modelData: AdBreakdownSpecs) => {
     }
   };
 };
-export const resetModelFilters = (modelData: AdBreakdownSpecs) => {
+export const resetModelFilters = (modelData: AdBreakdownSpecs, modelFieldsMap?: ModelFieldsMap) => {
+  const previousFilters = modelData.config.filters;
+  const newFilters = previousFilters.filter((filter) => {
+    return filter.conditions.every((condition) => {
+      return modelFieldsMap?.has(condition.propertyName);
+    });
+  });
+
   return {
     ...modelData,
     config: {
       ...modelData.config,
-      filters: []
+      filters: newFilters
     }
   };
 };

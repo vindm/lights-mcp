@@ -10,6 +10,10 @@ export const getScaledValue = (linearValue: number) => {
 
   const currentScale = PROFESSIONAL_PRICE_SCALE[index];
 
+  if (typeof currentScale.price !== 'number') {
+    currentScale.price = 799 + 0.0008 * 100000 * Math.ceil((linearValue - 1000000) / 100000);
+  }
+
   if (index === -1) {
     return { price: currentScale?.price, percentage: currentScale?.percentage };
   }
@@ -19,7 +23,7 @@ export const getScaledValue = (linearValue: number) => {
 
   const percentageInRange =
     endPercentage === 100
-      ? 90
+      ? 100
       : ((linearValue - startValue) / (endValue - startValue)) * (endPercentage - startPercentage) +
         startPercentage;
 

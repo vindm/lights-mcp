@@ -89,7 +89,13 @@ export const useFilterConditionsLabels = (props: {
 
                   return value
                     .map((value) =>
-                      formatValueFull(value, modelField.renderFormat as FieldRenderFormat, currency)
+                      formatValueFull(
+                        value,
+                        modelField.renderFormat as FieldRenderFormat,
+                        currency,
+                        undefined,
+                        true
+                      )
                     )
                     .join(', ');
                 })
@@ -97,7 +103,7 @@ export const useFilterConditionsLabels = (props: {
 
           return { fieldLabel, operatorLabel, valuesLabel };
         }),
-    [data, modelFieldsMap, adsAccounts]
+    [data, modelFieldsMap, customBreakdowns, value?.operator, adsAccounts, currency]
   );
 
   return {

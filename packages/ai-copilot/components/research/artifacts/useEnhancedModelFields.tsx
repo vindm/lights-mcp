@@ -1,12 +1,9 @@
-import { useContext, useMemo } from 'react';
-import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
+import { useMemo } from 'react';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
 
 export const useEnhancedModelFields = (props) => {
-  const { adsAccountIds } = useContext(ChatWithDataContext);
+  const { columns, adsAccountIds } = props;
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
-
-  const { columns } = props;
 
   const enhancedModelFieldsMap = useMemo(() => {
     const newMap = new Map(modelFieldsMap?.entries());

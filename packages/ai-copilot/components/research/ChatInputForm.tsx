@@ -2,7 +2,7 @@ import { ChevronDownIcon } from '@heroicons/react/16/solid';
 import { ArrowUpIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext } from 'react';
-import { AdAccountSelect } from '#/packages/ai-copilot/components/research/AdAccountSelect';
+import { AdAccountSelector } from '#/packages/ads-account/components/AdAccountSelector';
 import { EffortSelector } from '#/packages/ai-copilot/components/research/EffortSelector';
 import { Button, TextArea, classNames } from '#/packages/ui';
 import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
@@ -81,7 +81,7 @@ export const ChatInputForm = (props) => {
 
         <div className='flex flex-row items-center justify-between w-full mb-2'>
           <div className='flex flex-row items-center gap-4 ml-2 text-xs text-dark-800 justify-between w-full'>
-            <AdAccountSelect
+            <AdAccountSelector
               buttonClassName={'rounded-2xl pl-2 border-gray-200'}
               weight={'solid'}
               color={'white'}

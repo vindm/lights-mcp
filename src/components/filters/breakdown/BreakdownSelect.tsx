@@ -362,7 +362,7 @@ export const BreakdownSelectSingle = memo((props: BreakdownSelectSingleProps) =>
 
 export type BreakdownSelectMultipleProps = Omit<
   BreakdownSelectBaseProps,
-  'selectionMode' | 'selectedProperties'
+  'selectionMode' | 'selectedProperties' | 'actions'
 > & {
   maxSelectedPropertiesToShow?: number;
 };

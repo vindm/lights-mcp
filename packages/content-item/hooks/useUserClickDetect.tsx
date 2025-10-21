@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-export const useUserClickDetect = () => {
+export const useUserClickDetect = <T,>(getCurrentState?: () => T) => {
   const [hasUserClicked, setHasUserClicked] = useState<boolean>(false);
+  const baselineStateRef = useRef<T | undefined>(undefined);
+  const isBaselineCaptured = useRef<boolean>(false);
+
+  const captureBaseline = useCallback(() => {
+    if (!isBaselineCaptured.current && getCurrentState) {
+      baselineStateRef.current = getCurrentState();
+      isBaselineCaptured.current = true;
+    }
+  }, [getCurrentState]);
 
   useEffect(() => {
     const mainElement = document.querySelector('main');
@@ -44,12 +53,14 @@ export const useUserClickDetect = () => {
       if (clientX !== null && clientY !== null) {
         const insideByCoords = isPointInsideMain(clientX, clientY);
         if (insideByCoords || insideByTarget) {
+          captureBaseline();
           setHasUserClicked(true);
         }
         return;
       }
 
       if (insideByTarget) {
+        captureBaseline();
         setHasUserClicked(true);
       }
     };
@@ -60,7 +71,7 @@ export const useUserClickDetect = () => {
     return () => {
       document.removeEventListener('pointerdown', handlePointer, options);
     };
-  }, []);
+  }, [captureBaseline]);
 
-  return { hasUserClicked };
+  return { hasUserClicked, userInteractionBaseline: baselineStateRef.current };
 };

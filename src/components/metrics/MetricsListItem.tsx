@@ -1,4 +1,4 @@
-import { FC, memo } from 'react';
+import React, { FC, memo } from 'react';
 import { FieldGoalDirection, FieldRenderFormat } from '#/packages/model-field/types/ModelField';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { Skeleton, classNames } from '#/packages/ui';
@@ -17,12 +17,15 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
     currency,
     className,
     colorScale,
-    disableMetricLabelIcon
+    disableMetricLabelIcon,
+    withPrevValue
   } = props;
 
   if (!field && !loading) {
     return null;
   }
+
+  const compareValue = item.compareValue || item.compareValue === 0 || item.compareValue === null;
 
   return (
     <div
@@ -61,15 +64,33 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
             className={classNames('shrink-0', ['xs', 'sm'].includes(size) ? 'my-0.5' : '')}
           >
             <span className={classNames('metricsList__item-value ml-3 shrink-0')}>
-              {formatValueFull(
-                item.value,
-                loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
-                currency,
-                item.countAdId
-              )}{' '}
+              {withPrevValue && compareValue ? (
+                <span className={'whitespace-nowrap'}>
+                  {formatValueFull(
+                    compareValue,
+                    loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                    currency,
+                    item.countAdId
+                  )}
+                  {' -> '}
+                  {formatValueFull(
+                    item.value,
+                    loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                    currency,
+                    item.countAdId
+                  )}
+                </span>
+              ) : (
+                formatValueFull(
+                  item.value,
+                  loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                  currency,
+                  item.countAdId
+                )
+              )}
             </span>
           </Skeleton>
-          {item.compareValue || item.compareValue === 0 || item.compareValue === null ? (
+          {compareValue ? (
             <Skeleton
               active={loading}
               height={['xs', 'sm'].includes(size) ? '12px' : undefined}
@@ -84,7 +105,9 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
                 indicator={'icon'}
                 previousPeriodValue={item.compareValue}
                 className={'metricsList__item-value ml-2 min-w-[46px] text-right justify-end'}
-                shouldBePositive={field?.goalDirection === FieldGoalDirection.HIGHER}
+                shouldBePositive={
+                  !field?.goalDirection || field?.goalDirection === FieldGoalDirection.HIGHER
+                }
               />
             </Skeleton>
           ) : null}

@@ -35,6 +35,10 @@ export const ContentItemLimitModalV2: React.FC<{
       dialogClassName={'overflow-y-auto bg-secondary-100 relative'}
       noPadding
       withClose={false}
+      // Using inline style for z-index because Tailwind has a bug with arbitrary z-index values (z-[100001]).
+      // In production builds, Tailwind incorrectly transforms large arbitrary z-index values (e.g., z-[100001] becomes z-index: 17).
+      // Inline styles bypass this issue and ensure the paywall modal always appears above dropdowns.
+      overlayStyle={{ zIndex: 100001 }}
     >
       <ModalCloseButton
         onPress={onClose}
@@ -98,6 +102,7 @@ export const ContentItemLimitModalV2: React.FC<{
               analytics.track(
                 `upgrade.paywall.${subscription?.status === SubscriberStatus.CANCELLED ? 'upgrade-now' : 'start-trial'}`
               );
+              onClose();
             }}
           >
             {subscription?.status === SubscriberStatus.CANCELLED

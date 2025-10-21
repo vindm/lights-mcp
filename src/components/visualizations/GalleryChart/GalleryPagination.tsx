@@ -1,6 +1,6 @@
 import { useAdBreakdownQueryKey } from '#/packages/answer/queries/useAdBreakdownResultQuery/useAdBreakdownResultQuery';
 import { ContentItemType } from '#/packages/content-item/types/ContentItem';
-import { DEFAULT_PAGINATION } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
+import { DEFAULT_PAGINATION } from '#/packages/model/hooks/AdBreakdownModel/initPagination';
 import { AdBreakdownModel } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { ReportPagintation } from '#/packages/ui/src/components/Pagination/ReportPagintation';

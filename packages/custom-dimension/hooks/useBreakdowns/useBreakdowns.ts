@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
+import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { Breakdown } from '#/packages/model-field';
 import { useDimensionsOptions } from '#/packages/model-field/hooks/useDimensionsOptions';
+import { BREAKDOWN_LIMIT } from '#/packages/subscription/constants/subscription-info';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { PAYWALL_TYPE } from '#/packages/subscription/types/Checkout';
 import { IMenuItem, useChips, useImmediateItemState } from '#/packages/ui';
 import type { BreakdownControlProps } from '#/src/components/filters/breakdown/BreakdownControl';
 import {
@@ -67,9 +71,11 @@ export const useBreakdowns = ({
   shouldIncludeAdIdInOptions,
   onBreakdownsChange
 }: UseBreakdownArgs) => {
-  const [selectedBreakdowns, setSelectedBreakdowns] = useState<SelectedBreakdown[]>([]);
-
+  const { subscription } = useSubscription();
+  const { paywallTrigger } = useContentItemsActionsContext();
   const analytics = useAnalytics();
+
+  const [selectedBreakdowns, setSelectedBreakdowns] = useState<SelectedBreakdown[]>([]);
 
   const customBreakdowns = useMemo(
     () => columns.filter((column) => Boolean(column.customBreakdown)),
@@ -231,9 +237,33 @@ export const useBreakdowns = ({
 
   const handleChangeSafe = useCallback(
     (newBreakdownIds: string[]) => {
+      const hasAiDimensionAccess = subscription?.flags?.aiDimension;
+      const exceedsFreePlanLimit = !subscription?.paid && newBreakdownIds.length > BREAKDOWN_LIMIT;
+      const includesAiDimension = newBreakdownIds.some((breakdownId) =>
+        breakdownId.toString().startsWith('ai')
+      );
+
+      const triggerPaywallWithTracking = (paywallType: PAYWALL_TYPE) => {
+        paywallTrigger(paywallType);
+        analytics.track('upgrade.paywall', {
+          currentSubscription: subscription?.type,
+          paywallType
+        });
+      };
+
+      if (exceedsFreePlanLimit) {
+        triggerPaywallWithTracking(PAYWALL_TYPE.MULTIPLE_DIMENSIONS);
+        return;
+      }
+
+      if (!hasAiDimensionAccess && includesAiDimension) {
+        triggerPaywallWithTracking(PAYWALL_TYPE.AI_DIMENSION);
+        return;
+      }
+
       discardUnsavedCustomBreakdown(newBreakdownIds);
     },
-    [discardUnsavedCustomBreakdown]
+    [analytics, discardUnsavedCustomBreakdown, paywallTrigger, subscription]
   );
 
   const handleChangeOne = useCallback(

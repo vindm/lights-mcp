@@ -16,6 +16,7 @@ export const MetricsList: FC<MetricsListProps> = memo(
     collapsible,
     className,
     size,
+    withPrevValue,
     ListItem = MetricsListItem,
     children
   }) => {
@@ -45,6 +46,7 @@ export const MetricsList: FC<MetricsListProps> = memo(
                 loading={loading}
                 colorScale={colorScale}
                 currency={currency}
+                withPrevValue={withPrevValue}
                 field={field}
               />
             );

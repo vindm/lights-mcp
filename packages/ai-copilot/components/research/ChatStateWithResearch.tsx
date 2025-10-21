@@ -100,7 +100,8 @@ export const ChatStateWithResearch = (props: {
               exitDuration={tasks.length * 0.01}
             >
               <ChatResearchPlan
-                expanded={expanded && !loading && completedAt}
+                key={'plan'}
+                expanded={expanded && !loading}
                 nodes={rootNodes}
                 inProgress={inProgress}
                 className={classNames(
@@ -116,7 +117,10 @@ export const ChatStateWithResearch = (props: {
               progress={progress}
               completedAt={completedAt}
               status={status === 'Researching' ? 'Thinking' : status}
-              className={'w-full my-2 text-xs shrink-0'}
+              className={classNames(
+                'py-2 text-xs shrink-0 pl-2 -ml-2 pr-2 pt-4',
+                inProgress ? 'sticky top-0 z-50 bg-white' : ''
+              )}
               statusClassName={completedAt ? 'text-xs' : ''}
               inProgress={inProgress}
             />
@@ -124,6 +128,7 @@ export const ChatStateWithResearch = (props: {
 
           {!completedAt && rootNodes?.length ? (
             <ChatResearchPlan
+              key={'plan'}
               expanded={expanded}
               nodes={rootNodes}
               inProgress={inProgress}

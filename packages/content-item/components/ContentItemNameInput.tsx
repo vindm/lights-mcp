@@ -1,22 +1,28 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useUpdateContentItemNameMutation } from '#/packages/content-item/queries/useContentItemMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { NameInput } from '#/packages/ui';
 import { contentItemName } from '../utils';
-import { useReportContext } from './ReportContextProvider';
+import { ReportContext, useReportContext } from './ReportContextProvider';
 
 export const ContentItemNameInput: React.FC<{
   contentItem?: ContentItem;
   disabled?: boolean;
 }> = ({ contentItem: savedContentItem, disabled }) => {
-  const { isDraft, draftContentItem, setDraftContentItem } = useReportContext();
+  const reportContext = useContext(ReportContext);
+  const isInReportContext = reportContext !== undefined && reportContext.type !== undefined;
+
+  const { isDraft, draftContentItem, setDraftContentItem, pendingName, setPendingName } =
+    useReportContext();
   const contentItem = useMemo(
     () => (isDraft ? draftContentItem : savedContentItem),
     [isDraft, draftContentItem, savedContentItem]
   );
+
+  const [localPendingName, setLocalPendingName] = useState<string | null>(null);
 
   const analytics = useAnalytics();
   const updateReportInfo = useUpdateContentItemNameMutation(contentItem?.id);
@@ -25,11 +31,22 @@ export const ContentItemNameInput: React.FC<{
     document.title = [contentItemName(contentItem), 'Superads'].filter(Boolean).join(' | ');
   }, [contentItem]);
 
-  const value = contentItem?.name?.trim();
+  const displayValue = useMemo(() => {
+    if (isInReportContext && pendingName !== null && pendingName !== undefined) {
+      return pendingName.trim();
+    }
+    if (!isInReportContext && localPendingName !== null) {
+      if (localPendingName === contentItem?.name) {
+        return contentItem?.name?.trim();
+      }
+      return localPendingName.trim();
+    }
+    return contentItem?.name?.trim();
+  }, [isInReportContext, pendingName, localPendingName, contentItem?.name]);
 
   return (
     <NameInput
-      value={value}
+      value={displayValue}
       disabled={disabled}
       autoFocus={Boolean(contentItem?.id)}
       placeholder={contentItemName(contentItem)}
@@ -43,9 +60,16 @@ export const ContentItemNameInput: React.FC<{
                 name: newValue
               }) as ContentItem
           );
+        } else if (isInReportContext) {
+          return setPendingName(newValue);
         } else {
-          analytics.track('contentItem.updateName', contentItem);
-
+          if (newValue === contentItem?.name) {
+            return;
+          }
+          setLocalPendingName(newValue);
+          if (contentItem) {
+            analytics.track('contentItem.updateName', contentItem);
+          }
           return updateReportInfo.mutateAsync({ name: newValue });
         }
       }}

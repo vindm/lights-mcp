@@ -1,5 +1,5 @@
 import React from 'react';
-import { Progressbar, Spinner, classNames } from '#/packages/ui';
+import { Progressbar, Spinner, classNames, firstLetterUp } from '#/packages/ui';
 import { AnimatedTyping } from '#/packages/ui/src/components/AnimatedTyping';
 import { SuperAdsIconWithBgSvg } from '#/packages/ui/src/icons/SuperAdsIcon';
 
@@ -38,7 +38,7 @@ export const ChatState = (props) => {
             <div className='flex flex-row items-center gap-2 min-h-4'>
               <AnimatedTyping
                 key={status}
-                text={`${status}...`}
+                text={status && `${firstLetterUp(status)}...`}
                 className={classNames('text-sm loading-shimmer animate-shimmer', statusClassName)}
               />
             </div>

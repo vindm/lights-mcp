@@ -1,16 +1,16 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react';
-import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { GALLERY_CARDS_ORIENTATION } from '#/packages/model/types/AdBreakdownChartSettingsModel';
 import { normalizeBreakdownTitle } from '#/packages/model-field/utils/normalizeBreakdownTitle';
 import { Button } from '#/packages/ui';
 import { useColumnsColorScale } from '#/src/components/visualizations/Chart/scale/useColorScale';
 import { GalleryGrid } from '#/src/components/visualizations/GalleryChart/GalleryLayout';
 import { GallerySnippet } from '#/src/components/visualizations/GalleryChart/GallerySnippet';
+import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
 
 export const ArtifactGallery = (props) => {
   const { data, columns, modelFields, breakdownKeys = ['adName'], width } = props;
 
-  const { adsAccountIds, currency = 'USD' } = useContext(ChatWithDataContext);
+  const { adsAccountIds, currency = 'USD' } = useContext(UserPreferencesContext);
 
   const [selectedAd, setSelectedAd] = useState(null);
 

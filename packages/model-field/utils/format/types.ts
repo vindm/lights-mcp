@@ -5,5 +5,6 @@ export const NUMERIC_FORMATS = [
   FieldRenderFormat.MONEY,
   FieldRenderFormat.PERCENTAGE,
   FieldRenderFormat.NUMBER,
-  FieldRenderFormat.FLOAT
+  FieldRenderFormat.FLOAT,
+  FieldRenderFormat.SUPERADS_SCORE
 ];

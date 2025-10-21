@@ -1,7 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { parse } from 'best-effort-json-parser';
 import { usePathname } from 'next/navigation';
-import React, { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from 'react';
 import {
   IChat,
   IChatExecutableTask,
@@ -10,6 +18,7 @@ import {
   IChatMessageRole,
   IChatState
 } from '#/packages/ai-copilot/types';
+import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
 
 export type Envelope = { id?: string; t?: string; d?: any; cid?: string; mid?: string };
 
@@ -87,6 +96,7 @@ export const useChatEventHandlers = (props: {
     [setMessages]
   );
 
+  const { adsAccountIds, researchEffort } = useContext(UserPreferencesContext);
   const start = useCallback(() => {
     setIsMessageComplete(false);
 
@@ -94,6 +104,10 @@ export const useChatEventHandlers = (props: {
       id: msgId,
       role: IChatMessageRole.ASSISTANT,
       content: '',
+      context: {
+        adsAccountIds,
+        researchEffort
+      },
       status: 'pending'
     };
 
@@ -101,7 +115,7 @@ export const useChatEventHandlers = (props: {
     responseMessage.current = msg;
 
     return responseMessage.current;
-  }, [msgId, setMessages, setIsMessageComplete]);
+  }, [msgId, setMessages, setIsMessageComplete, adsAccountIds, researchEffort]);
 
   const handle = useCallback(
     (envelope: Envelope) => {
@@ -173,8 +187,39 @@ export const useChatEventHandlers = (props: {
 
           setResponseMessage((prev) => ({
             ...prev,
-            content: (prev.content ?? '') + delta
+            content:
+              ((prev.content || (prev.report?.title && `# ${prev.report?.title}`)) ?? '') + delta
           }));
+
+          break;
+        }
+
+        case 'section': {
+          // message content delta token
+          const delta = String(envelope.d?.delta ?? '');
+
+          setResponseMessage((prev) => {
+            const sections = [...(prev.report?.sections || [])];
+
+            sections[envelope.d.section] = {
+              ...sections[envelope.d.section],
+              content: (sections[envelope.d.section].content || '') + delta
+            };
+
+            const content = [
+              prev.report?.title && `# ${prev.report?.title}`,
+              ...sections.map((s) => s.content)
+            ].join('\n');
+
+            return {
+              ...prev,
+              report: {
+                ...prev.report,
+                sections
+              },
+              content
+            };
+          });
 
           break;
         }
@@ -201,6 +246,30 @@ export const useChatEventHandlers = (props: {
               ...prev,
               tasksStream,
               tasks: nextTasks || prev.tasks || []
+            };
+          });
+
+          break;
+        }
+
+        case 'report_plan_token': {
+          const delta = String(envelope.d ?? '');
+
+          setResponseMessage((prev) => {
+            const stream = (prev.reportStream ?? '') + delta;
+            const cleaned = stream
+              .replace(/\\"/g, '"')
+              .replace(/,\s*}/g, '}')
+              .replace(/,\s*]/g, ']');
+
+            const parsed: null = parse(cleaned);
+
+            const nextReport = parsed;
+
+            return {
+              ...prev,
+              reportStream: stream,
+              report: nextReport || prev.report || { title: '', sections: [] }
             };
           });
 
