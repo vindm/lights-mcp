@@ -31,19 +31,21 @@ interface PaginatedWorkspacesResponse {
   };
 }
 
+const pageSize = 100;
+
 export function useAllWorkspacesQuery(
   params: AllWorkspacesQueryParams = {},
   opts?: any
 ): UseQueryResult<PaginatedWorkspacesResponse> {
-  const { pageSize = 20, pageNumber = 1, query = '' } = params;
+  const { pageNumber = 0, query = '' } = params;
 
   return useQuery<PaginatedWorkspacesResponse>({
-    queryKey: ['getWorkspaces', 'all', { pageSize, pageNumber, query }],
+    queryKey: ['getWorkspaces', 'all', { pageNumber, query }],
     queryFn: () => {
       const searchParams = new URLSearchParams({
         include_members: 'true',
-        pageSize: pageSize.toString(),
-        pageNumber: pageNumber.toString(),
+        page_size: pageSize.toString(),
+        page: pageNumber.toString(),
         ...(query && { query })
       });
       return httpClient.get(`/workspace/all?${searchParams.toString()}`);
