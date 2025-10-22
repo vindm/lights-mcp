@@ -29,6 +29,10 @@ export const useTrackUserAuth = () => {
           tolt.signup(authData.user.email);
         }
 
+        if (typeof window.gr === 'function') {
+          window.gr('track', 'conversion', { email: authData.user.email });
+        }
+
         setWorkspace(null);
         setUser(authData, opts);
 
