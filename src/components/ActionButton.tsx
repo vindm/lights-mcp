@@ -31,8 +31,8 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       weight={'solid'}
       size={'lg'}
       className={classNames(
-        'flex flex-1 md:flex-col md:items-start md:max-w-[500px] lg:flex-row lg:items-center p-3 pr-4 sm:p-4 sm:pr-6 w-full md:w-auto h-auto whitespace-normal gap-4',
-        'border border-dark-100]',
+        'flex flex-1 md:flex-col md:items-start md:max-w-[500px] lg:flex-row lg:items-center p-3 pr-4 sm:p-4 sm:pr-6 w-full h-auto whitespace-normal gap-4',
+        'border border-dark-100] w-full',
 
         props.color === 'primary' ? 'bg-primary-100' : '',
         'bg-secondary-100 text-dark-950 hover:bg-secondary-300 hover:border-dark-100] hover:text-dark-950',
@@ -54,7 +54,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
       )}
       loader={() => <Spinner size={'large'} />}
     >
-      <div className='flex flex-row items-center justify-center'>
+      <div className='flex flex-row items-center justify-center w-full gap-x-2'>
         <div className={'flex flex-col items-start text-left gap-y-1'}>
           <div className={'flex items-center gap-2.5 sm:gap-3'}>
             <div className={'shrink-0 rounded-full bg-white border border-black/10 lg:hidden'}>
@@ -75,7 +75,7 @@ export const ActionButton: React.FC<ActionButtonProps> = (props) => {
         </div>
 
         {withChevron && (
-          <ChevronRightIcon className='w-6 min-w-6 h-6 min-h-6 text-gray-400/50 ml-0' />
+          <ChevronRightIcon className='w-6 min-w-6 h-6 min-h-6 text-gray-400/50 ml-auto mr-0' />
         )}
       </div>
     </Button>

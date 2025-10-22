@@ -22,6 +22,7 @@ import {
 import { ActionButtonProps } from '#/packages/ui/src/components/Dropdown/ActionButton';
 import { UseMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { MaximizeIcon } from '#/packages/ui/src/icons/MaximizeIcon';
+import { useComparativeReport } from './useComparativeReport';
 import { useSectionHeaders } from './useSectionHeaders';
 
 const isInBound = (arr: unknown[], i: number) => i >= 0 && i < arr.length;
@@ -145,6 +146,8 @@ export const BreakdownSelectBase = memo((props: BreakdownSelectBaseProps) => {
 
   const withCreate = Boolean(props.onBreakdownCreate);
   const analytics = useAnalytics();
+
+  useComparativeReport({ withCreate, openCustomBreakdownForm: () => props.onBreakdownCreate?.(0) });
 
   const hasValue =
     isInBound(allBreakdowns ?? [], index) && typeof allBreakdowns?.[index] !== 'undefined';

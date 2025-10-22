@@ -132,6 +132,6 @@ export const initConfig = (
     );
 
     config.breakdowns = isLinkedinAds ? [Breakdown.CREATIVE_NAME] : [Breakdown.AD_NAME];
-    config.selectedVisualization = ChartType.TABLE;
+    config.selectedVisualization = config.selectedVisualization ?? ChartType.TABLE;
   }
 };
