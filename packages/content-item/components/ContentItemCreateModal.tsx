@@ -1,6 +1,6 @@
 import { ArrowsRightLeftIcon, RocketLaunchIcon, StarIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 import React from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
@@ -26,7 +26,7 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
   const { subscription } = useSubscription();
   const { paywallTrigger } = useContentItemsActionsContext();
 
-  const navigate = useRouter();
+  // const navigate = useRouter();
   const { actionAndContentItem } = useContentItemsActionsContext();
   const { id } = actionAndContentItem ?? {};
 
@@ -35,8 +35,7 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
       url: `/report/draft?parentId=${id}`,
       id: 'standard',
       title: 'Discover top performers',
-      description:
-        'Find your top ads and best creative elements using standard or AI-powered creative breakdowns',
+      description: 'Find your top ads and best creative elements using any type of breakdown.',
       icon: StarIcon,
       iconColor: 'accent-3'
     },
@@ -45,7 +44,7 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
       id: 'comparative',
       title: 'Compare custom groups',
       description:
-        'Use your naming convention or ad settings to compare different creative groups to each other',
+        'Use your naming convention or ad settings to compare different creative groups to each other.',
       icon: ArrowsRightLeftIcon,
       iconColor: 'accent-5'
     },
@@ -53,7 +52,8 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
       url: `/report/draft?parentId=${id}&type=categorization`,
       id: 'creative-categorization',
       title: 'Creative categorization',
-      description: 'Auto-classify your ads into different groups based on custom rules',
+      description:
+        'Automatically sort your ads into groups like New, Winners and Loosers. Rules are customizable.',
       icon: TabsIcon,
       iconColor: 'accent-4',
       isPro: true
@@ -99,7 +99,7 @@ export const ContentItemCreateModal: React.FC<{ onClose: () => void }> = ({ onCl
                   analytics.track('contentItem.draft.create', {
                     type: option.id
                   });
-                  navigate.push(option.url);
+                  window.open(option.url, '_self');
                 }
 
                 onClose();

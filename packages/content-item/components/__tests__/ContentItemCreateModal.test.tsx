@@ -3,20 +3,7 @@ import React from 'react';
 import { render } from '#/src/utils/test-utils/render';
 import { ContentItemCreateModal } from '../ContentItemCreateModal';
 
-const pushMock = jest.fn();
-
-jest.mock('next/navigation', () => ({
-  useRouter() {
-    return {
-      prefetch: () => null,
-      push: pushMock
-    };
-  },
-  usePathname: () => '/',
-  useSearchParams: () => ({
-    get: () => null
-  })
-}));
+const windowOpenMock = jest.fn();
 
 jest.mock('../../../subscription/hooks/useSubscription', () => ({
   useSubscription: () => ({ subscription: { paid: true } })
@@ -24,7 +11,8 @@ jest.mock('../../../subscription/hooks/useSubscription', () => ({
 
 describe('ContentItemCreateModal', () => {
   beforeEach(() => {
-    pushMock.mockReset();
+    windowOpenMock.mockReset();
+    window.open = windowOpenMock;
   });
 
   it('renders standard options when uplift flag is disabled', () => {
@@ -52,8 +40,9 @@ describe('ContentItemCreateModal', () => {
 
     await user.click(screen.getByRole('button', { name: /Discover top performers/i }));
 
-    expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock.mock.calls[0][0]).toContain('/report/draft?parentId=');
+    expect(windowOpenMock).toHaveBeenCalledTimes(1);
+    expect(windowOpenMock.mock.calls[0][0]).toContain('/report/draft?parentId=');
+    expect(windowOpenMock.mock.calls[0][1]).toBe('_self');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -63,10 +52,11 @@ describe('ContentItemCreateModal', () => {
 
     await user.click(screen.getByRole('button', { name: /Compare custom groups/i }));
 
-    expect(pushMock).toHaveBeenCalledTimes(1);
-    const url = pushMock.mock.calls[0][0] as string;
+    expect(windowOpenMock).toHaveBeenCalledTimes(1);
+    const url = windowOpenMock.mock.calls[0][0] as string;
     expect(url).toContain('/report/draft?parentId=');
     expect(url).toContain('builder=1');
+    expect(windowOpenMock.mock.calls[0][1]).toBe('_self');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -76,10 +66,11 @@ describe('ContentItemCreateModal', () => {
 
     await user.click(screen.getByRole('button', { name: /Creative categorization/i }));
 
-    expect(pushMock).toHaveBeenCalledTimes(1);
-    const url = pushMock.mock.calls[0][0] as string;
+    expect(windowOpenMock).toHaveBeenCalledTimes(1);
+    const url = windowOpenMock.mock.calls[0][0] as string;
     expect(url).toContain('/report/draft?parentId=');
     expect(url).toContain('type=categorization');
+    expect(windowOpenMock.mock.calls[0][1]).toBe('_self');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -91,10 +82,11 @@ describe('ContentItemCreateModal', () => {
 
     await user.click(screen.getByRole('button', { name: /Uplift report/i }));
 
-    expect(pushMock).toHaveBeenCalledTimes(1);
-    const url = pushMock.mock.calls[0][0] as string;
+    expect(windowOpenMock).toHaveBeenCalledTimes(1);
+    const url = windowOpenMock.mock.calls[0][0] as string;
     expect(url).toContain('/report/draft?parentId=');
     expect(url).toContain('type=uplift');
+    expect(windowOpenMock.mock.calls[0][1]).toBe('_self');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
