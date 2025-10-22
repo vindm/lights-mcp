@@ -1,3 +1,4 @@
+import { ContentItemType } from '#/packages/content-item/types/ContentItem';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
 import { appendColumn, createColumn } from '#/packages/model/hooks/AdBreakdownModel/utils/columns';
 import { updateVisualizationColumnsByBreakdown } from '#/packages/model/hooks/AdBreakdownModel/visualization/columns/updateVisualizationColumnsByBreakdown';
@@ -11,11 +12,12 @@ import { ChartType } from '#/packages/model/types/ChartType';
 import { AxisDecl } from '#/packages/model/types/Visualization';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { CATEGORIZATION_CONFIG } from '#/packages/report/categorization/const';
 import { getTimeBucketByRangeType } from '#/src/utils/date/getTimeBucketByRangeType';
 
 export const buildVisualization = (
   specs: Partial<AdBreakdownSpecs>,
-  context?: Pick<InitModelContext, 'modelFieldsMap'>
+  context?: Pick<InitModelContext, 'modelFieldsMap' | 'reportType'>
 ) => {
   const { modelFieldsMap } = context || {};
   const breakdowns = specs.config?.breakdowns;
@@ -26,7 +28,8 @@ export const buildVisualization = (
     specs.visualizations?.common ||
     specs.visualizations?.[visualizationType];
 
-  const visualizationDeclaration = visualizationsConfig[visualizationType];
+  const visualizationDeclaration =
+    visualizationsConfig[visualizationType] || visualizationsConfig[ChartType.BAR];
 
   const clearColumns = [
     visualizationType === ChartType.LINE || visualizationType === ChartType.LINE_STACKED
@@ -57,6 +60,15 @@ export const buildVisualization = (
   ).filter(
     (column) => !modelFieldsMap || (column && !clearColumns.includes(column.propertyName))
   ) as AdBreakdownSpecsColumn[];
+
+  if (context?.reportType === ContentItemType.CATEGORIZATION_REPORT) {
+    const existingColumnNames = new Set(columns.map((col) => col.propertyName));
+    const newCategorizationColumns = CATEGORIZATION_CONFIG.defaultColumns
+      .map((column) => createModelColumn(column, AxisAssignment.Y, specs))
+      .filter((column) => column && !existingColumnNames.has(column.propertyName));
+
+    columns = [...columns, ...newCategorizationColumns] as AdBreakdownSpecsColumn[];
+  }
 
   if (
     specs?.config?.metricPreset &&
