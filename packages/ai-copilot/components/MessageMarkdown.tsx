@@ -8,7 +8,7 @@ import { MessageContext } from './research/MessageContext';
 
 export const mdComponents = {
   h1: ({ node, ...props }) => (
-    <h1 className={'text-[18px] leading-6 mt-6 first:mt-2 mb-2'} {...props} />
+    <h1 className={'text-[18px] leading-6 mt-6 first:mt-4 mb-2'} {...props} />
   ),
   h2: ({ node, ...props }) => (
     <h2
