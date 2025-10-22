@@ -27,16 +27,15 @@ import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 const useWorkspaceOptions = (props: {
   onAction: (it: Workspace) => void;
-  pageSize: number;
+
   pageNumber: number;
   searchQuery: string;
   accumulatedWorkspaces: Workspace[];
 }) => {
-  const { onAction, pageSize, pageNumber, searchQuery, accumulatedWorkspaces } = props;
+  const { onAction, pageNumber, searchQuery, accumulatedWorkspaces } = props;
 
   const ownWorkspacesQuery = useWorkspacesQuery();
   const allWorkspacesQuery = useAllWorkspacesQuery({
-    pageSize,
     pageNumber,
     query: searchQuery
   });
@@ -107,8 +106,8 @@ export default function AdminWorkspaces() {
 
   const [redirecting, setRedirecting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize] = useState(20);
+  const [pageNumber, setPageNumber] = useState(0);
+
   const [accumulatedWorkspaces, setAccumulatedWorkspaces] = useState<Workspace[]>([]);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState<string>('');
@@ -122,7 +121,6 @@ export default function AdminWorkspaces() {
     isLoading,
     isError
   } = useWorkspaceOptions({
-    pageSize,
     pageNumber,
     searchQuery: debouncedSearchQuery,
     accumulatedWorkspaces,
@@ -151,7 +149,7 @@ export default function AdminWorkspaces() {
 
   // Effect to reset pagination when search query changes
   useEffect(() => {
-    setPageNumber(1);
+    setPageNumber(0);
     setAccumulatedWorkspaces([]);
   }, [debouncedSearchQuery]);
 
@@ -159,7 +157,7 @@ export default function AdminWorkspaces() {
   useEffect(() => {
     if (allWorkspacesResponse?.workspaces) {
       setAccumulatedWorkspaces((prev) => {
-        if (pageNumber === 1) {
+        if (pageNumber === 0) {
           // First page - replace all data
           return allWorkspacesResponse.workspaces;
         } else {
