@@ -48,7 +48,8 @@ export const createDetailedBreakdownModelSpecs = (
   const currentSelectedVisualization = modelData.config.selectedVisualization;
   const breakdowns = modelData.config.breakdowns;
   const nextBreakdown = (adsAccounts && AD_ID_BY_PLATFORM[adsAccounts[0]?.type]) || Breakdown.AD_ID;
-  const visualizationConfig = visualizationsConfig[currentSelectedVisualization];
+  const visualizationConfig =
+    visualizationsConfig[currentSelectedVisualization] || visualizationsConfig[ChartType.BAR];
 
   const currentBreakdowns = breakdowns.map(
     (br) => modelData.columns.find((c) => c.customBreakdown && c.propertyName === br) || br
