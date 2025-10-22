@@ -86,7 +86,9 @@ const MessageLinkSource = (props) => {
         {artifacts ? (
           <>
             <span className={'overflow-hidden inline-flex max-w-[100px]'}>
-              <span className={'overflow-ellipsis overflow-hidden'}>{artifacts[0]?.title}</span>
+              <span className={'overflow-ellipsis overflow-hidden'}>
+                {artifacts[0]?.title || 'Source'}
+              </span>
             </span>
             {artifacts[1] ? (
               <span className={'overflow-hidden'}> +{artifacts.length - 1}</span>
@@ -106,7 +108,7 @@ const MessageLinkSource = (props) => {
               <InlineArtifactContent
                 expanded
                 type={ChatArtifactType.TABLE}
-                data={artifact.result.data}
+                data={artifact?.result?.data}
                 width={parent.width}
               />
             )}
