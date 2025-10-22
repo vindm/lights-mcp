@@ -1,27 +1,14 @@
+/* eslint-disable @typescript-eslint/no-var-requires, no-undef */
 /** @type {import('tailwindcss').Config} */
-const colors = require('tailwindcss/colors');
+const fs = require('fs');
+const path = require('path');
 const defaultTheme = require('tailwindcss/defaultTheme');
 const plugin = require('tailwindcss/plugin');
 
-const packages = [
-  'ad-creative',
-  'ads-account',
-  'ai-copilot',
-  'analytics',
-  'answer',
-  'authentication',
-  'content-item',
-  'custom-dimension',
-  'model',
-  'model-field',
-  'subscription',
-  'user',
-  'workspace',
-  'workspace-member',
-  'homepage-insights',
-  'metrics-presets',
-  'report'
-];
+const packages = fs
+  .readdirSync(path.join(__dirname, 'packages'), { withFileTypes: true })
+  .filter((dirent) => dirent.isDirectory() && dirent.name !== 'playwright')
+  .map((dirent) => dirent.name);
 
 module.exports = {
   darkMode: 'selector',
