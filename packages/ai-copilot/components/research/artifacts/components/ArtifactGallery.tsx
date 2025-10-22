@@ -24,8 +24,9 @@ export const ArtifactGallery = (props) => {
     () =>
       Object.keys(data?.[0] || {}).filter(
         (key) =>
-          ![...breakdownKeys, 'name', 'thumbnailUrl', 'assetType'].includes(key) &&
-          !key.endsWith('_prev')
+          ![...breakdownKeys, 'name', 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'].includes(
+            key
+          ) && !key.endsWith('_prev')
       ),
     [data, breakdownKeys]
   );
@@ -34,7 +35,8 @@ export const ArtifactGallery = (props) => {
     () =>
       Object.keys(data?.[0] || {}).filter(
         (key) =>
-          ![...metricKeys, 'thumbnailUrl', 'assetType'].includes(key) && !key.endsWith('_prev')
+          ![...metricKeys, 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'].includes(key) &&
+          !key.endsWith('_prev')
       ),
     [data, metricKeys]
   );
@@ -51,18 +53,19 @@ export const ArtifactGallery = (props) => {
   const finalItems = data.map((item) => {
     return [
       ...columns,
-      ...[...xKeys, 'thumbnailUrl', 'assetType'].map(
+      ...[...xKeys, 'thumbnailUrl', 'largeThumbnailUrl', 'assetType'].map(
         (key) => columns.find((c) => c.key === key) || { key }
       )
     ].reduce((acc, column) => {
+      const thumbnailUrl = item.thumbnailUrl || item.largeThumbnailUrl;
       return {
         ...acc,
         [column.key]: item[column.key],
         thumbnailUrl:
-          item.thumbnailUrl?.includes('.png') ||
-          item.thumbnailUrl?.includes('.jpg') ||
-          item.thumbnailUrl?.includes('.jpeg')
-            ? item.thumbnailUrl
+          thumbnailUrl?.includes('.png') ||
+          thumbnailUrl?.includes('.jpg') ||
+          thumbnailUrl?.includes('.jpeg')
+            ? thumbnailUrl
             : undefined,
         previousPeriod:
           typeof item[`${column.key}_prev`] !== 'undefined'

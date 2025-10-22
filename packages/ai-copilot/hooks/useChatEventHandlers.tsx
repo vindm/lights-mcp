@@ -203,7 +203,7 @@ export const useChatEventHandlers = (props: {
 
             sections[envelope.d.section] = {
               ...sections[envelope.d.section],
-              content: (sections[envelope.d.section].content || '') + delta
+              content: (sections[envelope.d.section]?.content || '') + delta
             };
 
             const content = [

@@ -13,11 +13,7 @@ export const MessageContext = React.createContext<{
 export const MessageContextProvider = ({ children, message }) => {
   const artifactsMap = useMemo(() => {
     return new Map<string, Artifact>(
-      (message?.tasks || [])
-        .map((task) => task.artifacts)
-        .flat()
-        .filter(Boolean)
-        .map((art) => [art.id, art])
+      (message?.artifacts || []).filter(Boolean).map((art) => [art.id, art])
     );
   }, [message]);
 

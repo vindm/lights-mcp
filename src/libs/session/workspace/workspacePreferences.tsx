@@ -21,7 +21,9 @@ export async function getWorkspacePreferences(): Promise<Prefs> {
   const value = cookieStore.get(`${workspacePreferencesCookieName}-${workspaceId}`)?.value;
 
   try {
-    parsed = JSON.parse(value || '') as Prefs;
+    if (value) {
+      parsed = JSON.parse(value) as Prefs;
+    }
   } catch (error) {
     console.warn('Unable to parse workspace prefs', error);
   }
