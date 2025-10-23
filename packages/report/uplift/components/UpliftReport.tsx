@@ -1,11 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { parseDate } from '@internationalized/date';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdCreativesModal } from '#/packages/ad-creative/components/AdCreativesModal';
+import { CustomDimension } from '#/packages/custom-dimension/types/CustomDimension';
 import {
   AdBreakdownModel,
-  type AdBreakdownSpecsFilter
+  type AdBreakdownSpecsFilter,
+  type AdBreakdownSpecsPeriod
 } from '#/packages/model/types/AdBreakdownModel';
-import { DEFAULT_UPLIFT_DIMENSIONS, type UpliftDimension } from '../constants';
-import { UpliftDimensionChips } from './UpliftDimensionChips';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
+import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { BreakdownControl } from '#/src/components/filters/breakdown/BreakdownControl';
+import type {
+  DateRangeFilterValue,
+  DateRangeFilterValueOnChange
+} from '#/src/components/filters/date-range/types';
+import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
+import { type UpliftDimension } from '../constants';
 import { UpliftDimensionSection } from './UpliftDimensionSection';
 import { UpliftReportFilters } from './UpliftReportFilters';
 import { useUpliftMetricsQuery } from '../queries/useUpliftMetricsQuery';
@@ -23,24 +33,67 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
   const [filters, setFilters] = useState<AdBreakdownSpecsFilter[]>(
     (model.modelData.config.filters as AdBreakdownSpecsFilter[]) || []
   );
-  const [timeRange, setTimeRange] = useState<
-    'LAST_THREE_MONTHS' | 'LAST_TWO_MONTHS' | 'LAST_MONTH'
-  >('LAST_MONTH');
-  const [dimensions, setDimensions] = useState<UpliftDimension[]>(DEFAULT_UPLIFT_DIMENSIONS);
+  const [period, setPeriod] = useState<AdBreakdownSpecsPeriod | null>(
+    createPeriodFromRangeType(TIME_RANGE_TYPE.LAST_30_DAYS)
+  );
+  const [timeRangeType, setTimeRangeType] = useState<TIME_RANGE_TYPE>(TIME_RANGE_TYPE.LAST_30_DAYS);
+
+  const dateRange = useMemo<DateRangeFilterValue>(() => {
+    if (!period) {
+      return {
+        period: null,
+        timeRangeType
+      };
+    }
+
+    const calendarDatePeriod = {
+      start: typeof period.start === 'string' ? parseDate(period.start) : period.start,
+      end: typeof period.end === 'string' ? parseDate(period.end) : period.end
+    } as unknown as DateRangeFilterValue['period'];
+
+    return {
+      period: calendarDatePeriod,
+      timeRangeType
+    };
+  }, [period, timeRangeType]);
+
+  const handleDateRangeChange = useCallback<DateRangeFilterValueOnChange>(
+    (newPeriod, newTimeRangeType) => {
+      setPeriod(newPeriod);
+      setTimeRangeType(newTimeRangeType);
+    },
+    []
+  );
+
+  const [dimensions, setDimensions] = useState<UpliftDimension[]>([
+    'campaignName' as UpliftDimension,
+    'aiEmotion' as UpliftDimension
+  ]);
   const { data: upliftMetrics } = useUpliftMetricsQuery({ adsAccountId: adsAccountIds[0] });
   const [optimizeFor, setOptimizeFor] = useState<string>();
   const [isMediaModalShown, setIsMediaModalShown] = useState(false);
-  const [mediaModalData, setMediaModalData] = useState<any>(null);
+  const [mediaModalData, setMediaModalData] = useState<unknown>(null);
 
-  const openMediaModal = useCallback((data: any) => {
+  const openMediaModal = useCallback((data: unknown) => {
     setMediaModalData(data);
     setIsMediaModalShown(true);
   }, []);
   const hideCreativeModal = useCallback(() => setIsMediaModalShown(false), []);
 
+  const breakdowns = useMemo(() => {
+    return dimensions as unknown as Breakdown[];
+  }, [dimensions]);
+
+  const handleBreakdownsChange = useCallback(
+    (newBreakdowns: (Breakdown | Partial<CustomDimension>)[]) => {
+      setDimensions(newBreakdowns as unknown as UpliftDimension[]);
+    },
+    []
+  );
+
   useEffect(() => {
-    if (upliftMetrics?.[0]?.propertyName && !optimizeFor) {
-      setOptimizeFor(upliftMetrics?.[0]?.propertyName);
+    if (upliftMetrics?.[0]?.name && !optimizeFor) {
+      setOptimizeFor(upliftMetrics?.[0]?.name);
     }
   }, [upliftMetrics, optimizeFor]);
 
@@ -63,15 +116,18 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
         onValuedFilterChange={(index, filter) =>
           setFilters((prev) => prev.map((f, i) => (i === index ? (filter ? filter : f) : f)))
         }
-        timeRange={timeRange}
-        onTimeRangeChange={(range) => setTimeRange(range)}
+        dateRange={dateRange}
+        onDateRangeChange={handleDateRangeChange}
       />
       <div className='mt-4 flex flex-col gap-4'>
-        <UpliftDimensionChips
-          selected={dimensions}
-          onAdd={(d) => setDimensions((prev) => (prev.includes(d) ? prev : [...prev, d]))}
-          onRemove={(d) => setDimensions((prev) => prev.filter((x) => x !== d))}
-          onReorder={(reorderedDimensions) => setDimensions(reorderedDimensions)}
+        <BreakdownControl
+          value={breakdowns}
+          adsAccounts={model.adsAccounts}
+          adsAccountIds={adsAccountIds}
+          columns={model.modelData.columns}
+          contentItemId={model.id}
+          loading={isUpliftLoading}
+          onChange={handleBreakdownsChange}
         />
 
         <div className='flex flex-col gap-6'>
@@ -82,7 +138,8 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
               dimension={d}
               metric={optimizeFor}
               filters={filters}
-              timeRange={timeRange}
+              period={period}
+              timeRangeType={timeRangeType}
               openMediaModal={openMediaModal}
             />
           ))}
