@@ -1,37 +1,36 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import httpClient from '#/src/libs/api/backendHttpClient';
-import {
-  RawUpliftScoresResponse,
-  UpliftScoresDoneSuccess,
-  UpliftScoresRequest,
-  UpliftScoresResponse
-} from '../../types';
+import { RawUpliftScoresResponse, UpliftScoresRequest, UpliftScoresResponse } from '../../types';
+
+export type { UpliftScoresRequest };
 
 export const getUpliftQueryKey = (params: UpliftScoresRequest) =>
-  ['uplift-scores', params] as const;
+  ['percentile-scores', params] as const;
 
-export const getUpliftQueryUrl = () => `/uplift-scores` as const;
+export const getUpliftQueryUrl = () => `/percentile-scores` as const;
 
 function normalizeUpliftResponse(rawResponse: RawUpliftScoresResponse): UpliftScoresResponse {
-  if (rawResponse.status === 'DONE') {
-    return {
-      ...rawResponse,
-      results: {
-        ...rawResponse.results,
-        scores: rawResponse.results.scores.map((rawEntry) => ({
-          ...rawEntry,
-          ad_examples: rawEntry.ad_examples?.map((rawAdExample) => ({
-            adId: rawAdExample.adid,
-            adName: rawAdExample.adname,
-            thumbnailUrl: rawAdExample.thumbnailurl
-          }))
-        }))
-      }
-    } as UpliftScoresDoneSuccess;
+  const firstItem = rawResponse[0];
+
+  if (!firstItem) {
+    throw new Error('No data returned from API');
   }
 
-  return rawResponse;
+  const scores = Object.entries(firstItem.scores).map(([name, data]) => ({
+    name,
+    score: data.score,
+    groupSize: data.groupSize,
+    impressions: data.impressions,
+    spend: data.spend
+  }));
+
+  return {
+    optimisationTarget: firstItem.optimisationTarget,
+    dimension: firstItem.dimension,
+    scores,
+    impactScore: firstItem.impactScore
+  };
 }
 
 export function useUpliftQuery(params: UpliftScoresRequest) {
@@ -51,22 +50,13 @@ export function useUpliftQuery(params: UpliftScoresRequest) {
       return normalizeUpliftResponse(rawResponse);
     },
     enabled: Boolean(
-      params?.adsAccountId &&
-        params?.metric &&
-        params?.dimension &&
-        params?.currentDate &&
-        params?.timeRange
+      params &&
+        params.adsAccountId &&
+        params.optimisationTarget &&
+        params.registeredDimensions &&
+        params.registeredDimensions.length > 0
     ),
     placeholderData: keepPreviousData,
-    refetchInterval: (data) => {
-      const status = data?.state?.data?.status;
-
-      if (status === 'WAITING_RESULTS') {
-        return 5000;
-      }
-
-      return false;
-    },
     refetchOnWindowFocus: false,
     refetchOnMount: false
   });

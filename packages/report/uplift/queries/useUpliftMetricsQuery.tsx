@@ -7,22 +7,21 @@ export type UpliftMetricsRequest = {
 };
 
 export type UpliftMetricFilter = {
-  propertyName: string;
+  field: string;
   operator: string;
-  value: number;
+  value: number | string;
 };
 
 export type UpliftMetric = {
   name: string;
-  propertyName: string;
+  targetScore: string;
   filters: UpliftMetricFilter[];
-  optimisationDirection: string;
 };
 
 export const getUpliftMetricsQueryKey = (params: UpliftMetricsRequest) =>
-  ['uplift-scores-metrics', params] as const;
+  ['percentile-scores-metrics', params] as const;
 
-export const getUpliftMetricsQueryUrl = () => `/uplift-scores/metrics` as const;
+export const getUpliftMetricsQueryUrl = () => `/percentile-scores/metrics` as const;
 
 export function useUpliftMetricsQuery(params: UpliftMetricsRequest) {
   return useQuery<

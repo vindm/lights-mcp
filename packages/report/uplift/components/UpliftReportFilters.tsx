@@ -8,9 +8,14 @@ import {
   type AdBreakdownSpecsFilter
 } from '#/packages/model/types/AdBreakdownModel';
 import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
-import { Select, Skeleton } from '#/packages/ui';
+import { Skeleton } from '#/packages/ui';
 import { AdAccountsCurrencySelect } from '#/src/components/filters/AdAccountsCurrencySelect';
 import { AdAccountSelect } from '#/src/components/filters/AdAccountSelect';
+import DateRangeFilter from '#/src/components/filters/date-range/DateRangeFilter';
+import type {
+  DateRangeFilterValue,
+  DateRangeFilterValueOnChange
+} from '#/src/components/filters/date-range/types';
 import { FiltersControl } from '#/src/components/filters/filter/FiltersControl';
 import { UpliftOptimizeForSelect } from './UpliftOptimizeForSelect';
 import { UpliftMetric } from '../queries/useUpliftMetricsQuery';
@@ -29,8 +34,8 @@ export const UpliftReportFilters: React.FC<{
   filters: AdBreakdownSpecsFilter[];
   onAddFilter: (filter?: AdBreakdownSpecsFilter) => void;
   onValuedFilterChange: (index: number, filter?: AdBreakdownSpecsFilter) => void;
-  timeRange: 'LAST_THREE_MONTHS' | 'LAST_TWO_MONTHS' | 'LAST_MONTH';
-  onTimeRangeChange: (range: 'LAST_THREE_MONTHS' | 'LAST_TWO_MONTHS' | 'LAST_MONTH') => void;
+  dateRange: DateRangeFilterValue;
+  onDateRangeChange: DateRangeFilterValueOnChange;
 }> = memo((props) => {
   const {
     model,
@@ -46,8 +51,8 @@ export const UpliftReportFilters: React.FC<{
     filters,
     onAddFilter,
     onValuedFilterChange,
-    timeRange,
-    onTimeRangeChange
+    dateRange,
+    onDateRangeChange
   } = props;
 
   const { id } = model;
@@ -87,20 +92,8 @@ export const UpliftReportFilters: React.FC<{
           onChange={onOptimizeForChange}
         />
 
-        <Skeleton active={loading} width={'180px'}>
-          <Select
-            label={'Date range:'}
-            options={[
-              { id: 'LAST_THREE_MONTHS', label: 'Last 3 months', value: 'LAST_THREE_MONTHS' },
-              { id: 'LAST_TWO_MONTHS', label: 'Last 2 months', value: 'LAST_TWO_MONTHS' },
-              { id: 'LAST_MONTH', label: 'Last month', value: 'LAST_MONTH' }
-            ]}
-            value={timeRange}
-            onChange={(key) => onTimeRangeChange(String(key) as typeof timeRange)}
-            color={'white'}
-            size={'sm'}
-            weight={'outline'}
-          />
+        <Skeleton active={loading} width={'155px'}>
+          <DateRangeFilter size={'sm'} value={dateRange} onChange={onDateRangeChange} />
         </Skeleton>
 
         <FiltersControl

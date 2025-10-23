@@ -5,20 +5,21 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { Button, classNames } from '#/packages/ui';
 import { UpliftScoresTable } from './UpliftScoresTable';
-import { UpliftScoresDoneSuccess } from '../../types';
+import { UpliftScoresResponse } from '../../types';
 import { UPLIFT_DIMENSION_OPTIONS } from '../constants';
 
 export const UpliftDimensionSectionWithData: React.FC<{
   responseStatus: {
-    data: UpliftScoresDoneSuccess['results'];
+    data: UpliftScoresResponse;
   };
-  openMediaModal: (data: any) => void;
-}> = ({ responseStatus, openMediaModal }) => {
+  openMediaModal?: (data: any) => void;
+}> = ({ responseStatus }) => {
   const [expanded, setExpanded] = useState(true);
 
-  const isHighImpact = responseStatus.data.impact_score >= 66;
-  const isMediumImpact = responseStatus.data.impact_score >= 33;
-  const isLowImpact = responseStatus.data.impact_score < 33;
+  const impactScorePercent = responseStatus.data.impactScore * 100;
+  const isHighImpact = impactScorePercent >= 66;
+  const isMediumImpact = impactScorePercent >= 33;
+  const isLowImpact = impactScorePercent < 33;
 
   return (
     <motion.div
@@ -67,7 +68,7 @@ export const UpliftDimensionSectionWithData: React.FC<{
                   'bg-constructive-600': isHighImpact
                 })}
                 style={{
-                  width: `${responseStatus.data.impact_score}%`
+                  width: `${impactScorePercent}%`
                 }}
               ></div>
             </div>
@@ -85,23 +86,7 @@ export const UpliftDimensionSectionWithData: React.FC<{
             className='overflow-hidden'
           >
             <div className='p-6'>
-              {responseStatus.data.summary?.headline && (
-                <div className='text-lg mb-3 font-medium'>
-                  {responseStatus.data.summary.headline}
-                </div>
-              )}
-              {responseStatus.data.summary?.bulletpoints?.length && (
-                <ul className='list-disc ml-5 text-sm space-y-1'>
-                  {responseStatus.data.summary.bulletpoints.map((bp, i) => (
-                    <li key={i}>{bp}</li>
-                  ))}
-                </ul>
-              )}
-
-              <UpliftScoresTable
-                rows={responseStatus.data.scores || []}
-                openMediaModal={openMediaModal}
-              />
+              <UpliftScoresTable rows={responseStatus.data.scores || []} />
             </div>
           </motion.div>
         )}

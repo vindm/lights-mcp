@@ -5,10 +5,13 @@ import {
   ChevronRightIcon,
   ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
-import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useMemo, useState } from 'react';
-import type { AdBreakdownSpecsFilter } from '#/packages/model/types/AdBreakdownModel';
+import type {
+  AdBreakdownSpecsFilter,
+  AdBreakdownSpecsPeriod
+} from '#/packages/model/types/AdBreakdownModel';
+import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
 import {
   type UpliftScoresRequest,
   useUpliftQuery
@@ -23,64 +26,53 @@ export const UpliftDimensionSection: React.FC<{
   dimension: UpliftDimension;
   metric?: string;
   filters: AdBreakdownSpecsFilter[];
-  timeRange: string;
+  period: AdBreakdownSpecsPeriod | null;
+  timeRangeType: TIME_RANGE_TYPE;
   openMediaModal: (data: any) => void;
-}> = ({ adsAccountId, dimension, metric, filters, timeRange, openMediaModal }) => {
-  const [errorExpanded, setErrorExpanded] = useState(false); // Collapsed by default
+}> = ({ adsAccountId, dimension, metric, filters, period, openMediaModal }) => {
+  const [errorExpanded, setErrorExpanded] = useState(false);
 
-  const params = useMemo<UpliftScoresRequest>(
-    () => ({
+  const params = useMemo<UpliftScoresRequest | null>(() => {
+    if (!metric || !period) return null;
+
+    const dimensionName =
+      UPLIFT_DIMENSION_OPTIONS.find((opt) => opt.value === dimension)?.lowerCase || dimension;
+
+    const startDate = typeof period.start === 'string' ? period.start : period.start.toString();
+    const endDate = typeof period.end === 'string' ? period.end : period.end.toString();
+
+    return {
       adsAccountId,
-      metric,
-      dimension,
-      filters,
-      currentDate: format(new Date(), 'yyyy-MM-dd'),
-      timeRange
-    }),
-    [adsAccountId, metric, dimension, filters, timeRange]
-  );
+      optimisationTarget: metric,
+      registeredDimensions: [dimensionName],
+      dateRange: {
+        start: startDate,
+        end: endDate
+      },
+      filters: filters as unknown[]
+    };
+  }, [adsAccountId, metric, dimension, filters, period]);
 
-  const { data, isLoading, isFetching, isError, error } = useUpliftQuery(params);
+  const { data, isLoading, isFetching, isError, error } = useUpliftQuery(params!);
 
-  // Determine loading state based on status
-  const isWaiting = data && data.status === 'WAITING_RESULTS';
-  const loading = isLoading || isFetching || isWaiting;
+  const loading = isLoading || isFetching;
 
-  // Get human-readable dimension name
   const dimensionLabel =
     UPLIFT_DIMENSION_OPTIONS.find((opt) => opt.value === dimension)?.label || dimension;
 
-  // Parse response status and data
   const responseStatus = useMemo(() => {
     if (!data) return { type: 'loading' as const };
 
-    if (data.status === 'WAITING_RESULTS') {
-      return { type: 'waiting' as const };
-    }
-
-    if (data.status === 'DONE') {
-      if ('results' in data && data.results) {
-        if (data.results.status === 'CORRECT') {
-          return {
-            type: 'success' as const,
-            data: data.results
-          };
-        } else if (data.results.status === 'INTERNAL_ERROR') {
-          return {
-            type: 'error' as const,
-            message: data.results.error_message
-          };
-        }
-      }
-    }
-
-    return { type: 'unknown' as const };
+    return {
+      type: 'success' as const,
+      data
+    };
   }, [data]);
 
   return (
     <div className='flex flex-col gap-3'>
       <AnimatePresence>
-        {responseStatus.type === 'error' || isError ? (
+        {isError ? (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -119,7 +111,7 @@ export const UpliftDimensionSection: React.FC<{
                   <div className='px-4 pb-4'>
                     <div className='text-sm text-red-700'>
                       <pre className='whitespace-pre-wrap font-mono text-xs bg-red-100 p-2 rounded'>
-                        {responseStatus.message || error?.response?.data?.trace || error?.message}
+                        {(error?.response?.data as any)?.trace || error?.message}
                       </pre>
                     </div>
                   </div>
@@ -138,7 +130,7 @@ export const UpliftDimensionSection: React.FC<{
       ) : null}
 
       {loading && (
-        <UpliftDimensionSectionSkeleton dimensionLabel={dimensionLabel} metric={metric} />
+        <UpliftDimensionSectionSkeleton dimensionLabel={dimensionLabel} metric={metric || ''} />
       )}
     </div>
   );
