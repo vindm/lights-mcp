@@ -19,8 +19,10 @@ export const CalendarButton: React.FC<CalendarButtonProps> = (props) => {
       {...mergeProps(buttonProps, focusProps)}
       ref={ref}
       className={classNames(
-        `p-1.5 rounded-full outline-none`,
-        props.isDisabled ? 'text-gray-400' : 'hover:bg-secondary-300 active:bg-secondary-400',
+        `p-1.5 rounded-full outline-none transition-opacity`,
+        props.isDisabled
+          ? 'text-gray-400 opacity-40 cursor-not-allowed'
+          : 'hover:bg-secondary-300 active:bg-secondary-400',
         isFocusVisible && 'ring-2 ring-offset-2 ring-primary-600'
       )}
     >

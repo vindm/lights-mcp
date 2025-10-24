@@ -30,6 +30,7 @@ export const ReportFilters: React.FC<{
     state,
     dateRange,
     compareDateRange,
+    latestSyncDate,
     handleAdAccountChange,
     handleDateRangeChange,
     handleBreakdownChange,
@@ -65,6 +66,7 @@ export const ReportFilters: React.FC<{
 
       <Skeleton active={loading} width={'155px'}>
         <DateRangeFilter
+          minAvailableDate={latestSyncDate}
           size={'sm'}
           value={dateRange}
           onChange={handleDateRangeChange}

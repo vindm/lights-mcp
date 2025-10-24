@@ -40,4 +40,5 @@ export type DateRangeFilterProps = Pick<
   className?: string;
   onChange: DateRangeFilterValueOnChange;
   compareValue?: DateRangeFilterCompareValue;
+  minAvailableDate?: string;
 };

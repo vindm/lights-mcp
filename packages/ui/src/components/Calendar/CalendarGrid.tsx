@@ -9,9 +9,10 @@ import { CalendarCell } from './CalendarCell';
 export const CalendarGrid: React.FC<{
   state: RangeCalendarState;
   disableRange?: boolean;
+  minAvailableDate?: string;
   compareStart?: AriaDatePickerProps<DateValue>;
   compareEnd?: AriaDatePickerProps<DateValue>;
-}> = ({ state, disableRange, ...props }) => {
+}> = ({ state, disableRange, minAvailableDate, ...props }) => {
   const { locale } = useLocale();
   const { gridProps, headerProps, weekDays } = useCalendarGrid({}, state);
   const weeksInMonth = getWeeksInMonth(state.visibleRange.start, locale);
@@ -39,6 +40,7 @@ export const CalendarGrid: React.FC<{
                     state={state}
                     date={date}
                     disableRange={disableRange}
+                    minAvailableDate={minAvailableDate}
                     compareStart={props.compareStart}
                     compareEnd={props.compareEnd}
                   />

@@ -14,6 +14,7 @@ import { DateRangeFilterProps } from './types';
 import { useDateRangeFilterState } from './useDateRangeFilterState';
 
 const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
+  minAvailableDate,
   value,
   size,
   onChange,
@@ -38,7 +39,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     prevButtonProps,
     nextButtonProps,
     title
-  } = useDateRangeFilterState({ value, onChange, compareValue });
+  } = useDateRangeFilterState({ value, onChange, compareValue, minAvailableDate });
 
   const compareModeEnabled = Boolean(intermediateState?.compareValue?.timeRangeType);
 
@@ -138,6 +139,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 title={title}
                 timeRangeType={intermediateState?.timeRangeType}
                 disableRange={intermediateState?.timeRangeType === TIME_RANGE_TYPE.CUSTOM_SINCE}
+                minAvailableDate={minAvailableDate}
                 compareStart={
                   intermediateState?.compareValue?.timeRangeType ===
                   COMPARE_RANGE_TYPE.PREVIOUS_PERIOD
