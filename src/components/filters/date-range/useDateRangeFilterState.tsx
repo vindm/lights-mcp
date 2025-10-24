@@ -21,12 +21,14 @@ type UseDateRangeFilterStateProps = {
   value: DateRangeFilterValue;
   onChange: DateRangeFilterValueOnChange;
   compareValue?: DateRangeFilterCompareValue;
+  minAvailableDate?: string;
 };
 
 export const useDateRangeFilterState = ({
   value,
   onChange,
-  compareValue
+  compareValue,
+  minAvailableDate
 }: UseDateRangeFilterStateProps) => {
   const [intermediateState, setIntermediateState] = useState<
     DateRangeFilterValue & { compareValue?: DateRangeFilterCompareValue | null }
@@ -187,10 +189,18 @@ export const useDateRangeFilterState = ({
   const { locale } = useLocale();
   const rangeCalendarRef = useRef(null);
 
+  const todayDate = today(getLocalTimeZone());
+  const nextMonth = todayDate.add({ months: 1 });
+  const lastDayOfNextMonth = nextMonth.set({
+    day: nextMonth.calendar.getDaysInMonth(nextMonth)
+  });
+
   const rangeCalendarState = useRangeCalendarState({
     ...calendarProps,
     locale,
-    createCalendar
+    createCalendar,
+    minValue: minAvailableDate ? parseDate(minAvailableDate) : undefined,
+    maxValue: lastDayOfNextMonth
   });
 
   const {

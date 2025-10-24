@@ -18,6 +18,7 @@ interface RangeCalendarProps {
   rangeCalendarState: RangeCalendarState;
   timeRangeType?: TIME_RANGE_TYPE;
   disableRange?: boolean;
+  minAvailableDate?: string;
   compareStart?: AriaDatePickerProps<DateValue>;
   compareEnd?: AriaDatePickerProps<DateValue>;
 }
@@ -30,6 +31,7 @@ export const RangeCalendar: React.FC<RangeCalendarProps> = ({
   rangeCalendarRef,
   rangeCalendarState,
   disableRange,
+  minAvailableDate,
   compareStart,
   compareEnd
 }) => (
@@ -48,6 +50,7 @@ export const RangeCalendar: React.FC<RangeCalendarProps> = ({
     <CalendarGrid
       state={rangeCalendarState}
       disableRange={disableRange}
+      minAvailableDate={minAvailableDate}
       compareStart={compareStart}
       compareEnd={compareEnd}
     />

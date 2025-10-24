@@ -23,6 +23,7 @@ import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useM
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
+import { useAdAccountsImportStatusQuery } from '#/packages/workspace/queries/useAdAccountsImportStatusQuery';
 import { createPeriod } from '#/src/utils/date/createPeriod';
 
 export const useReportFilters = (props: { model: AdBreakdownModel }) => {
@@ -110,7 +111,7 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
         )
       });
     },
-    [subscription, analytics, model, setLatestSelectedAdsAccountId]
+    [model, setLatestSelectedAdsAccountId, setLatestSelectedAdsAccountIds, analytics, subscription]
   );
 
   const handleDateRangeChange = useCallback(
@@ -237,10 +238,20 @@ export const useReportFilters = (props: { model: AdBreakdownModel }) => {
     [model]
   );
 
+  const { data: workAdAccountImportData } = useAdAccountsImportStatusQuery();
+  const syncDates = workAdAccountImportData
+    ?.filter((acc) => config.adsAccountIds?.includes(acc.id))
+    .map((acc) => acc.importResult?.currentSyncDate);
+
+  const latestSyncDate = syncDates
+    ?.filter((date): date is string => date != null)
+    .reduce((latest, current) => (current > latest ? current : latest), '');
+
   return {
     state,
     dateRange,
     compareDateRange,
+    latestSyncDate,
     handleAdAccountChange,
     handleDateRangeChange,
     handleBreakdownChange,

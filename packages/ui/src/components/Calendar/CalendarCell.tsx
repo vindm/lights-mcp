@@ -26,9 +26,10 @@ export const CalendarCell: React.FC<{
   state: RangeCalendarState;
   date: CalendarDate;
   disableRange?: boolean;
+  minAvailableDate?: string;
   compareStart?: AriaDatePickerProps<DateValue>;
   compareEnd?: AriaDatePickerProps<DateValue>;
-}> = ({ state, date, disableRange, compareStart, compareEnd }) => {
+}> = ({ state, date, disableRange, minAvailableDate, compareStart, compareEnd }) => {
   const [workspace] = useWorkspace();
   const ref = useRef(null);
   const { cellProps, buttonProps, isSelected, isDisabled, formattedDate, isInvalid } =
@@ -61,6 +62,17 @@ export const CalendarCell: React.FC<{
   const isIntersectionWithComparePeriod =
     (isSelected || isOtherMonthButSelected) && comparePeriodSelected;
 
+  const isDisabledBeforeMinDate =
+    isDisabled && minAvailableDate && date.toString() < minAvailableDate;
+
+  const formattedMinDate = minAvailableDate
+    ? new Date(minAvailableDate).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      })
+    : '';
+
   const isRoundedLeft =
     (isSelected || isOtherMonthButSelected || comparePeriodSelected) &&
     (isSelectionStart || dayOfWeek === 0 || comparePeriodStart) &&
@@ -78,7 +90,13 @@ export const CalendarCell: React.FC<{
       dayOfWeek !== 6
     );
 
-  const tooltip = useToolTip(isIntersectionWithComparePeriod ? 'Overlap dates' : undefined, {
+  const tooltipContent = isDisabledBeforeMinDate
+    ? `Your data is synced only from ${formattedMinDate}`
+    : isIntersectionWithComparePeriod
+      ? 'Overlap dates'
+      : undefined;
+
+  const tooltip = useToolTip(tooltipContent, {
     positionStrategy: 'fixed',
     place: 'top'
   });
