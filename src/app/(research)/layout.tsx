@@ -11,6 +11,7 @@ import { WithWorkspaceProvider } from '#/src/libs/session/enhancers/WithWorkspac
 import { getSessionSubscription } from '#/src/libs/session/subscription';
 import { fetchSessionUser } from '#/src/libs/session/user/fetchSessionUser';
 import { UserPreferencesProvider } from '#/src/libs/session/user/UserPreferencesProvider';
+import { getSessionWorkspaceId } from '#/src/libs/session/workspace/workspaceId';
 import { getWorkspacePreferences } from '#/src/libs/session/workspace/workspacePreferences';
 import { compose } from '#/src/utils/enhance';
 
@@ -25,15 +26,19 @@ const PAGE_SIZE = 30;
 const Layout = async (props: LayoutProps) => {
   const queryClient = getQueryClient();
 
+  const workspaceId = await getSessionWorkspaceId();
+
   await Promise.all(
     [
       fetchSessionUser(queryClient, { mandatory: true }),
       getSessionSubscription(queryClient, { mandatory: true }),
       queryClient.prefetchInfiniteQuery({
-        queryKey: ['global-chats'],
+        queryKey: ['global-chats', workspaceId],
         initialPageParam: 0,
-        queryFn: ({ pageParam = 0 }) =>
-          serverFetch(`/adgen/copilot/chats?limit=${PAGE_SIZE}&offset=${pageParam}`)
+        queryFn: ({ pageParam = 0, queryKey }) =>
+          serverFetch(
+            `/adgen/copilot/chats/workspace/${queryKey[1]}?limit=${PAGE_SIZE}&offset=${pageParam}`
+          )
       })
     ].filter(Boolean)
   );

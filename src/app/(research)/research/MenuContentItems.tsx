@@ -6,6 +6,7 @@ import React, { Fragment, useEffect, useRef } from 'react';
 import { Chat } from '#/src/app/(dashboard)/adgen/types';
 import MenuItem from '#/src/components/Page/MenuItem';
 import backendHttpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const MenuContentItems: React.FC = () => {
   return (
@@ -23,17 +24,20 @@ const PAGE_SIZE = 30;
 
 export const ResearchContentItems = () => {
   const loaderRef = useRef<HTMLDivElement | null>(null);
+  const workspaceId = useWorkspaceId();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<
     Chat[],
     Error
   >({
-    queryKey: ['global-chats'],
+    queryKey: ['global-chats', workspaceId],
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length === PAGE_SIZE ? allPages.flat().length : undefined,
-    queryFn: ({ pageParam = 0 }) =>
-      backendHttpClient.get(`/adgen/copilot/chats?limit=${PAGE_SIZE}&offset=${pageParam}`)
+    queryFn: ({ pageParam = 0, queryKey }) =>
+      backendHttpClient.get(
+        `/adgen/copilot/chats/workspace/${queryKey[1]}?limit=${PAGE_SIZE}&offset=${pageParam}`
+      )
   });
 
   // 👇 Observe the loader at the bottom to trigger fetching next page

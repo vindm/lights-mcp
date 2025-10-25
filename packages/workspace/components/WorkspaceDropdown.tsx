@@ -6,7 +6,7 @@ import {
   GiftIcon,
   QuestionMarkCircleIcon
 } from '@heroicons/react/24/outline';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { Key, useCallback, useContext, useMemo, useState } from 'react';
 import userflow from 'userflow.js';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
@@ -40,6 +40,7 @@ type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { toggleSidebar, ...rest } = props;
   const navigate = useRouter();
+  const pathname = usePathname();
   const { sidebarWidth = 0, setSidebarOpen } = useContext(LayoutContext) || {};
 
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
@@ -108,9 +109,12 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
         const workspace = data?.find((workspace) => workspace.id === key);
 
-        setWorkspace(workspace || null, { redirectTo: '/', belongsToUser: true });
+        setWorkspace(workspace || null, {
+          redirectTo: pathname.startsWith('/research') ? '/research' : '/',
+          belongsToUser: true
+        });
       },
-      [setSidebarOpen, setWorkspace, data]
+      [setSidebarOpen, setWorkspace, data, pathname]
     )
   });
 
