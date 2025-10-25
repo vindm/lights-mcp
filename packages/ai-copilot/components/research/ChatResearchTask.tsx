@@ -47,14 +47,15 @@ export const Task = memo((props) => {
           'leading-5 transition-all text-sm text-black'
         )}
       >
-        <p
+        <Text
+          inProgress={status === IChatExecutableTaskStatus.PROGRESS}
           className={classNames(
             'shrink-1 text-sm overflow-hidden text-ellipsis max-w-fit',
             expanded ? '' : 'whitespace-nowrap overflow-ellipsis'
           )}
         >
           {item.title}
-        </p>
+        </Text>
 
         {expandable && Boolean(item.children.length) ? (
           <ChevronDownIcon

@@ -116,7 +116,7 @@ export const ChatStateWithResearch = (props: {
             <ChatState
               progress={progress}
               completedAt={completedAt}
-              status={status === 'Researching' ? 'Thinking' : status}
+              status={!completedAt && rootNodes?.length ? 'Researching' : status}
               className={classNames(
                 'py-2 text-xs shrink-0 pl-2 -ml-2 pr-2 pt-4',
                 inProgress ? 'sticky top-0 z-50 bg-white' : ''
