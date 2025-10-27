@@ -12,7 +12,8 @@ export function AnalyticsPageListener(props: { analytics: AnalyticsClient; works
 
   useEffect(() => {
     analytics?.page('Superads app', 'Page', {
-      $groupId: workspaceId
+      $groupId: workspaceId,
+      $group_id: workspaceId
     });
     mixpanel.track_pageview({
       page: 'Superads Page View'

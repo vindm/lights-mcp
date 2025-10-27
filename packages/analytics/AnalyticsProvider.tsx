@@ -95,7 +95,8 @@ export const AnalyticsProvider = ({
           $name: `${userAttributes.given_name} ${userAttributes.family_name}`,
           $email: userAttributes.email,
           $workspace_id: workspaceId,
-          $groupId: workspaceId
+          $groupId: workspaceId,
+          $group_id: workspaceId
         });
 
         datadogRum.setUser({
@@ -106,7 +107,7 @@ export const AnalyticsProvider = ({
       },
 
       group: (groupId: string, properties: EventProperties) => {
-        mixpanel.get_group(groupId, groupId).set(properties);
+        mixpanel.get_group('$group_id', groupId).set(properties);
         return client.group(groupId, properties);
       },
 
