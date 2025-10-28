@@ -14,13 +14,14 @@ export const useWorkspaceListener = () => {
   useEffect(() => {
     if (workspace) {
       analytics.group(workspace.id, {
-        name: workspace.name,
+        $name: workspace.name,
         website: workspace.website,
         industry: workspace.industry,
         subscriptionType: subscription?.type,
         subscriptionPaid: subscription?.paid,
         subscriptionCost: subscription?.subscriptionCost,
-        subscriptionStatus: subscription?.status
+        subscriptionStatus: subscription?.status,
+        workspace_created: workspace.createdAt
       });
     }
   }, [analytics, workspace, subscription]);

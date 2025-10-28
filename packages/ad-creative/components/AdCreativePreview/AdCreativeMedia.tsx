@@ -24,7 +24,7 @@ export const AdCreativeMedia: React.FC<AdCreativeMediaProps> = ({ asset, width, 
       detectPlatformByPermalinkUrl({
         permalinkUrl: asset?.permalinkUrl,
         embedHtml: asset?.embedHtml
-      })
+      }) && !asset.source
     ).some((value) => value)
   ) {
     return <AdCreativeUnknown asset={asset} onLoad={onLoad} width={width} />;
