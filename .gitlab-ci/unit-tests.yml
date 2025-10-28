@@ -50,7 +50,4 @@ Unit tests:
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
 
   tags:
-    - cicd
-    - prod
-    - superads
-    - superci
+    - saas-linux-large-amd64
