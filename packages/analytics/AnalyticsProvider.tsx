@@ -40,7 +40,7 @@ export const AnalyticsProvider = ({
 
   const track = useCallback(
     (event: string, properties: EventProperties) => {
-      mixpanel.track(event, { ...(properties || {}), $groupId: workspaceId });
+      mixpanel.track(event, { ...(properties || {}), $group_id: workspaceId });
       return client.track(event, { ...(properties || {}), $groupId: workspaceId });
     },
     [client, workspaceId]
@@ -98,6 +98,10 @@ export const AnalyticsProvider = ({
           $groupId: workspaceId,
           $group_id: workspaceId
         });
+
+        if (workspaceId) {
+          mixpanel.set_group('$group_id', workspaceId);
+        }
 
         datadogRum.setUser({
           id: userAttributes.email,
