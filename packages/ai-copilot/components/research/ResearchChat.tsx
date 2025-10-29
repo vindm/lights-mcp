@@ -109,7 +109,7 @@ export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) 
                             >
                               {chunk.messages.map((message, index) => (
                                 <motion.div
-                                  key={message.id}
+                                  key={index}
                                   data-message-id={message.id}
                                   data-message-index={index}
                                   className={classNames(

@@ -89,7 +89,13 @@ export const SubTask = memo((props) => {
 
   return (
     <div className='flex shrink-0 items-stretch max-w-full'>
-      <div className={'flex shrink-0 items-center justify-center w-8 h-4'}>
+      <div className={'relative flex shrink-0 items-center justify-center w-8 h-4'}>
+        {status === IChatExecutableTaskStatus.PROGRESS && expanded ? (
+          <Spinner
+            size={'sm'}
+            className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'}
+          />
+        ) : null}
         <Circle
           status={status}
           className={classNames(

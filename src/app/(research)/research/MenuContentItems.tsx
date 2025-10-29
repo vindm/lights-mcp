@@ -58,7 +58,7 @@ export const ResearchContentItems = () => {
     return () => el && observer.unobserve(el);
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  const allChats = data?.pages.flat() ?? [];
+  const allChats = data?.pages.flat().filter((c) => c.title !== 'Untitled chat') ?? [];
   const groupedChats = groupChatsByDate(allChats);
 
   return (

@@ -83,9 +83,9 @@ export const ChatResearchPlan = (props) => {
       <div className={'absolute z-0 top-px bottom-px left-4 w-px bg-gray-100'} />
       <ol className={'flex flex-col gap-1.5 list-decimal w-full'}>
         <AnimatePresence initial={inProgress ? undefined : false}>
-          {nodes.map((item, j) => (
+          {nodes.map((item) => (
             <motion.li
-              key={j}
+              key={item.task_id}
               layout
               className={'list-none'}
               initial={{ opacity: 0 }}

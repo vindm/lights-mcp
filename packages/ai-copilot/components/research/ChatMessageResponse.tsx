@@ -27,7 +27,7 @@ export const ChatMessageResponse = memo((props) => {
     <MessageContextProvider message={message}>
       <div {...rest} className={'leading-6'}>
         {messageParts.map((part, index) =>
-          part.type === 'text' ? (
+          part.type === 'text' && part?.content ? (
             <ChatMessageResponseText part={part} key={index} />
           ) : part.type === 'visualization' ? (
             <ChatMessageResponseArtifact part={part} inited={inited} key={index} width={width} />
@@ -42,7 +42,7 @@ export const ChatMessageResponseText = memo((props) => (
   <ReactMarkdown
     remarkPlugins={[gfm]}
     components={mdComponents}
-    className={'[&>hr:last-child]:hidden inline'}
+    className={'[&>hr:last-child]:hidden inline empty:hidden'}
   >
     {props.part.content}
   </ReactMarkdown>

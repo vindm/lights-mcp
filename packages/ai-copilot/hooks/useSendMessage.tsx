@@ -66,6 +66,7 @@ export const useSendMessage = (props) => {
       if (isNewChat && !isChatInList(chatId)) {
         addChatOptimistically({
           id: chatId,
+          temp: true,
           title: 'Untitled chat',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),

@@ -151,14 +151,12 @@ export function ChatWithDataWidget(
               <div className='flex flex-col justify-end px-3 pt-6'>
                 <AnimatePresence key={chatId}>
                   {messages.map((message, index) => (
-                    <motion.div
+                    <div
                       ref={index === messages.length - 1 ? lastMessageRef : null}
                       key={index}
                       data-message-id={message.id}
                       data-message-index={index}
                       className='overflow-hidden pt-2'
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 100 }}
                     >
                       <MessageDisplay
                         message={message}
@@ -172,7 +170,7 @@ export function ChatWithDataWidget(
                       {index === lastReadIndex ? (
                         <div ref={lastReadMessageRef} className={'h-0 opacity-0'} />
                       ) : null}
-                    </motion.div>
+                    </div>
                   ))}
 
                   {isMessageComplete || lastMessage?.role === 'assistant' ? null : (

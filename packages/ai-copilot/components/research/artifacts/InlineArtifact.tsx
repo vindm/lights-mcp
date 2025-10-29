@@ -51,6 +51,10 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
     const maxWidth = type === 'table' ? 'auto' : width ? `${availableWidth}px` : '100%';
     const paddingLeft = width ? (availableWidth - 768) / 2 : 0;
 
+    if (!props.data?.length) {
+      return null;
+    }
+
     return (
       <div
         className={classNames(
