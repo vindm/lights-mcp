@@ -62,14 +62,11 @@ export const LineChartTooltip = ({
   const items = useMemo(() => {
     if (!tooltipData) return [];
 
-    // Find all data points at the same x position across all series
-    const allDataAtPosition = series.flatMap((seriesData) =>
-      seriesData.filter((point) => point.x === tooltipData.x)
-    );
+    const seriesData = series.find((s) => s?.key === tooltipData?.key);
+    const dataAtPosition = seriesData?.filter((point) => point?.x === tooltipData?.x) || [];
 
     return yKeys.map((key) => {
-      // Find the data point for this specific metric (yKey)
-      const dataForMetric = allDataAtPosition.find((point) => point.yKey === key);
+      const dataForMetric = dataAtPosition?.find((point) => point?.yKey === key);
 
       return {
         key: key,
