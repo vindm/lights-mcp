@@ -1,8 +1,14 @@
 import React, { useMemo } from 'react';
 import { IChatMessage } from '#/packages/ai-copilot/types';
 
-type Artifact = {
+export type Artifact = {
   id: string;
+  title?: string;
+  summary?: string;
+  result?: {
+    data: any;
+    columns: any;
+  };
 };
 
 export const MessageContext = React.createContext<{
