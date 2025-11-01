@@ -15,18 +15,17 @@ export const FullSyncModal: React.FC<{
   const analytics = useAnalytics();
 
   const handleDisconnect = useCallback(async () => {
-    await analytics.track('adAccount.manual-full-sync');
     await fullSyncTriggerJob
       .mutateAsync(adsAccount)
-      .then(() => {
+      .then(async () => {
         onClose();
+        await analytics.track('adAccount.manual-full-sync');
         toast.success('Full sync started');
       })
-      .catch(() => {
+      .catch(async () => {
+        await analytics.track('adAccount.manual-full-sync.error');
         toast.error('Failed to run full sync');
       });
-
-    onClose();
   }, [adsAccount, analytics, fullSyncTriggerJob, onClose]);
 
   return (
