@@ -1,7 +1,6 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
 import type { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
-import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 import httpClient from '#/src/libs/api/backendHttpClient';
 
 export type WorkspacesQueryKey = [string];
@@ -70,15 +69,6 @@ export function useWorkspaceByIdQuery(
         });
     },
     enabled: !!id,
-    ...opts
-  });
-}
-
-export function usePendingWorkspacesQuery(opts?: any): UseQueryResult<WorkspaceInvite[]> {
-  return useQuery<WorkspaceInvite[]>({
-    queryKey: ['getWorkspaces', 'pending'],
-    queryFn: () => httpClient.get<WorkspaceInvite[]>('/invite/pending?include_members=true'),
-
     ...opts
   });
 }

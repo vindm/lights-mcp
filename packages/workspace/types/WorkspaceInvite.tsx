@@ -12,4 +12,5 @@ export interface WorkspaceInvite {
   role: 'ADMIN' | 'COLLABORATOR';
   acceptedAt?: Date | null; // or string
   acceptedUser: string | null;
+  organizationId?: string;
 }
