@@ -83,6 +83,7 @@ export const ContentItemDescriptionInput: React.FC<{
       placeholder='Add description...'
       editorClassName='p-0 text-sm text-gray-600 cursor-text leading-6 [&>span]:!font-sans [&>span]:!text-sm [&>span]:!text-gray-500'
       disabled={disabled}
+      debounceMs={isInReportContext || isDraft ? 0 : undefined}
     />
   );
 };
