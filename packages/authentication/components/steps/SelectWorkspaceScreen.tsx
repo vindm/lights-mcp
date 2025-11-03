@@ -16,10 +16,8 @@ import {
 } from '#/packages/ui';
 import { useMenuSearch } from '#/packages/ui/src/components/Menu/MenuSearch/useMenuSearch';
 import { WorkspaceMembersStack } from '#/packages/workspace/components/WorkspaceMembersStack';
-import {
-  usePendingWorkspacesQuery,
-  useWorkspacesQuery
-} from '#/packages/workspace/queries/useWorkspacesQuery';
+import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/usePendingWorkspacesQuery';
+import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/useAcceptInviteMutation';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';

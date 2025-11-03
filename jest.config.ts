@@ -5,7 +5,7 @@ const createJestConfig = nextJest({
   dir: './'
 });
 
-const esModules = ['d3-format', 'cliui', 'wrap-ansi'];
+const esModules = ['d3-format', 'cliui', 'wrap-ansi', 'msw', '@mswjs'];
 
 const config: Config = {
   coverageProvider: 'v8',
@@ -23,7 +23,15 @@ const config: Config = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: ['<rootDir>/packages/playwright/'],
   transformIgnorePatterns: [`/node_modules/(?!(${esModules.join('|')})/)`],
-  cacheDirectory: '<rootDir>/.jest-cache'
+  cacheDirectory: '<rootDir>/.jest-cache',
+  // jest can't read modern package.json "exports" properly, so we manually map the import paths to actual file locations.
+  moduleNameMapper: {
+    '^msw/node$': '<rootDir>/node_modules/msw/lib/node/index.js',
+    '^@mswjs/interceptors/ClientRequest$':
+      '<rootDir>/node_modules/@mswjs/interceptors/lib/node/interceptors/ClientRequest/index.js',
+    '^@mswjs/interceptors/fetch$':
+      '<rootDir>/node_modules/@mswjs/interceptors/lib/browser/interceptors/fetch/index.js'
+  }
 };
 
 export default async () => ({

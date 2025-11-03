@@ -5,7 +5,7 @@ import { CubeIcon, UserCircleIcon, UserGroupIcon, UsersIcon } from '@heroicons/r
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import { SubscriptionMenuItems } from '#/packages/subscription/components/SubscriptionMenuItems';
-import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
+import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/usePendingWorkspacesQuery';
 import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import MenuItem, { MenuItemCounterBadge } from '#/src/components/Page/MenuItem';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
