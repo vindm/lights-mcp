@@ -18,6 +18,7 @@ interface ChatWithDataContextType {
   setGlobalChatState: React.Dispatch<React.SetStateAction<IChatState>>;
   reportChatState: IChatState;
   setReportChatState: React.Dispatch<React.SetStateAction<IChatState>>;
+  currency?: string;
 }
 
 export const ChatWithDataContext = createContext<ChatWithDataContextType>({});

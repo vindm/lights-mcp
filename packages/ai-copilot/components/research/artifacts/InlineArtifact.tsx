@@ -14,7 +14,7 @@ import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesP
 import { MessageContext } from '../MessageContext';
 import { ArtifactBarChart } from './components/ArtifactBarChart';
 import { ArtifactGallery } from './components/ArtifactGallery';
-import { ArtifactLineChart } from './components/ArtifactLineChart';
+import { ArtifactLineChart } from './components/ArtifactLineChart/ArtifactLineChart';
 import { ArtifactTable } from './components/ArtifactTable';
 
 export enum ChatArtifactType {
