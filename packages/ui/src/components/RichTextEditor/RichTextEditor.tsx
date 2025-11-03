@@ -2,7 +2,7 @@
 
 import { BoldIcon, ItalicIcon, ListBulletIcon, NumberedListIcon } from '@heroicons/react/20/solid';
 import debounce from 'lodash/debounce';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ContentEditable, { ContentEditableEvent } from 'react-contenteditable';
 import { createPortal } from 'react-dom';
 import sanitizeHtml from 'sanitize-html';
@@ -125,20 +125,27 @@ export const RichTextEditor: React.FC<{
 }) => {
   const [value, setValue] = useState(() => sanitizeHtml(content || '', sanitizeConfig));
   const [selection, setSelection] = useState<SelectionInfo | null>(null);
-  const contentEditableRef = useRef<HTMLElement>(null);
+  const contentEditableRef = useRef<HTMLElement | null>(null);
+  const assignContentEditableRef = useCallback((node: HTMLElement | null) => {
+    contentEditableRef.current = node;
+  }, []);
+  const latestValueRef = useRef<string>(value);
   const isUserEditing = useRef(false);
 
-  const debouncedSetContent = useRef(
-    debounce((content: string) => {
-      setContent(content);
-      isUserEditing.current = false; // Reset editing flag after save
-    }, debounceMs)
-  ).current;
+  const debouncedSetContent = useMemo(
+    () =>
+      debounce((nextContent: string) => {
+        setContent(nextContent);
+        isUserEditing.current = false;
+      }, debounceMs),
+    [setContent, debounceMs]
+  );
 
   const handleSetValue = useCallback(
     (dirty: string) => {
       const sanitized = sanitizeHtml(dirty || '', sanitizeConfig);
       setValue(sanitized);
+      latestValueRef.current = sanitized;
       isUserEditing.current = true; // Set editing flag
 
       if (debounceMs > 0) {
@@ -166,11 +173,13 @@ export const RichTextEditor: React.FC<{
 
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const scrollLeft = window.scrollX || document.documentElement.scrollLeft || 0;
 
     return {
       text: selection.toString().trim(),
-      top: rect.top - 50, // Position bubble 50px above selection (viewport coordinates)
-      left: rect.left + rect.width / 2, // Center horizontally (viewport coordinates)
+      top: rect.top + scrollTop - 50,
+      left: rect.left + scrollLeft + rect.width / 2,
       width: rect.width
     };
   }, []);
@@ -179,14 +188,21 @@ export const RichTextEditor: React.FC<{
     (e: React.FocusEvent) => {
       // Only process content changes when focus moves to another element on the same page
       // Skip all processing for window switches (when relatedTarget is null)
-      if (e.relatedTarget && !contentEditableRef.current?.contains(e.relatedTarget as Node)) {
-        const sanitized = sanitizeHtml(value, sanitizeConfig);
-        setValue(sanitized);
+      const nextTarget = e.relatedTarget as Node | null;
+      const isFocusInsideEditor = nextTarget
+        ? contentEditableRef.current?.contains(nextTarget)
+        : false;
+      const isWindowSwitch = typeof document !== 'undefined' ? !document.hasFocus() : false;
+
+      if (!isFocusInsideEditor && !isWindowSwitch) {
+        const currentSanitized = sanitizeHtml(latestValueRef.current || '', sanitizeConfig);
+        latestValueRef.current = currentSanitized;
+        setValue(currentSanitized);
 
         // Ensure final value is saved immediately on blur
         if (debounceMs > 0) {
           debouncedSetContent.cancel();
-          setContent(sanitized);
+          setContent(currentSanitized);
         }
         isUserEditing.current = false; // Clear editing flag on blur
       }
@@ -196,7 +212,7 @@ export const RichTextEditor: React.FC<{
         setSelection(null);
       }, 100);
     },
-    [value, setContent, debouncedSetContent, debounceMs]
+    [setContent, debouncedSetContent, debounceMs]
   );
 
   const handleSelect = useCallback(() => {
@@ -220,10 +236,12 @@ export const RichTextEditor: React.FC<{
 
   // Update internal value when content prop changes, but only if user is not actively editing
   useEffect(() => {
-    if (!isUserEditing.current && content !== value) {
-      setValue(sanitizeHtml(content || '', sanitizeConfig));
+    if (!isUserEditing.current) {
+      const sanitized = sanitizeHtml(content || '', sanitizeConfig);
+      latestValueRef.current = sanitized;
+      setValue((prev) => (prev === sanitized ? prev : sanitized));
     }
-  }, [content, value]);
+  }, [content]);
 
   // Cleanup debounce on unmount
   useEffect(() => {
@@ -238,7 +256,7 @@ export const RichTextEditor: React.FC<{
   return (
     <div className='w-full h-full relative'>
       <ContentEditable
-        innerRef={contentEditableRef as any}
+        innerRef={assignContentEditableRef}
         disabled={disabled}
         html={value}
         onSelect={handleSelect}
