@@ -8,7 +8,7 @@ export const loadingSpinnerValues = {
   sideBar: '[data-test-id="page-sidebar"] .animate-pulse',
   modalWindow: 'section[role="alertdialog"] .animate-pulse',
   statusSpinner: '[class*="animate-spin"]',
-  settingsMembersSpinner: '[aria-label="/settings/members"] .animate-pulse',
+  settingsMembersSpinner: '[aria-label="/settings/workspace-members"] .animate-pulse',
 
   // text values
   Loading: 'Loading...',

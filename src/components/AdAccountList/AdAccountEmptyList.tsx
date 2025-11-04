@@ -17,7 +17,7 @@ export const OldAdAccountEmptyList = () => {
         buttonLabel={'Connect ad accounts'}
         buttonProps={{ icon: PlusIcon, to: '/settings/datasources' }}
         secondaryButtonLabel={'Or invite a team member to help'}
-        secondaryButtonProps={{ to: '/settings/members' }}
+        secondaryButtonProps={{ to: '/settings/workspace-members' }}
       />
     </>
   );

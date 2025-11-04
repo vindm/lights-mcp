@@ -28,11 +28,11 @@ export const MenuItems = () => {
       <MenuItem name='Home' href='/' icon={HomeIcon} />
       <MenuItem
         name='Settings'
-        href={`/settings/members`}
+        href={`/settings/workspace-members`}
         withFrom
         icon={Cog8ToothIcon}
         current={pathname.startsWith('/settings')}
-        data-userflow-id='settings-members'
+        data-userflow-id='settings-workspace-members'
       />
       <MenuItem
         name='Refer and earn'

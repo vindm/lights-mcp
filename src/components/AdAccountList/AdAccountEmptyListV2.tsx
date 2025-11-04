@@ -20,7 +20,13 @@ export const AdAccountEmptyListV2 = () => {
         </NavButton>
       </div>
 
-      <NavButton size={'lg'} color={'primary'} weight={'ghost'} to={'/settings/members'} prefetch>
+      <NavButton
+        size={'lg'}
+        color={'primary'}
+        weight={'ghost'}
+        to={'/settings/workspace-members'}
+        prefetch
+      >
         Or invite a team member to help
       </NavButton>
     </div>

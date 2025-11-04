@@ -116,7 +116,7 @@ export class BasePage {
       case labels.Workspaces:
         return `//div[@data-testid="workspaces-page"]`;
       default:
-        return `//div[@data-testid="members-page"]`;
+        return `//div[@data-testid="workspace-members-page"]`;
     }
   }
 }

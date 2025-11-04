@@ -85,7 +85,7 @@ const QuickActions = (props) => {
           icon={UsersIcon}
           iconColor={'primary-800'}
           component={Link}
-          href={'/settings/members'}
+          href={'/settings/workspace-members'}
           prefetch
         />
       </Skeleton>

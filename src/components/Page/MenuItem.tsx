@@ -57,7 +57,7 @@ export default function MenuItem(props: {
       if (sanitizedUrl === '/settings') {
         return sanitizedPathname.startsWith('/settings');
       }
-      // For nested settings MenuItems ('/settings/members', '/settings/data', etc.)
+      // For nested settings MenuItems ('/settings/workspace-members', '/settings/data', etc.)
       return sanitizedPathname === sanitizedUrl;
     }
 
