@@ -8,11 +8,11 @@ import { Content } from './content';
 
 export const dynamic = 'force-dynamic';
 
-function MembersPage() {
+function WorkspaceMembersPage() {
   const { data, isLoading, isSuccess } = useMembersQuery();
 
   return (
-    <div data-testid='members-page'>
+    <div data-testid='workspace-members-page'>
       <PageHeader
         title={'Members'}
         subtitle={
@@ -33,4 +33,4 @@ function MembersPage() {
   );
 }
 
-export default MembersPage;
+export default WorkspaceMembersPage;

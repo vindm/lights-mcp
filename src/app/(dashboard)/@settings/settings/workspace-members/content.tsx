@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import React from 'react';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import { MemberSnippet } from '#/packages/workspace-member/components/MemberSnippet';
+import { WorkspaceMemberSnippet } from '#/packages/workspace-member/components/WorkspaceMemberSnippet';
 
 interface ContentProps {
   data?: WorkspaceMember[];
@@ -22,7 +22,7 @@ export const Content: React.FC<ContentProps> = ({ data, isSuccess, isLoading }) 
             [...data]
               .sort((a) => (a.accepted ? 1 : -1))
               .map((it, index) => (
-                <MemberSnippet
+                <WorkspaceMemberSnippet
                   index={index}
                   key={it.memberId || it.inviteId}
                   userInfo={userInfo}
@@ -31,9 +31,9 @@ export const Content: React.FC<ContentProps> = ({ data, isSuccess, isLoading }) 
               ))
           ) : isLoading ? (
             <>
-              <MemberSnippet isLoading />
-              <MemberSnippet isLoading />
-              <MemberSnippet isLoading />
+              <WorkspaceMemberSnippet isLoading />
+              <WorkspaceMemberSnippet isLoading />
+              <WorkspaceMemberSnippet isLoading />
             </>
           ) : null}
         </AnimatePresence>

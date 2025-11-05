@@ -31,7 +31,7 @@ export const SettingsSidebarMenu = () => {
             icon={UsersIcon}
             name='Members'
             replace
-            href={`/settings/members?from=${from}`}
+            href={`/settings/workspace-members?from=${from}`}
             badge={<MenuItemCounterBadge count={pendingMembers?.length} />}
           />
           <MenuItem

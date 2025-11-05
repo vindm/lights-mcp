@@ -18,7 +18,7 @@ import { useResendInvitationMutation } from '#/packages/workspace-member/queries
 import { Snippet } from '#/src/components/Snippet';
 import { DeleteMemberModal } from './DeleteMemberModal';
 
-export const MemberSnippet: React.FC<{
+export const WorkspaceMemberSnippet: React.FC<{
   index?: number;
   user?: WorkspaceMember;
   userInfo?: FetchUserAttributesOutput;
