@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export type IUserInfo = {
   user: {
@@ -8,6 +10,7 @@ export type IUserInfo = {
     firstName: string;
     lastName: string;
     profilePictureUrl?: string;
+    role: 'ADMIN' | 'USER' | 'GUEST';
     lastLogin: number;
     createdAt: number;
     updatedAt: number;
@@ -17,19 +20,25 @@ export type IUserInfo = {
 };
 
 export const getUseUserSessionQueryKey = () => ['session-user'];
-export const getUseUserQueryKey = () => ['current-user'];
+export const getUseUserQueryKey = (workspaceId?: Workspace['id'] | null) =>
+  workspaceId ? ['current-user', workspaceId] : ['current-user'];
 
-export const getUseUserQueryUrl = () => '/user/me';
+// workspaceId is included as a query paramter to retrieve the user's role within the given workspace
+export const getUseUserQueryUrl = (workspaceId?: Workspace['id'] | null) =>
+  workspaceId ? `/user/me?workspaceId=${workspaceId}` : '/user/me';
 export const getUseUpdateUserMutationUrl = () => '/user/profile';
 
-export const useUserQuery = (opts?: { enabled?: boolean }) =>
-  useQuery<IUserInfo>({
-    queryKey: getUseUserQueryKey(),
-    queryFn: () => httpClient.get<IUserInfo>(getUseUserQueryUrl()),
+export const useUserQuery = (opts?: { enabled?: boolean }) => {
+  const currentWorkspaceId = useSessionWorkspaceId();
+
+  return useQuery<IUserInfo>({
+    queryKey: getUseUserQueryKey(currentWorkspaceId),
+    queryFn: () => httpClient.get<IUserInfo>(getUseUserQueryUrl(currentWorkspaceId)),
     retry: 5,
     retryDelay: 500,
     ...opts
   });
+};
 
 export const useSetUserMutation = () =>
   useMutation({

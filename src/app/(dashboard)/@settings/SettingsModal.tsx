@@ -8,7 +8,7 @@ import { isValidRelativePath } from '#/packages/authentication/utils/isValidRela
 import { Button, Modal, classNames, firstLetterUp, useScrollDirection } from '#/packages/ui';
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { MobileSidebar } from '#/src/components/Page/Sidebar/MobileSidebar';
-import { SettingsSidebarMenu } from './menu';
+import { SettingsSidebarMenu } from './settings-sidebar-menu';
 
 export default function SettingsModal({ children }: { children: React.ReactNode }) {
   const { replace, back } = useRouter();
