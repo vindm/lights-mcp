@@ -1,6 +1,7 @@
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
 import cookie from 'js-cookie';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import {
@@ -21,6 +22,7 @@ const COOKIE_NAME = 'free_limit_modal_seen';
 export const UpcomingLimitUpdateModal: React.FC = () => {
   const showModalFlag = useFlag('superads.modal.upcoming-limit-update');
   const analytics = useAnalytics();
+  const pathname = usePathname();
   const [workspace] = useWorkspace();
   const { subscription } = useSubscription();
   const { sidebarContentItems } = useContentItems();
@@ -30,7 +32,12 @@ export const UpcomingLimitUpdateModal: React.FC = () => {
   const cookieKey = `${COOKIE_NAME}-${workspace?.id}`;
 
   useEffect(() => {
-    if (subscription?.paid !== false || sidebarContentItems.length === 0 || !showModalFlag) {
+    if (
+      pathname !== '/' ||
+      subscription?.paid !== false ||
+      sidebarContentItems.length === 0 ||
+      !showModalFlag
+    ) {
       return;
     }
 
@@ -39,7 +46,14 @@ export const UpcomingLimitUpdateModal: React.FC = () => {
       analytics.track('upgrade.upcoming-limit-update.modal.shown');
       setShowModal(true);
     }
-  }, [analytics, subscription?.paid, cookieKey, showModalFlag, sidebarContentItems.length]);
+  }, [
+    analytics,
+    pathname,
+    subscription?.paid,
+    cookieKey,
+    showModalFlag,
+    sidebarContentItems.length
+  ]);
 
   const handleClose = () => {
     cookie.set(cookieKey, 'true', { expires: 365 });

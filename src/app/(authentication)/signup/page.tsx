@@ -15,7 +15,7 @@ import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
 import { URL_FROM_PARAM } from '#/src/libs/session/consts';
 
 interface PageProps {
-  searchParams: Promise<{ next?: string; [key]?: string }>;
+  searchParams: Promise<{ next?: string; variant?: string; [key: string]: string | undefined }>;
 }
 
 const Advantage = ({ title }: { title: string }) => {
@@ -31,7 +31,7 @@ export default function Page(props: PageProps) {
   const searchParams = use(props.searchParams);
   const variant = useVariant('superads.sign-up-page');
   const variantValue = variant?.payload?.value;
-  const isBlurredBg = variantValue === 'blurred-bg';
+  const isBlurredBg = variantValue === 'blurred-bg' || searchParams.variant === 'blurred-bg';
   const analytics = useAnalytics();
 
   useEffect(() => {
