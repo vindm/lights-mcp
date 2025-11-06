@@ -66,7 +66,12 @@ export const AdBreakdownTableBar = forwardRef<
 
   const dimensionColumns = useMemo(
     () =>
-      columns.filter((c) => !modelFieldsMap || isDimension(modelFieldsMap?.get(c.propertyName))),
+      columns.filter(
+        (c) =>
+          !modelFieldsMap ||
+          isDimension(modelFieldsMap?.get(c.propertyName)) ||
+          Boolean(c.customBreakdown)
+      ),
     [columns, modelFieldsMap]
   );
 
