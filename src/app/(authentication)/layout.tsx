@@ -1,4 +1,5 @@
 import { WithAnalyticsProvider } from '#/src/libs/session/enhancers/WithAnalyticsProvider';
+import { WithFlagProvider } from '#/src/libs/session/enhancers/WithFlagProvider';
 import { WithQueryClientProvider } from '#/src/libs/session/enhancers/WithQueryClientProvider';
 import { WithToastProvider } from '#/src/libs/session/enhancers/WithToastProvider';
 import { WithUserProvider } from '#/src/libs/session/enhancers/WithUserProvider';
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 const ComposedAuthLayout = compose(
   [WithUserProvider, { isUserOptional: true }],
   WithQueryClientProvider,
+  WithFlagProvider,
   WithAnalyticsProvider,
   WithToastProvider
 )((props) => props.children);
