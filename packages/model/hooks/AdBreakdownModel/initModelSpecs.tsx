@@ -1,5 +1,6 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { MetricPreset } from '#/packages/metrics-presets/types';
 import { initColumns } from '#/packages/model/hooks/AdBreakdownModel/columns/initColumns';
 import { initConfig } from '#/packages/model/hooks/AdBreakdownModel/config/initConfig';
 import { initVisualization } from '#/packages/model/hooks/AdBreakdownModel/visualization/initVisualization';
@@ -17,6 +18,7 @@ export type InitModelContext = {
   adsAccounts?: AdsAccount[];
   withCompare?: boolean;
   reportType?: ContentItemType;
+  defaultPreset?: MetricPreset;
 };
 
 export function initModelSpecs(

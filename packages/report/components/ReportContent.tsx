@@ -51,7 +51,8 @@ export const ReportContent: FC<ReportContentProps> = ({
     block: isLoading ? undefined : finalData,
     updateFunction,
     latestSelectedAdsAccountId,
-    reportType
+    reportType,
+    isDraft
   });
 
   return (

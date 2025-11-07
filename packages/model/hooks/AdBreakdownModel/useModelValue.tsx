@@ -1,6 +1,8 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { ContentItemType } from '#/packages/content-item/types/ContentItem';
+import { useMetricPresetsQuery } from '#/packages/metrics-presets/queries/useMetricPresetsQuery';
+import { MetricPresetType } from '#/packages/metrics-presets/types';
 import { InitModelContext } from '#/packages/model/hooks/AdBreakdownModel/initModelSpecs';
 import { useModelDataWithAdsAccount } from '#/packages/model/hooks/AdBreakdownModel/useModelDataWithAdsAccount';
 import type { AdBreakdownSpecs } from '#/packages/model/types/AdBreakdownModel';
@@ -17,6 +19,7 @@ export const useModelValue = (props: {
   ) => AdBreakdownSpecs;
   latestSelectedAdsAccountId?: string;
   reportType?: ContentItemType;
+  isDraft?: boolean;
 }): [
   AdBreakdownSpecs,
   Dispatch<SetStateAction<AdBreakdownSpecs>>,
@@ -27,7 +30,8 @@ export const useModelValue = (props: {
     initSpecs,
     allAdsAccounts,
     latestSelectedAdsAccountId,
-    reportType
+    reportType,
+    isDraft
   } = props;
 
   const modelData = useModelDataWithAdsAccount({
@@ -43,13 +47,25 @@ export const useModelValue = (props: {
   const { modelFieldsMap } = useModelFieldsByAdsAccountIds(modelData?.config?.adsAccountIds);
   const modelFieldsMapRef = useRef(modelFieldsMap);
 
+  const { data: presets = [] } = useMetricPresetsQuery(
+    latestSelectedAdsAccountId || modelData?.config?.adsAccountIds?.[0]
+  );
+  const defaultPreset =
+    reportType === ContentItemType.CATEGORIZATION_REPORT && isDraft
+      ? presets.find(
+          (preset) =>
+            preset.name.includes(' Categorization') && preset.category === MetricPresetType.DEFAULT
+        )
+      : undefined;
+
   const [modelValue, setModelValue] = useState<AdBreakdownSpecs>(() =>
     initSpecs(modelData, {
       adsAccounts: allAdsAccounts,
       workspace,
       modelFieldsMap,
       withCompare: true,
-      reportType
+      reportType,
+      defaultPreset
     })
   );
 
