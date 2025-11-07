@@ -1,6 +1,7 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import React from 'react';
 import { ContentItemActionsProvider } from '#/packages/content-item/components/ContentItemActionsProvider';
+import { fetchMetricPresets } from '#/packages/metrics-presets/queries/fetchMetricPresets';
 import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { getContentItems } from '#/src/libs/session/contentItems';
 import { WithAnalyticsProvider } from '#/src/libs/session/enhancers/WithAnalyticsProvider';
@@ -30,7 +31,8 @@ const DashboardLayout = async (props: LayoutProps) => {
     [
       fetchSessionUser(queryClient, { mandatory: true }),
       getSessionSubscription(queryClient, { mandatory: true }),
-      getContentItems(queryClient, { prefetch: true, mandatory: true })
+      getContentItems(queryClient, { prefetch: true, mandatory: true }),
+      fetchMetricPresets(queryClient)
     ].filter(Boolean)
   );
 

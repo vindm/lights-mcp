@@ -25,7 +25,7 @@ const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
 
 export const initColumns = (
   specs: Partial<AdBreakdownSpecs>,
-  context?: Pick<InitModelContext, 'modelFieldsMap' | 'reportType'>
+  context?: Pick<InitModelContext, 'modelFieldsMap' | 'reportType' | 'defaultPreset'>
 ) => {
   const { modelFieldsMap } = context || {};
   const breakdowns = specs.config?.breakdowns;
@@ -37,6 +37,18 @@ export const initColumns = (
         tablesConfig[ChartType.TABLE];
 
   let columns: AdBreakdownSpecsColumn[] = [];
+
+  // TODO: Find a way how to detect a report with intentionally set no metric preset from draft mode
+
+  if (
+    context?.defaultPreset &&
+    specs.config &&
+    !specs.config?.metricPreset &&
+    !specs.config?.metricPresetMetrics?.length
+  ) {
+    specs.config.metricPreset = context.defaultPreset.id;
+    specs.config.metricPresetMetrics = context.defaultPreset.metrics;
+  }
 
   if (
     specs.config?.metricPreset &&

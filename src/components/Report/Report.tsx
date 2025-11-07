@@ -52,7 +52,8 @@ export const useReportModel = (props) => {
     block = report?.specs,
     updateFunction,
     latestSelectedAdsAccountId,
-    reportType
+    reportType,
+    isDraft
   } = props;
   const finalBlock = useMemo(() => normalizeReportSpecs(block), [block]);
 
@@ -62,7 +63,8 @@ export const useReportModel = (props) => {
     updateFunction,
     undefined,
     latestSelectedAdsAccountId,
-    reportType
+    reportType,
+    isDraft
   );
 };
 

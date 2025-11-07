@@ -13,7 +13,8 @@ export function useAdBreakdownModel(
   updateFunction?: (model: AdBreakdownSpecs) => void,
   initSpecs?: any,
   latestSelectedAdsAccountId?: string,
-  reportType?: ContentItemType
+  reportType?: ContentItemType,
+  isDraft?: boolean
 ): AdBreakdownModel {
   const allAdsAccounts = useModelAdsAccounts(id);
 
@@ -22,7 +23,8 @@ export function useAdBreakdownModel(
     allAdsAccounts,
     initSpecs: initSpecs || initModelSpecs,
     latestSelectedAdsAccountId,
-    reportType
+    reportType,
+    isDraft
   });
 
   useModelUpdater(modelData, modelValue, setModelValue, updateFunction);

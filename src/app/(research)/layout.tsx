@@ -1,5 +1,6 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import React from 'react';
+import { fetchMetricPresets } from '#/packages/metrics-presets/queries/fetchMetricPresets';
 import { serverFetch } from '#/src/libs/api/serverFetch';
 import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { WithAnalyticsProvider } from '#/src/libs/session/enhancers/WithAnalyticsProvider';
@@ -39,7 +40,8 @@ const Layout = async (props: LayoutProps) => {
           serverFetch(
             `/adgen/copilot/chats/workspace/${queryKey[1]}?limit=${PAGE_SIZE}&offset=${pageParam}`
           )
-      })
+      }),
+      fetchMetricPresets(queryClient)
     ].filter(Boolean)
   );
 
