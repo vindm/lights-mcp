@@ -42,7 +42,7 @@ export type DropdownProps = Pick<
     buttonClassName?: DropdownButtonProps['className'];
     containerClassName?: HTMLDivElement['className'];
     children: React.ReactNode;
-    onOpenChange: (isOpen: boolean) => void;
+    onOpenChange?: (isOpen: boolean) => void;
     'data-userflow-id'?: string;
     resetTestId?: string;
     onReset?: () => void;

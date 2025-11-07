@@ -1,3 +1,5 @@
+import { IUserInfo } from '#/packages/user/queries/useUserQuery';
+
 export interface WorkspaceMember {
   firstName?: string;
   lastName?: string;
@@ -5,7 +7,7 @@ export interface WorkspaceMember {
   memberId?: string;
   inviteId?: string;
   userId: string;
-  role: string;
+  role: IUserInfo['user']['role'];
   accepted: boolean;
   profilePictureUrl?: string;
 }
