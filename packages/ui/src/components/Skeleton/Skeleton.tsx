@@ -19,6 +19,10 @@ export const Skeleton: React.FC<SkeletonProps> = (props) => {
 
   return active ? (
     <div
+      // aria-busy used here prevents every individual skeleton from being announced as loading by screen readers
+      // while aria-label enables accessible lookup
+      aria-busy={active ? 'true' : undefined}
+      aria-label={active ? 'Loading content' : undefined}
       className={classNames(
         'inline-flex rounded bg-black/10 animate-pulse [&>*]:opacity-0',
         { 'w-full': wFull, 'h-full': hFull },

@@ -1,0 +1,1 @@
+export { MemberSnippetBase } from './MemberSnippetBase';

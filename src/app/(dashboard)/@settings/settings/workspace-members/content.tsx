@@ -1,9 +1,8 @@
 'use client';
 import { AnimatePresence } from 'framer-motion';
 import React from 'react';
-import { useUserQuery } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import { WorkspaceMemberSnippet } from '#/packages/workspace-member/components/WorkspaceMemberSnippet';
+import { WorkspaceMemberSnippet } from '#/src/app/(dashboard)/@settings/settings/lib/workspace-member-snippet/WorkspaceMemberSnippet';
 
 interface ContentProps {
   data?: WorkspaceMember[];
@@ -11,23 +10,20 @@ interface ContentProps {
   isLoading?: boolean;
 }
 
-export const Content: React.FC<ContentProps> = ({ data, isSuccess, isLoading }) => {
-  const { data: userInfo } = useUserQuery();
-
+export const Content: React.FC<ContentProps> = ({
+  data: workspaceMembers,
+  isSuccess,
+  isLoading
+}) => {
   return (
     <>
       <div className='flex flex-1 flex-col gap-y-2 overflow-hidden xl:min-w-64'>
         <AnimatePresence initial={false}>
-          {isSuccess && data ? (
-            [...data]
+          {isSuccess && workspaceMembers ? (
+            [...workspaceMembers]
               .sort((a) => (a.accepted ? 1 : -1))
-              .map((it, index) => (
-                <WorkspaceMemberSnippet
-                  index={index}
-                  key={it.memberId || it.inviteId}
-                  userInfo={userInfo}
-                  user={it}
-                />
+              .map((member) => (
+                <WorkspaceMemberSnippet key={member.memberId || member.inviteId} user={member} />
               ))
           ) : isLoading ? (
             <>

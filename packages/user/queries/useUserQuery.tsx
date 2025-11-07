@@ -8,6 +8,7 @@ export type IUserInfo = {
     firstName: string;
     lastName: string;
     profilePictureUrl?: string;
+    role: 'ADMIN' | 'USER' | 'GUEST';
     lastLogin: number;
     createdAt: number;
     updatedAt: number;
