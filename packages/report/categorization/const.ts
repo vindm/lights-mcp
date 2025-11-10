@@ -62,7 +62,7 @@ export const defaultSegments = ({ scaledSpendThreshold, roas }: CategorizationRe
           {
             propertyName: 'conversionScore',
             operator: NUMERIC_COMPARISON.LESS_THAN,
-            value: '40'
+            value: '30'
           }
         ]
       }
