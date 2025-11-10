@@ -20,7 +20,7 @@
     "knip": "knip"
   },
   "dependencies": {
-    "@aws-amplify/adapter-nextjs": "^1.6.2",
+    "@aws-amplify/adapter-nextjs": "^1.6.11",
     "@datadog/browser-rum": "^5.8.0",
     "@dnd-kit/core": "^6.1.0",
     "@dnd-kit/modifiers": "^7.0.0",
@@ -48,7 +48,7 @@
     "@visx/shape": "^3.0.0",
     "@visx/tooltip": "^3.1.2",
     "@visx/voronoi": "^3.0.0",
-    "aws-amplify": "^6.14.4",
+    "aws-amplify": "^6.15.8",
     "axios": "^1.9.0",
     "clsx": "^2.0.0",
     "d3-format": "^3.1.0",

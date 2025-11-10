@@ -166,6 +166,13 @@ export const getApiRequestHeaders = async ({
         operation: (contextSpec) => fetchAuthSession(contextSpec)
       });
 
+      if (!session.tokens) {
+        // tokens being undefined indicates the issue that is reported here: https://github.com/aws-amplify/amplify-js/issues/14534
+        // if we continue to observe this error, it suggests that the released fix mentioned in the issue is not actually resolving the unexpected 401 errors as we thought it would
+        // eslint-disable-next-line no-console
+        console.log('[SERVER FETCH] No tokens found');
+      }
+
       headers.set('cognito-id-token', session.tokens?.idToken!.toString() || '');
     } catch (error) {
       console.warn(error);
