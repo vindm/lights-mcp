@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers';
 import {
+  organizationIdCookieName,
   workspaceBelongsToUserCookieName,
   workspaceCreatedAtCookieName,
   workspaceIdCookieName
@@ -9,10 +10,12 @@ import {
 
 export async function setWorkspaceAction({
   workspaceId,
+  organizationId,
   createdAt,
   belongsToUser = true
 }: {
   workspaceId: string | null;
+  organizationId: string | null;
   createdAt: number | null;
   belongsToUser?: boolean;
 }) {
@@ -25,6 +28,15 @@ export async function setWorkspaceAction({
     });
   } else {
     cookieStore.delete(workspaceIdCookieName);
+  }
+
+  if (organizationId) {
+    cookieStore.set(organizationIdCookieName, organizationId, {
+      path: '/',
+      httpOnly: true
+    });
+  } else {
+    cookieStore.delete(organizationIdCookieName);
   }
 
   if (createdAt) {
