@@ -7,7 +7,10 @@ import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { URL_FROM_PARAM } from '#/src/libs/session/consts';
 import { fetchSessionWorkspace } from '#/src/libs/session/workspace/fetchSessionWorkspace';
 import { fetchSessionWorkspaces } from '#/src/libs/session/workspace/fetchSessionWorkspaces';
-import { getSessionWorkspaceId } from '#/src/libs/session/workspace/workspaceId';
+import {
+  getSessionOrganizationId,
+  getSessionWorkspaceId
+} from '#/src/libs/session/workspace/workspaceId';
 import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
 import { Enhancer } from '#/src/utils/enhance';
 
@@ -19,6 +22,7 @@ export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> 
     let workspaces;
     let workspaceId = await getSessionWorkspaceId();
     let unauthorized;
+    let organizationId = await getSessionOrganizationId();
 
     if (!opts?.isWorkspaceOptional) {
       const query = await fetchSessionWorkspace(queryClient, {
@@ -28,6 +32,7 @@ export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> 
       const workspace = query.data;
 
       workspaceId = workspace?.id;
+      organizationId = workspace?.organizationId;
       unauthorized = query.isUnauthorized;
 
       if (!workspace && !unauthorized) {
@@ -51,11 +56,11 @@ export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> 
 
     return (
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <WorkspaceProvider workspaceId={workspaceId}>
+        <WorkspaceProvider workspaceId={workspaceId} organizationId={organizationId}>
           {workspaceId || opts?.isWorkspaceOptional ? (
             <Component {...props} />
           ) : (
-            <SelectWorkspaceScreen from={from} workspaces={workspaces} />
+            <SelectWorkspaceScreen from={from} workspaces={workspaces || []} />
           )}
         </WorkspaceProvider>
       </HydrationBoundary>

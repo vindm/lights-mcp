@@ -33,6 +33,7 @@ const useWorkspace = (): [
         if (opts?.setCookies !== false) {
           await setWorkspaceAction({
             workspaceId: workspace?.id ?? null,
+            organizationId: workspace?.organizationId ?? null,
             createdAt: workspace?.createdAt ?? null,
             belongsToUser: opts?.belongsToUser ?? true
           });
@@ -70,6 +71,14 @@ export const useSessionWorkspaceId = () => {
   const { workspaceId } = context;
 
   return workspaceId;
+};
+
+export const useSessionOrganizationId = () => {
+  const context = useContext(WorkspaceContext);
+
+  const { organizationId } = context;
+
+  return organizationId;
 };
 
 export { useWorkspace };
