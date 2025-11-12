@@ -7,7 +7,7 @@ import {
 import { ChartType } from '#/packages/model/types/ChartType';
 
 export const getVisualizationAxisColumns = (
-  columns: AdBreakdownSpecsColumn[],
+  columns: AdBreakdownSpecsColumn[] | undefined,
   axis: AxisAssignment
 ) => {
   return (columns || []).filter((column) => column.axisAssignment === axis);

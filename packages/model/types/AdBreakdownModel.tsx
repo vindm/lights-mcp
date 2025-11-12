@@ -113,7 +113,7 @@ export interface AdBreakdownSpecsFilter {
 
 export interface AdBreakdownSpecsFilterCondition {
   propertyName: string;
-  value: string | string[];
+  value: (string | number)[];
   operator: STRING_COMPARISON | NUMERIC_COMPARISON;
 }
 
