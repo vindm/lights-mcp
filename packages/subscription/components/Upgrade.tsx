@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
-import { Modal } from '#/packages/ui';
+import { Modal, pluralize } from '#/packages/ui';
 import { Plan } from './Plan';
 import { UpgradeSlider } from './UpgradeSlider';
 import { PaymentParams } from '../constants/stripe';
@@ -55,7 +55,7 @@ export const Upgrade = () => {
           type={SubscriptionType.COMMUNITY}
           advantages={[
             'Unlimited ad accounts',
-            `Up to ${subscription?.limits.reports} reports`,
+            `Up to ${subscription?.limits.reports} ${pluralize(subscription?.limits.reports || 0, 'report')}`,
             'Last 30 days of ads data',
             'AI Copilot (chat with your data)',
             'Superads Scores',
