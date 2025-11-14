@@ -1,8 +1,8 @@
 import React from 'react';
-import WorkspaceMembersPage from '../../settings/workspace-members/page';
+import OrganizationMembersPage from '../../settings/organization-members/page';
 
 function Page() {
-  return <WorkspaceMembersPage />;
+  return <OrganizationMembersPage />;
 }
 
 export default Page;

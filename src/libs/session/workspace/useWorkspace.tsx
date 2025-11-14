@@ -20,7 +20,7 @@ const useWorkspace = (): [
 ] => {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { workspaceId, setWorkspaceId } = useContext(WorkspaceContext);
+  const { workspaceId, setWorkspaceId, setOrganizationId } = useContext(WorkspaceContext);
   const { data: workspace, isLoading } = useWorkspaceQuery(workspaceId);
 
   const setWorkspace = useCallback(
@@ -44,6 +44,7 @@ const useWorkspace = (): [
         }
 
         setWorkspaceId(workspace?.id ?? null);
+        setOrganizationId(workspace?.organizationId ?? null);
 
         if (opts?.redirectTo) {
           setTimeout(() => {
