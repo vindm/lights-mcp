@@ -27,9 +27,11 @@ const mockUseWorkspaceQuery = useWorkspaceQuery as jest.Mock;
 const mockGetQueryData = jest.fn();
 const mockQueryClient = { setQueryData: jest.fn(), getQueryData: mockGetQueryData };
 const mockSetWorkspaceId = jest.fn();
+const mockSetOrganizationId = jest.fn();
 const mockContext = {
   workspaceId: '123',
-  setWorkspaceId: mockSetWorkspaceId
+  setWorkspaceId: mockSetWorkspaceId,
+  setOrganizationId: mockSetOrganizationId
 };
 const mockWorkspace = { id: '123', name: 'Test Workspace' };
 describe('useWorkspace', () => {
@@ -53,7 +55,12 @@ describe('useWorkspace', () => {
   });
 
   it('should update query data and context when setWorkspace is called', () => {
-    const mockWorkspace = { id: '123', name: 'Test Workspace', adsAccount: [] };
+    const mockWorkspace = {
+      id: '123',
+      name: 'Test Workspace',
+      adsAccount: [],
+      organizationId: 'org-123'
+    };
 
     mockUseWorkspaceQuery.mockReturnValue({ data: mockWorkspace, isLoading: false });
 
@@ -67,5 +74,6 @@ describe('useWorkspace', () => {
 
     expect(mockQueryClient.setQueryData).toHaveBeenCalledWith('workspace-123', mockWorkspace);
     expect(mockSetWorkspaceId).toHaveBeenCalledWith('123');
+    expect(mockSetOrganizationId).toHaveBeenCalledWith('org-123');
   });
 });

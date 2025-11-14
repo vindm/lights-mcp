@@ -2,6 +2,7 @@ import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import React, { useMemo } from 'react';
 import { NonUndefined } from 'react-hook-form';
+import { OrganizationMember } from '#/packages/api/organization';
 import {
   AvatarInitials,
   Badge,
@@ -39,10 +40,11 @@ const ActionsDropdown = ({ items, ['data-test-id']: testId }: ActionsDropdownPro
 );
 
 export type MemberSnippetBaseProps = {
-  user?: WorkspaceMember;
+  user?: WorkspaceMember | OrganizationMember;
   currentUserId?: string;
-  renderRole: () => React.ReactNode;
-  menuActions: NonUndefined<MenuProps['items']>;
+  renderRole?: () => React.ReactNode;
+  renderWorkspaces?: () => React.ReactNode;
+  menuActions?: NonUndefined<MenuProps['items']>;
   isLoading?: boolean;
   ['data-email']?: string;
   ['data-active']?: boolean;
@@ -52,8 +54,9 @@ export type MemberSnippetBaseProps = {
 export const MemberSnippetBase = ({
   user,
   currentUserId,
+  renderWorkspaces,
   renderRole,
-  menuActions,
+  menuActions = [],
   isLoading = false,
   ...rest
 }: MemberSnippetBaseProps) => {
@@ -61,7 +64,7 @@ export const MemberSnippetBase = ({
 
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
   const email = user?.email;
-  const idToGenerateAvaratBgColor = hashToId(user?.userId || user?.inviteId);
+  const idToGenerateAvaratBgColor = hashToId(user?.userId || user?.email);
 
   const isCurrentUser = currentUserId === user?.userId;
 
@@ -125,9 +128,11 @@ export const MemberSnippetBase = ({
           </div>
         </div>
 
-        <div className='sm:hidden'>
-          <ActionsDropdown items={allMenuActions} />
-        </div>
+        <Skeleton active={isLoading} className='sm:hidden'>
+          <div className='sm:hidden'>
+            {isLoading ? '......' : <ActionsDropdown items={allMenuActions} />}
+          </div>
+        </Skeleton>
       </div>
 
       <div className='flex flex-1 shrink-1 px-4 pb-4 sm:p-4 items-center gap-4 max-sm:flex-wrap max-sm:flex-reverse'>
@@ -140,8 +145,14 @@ export const MemberSnippetBase = ({
         </Skeleton>
 
         <Skeleton active={isLoading}>
-          <div className='flex flex-1 items-center min-w-20 lg:min-w-10'>
-            {isLoading ? '...........' : renderRole()}
+          <div className='flex flex-1 items-center'>
+            {isLoading ? '...........' : renderWorkspaces?.()}
+          </div>
+        </Skeleton>
+
+        <Skeleton active={isLoading}>
+          <div className='flex flex-1 items-center'>
+            {isLoading ? '...........' : renderRole?.()}
           </div>
         </Skeleton>
 

@@ -40,15 +40,17 @@ export const WorkspaceMemberSnippet = ({
     }
   ];
 
-  if (!user && !isLoading) {
+  if (isLoading) {
+    return <MemberSnippetBase isLoading />;
+  }
+
+  if (!user) {
     return null;
   }
 
   return (
     <>
-      {deleteModal && user && (
-        <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />
-      )}
+      {deleteModal && <DeleteMemberModal member={user} onClose={() => setDeleteModal(false)} />}
 
       <MemberSnippetBase
         user={user}
@@ -56,8 +58,8 @@ export const WorkspaceMemberSnippet = ({
         currentUserId={currentUser?.user?.id}
         menuActions={menuActions}
         isLoading={isLoading}
-        data-email={user?.email}
-        data-active={currentUser?.user?.id === user?.userId}
+        data-email={user.email}
+        data-active={currentUser?.user?.id === user.userId}
         data-invited={Boolean(user?.inviteId && !user.accepted)}
       />
     </>

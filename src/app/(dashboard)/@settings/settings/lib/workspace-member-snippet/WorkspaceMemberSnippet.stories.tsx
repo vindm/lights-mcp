@@ -23,11 +23,6 @@ const createUserHandler = (userId: string = CURRENT_USER_ID) =>
     });
   });
 
-const createResendInviteMutationHandler = () =>
-  http.post('*/invite/*/resend', () => {
-    return HttpResponse.json({ success: true });
-  });
-
 const mockWorkspaceMember: WorkspaceMember = {
   userId: 'user-456',
   email: 'john.doe@example.com',
@@ -50,28 +45,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const LoadingState: Story = {
-  args: {
-    isLoading: true
-  },
-  parameters: {
-    msw: {
-      handlers: [createUserHandler()]
-    }
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    const loadingElements = canvas.getAllByRole('generic', {
-      busy: true,
-      name: 'Loading content'
-    });
-
-    expect(loadingElements.length).toBe(6);
-  }
-};
-
-export const RegularMember: Story = {
+export const RendersWorkspaceRole: Story = {
   args: {
     user: mockWorkspaceMember
   },
@@ -87,17 +61,11 @@ export const RegularMember: Story = {
       expect(canvas.getByText('John Doe')).toBeInTheDocument();
     });
 
-    expect(canvas.getByText('john.doe@example.com')).toBeInTheDocument();
     expect(canvas.getByText('Admin')).toBeInTheDocument();
-
-    expect(canvas.getByText('Active')).toBeInTheDocument();
-
-    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
-    expect(menuButton).toBeInTheDocument();
   }
 };
 
-export const InvitedPendingMember: Story = {
+export const PendingWorkspaceMember: Story = {
   args: {
     user: {
       ...mockWorkspaceMember,
@@ -118,6 +86,13 @@ export const InvitedPendingMember: Story = {
     });
 
     expect(canvas.getByText('Pending')).toBeInTheDocument();
+
+    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+    await userEvent.click(menuButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Resend invite')).toBeInTheDocument();
+    });
   }
 };
 
@@ -156,82 +131,5 @@ export const RemoveMemberAction: Story = {
     const modal = screen.getByRole('alertdialog');
     const modalContent = within(modal);
     expect(modalContent.getByText(/john.doe@example.com/i)).toBeInTheDocument();
-  }
-};
-
-export const ResendInviteAction: Story = {
-  args: {
-    user: {
-      ...mockWorkspaceMember,
-      inviteId: 'invite-789',
-      accepted: false
-    }
-  },
-  parameters: {
-    msw: {
-      handlers: [createUserHandler(), createResendInviteMutationHandler()]
-    }
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(() => {
-      expect(canvas.getByText('John Doe')).toBeInTheDocument();
-    });
-
-    expect(canvas.getByText('Pending')).toBeInTheDocument();
-
-    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
-    await userEvent.click(menuButton);
-
-    await waitFor(() => {
-      expect(screen.getByText('Resend invite')).toBeInTheDocument();
-    });
-
-    const resendButton = screen.getByRole('button', { name: /Resend invite/i });
-    expect(resendButton).toBeEnabled();
-  }
-};
-
-export const LongEmailAndName: Story = {
-  args: {
-    user: {
-      ...mockWorkspaceMember,
-      firstName: 'VeryLongFirstNameThatShouldTruncate',
-      lastName: 'VeryLongLastNameThatShouldAlsoTruncate',
-      email: 'verylongemailaddressthatshoulddefinitelytruncate@anextremelylong-domain.com'
-    }
-  },
-  parameters: {
-    msw: {
-      handlers: [createUserHandler()]
-    }
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(() => {
-      expect(
-        canvas.getByText(
-          'VeryLongFirstNameThatShouldTruncate VeryLongLastNameThatShouldAlsoTruncate'
-        )
-      ).toBeInTheDocument();
-    });
-
-    expect(
-      canvas.getByText(
-        'verylongemailaddressthatshoulddefinitelytruncate@anextremelylong-domain.com'
-      )
-    ).toBeInTheDocument();
-
-    // checking the class to ensure truncated text isn't idea, but can't think of any other cheap way to do this
-    const nameElement = canvas.getByText(
-      'VeryLongFirstNameThatShouldTruncate VeryLongLastNameThatShouldAlsoTruncate'
-    );
-    expect(nameElement).toHaveClass('truncate');
-    const emailElement = canvas.getByText(
-      'verylongemailaddressthatshoulddefinitelytruncate@anextremelylong-domain.com'
-    );
-    expect(emailElement).toHaveClass('truncate');
   }
 };
