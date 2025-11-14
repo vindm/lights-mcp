@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
+import { useReadOrganizationMembers } from '#/packages/api/organization';
 import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/usePendingWorkspacesQuery';
 import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import { useUser } from '#/src/libs/session/user/useUser';
@@ -27,14 +28,18 @@ export const SettingsSidebarMenu = () => {
   const [workspace] = useWorkspace();
   const [auth] = useUser();
   const pendingWorkspacesQuery = usePendingWorkspacesQuery();
-  const membersQuery = useMembersQuery();
+  const workspaceMembersQuery = useMembersQuery();
+  const organizationMembersQuery = useReadOrganizationMembers();
   const connectedAccounts = workspace?.adsAccount;
 
   const hasOrganization = Boolean(workspace?.organizationId);
   const userRole = auth?.user?.role || 'ADMIN';
 
   useEffect(() => {
-    const pendingMembers = membersQuery.data?.filter(
+    const pendingWorkspaceMembers = workspaceMembersQuery.data?.filter(
+      (member) => member.inviteId && !member.accepted
+    );
+    const pendingOrganizationMembers = organizationMembersQuery.data?.filter(
       (member) => member.inviteId && !member.accepted
     );
     const pendingWorkspaces = pendingWorkspacesQuery.data;
@@ -43,7 +48,8 @@ export const SettingsSidebarMenu = () => {
 
     setMenuItems(
       getMenuItems(userRole, hasOrganization, fromUrl, {
-        pendingMembers: pendingMembers?.length,
+        pendingWorkspaceMembers: pendingWorkspaceMembers?.length,
+        pendingOrganizationMembers: pendingOrganizationMembers?.length,
         expiredDataSources: expiredDataSources?.length,
         pendingWorkspaces: pendingWorkspaces?.length
       })
@@ -51,10 +57,11 @@ export const SettingsSidebarMenu = () => {
   }, [
     connectedAccounts,
     hasOrganization,
-    membersQuery.data,
+    workspaceMembersQuery.data,
     pendingWorkspacesQuery.data,
     searchParams,
-    userRole
+    userRole,
+    organizationMembersQuery.data
   ]);
 
   return (
