@@ -63,7 +63,7 @@ const MENU_ITEMS = {
       />
     )
   }),
-  organizationMembers: (from: string): MenuItemConfig => ({
+  organizationMembers: (from: string, badgeCount?: number): MenuItemConfig => ({
     id: 'organization-members',
     render: () => (
       <MenuItem
@@ -71,6 +71,7 @@ const MENU_ITEMS = {
         name='All members'
         replace
         href={`/settings/organization-members?from=${from}`}
+        badge={badgeCount ? <MenuItemCounterBadge count={badgeCount} /> : undefined}
       />
     )
   }),
@@ -131,7 +132,8 @@ export const getMenuItems = (
   hasOrganization: boolean,
   fromUrl: string,
   badgeCounts: {
-    pendingMembers?: number;
+    pendingWorkspaceMembers?: number;
+    pendingOrganizationMembers?: number;
     expiredDataSources?: number;
     pendingWorkspaces?: number;
   }
@@ -142,7 +144,7 @@ export const getMenuItems = (
       {
         title: 'Workspace',
         items: [
-          MENU_ITEMS.workspaceMembers(fromUrl, badgeCounts.pendingMembers),
+          MENU_ITEMS.workspaceMembers(fromUrl, badgeCounts.pendingWorkspaceMembers),
           MENU_ITEMS.dataSources(fromUrl, badgeCounts.expiredDataSources),
           MENU_ITEMS.customBreakdowns(fromUrl),
           MENU_ITEMS.subscription()
@@ -164,7 +166,7 @@ export const getMenuItems = (
         {
           title: 'Workspace',
           items: [
-            MENU_ITEMS.workspaceMembers(fromUrl, badgeCounts.pendingMembers),
+            MENU_ITEMS.workspaceMembers(fromUrl, badgeCounts.pendingWorkspaceMembers),
             MENU_ITEMS.dataSources(fromUrl, badgeCounts.expiredDataSources),
             MENU_ITEMS.customBreakdowns(fromUrl)
           ]
@@ -172,8 +174,8 @@ export const getMenuItems = (
         {
           title: 'Organization',
           items: [
-            MENU_ITEMS.organizationMembers(fromUrl),
-            MENU_ITEMS.workspaces(fromUrl),
+            MENU_ITEMS.organizationMembers(fromUrl, badgeCounts.pendingOrganizationMembers),
+            MENU_ITEMS.workspaces(fromUrl, badgeCounts.pendingWorkspaces),
             MENU_ITEMS.subscription()
           ]
         },
@@ -189,7 +191,7 @@ export const getMenuItems = (
         {
           title: 'Workspace',
           items: [
-            MENU_ITEMS.workspaceMembers(fromUrl, badgeCounts.pendingMembers),
+            MENU_ITEMS.workspaceMembers(fromUrl, badgeCounts.pendingWorkspaceMembers),
             MENU_ITEMS.dataSources(fromUrl, badgeCounts.expiredDataSources),
             MENU_ITEMS.customBreakdowns(fromUrl)
           ]

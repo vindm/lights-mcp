@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs';
 import { expect, waitFor, within } from '@storybook/test';
 import { HttpResponse, http } from 'msw';
 import React from 'react';
+import { OrganizationMember } from '#/packages/api/organization/api-organization-member';
 import { IUserInfo } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
@@ -13,6 +14,7 @@ import { SettingsSidebarMenu } from './settings-sidebar-menu';
 const WORKSPACE_ID = 'test-workspace-id';
 const USER_ID = 'user-1';
 const FROM_URL = '/dashboard';
+const ORGANIZATION_ID = 'org-1';
 
 const createWorkspaceHandler = (workspace: Record<string, unknown>) =>
   http.get(`*/workspace/${WORKSPACE_ID}`, () => {
@@ -40,6 +42,11 @@ const createWorkspaceMembersHandler = (members: Partial<WorkspaceMember>[]) =>
     return HttpResponse.json<Partial<WorkspaceMember>[]>(members);
   });
 
+const createOrganizationMembersHandler = (members: Partial<OrganizationMember>[]) =>
+  http.get(`*/organizations/${ORGANIZATION_ID}/members`, () => {
+    return HttpResponse.json<Partial<OrganizationMember>[]>(members);
+  });
+
 const createPendingWorkspacesHandler = (workspaces: Partial<WorkspaceInvite>[]) =>
   http.get('*/invite/pending', () => {
     return HttpResponse.json<Partial<WorkspaceInvite>[]>(workspaces);
@@ -47,7 +54,7 @@ const createPendingWorkspacesHandler = (workspaces: Partial<WorkspaceInvite>[]) 
 
 const StoryWrapper = ({ children }: { children: React.ReactNode }) => (
   <UserProvider userId={USER_ID}>
-    <WorkspaceProvider workspaceId={WORKSPACE_ID}>
+    <WorkspaceProvider workspaceId={WORKSPACE_ID} organizationId={ORGANIZATION_ID}>
       <div className='w-64 h-screen bg-white border-r'>{children}</div>
     </WorkspaceProvider>
   </UserProvider>
@@ -106,9 +113,10 @@ export const AdminWithOrganization: Story = {
   parameters: {
     msw: {
       handlers: [
-        createWorkspaceHandler({ organizationId: 'org-1' }),
+        createWorkspaceHandler({ organizationId: ORGANIZATION_ID }),
         createUserHandler('ADMIN'),
         createWorkspaceMembersHandler([]),
+        createOrganizationMembersHandler([]),
         createPendingWorkspacesHandler([])
       ]
     }
@@ -139,9 +147,10 @@ export const UserWithOrganization: Story = {
   parameters: {
     msw: {
       handlers: [
-        createWorkspaceHandler({ organizationId: 'org-1' }),
+        createWorkspaceHandler({ organizationId: ORGANIZATION_ID }),
         createUserHandler('USER'),
         createWorkspaceMembersHandler([]),
+        createOrganizationMembersHandler([]),
         createPendingWorkspacesHandler([])
       ]
     }
@@ -174,9 +183,10 @@ export const GuestWithOrganization: Story = {
   parameters: {
     msw: {
       handlers: [
-        createWorkspaceHandler({ organizationId: 'org-1' }),
+        createWorkspaceHandler({ organizationId: ORGANIZATION_ID }),
         createUserHandler('GUEST'),
         createWorkspaceMembersHandler([]),
+        createOrganizationMembersHandler([]),
         createPendingWorkspacesHandler([])
       ]
     }
@@ -200,9 +210,10 @@ export const NoBadges: Story = {
   parameters: {
     msw: {
       handlers: [
-        createWorkspaceHandler({ organizationId: 'org-1' }),
+        createWorkspaceHandler({ organizationId: ORGANIZATION_ID }),
         createUserHandler('ADMIN'),
         createWorkspaceMembersHandler([]),
+        createOrganizationMembersHandler([]),
         createPendingWorkspacesHandler([])
       ]
     }
@@ -226,9 +237,10 @@ export const NavigationURLs: Story = {
   parameters: {
     msw: {
       handlers: [
-        createWorkspaceHandler({ organizationId: 'org-1' }),
+        createWorkspaceHandler({ organizationId: ORGANIZATION_ID }),
         createUserHandler('ADMIN'),
         createWorkspaceMembersHandler([]),
+        createOrganizationMembersHandler([]),
         createPendingWorkspacesHandler([])
       ]
     }
@@ -268,7 +280,7 @@ export const MultipleBadges: Story = {
     msw: {
       handlers: [
         createWorkspaceHandler({
-          organizationId: undefined,
+          organizationId: ORGANIZATION_ID,
           adsAccount: [
             { id: 'acc-1', expiredSession: true },
             { id: 'acc-2', expiredSession: true },
@@ -280,6 +292,10 @@ export const MultipleBadges: Story = {
           { userId: USER_ID, role: 'ADMIN', inviteId: undefined, accepted: true },
           { userId: 'user-2', role: 'USER', inviteId: 'i1', accepted: false },
           { userId: 'user-3', role: 'USER', inviteId: 'i2', accepted: false }
+        ]),
+        createOrganizationMembersHandler([
+          { inviteId: 'org-invite-1', accepted: false },
+          { inviteId: 'org-invite-2', accepted: false }
         ]),
         createPendingWorkspacesHandler([
           { id: 'p1' },
@@ -309,6 +325,11 @@ export const MultipleBadges: Story = {
     expect(dataSourcesLink).toBeInTheDocument();
     const dataSourcesLinkContent = within(dataSourcesLink);
     expect(dataSourcesLinkContent.getByText('3')).toBeInTheDocument();
+
+    const allMembersLink = canvas.getByRole('link', { name: /All members/ });
+    expect(allMembersLink).toBeInTheDocument();
+    const allMembersLinkContent = within(allMembersLink);
+    expect(allMembersLinkContent.getByText('2')).toBeInTheDocument();
 
     const workspacesLink = canvas.getByRole('link', { name: /Workspaces/ });
     expect(workspacesLink).toBeInTheDocument();
