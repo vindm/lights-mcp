@@ -32,6 +32,7 @@ import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQu
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
+import { OrganizationSnippet } from './OrganizationSnippet';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
@@ -241,6 +242,8 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
             iconProps={{ className: 'rounded-sm' }}
             containerClassName={'w-full'}
           >
+            <OrganizationSnippet />
+
             {(data?.length || 0) > 5 || isWorkspacesLoading ? (
               <DropdownMenuSearchField
                 autoFocus={open}
