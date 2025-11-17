@@ -3,6 +3,10 @@ import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
 
+const organizationMemberQueryKeys = {
+  list: (organizationId: string) => ['organization-members', organizationId] as const
+};
+
 export type UseReadOrganizationMembersResponse = {
   firstName?: string;
   lastName?: string;
@@ -22,7 +26,7 @@ export const useReadOrganizationMembers = () => {
   const organizationId = useSessionOrganizationId();
 
   return useQuery({
-    queryKey: ['organization-members', organizationId],
+    queryKey: organizationMemberQueryKeys.list(organizationId!),
     queryFn: () =>
       httpClient.get<UseReadOrganizationMembersResponse>(
         `/organizations/${organizationId}/members`
