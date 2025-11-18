@@ -2,7 +2,6 @@
 
 import { CheckIcon } from '@heroicons/react/20/solid';
 import { useVariant } from '@unleash/nextjs';
-import Script from 'next/script';
 import { use, useEffect } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import AuthenticationFlow from '#/packages/authentication/components/AuthenticationFlow';
@@ -12,7 +11,6 @@ import AuthenticationLayoutV3 from '#/packages/authentication/components/Authent
 import { classNames } from '#/packages/ui';
 import { NavAnchor } from '#/src/components/NavAnchor';
 import { LogoImg } from '#/src/components/Page/Logo/LogoImg';
-import { URL_FROM_PARAM } from '#/src/libs/session/consts';
 
 interface PageProps {
   searchParams: Promise<{ next?: string; variant?: string; [key: string]: string | undefined }>;
@@ -36,6 +34,7 @@ export default function Page(props: PageProps) {
 
   useEffect(() => {
     analytics.track('superads.sign-up-page', { variantValue });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [variantValue]);
 
   const AuthenticationLayout = isBlurredBg ? AuthenticationLayoutV3 : AuthenticationLayoutV2;
@@ -67,7 +66,6 @@ export default function Page(props: PageProps) {
             </div>
           </div>
         }
-        from={searchParams[URL_FROM_PARAM]}
         withTerms
         withIllustrations
       >
@@ -85,10 +83,6 @@ export default function Page(props: PageProps) {
           }
         />
       </AuthenticationLayout>
-
-      <Script id='getreditus-tracking' strategy='afterInteractive'>
-        {`(function (w, d, s, p, t) { w.gr = w.gr || function () { w.gr.ce = 60; w.gr.q = w.gr.q || []; w.gr.q.push(arguments); }; p = d.getElementsByTagName(s)[0]; t = d.createElement(s); t.async = true; t.src = "https://script.getreditus.com/v2.js"; p.parentNode.insertBefore(t, p); })(window, document, "script"); gr("initCustomer", "0a906708-b594-41f8-b841-41445d034539"); gr("track", "pageview");`}
-      </Script>
     </>
   );
 }

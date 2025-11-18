@@ -8,15 +8,15 @@ import {
 } from '@heroicons/react/24/outline';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback } from 'react';
-import { useAnalytics } from '#/packages/analytics';
 import { ContentItem } from '#/packages/content-item';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import MenuItem from '#/src/components/Page/MenuItem';
+import { useReditus } from '#/src/hooks/useReditus';
 
 export const MenuItems = () => {
   const navigate = useRouter();
   const pathname = usePathname();
-  const analytics = useAnalytics();
+  const { showReferralProgram, isLoading: isReditusLoading } = useReditus();
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'create-board-menu-item',
@@ -36,13 +36,13 @@ export const MenuItems = () => {
       />
       <MenuItem
         name='Refer and earn'
-        href='https://superadsprogram.tolt.io/'
+        href={'#'}
         icon={MegaphoneIcon}
-        target={'_blank'}
         current={false}
         onClick={() => {
-          analytics.track('tolt.click');
+          showReferralProgram();
         }}
+        isLoading={isReditusLoading}
       />
 
       <MenuItem
