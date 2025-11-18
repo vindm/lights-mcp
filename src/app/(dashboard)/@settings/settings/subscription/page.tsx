@@ -1,7 +1,7 @@
 'use client';
 import { redirect, useSearchParams } from 'next/navigation';
 import { useAnalytics } from '#/packages/analytics';
-import { isReportContentItem } from '#/packages/content-item';
+import { isCategorizationReportContentItem, isReportContentItem } from '#/packages/content-item';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { ActiveSubscription } from '#/packages/subscription/components/ActiveSubscription';
 import { PaymentStautsModal } from '#/packages/subscription/components/PaymentStautsModal';
@@ -20,6 +20,9 @@ export default function SubscriptionPage() {
   const reportToDemoProSubscriptionId = sidebarContentItems.find((item) =>
     isReportContentItem(item)
   )?.id;
+  const categorizationReportToDemoProSubscriptionId = sidebarContentItems.find((item) =>
+    isCategorizationReportContentItem(item)
+  )?.id;
 
   if (paymentParam === PaymentParams.SUCCESS && reportToDemoProSubscriptionId) {
     analytics.track(`subscription.checkout.${paymentParam}`, {
@@ -28,7 +31,13 @@ export default function SubscriptionPage() {
       paywallType: source
     });
 
-    return redirect(`/report/${reportToDemoProSubscriptionId}?pro=1`);
+    const url = `/report/${reportToDemoProSubscriptionId}?pro=1${
+      categorizationReportToDemoProSubscriptionId
+        ? `&categorizationReportId=${categorizationReportToDemoProSubscriptionId}`
+        : ''
+    }`;
+
+    return redirect(url);
   }
 
   return (
