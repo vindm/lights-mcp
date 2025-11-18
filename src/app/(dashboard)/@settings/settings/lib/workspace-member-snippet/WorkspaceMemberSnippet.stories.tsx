@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
-import { expect, screen, userEvent, waitFor, within } from '@storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from '@storybook/test';
 import { HttpResponse, http } from 'msw';
 import { IUserInfo } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
@@ -23,14 +23,28 @@ const createUserHandler = (userId: string = CURRENT_USER_ID) =>
     });
   });
 
-const mockWorkspaceMember: WorkspaceMember = {
+const createResendInviteHandler = (inviteId: string, spy?: ReturnType<typeof fn>) =>
+  http.post(`*/invite/${inviteId}/resend`, async () => {
+    spy?.();
+    return new HttpResponse(null, { status: 204 });
+  });
+
+const mockAcceptedMember: WorkspaceMember = {
+  accepted: true,
   userId: 'user-456',
+  memberId: 'member-123',
   email: 'john.doe@example.com',
   firstName: 'John',
   lastName: 'Doe',
-  role: 'ADMIN',
-  accepted: true,
-  memberId: 'member-123'
+  profilePictureUrl: 'https://example.com/john.doe.jpg',
+  role: 'ADMIN'
+};
+
+const mockPendingMember: WorkspaceMember = {
+  accepted: false,
+  inviteId: 'invite-123',
+  email: 'john.doe.invited@example.com',
+  role: 'ADMIN'
 };
 
 const meta = {
@@ -45,9 +59,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const RendersWorkspaceRole: Story = {
+export const AcceptedOrganizationMember: Story = {
   args: {
-    user: mockWorkspaceMember
+    user: mockAcceptedMember
   },
   parameters: {
     msw: {
@@ -61,17 +75,14 @@ export const RendersWorkspaceRole: Story = {
       expect(canvas.getByText('John Doe')).toBeInTheDocument();
     });
 
+    expect(canvas.getByText('john.doe@example.com')).toBeInTheDocument();
     expect(canvas.getByText('Admin')).toBeInTheDocument();
   }
 };
 
 export const PendingWorkspaceMember: Story = {
   args: {
-    user: {
-      ...mockWorkspaceMember,
-      inviteId: 'invite-789',
-      accepted: false
-    }
+    user: mockPendingMember
   },
   parameters: {
     msw: {
@@ -82,23 +93,22 @@ export const PendingWorkspaceMember: Story = {
     const canvas = within(canvasElement);
 
     await waitFor(() => {
-      expect(canvas.getByText('John Doe')).toBeInTheDocument();
+      expect(canvas.getAllByText('john.doe.invited@example.com')).toHaveLength(2);
     });
 
     expect(canvas.getByText('Pending')).toBeInTheDocument();
 
-    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
-    await userEvent.click(menuButton);
-
-    await waitFor(() => {
+    await waitFor(async () => {
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
       expect(screen.getByText('Resend invite')).toBeInTheDocument();
     });
   }
 };
 
-export const RemoveMemberAction: Story = {
+export const RemoveMember: Story = {
   args: {
-    user: mockWorkspaceMember
+    user: mockAcceptedMember
   },
   parameters: {
     msw: {
@@ -108,18 +118,13 @@ export const RemoveMemberAction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await waitFor(() => {
+    await waitFor(async () => {
       expect(canvas.getByText('John Doe')).toBeInTheDocument();
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
     });
 
-    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
-    await userEvent.click(menuButton);
-
-    await waitFor(() => {
-      expect(screen.getByText('Remove user')).toBeInTheDocument();
-    });
-
-    const removeButton = screen.getByRole('button', { name: /Remove user/i });
+    const removeButton = screen.getByRole('button', { name: /Remove member/i });
     expect(removeButton).toBeEnabled();
 
     await userEvent.click(removeButton);
@@ -131,5 +136,39 @@ export const RemoveMemberAction: Story = {
     const modal = screen.getByRole('alertdialog');
     const modalContent = within(modal);
     expect(modalContent.getByText(/john.doe@example.com/i)).toBeInTheDocument();
+  }
+};
+
+const resendInviteSpy = fn();
+
+export const ResendInvite: Story = {
+  args: {
+    user: mockPendingMember
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandler(),
+        createResendInviteHandler(mockPendingMember.inviteId, resendInviteSpy)
+      ]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitFor(async () => {
+      expect(canvas.getAllByText('john.doe.invited@example.com')).toHaveLength(2);
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
+      expect(screen.getByText('Resend invite')).toBeInTheDocument();
+    });
+
+    const resendButton = screen.getByRole('button', { name: /Resend invite/i });
+    await userEvent.click(resendButton);
+
+    await waitFor(() => {
+      expect(resendInviteSpy).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Invitation resent successfully')).toBeInTheDocument();
+    });
   }
 };

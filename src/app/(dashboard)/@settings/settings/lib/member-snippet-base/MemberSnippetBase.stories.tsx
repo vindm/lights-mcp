@@ -1,15 +1,21 @@
+import { TrashIcon } from '@heroicons/react/24/outline';
 import type { Meta, StoryObj } from '@storybook/nextjs';
 import { expect, screen, userEvent, waitFor, within } from '@storybook/test';
-import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import { MemberSnippetBase } from './MemberSnippetBase';
+import { MemberSnippetBase, MemberSnippetBaseProps } from './MemberSnippetBase';
 
-const mockMember: WorkspaceMember = {
+const mockAcceptedMember: MemberSnippetBaseProps['user'] = {
   userId: 'member-001',
   email: 'alex.johnson@example.com',
   firstName: 'Alex',
   lastName: 'Johnson',
-  role: 'USER',
+  profilePictureUrl: 'https://example.com/alex.jpg',
   accepted: true
+};
+
+const mockPendingMember: MemberSnippetBaseProps['user'] = {
+  inviteId: 'invite-001',
+  email: 'alex.johnson@example.com',
+  accepted: false
 };
 
 const meta = {
@@ -40,12 +46,28 @@ export const LoadingState: Story = {
   }
 };
 
-export const ActiveMember: Story = {
+export const PendingMember: Story = {
   args: {
-    user: mockMember,
-    currentUserId: 'current-user-123',
-    renderRole: () => <span className='text-xs font-medium'>Team member</span>,
-    renderWorkspaces: () => <span className='text-xs'>2 workspaces</span>
+    user: mockPendingMember
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitFor(() => {
+      const nameAndEmail = canvas.getAllByText(mockPendingMember.email);
+      expect(nameAndEmail.length).toBeGreaterThanOrEqual(1);
+    });
+
+    expect(canvas.getByText('Pending')).toBeInTheDocument();
+  }
+};
+
+export const AcceptedMember: Story = {
+  args: {
+    user: {
+      ...mockAcceptedMember,
+      accepted: true
+    }
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -56,47 +78,73 @@ export const ActiveMember: Story = {
 
     expect(canvas.getByText('alex.johnson@example.com')).toBeInTheDocument();
     expect(canvas.getByText('Active')).toBeInTheDocument();
-    expect(canvas.getByText('Team member')).toBeInTheDocument();
-    expect(canvas.getByText('2 workspaces')).toBeInTheDocument();
-
-    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
-    expect(menuButton).toBeInTheDocument();
   }
 };
 
-export const PendingMemberShowsResendInvite: Story = {
+export const ActionsButtonHiddenWhenNoActions: Story = {
   args: {
-    user: {
-      ...mockMember,
-      inviteId: 'invite-123',
-      accepted: false
+    user: mockAcceptedMember,
+    actions: {
+      label: 'Toggle actions',
+      items: []
     }
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await waitFor(() => {
-      expect(canvas.getByText('Alex Johnson')).toBeInTheDocument();
+      expect(canvas.queryByRole('button', { name: 'Toggle actions' })).not.toBeInTheDocument();
     });
+  }
+};
 
-    expect(canvas.getByText('Pending')).toBeInTheDocument();
-
-    const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
-    await userEvent.click(menuButton);
+export const WithRoleAndWorkspaces: Story = {
+  args: {
+    user: mockAcceptedMember,
+    renderRole: () => <span className='text-xs font-medium'>Team member</span>,
+    renderWorkspaces: () => <span className='text-xs'>2 workspaces</span>
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
 
     await waitFor(() => {
-      expect(screen.getByText('Resend invite')).toBeInTheDocument();
+      expect(canvas.getByText('Team member')).toBeInTheDocument();
     });
 
-    const resendButton = screen.getByRole('button', { name: /Resend invite/i });
-    expect(resendButton).toBeEnabled();
+    expect(canvas.getByText('Team member')).toBeInTheDocument();
+    expect(canvas.getByText('2 workspaces')).toBeInTheDocument();
+  }
+};
+
+export const WithActions: Story = {
+  args: {
+    user: mockPendingMember,
+    actions: {
+      label: 'Toggle actions',
+      items: [{ id: 'remove-member', label: 'Remove member', icon: TrashIcon }]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitFor(async () => {
+      const menuButton = canvas.getByRole('button', { name: 'Toggle actions' });
+      await userEvent.click(menuButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Remove member')).toBeInTheDocument();
+    });
+
+    const removeButton = screen.getByRole('button', { name: /Remove member/i });
+    expect(removeButton).toBeEnabled();
   }
 };
 
 export const LongFieldsAreTruncated: Story = {
   args: {
     user: {
-      ...mockMember,
+      ...mockAcceptedMember,
       firstName: 'VeryLongFirstNameThatShouldTruncate',
       lastName: 'VeryLongLastNameThatShouldAlsoTruncate',
       email: 'verylongemailaddressthatshoulddefinitelytruncate@anextremelylong-domain.com'

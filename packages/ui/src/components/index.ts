@@ -9,6 +9,8 @@ export * from './ButtonGroup';
 export * from './Calendar';
 export * from './Checkbox';
 export * from './Collapsible';
+export * from './ConditionalWrapper';
+export * from './ConfirmModal';
 export * from './Dropdown';
 export * from './FormField';
 export * from './Image';
