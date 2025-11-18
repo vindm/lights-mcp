@@ -60,6 +60,7 @@ export const CategorizationReportTabs = ({
           'flex items-center mt-6 bg-secondary-100 w-fit [&>*:first-child]:rounded-tl-xl [&>*:last-child]:rounded-tr-xl rounded-tr-xl rounded-tl-xl relative',
           'rounded-b'
         )}
+        data-userflow-id='categorization-report-tabs'
       >
         <div
           className={classNames(
