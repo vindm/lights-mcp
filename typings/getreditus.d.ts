@@ -2,5 +2,8 @@
 // this file is used to type the getreditus.com script
 
 interface Window {
-  gr: any;
+  gr: (action: string, params: any) => void;
+  referralWidget: {
+    show: () => void;
+  };
 }

@@ -28,6 +28,9 @@ export type Config = {
   fbAppId: string;
   fbLoginConfigId: string;
 
+  reditusProductId: string;
+  reditusProductSecret: string;
+
   linkedinClientId: string;
   linkedinClientSecret: string;
   linkedinRedirectUri: string;
@@ -69,6 +72,9 @@ config.openaiApiKey = process.env.OPENAI_API_KEY || '';
 
 config.fbAppId = process.env.NEXT_PUBLIC_FB_APP_ID || '188012497406477';
 config.fbLoginConfigId = process.env.NEXT_PUBLIC_FB_LOGIN_CONFIG_ID || '6829127700436591';
+
+config.reditusProductId = process.env.NEXT_PUBLIC_REDITUS_PRODUCT_ID || 'superads';
+config.reditusProductSecret = process.env.REDITUS_PRODUCT_SECRET || '';
 
 config.linkedinClientId = process.env.NEXT_PUBLIC_LINKEDIN_CLIENT_ID || '77jqd3b8yt72yn';
 config.linkedinClientSecret = process.env.LINKEDIN_CLIENT_SECRET || '';

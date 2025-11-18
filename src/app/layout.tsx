@@ -43,13 +43,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
 
         <Script
-          key={'toit-script'}
-          async
-          src='https://cdn.tolt.io/tolt.js'
-          data-tolt='pk_y2pxRyXFjEecqYhBtCjWpzGS'
-        />
-
-        <Script
           key={'fbapi-script'}
           async
           defer
@@ -58,6 +51,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           nonce='XrwMQcwR'
           strategy={'lazyOnload'}
         />
+
+        <Script id='getreditus-tracking' strategy='afterInteractive'>
+          {`(function (w, d, s, p, t) { w.gr = w.gr || function () { w.gr.ce = 60; w.gr.q = w.gr.q || []; w.gr.q.push(arguments); }; p = d.getElementsByTagName(s)[0]; t = d.createElement(s); t.async = true; t.src = "https://script.getreditus.com/v2.js"; p.parentNode.insertBefore(t, p); })(window, document, "script"); gr("initCustomer", "0a906708-b594-41f8-b841-41445d034539"); gr("track", "pageview");`}
+        </Script>
       </body>
     </html>
   );
