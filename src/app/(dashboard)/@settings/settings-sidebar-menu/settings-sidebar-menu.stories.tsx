@@ -289,9 +289,9 @@ export const MultipleBadges: Story = {
         }),
         createUserHandler('ADMIN'),
         createWorkspaceMembersHandler([
-          { userId: USER_ID, role: 'ADMIN', inviteId: undefined, accepted: true },
-          { userId: 'user-2', role: 'USER', inviteId: 'i1', accepted: false },
-          { userId: 'user-3', role: 'USER', inviteId: 'i2', accepted: false }
+          { userId: USER_ID, role: 'ADMIN', accepted: true },
+          { role: 'USER', inviteId: 'i1', accepted: false },
+          { role: 'USER', inviteId: 'i2', accepted: false }
         ]),
         createOrganizationMembersHandler([
           { inviteId: 'org-invite-1', accepted: false },

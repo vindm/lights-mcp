@@ -1,9 +1,10 @@
-import React from 'react';
 import { OrganizationMember } from '#/packages/api/organization';
-import { useUserQuery } from '#/packages/user/queries/useUserQuery';
 import { MemberSnippetBase } from '../member-snippet-base/MemberSnippetBase';
 import { OrganizationMemberRoleSelect } from '../organization-member-role-select';
 import { OrganizationMemberWorkspaces } from '../organization-member-workspaces';
+import { RemoveOrganizationMemberModal } from '../remove-organization-member-modal';
+import { RevokeOrganizationInviteModal } from '../revoke-organization-invite-modal';
+import { useOrganizationMemberActions } from './useOrganizationMemberActions';
 
 export type OrganizationMemberSnippetProps = {
   user?: OrganizationMember;
@@ -14,7 +15,13 @@ export const OrganizationMemberSnippet = ({
   user,
   isLoading = false
 }: OrganizationMemberSnippetProps) => {
-  const { data: currentUser } = useUserQuery();
+  const { actions, activeActionModal, setActiveActionModal } = useOrganizationMemberActions({
+    user
+  });
+
+  const handleModalClose = () => {
+    setActiveActionModal(null);
+  };
 
   if (isLoading) {
     return <MemberSnippetBase isLoading />;
@@ -25,15 +32,35 @@ export const OrganizationMemberSnippet = ({
   }
 
   return (
-    <MemberSnippetBase
-      user={user}
-      renderWorkspaces={() => <OrganizationMemberWorkspaces workspaces={user.workspaces} />}
-      renderRole={() => <OrganizationMemberRoleSelect role={user.role} />}
-      currentUserId={currentUser?.user?.id}
-      isLoading={isLoading}
-      data-email={user.email}
-      data-active={currentUser?.user?.id === user.userId}
-      data-invited={Boolean(user?.inviteId && !user.accepted)}
-    />
+    <>
+      {user.accepted && (
+        <RemoveOrganizationMemberModal
+          isOpen={activeActionModal === 'remove-member'}
+          member={user}
+          onClose={handleModalClose}
+        />
+      )}
+
+      {!user.accepted && (
+        <RevokeOrganizationInviteModal
+          isOpen={activeActionModal === 'revoke-invite'}
+          member={user}
+          onClose={handleModalClose}
+        />
+      )}
+
+      <MemberSnippetBase
+        user={user}
+        actions={{
+          label: 'Toggle organization member actions',
+          items: actions
+        }}
+        renderWorkspaces={() => <OrganizationMemberWorkspaces workspaces={user.workspaces} />}
+        renderRole={() => <OrganizationMemberRoleSelect role={user.role} />}
+        isLoading={isLoading}
+        data-email={user.email}
+        data-invited={!user.accepted}
+      />
+    </>
   );
 };

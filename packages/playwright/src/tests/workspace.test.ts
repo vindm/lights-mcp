@@ -202,7 +202,7 @@ test.describe.serial(`${specName}`, () => {
       statuses.Active
     );
     await settingsAndMembersSteps.clickOnActionButtonForMember(newInviteUser.userEmail);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveUser);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveMember);
     await settingsAndMembersSteps.clickOnUIButton(buttons.Delete);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail, false);
     Logger.log(

@@ -65,7 +65,7 @@ export const buttons = {
   // Q
   // R
   Remove: 'Remove',
-  RemoveUser: 'Remove user',
+  RemoveMember: 'Remove member',
   ResetPassword: 'Reset password',
   ResendInvite: 'Resend invite',
   // S

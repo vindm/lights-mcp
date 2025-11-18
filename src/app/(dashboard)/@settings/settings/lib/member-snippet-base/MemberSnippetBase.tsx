@@ -1,8 +1,6 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import React, { useMemo } from 'react';
 import { NonUndefined } from 'react-hook-form';
-import { OrganizationMember } from '#/packages/api/organization';
 import {
   AvatarInitials,
   Badge,
@@ -12,16 +10,19 @@ import {
   Skeleton,
   hashToId
 } from '#/packages/ui';
-import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import { useResendInvitationMutation } from '#/packages/workspace-member/queries/useResendInvitationMutation';
 import { Snippet } from '#/src/components/Snippet';
 
 type ActionsDropdownProps = {
   items: NonUndefined<MenuProps['items']>;
+  actionLabel: string;
   ['data-test-id']?: string;
 };
 
-const ActionsDropdown = ({ items, ['data-test-id']: testId }: ActionsDropdownProps) => (
+const ActionsDropdown = ({
+  items,
+  actionLabel,
+  ['data-test-id']: testId
+}: ActionsDropdownProps) => (
   <Dropdown
     size='md'
     type='menu'
@@ -30,7 +31,7 @@ const ActionsDropdown = ({ items, ['data-test-id']: testId }: ActionsDropdownPro
     buttonProps={{
       noBorder: true,
       ['data-test-id']: testId,
-      ['aria-label']: 'Toggle workspace member actions'
+      ['aria-label']: actionLabel
     }}
     icon={EllipsisHorizontalIcon}
     actions={[]}
@@ -40,11 +41,29 @@ const ActionsDropdown = ({ items, ['data-test-id']: testId }: ActionsDropdownPro
 );
 
 export type MemberSnippetBaseProps = {
-  user?: WorkspaceMember | OrganizationMember;
-  currentUserId?: string;
+  user?: {
+    email: string;
+  } & (
+    | {
+        // Pending member
+        accepted: false;
+        inviteId: string;
+      }
+    | {
+        // Accepted member
+        firstName: string;
+        lastName: string;
+        profilePictureUrl: string;
+        accepted: true;
+        userId: string;
+      }
+  );
   renderRole?: () => React.ReactNode;
   renderWorkspaces?: () => React.ReactNode;
-  menuActions?: NonUndefined<MenuProps['items']>;
+  actions?: {
+    label: string;
+    items: NonUndefined<MenuProps['items']>;
+  };
   isLoading?: boolean;
   ['data-email']?: string;
   ['data-active']?: boolean;
@@ -53,70 +72,61 @@ export type MemberSnippetBaseProps = {
 
 export const MemberSnippetBase = ({
   user,
-  currentUserId,
   renderWorkspaces,
   renderRole,
-  menuActions = [],
+  actions = {
+    label: 'Toggle member actions',
+    items: []
+  },
   isLoading = false,
   ...rest
 }: MemberSnippetBaseProps) => {
-  const [resendInvite] = useResendInvitationMutation(user?.inviteId);
-
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
-  const email = user?.email;
-  const idToGenerateAvaratBgColor = hashToId(user?.userId || user?.email);
-
-  const isCurrentUser = currentUserId === user?.userId;
-
-  const getStatusLabel = (): 'Active' | 'Pending' => {
-    return user?.accepted ? 'Active' : 'Pending';
-  };
-
-  const getStatusColor = (): 'constructive' | 'callout' => {
-    return isCurrentUser || user?.accepted ? 'constructive' : 'callout';
-  };
-
-  const statusLabel = getStatusLabel();
-  const statusColor = getStatusColor();
-
-  const internalMenuItems: MemberSnippetBaseProps['menuActions'] = useMemo(() => {
-    const items: MemberSnippetBaseProps['menuActions'] = [];
-
-    if (statusLabel === 'Pending') {
-      items.push({
-        id: 'resend-invite',
-        label: 'Resend invite',
-        icon: PaperAirplaneIcon,
-        iconProps: { className: '-rotate-45' },
-        onClick: () => resendInvite.mutate()
-      });
+  const getFullName = (): string => {
+    if (!user) {
+      return '';
     }
 
-    return items;
-  }, [statusLabel, resendInvite]);
+    if (user.accepted) {
+      return [user.firstName, user.lastName].filter(Boolean).join(' ');
+    }
 
-  const allMenuActions = useMemo(
-    () => [...internalMenuItems, ...menuActions],
-    [internalMenuItems, menuActions]
-  );
+    return user.email;
+  };
+
+  const avatar = useMemo((): { id?: number; title?: string; picture?: string } => {
+    if (!user) {
+      return {};
+    }
+
+    if (user.accepted) {
+      return {
+        id: hashToId(user.userId),
+        title: [user.firstName, user.lastName].filter(Boolean).join(' '),
+        picture: user.profilePictureUrl
+      };
+    }
+
+    return {
+      id: hashToId(user.inviteId),
+      title: user.email
+    };
+  }, [user]);
+
+  const statusLabel = user?.accepted ? 'Active' : 'Pending';
+  const statusColor = user?.accepted ? 'constructive' : 'callout';
 
   return (
     <Snippet className='flex flex-col sm:flex-row sm:items-center relative rounded' {...rest}>
       <div className='flex flex-1 shrink-1 py-4 px-5 items-center truncate min-w-56 min-h-[70px]'>
         <div className='flex flex-1 items-center gap-x-4 truncate'>
           <Skeleton active={isLoading}>
-            <AvatarInitials
-              id={idToGenerateAvaratBgColor}
-              size='lg'
-              name={fullName || email}
-              picture={user?.profilePictureUrl}
-            />
+            <AvatarInitials size='lg' id={avatar.id} name={avatar.title} picture={avatar.picture} />
           </Skeleton>
 
           <div className='flex flex-col gap-y-0.5 truncate items-start'>
             <Skeleton active={isLoading}>
               <span className='font-medium truncate max-w-full text-sm'>
-                {isLoading ? '............................' : fullName || email}
+                {isLoading ? '............................' : getFullName()}
               </span>
             </Skeleton>
 
@@ -130,7 +140,11 @@ export const MemberSnippetBase = ({
 
         <Skeleton active={isLoading} className='sm:hidden'>
           <div className='sm:hidden'>
-            {isLoading ? '......' : <ActionsDropdown items={allMenuActions} />}
+            {isLoading ? (
+              '......'
+            ) : actions.items.length > 0 ? (
+              <ActionsDropdown items={actions.items} actionLabel={actions.label} />
+            ) : null}
           </div>
         </Skeleton>
       </div>
@@ -161,9 +175,13 @@ export const MemberSnippetBase = ({
             <div className='max-sm:hidden'>
               {isLoading ? (
                 '......'
-              ) : (
-                <ActionsDropdown items={allMenuActions} data-test-id='action-btn' />
-              )}
+              ) : actions.items.length > 0 ? (
+                <ActionsDropdown
+                  items={actions.items}
+                  actionLabel={actions.label}
+                  data-test-id='action-btn'
+                />
+              ) : null}
             </div>
           </Skeleton>
         </div>

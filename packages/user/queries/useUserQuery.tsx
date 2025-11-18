@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Role } from '#/packages/permissions';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
@@ -10,7 +11,7 @@ export type IUserInfo = {
     firstName: string;
     lastName: string;
     profilePictureUrl?: string;
-    role: 'ADMIN' | 'USER' | 'GUEST';
+    role: Role;
     lastLogin: number;
     createdAt: number;
     updatedAt: number;

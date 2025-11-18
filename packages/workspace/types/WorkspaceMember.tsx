@@ -1,13 +1,22 @@
-import { IUserInfo } from '#/packages/user/queries/useUserQuery';
+import { Role } from '#/packages/permissions';
 
-export interface WorkspaceMember {
-  firstName?: string;
-  lastName?: string;
+type WorkspaceMemberBase = {
   email: string;
-  memberId?: string;
-  inviteId?: string;
+  role: Role;
+};
+
+type WorkspaceMemberAccepted = WorkspaceMemberBase & {
+  accepted: true;
+  firstName: string;
+  lastName: string;
+  profilePictureUrl: string;
   userId: string;
-  role: IUserInfo['user']['role'];
-  accepted: boolean;
-  profilePictureUrl?: string;
-}
+  memberId: string;
+};
+
+type WorkspaceMemberPending = WorkspaceMemberBase & {
+  accepted: false;
+  inviteId: string;
+};
+
+export type WorkspaceMember = WorkspaceMemberAccepted | WorkspaceMemberPending;
