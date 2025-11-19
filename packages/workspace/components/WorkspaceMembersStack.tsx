@@ -33,17 +33,17 @@ export const WorkspaceMembersStack: React.FC<{
           <AvatarInitials
             className={'outline outline-white shadow-md'}
             size={size}
-            id={hashToId(acceptedMembers[0].userId || acceptedMembers[0].inviteId)}
+            id={hashToId(acceptedMembers[0]?.userId || acceptedMembers[0]?.inviteId)}
             name={
               [acceptedMembers[0]?.firstName, acceptedMembers[0]?.lastName]
                 .filter(Boolean)
-                .join(' ') || acceptedMembers[0].email
+                .join(' ') || acceptedMembers[0]?.email
             }
             picture={acceptedMembers[0]?.profilePictureUrl}
           />
           {hideName ? null : (
             <span className={'text-sm font-medium truncate'}>
-              {acceptedMembers[0].firstName || acceptedMembers[0].lastName}
+              {acceptedMembers[0]?.firstName || acceptedMembers[0]?.lastName}
             </span>
           )}
         </div>
