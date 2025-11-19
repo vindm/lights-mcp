@@ -4,6 +4,10 @@ import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
 import { ApiQueryArgs } from '../api-type-utils';
+import {
+  OptimisticMutationContext,
+  createOptimisticMutationHandlers
+} from '../optimistic-update.helper';
 
 const organizationMemberQueryKeys = {
   list: (organizationId: string) => ['organization-members', organizationId]
@@ -48,7 +52,7 @@ export const useReadOrganizationMembers = () => {
   });
 };
 
-export type UseDeleteOrganizationMemberQueryArgs = ApiQueryArgs<{ params: { memberId: string } }>;
+type UseDeleteOrganizationMemberQueryArgs = ApiQueryArgs<{ params: { memberId: string } }>;
 
 export const useDeleteOrganizationMember = () => {
   const organizationId = useSessionOrganizationId();
@@ -59,7 +63,7 @@ export const useDeleteOrganizationMember = () => {
   });
 };
 
-export type UseDeleteOrganizationInviteQueryArgs = ApiQueryArgs<{ params: { inviteId: string } }>;
+type UseDeleteOrganizationInviteQueryArgs = ApiQueryArgs<{ params: { inviteId: string } }>;
 
 export const useDeleteOrganizationInvite = () => {
   const queryClient = useQueryClient();
@@ -86,5 +90,103 @@ export const useResendOrganizationInvite = () => {
   return useMutation({
     mutationFn: ({ params: { inviteId } }: UseResendOrganizationInviteQueryArgs) =>
       httpClient.post<void>(`/organizations/${organizationId}/invites/${inviteId}/resend`, {})
+  });
+};
+
+type UseUpdateOrganizationMemberRoleQueryArgs = ApiQueryArgs<{
+  params: { userId: string };
+  payload: { role: Role };
+}>;
+
+export const useUpdateOrganizationMemberRole = () => {
+  const organizationId = useSessionOrganizationId();
+  const queryClient = useQueryClient();
+
+  const optimisticHandlers = createOptimisticMutationHandlers<
+    UseReadOrganizationMembersResponse,
+    UseUpdateOrganizationMemberRoleQueryArgs
+  >({
+    queryClient,
+    // organizationId is guaranteed to be defined since optimisticHandlers wouldn't have been called if it wasn't
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    getQueryKey: () => organizationMemberQueryKeys.list(organizationId!),
+    updateQueryData: (members, { params: { userId }, payload }) => {
+      if (!members) {
+        return members;
+      }
+
+      return members.map((member) =>
+        member.accepted && member.userId === userId ? { ...member, role: payload.role } : member
+      );
+    }
+  });
+
+  return useMutation<
+    void,
+    unknown,
+    UseUpdateOrganizationMemberRoleQueryArgs,
+    OptimisticMutationContext<UseReadOrganizationMembersResponse>
+  >({
+    mutationFn: ({ params: { userId }, payload }) =>
+      httpClient.patch<void>(`/organizations/${organizationId}/members/${userId}`, payload),
+    onMutate: optimisticHandlers.onMutate,
+    onError: optimisticHandlers.onError,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        // organizationId is guaranteed to be defined since onSuccess wouldn't have been called if it wasn't
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        queryKey: organizationMemberQueryKeys.list(organizationId!)
+      });
+    }
+  });
+};
+
+type UseUpdateOrganizationInviteRoleQueryArgs = ApiQueryArgs<{
+  params: { inviteId: string };
+  payload: { role: Role };
+}>;
+
+export const useUpdateOrganizationInviteRole = () => {
+  const organizationId = useSessionOrganizationId();
+  const queryClient = useQueryClient();
+
+  const optimisticHandlers = createOptimisticMutationHandlers<
+    UseReadOrganizationMembersResponse,
+    UseUpdateOrganizationInviteRoleQueryArgs
+  >({
+    queryClient,
+    // organizationId is guaranteed to be defined since optimisticHandlers wouldn't have been called if it wasn't
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    getQueryKey: () => organizationMemberQueryKeys.list(organizationId!),
+    updateQueryData: (members, { params: { inviteId }, payload }) => {
+      if (!members) {
+        return members;
+      }
+
+      return members.map((member) =>
+        !member.accepted && member.inviteId === inviteId
+          ? { ...member, role: payload.role }
+          : member
+      );
+    }
+  });
+
+  return useMutation<
+    void,
+    unknown,
+    UseUpdateOrganizationInviteRoleQueryArgs,
+    OptimisticMutationContext<UseReadOrganizationMembersResponse>
+  >({
+    mutationFn: ({ params: { inviteId }, payload }) =>
+      httpClient.patch<void>(`/organizations/${organizationId}/invites/${inviteId}`, payload),
+    onMutate: optimisticHandlers.onMutate,
+    onError: optimisticHandlers.onError,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        // organizationId is guaranteed to be defined since onSuccess wouldn't have been called if it wasn't
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        queryKey: organizationMemberQueryKeys.list(organizationId!)
+      });
+    }
   });
 };

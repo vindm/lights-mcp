@@ -56,7 +56,7 @@ export const OrganizationMemberSnippet = ({
           items: actions
         }}
         renderWorkspaces={() => <OrganizationMemberWorkspaces workspaces={user.workspaces} />}
-        renderRole={() => <OrganizationMemberRoleSelect role={user.role} />}
+        renderRole={() => <OrganizationMemberRoleSelect member={user} />}
         isLoading={isLoading}
         data-email={user.email}
         data-invited={!user.accepted}

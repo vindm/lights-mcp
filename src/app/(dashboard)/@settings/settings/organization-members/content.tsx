@@ -23,7 +23,10 @@ export const Content: React.FC<ContentProps> = ({
             [...organizationMembers]
               .sort((a) => (a.accepted ? 1 : -1))
               .map((member) => (
-                <OrganizationMemberSnippet key={member.memberId || member.inviteId} user={member} />
+                <OrganizationMemberSnippet
+                  key={member.accepted ? member.memberId : member.inviteId}
+                  user={member}
+                />
               ))
           ) : isLoading ? (
             <>

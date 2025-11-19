@@ -6,7 +6,7 @@ type RequestOpts = {
 
 function baseClient(
   axiosInstance: AxiosInstance,
-  method: 'get' | 'post' | 'put' | 'delete',
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete',
   path: string,
   data: any,
   opts?: RequestOpts
@@ -28,6 +28,9 @@ function createBackendHttpClient() {
     },
     put<V = any>(path: string, data: any, opts?: RequestOpts): Promise<V> {
       return baseClient(axiosInstance, 'put', path, data, opts);
+    },
+    patch<V = any>(path: string, data: any, opts?: RequestOpts): Promise<V> {
+      return baseClient(axiosInstance, 'patch', path, data, opts);
     },
     del<V = any>(path: string, opts?: RequestOpts): Promise<V> {
       return baseClient(axiosInstance, 'delete', path, opts);

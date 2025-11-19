@@ -1,9 +1,14 @@
-import { OrganizationMember } from '#/packages/api/organization';
-import { hasPermission, roles } from '#/packages/permissions';
-import { Dropdown, DropdownMenu, IMenuItem } from '#/packages/ui';
+import React from 'react';
+import { Header } from 'react-aria-components';
+import { toast } from 'react-toastify';
+import {
+  OrganizationMember,
+  useUpdateOrganizationInviteRole,
+  useUpdateOrganizationMemberRole
+} from '#/packages/api/organization';
+import { Role, hasPermission, roles } from '#/packages/permissions';
+import { Dropdown, DropdownMenu, IMenuItemsGroup, MenuProps } from '#/packages/ui';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-
-type Role = OrganizationMember['role'];
 
 const getRoleLabel = (roleKey: Role) => {
   const roleLabelsByKeys: Record<Role, string> = {
@@ -15,22 +20,65 @@ const getRoleLabel = (roleKey: Role) => {
   return roleLabelsByKeys[roleKey];
 };
 
-const getRoleOptions = (role: Role): IMenuItem<Role>[] => {
+const getRoleOptions = (role: Role): IMenuItemsGroup => {
+  const descriptionByRole: Record<Role, string> = {
+    ADMIN: 'Manages all aspects: organization, workspaces, subscription, and members',
+    USER: 'Manages and edits content within a workspace, and can invite other members',
+    GUEST: 'Only view content within a workspace and cannot invite members'
+  };
+
   const allOptions = roles.map((role) => ({
     id: role,
-    label: getRoleLabel(role)
+    label: getRoleLabel(role),
+    description: descriptionByRole[role]
   }));
 
-  return allOptions.filter((option) => hasPermission(role, option.id));
+  const allowedOptions = allOptions.filter((option) => hasPermission(role, option.id));
+
+  return {
+    header: 'Select role',
+    items: allowedOptions
+  };
 };
 
 type OrganizationMemberRoleSelectProps = {
-  role: Role;
+  member: OrganizationMember;
 };
 
-export const OrganizationMemberRoleSelect = ({ role }: OrganizationMemberRoleSelectProps) => {
+export const OrganizationMemberRoleSelect = ({ member }: OrganizationMemberRoleSelectProps) => {
   const { data: currentUser } = useUserQuery();
-  const roleLabel = getRoleLabel(role);
+  const { mutateAsync: updateOrganizationMemberRole } = useUpdateOrganizationMemberRole();
+  const { mutateAsync: updateOrganizationInviteRole } = useUpdateOrganizationInviteRole();
+
+  if (!currentUser) {
+    return null;
+  }
+
+  const roleLabel = getRoleLabel(member.role);
+
+  const handleRoleSelect: MenuProps['onAction'] = async (key) => {
+    if (member.accepted) {
+      try {
+        await updateOrganizationMemberRole({
+          params: { userId: member.userId },
+          payload: { role: key as Role }
+        });
+      } catch (error) {
+        toast.error('Failed to update organization member role.');
+        console.error('Error updating organization member role:', error);
+      }
+    } else {
+      try {
+        await updateOrganizationInviteRole({
+          params: { inviteId: member.inviteId },
+          payload: { role: key as Role }
+        });
+      } catch (error) {
+        toast.error('Failed to update organization invite role.');
+        console.error('Error updating organization invite role:', error);
+      }
+    }
+  };
 
   if (!currentUser) {
     return null;
@@ -42,6 +90,7 @@ export const OrganizationMemberRoleSelect = ({ role }: OrganizationMemberRoleSel
       type='menu'
       color='neutral'
       weight='ghost'
+      buttonClassName='min-w-[6rem]'
       buttonProps={{
         noBorder: true,
         ['aria-label']: 'Select role'
@@ -49,9 +98,16 @@ export const OrganizationMemberRoleSelect = ({ role }: OrganizationMemberRoleSel
       actions={[]}
       label={roleLabel}
       withChevron
-      disabled={!hasPermission(currentUser?.user?.role, role)}
+      disabled={!hasPermission(currentUser?.user?.role, member.role)}
     >
-      <DropdownMenu items={getRoleOptions(currentUser?.user?.role)} />
+      <DropdownMenu
+        onAction={handleRoleSelect}
+        className='w-[17rem] max-w-[17rem]'
+        groups={[getRoleOptions(currentUser?.user?.role)]}
+        MenuSectionHeaderComponent={({ group }) => (
+          <Header className='px-2 pt-3 pb-2 text-sm font-semibold text-gray-500'>{group}</Header>
+        )}
+      />
     </Dropdown>
   );
 };
