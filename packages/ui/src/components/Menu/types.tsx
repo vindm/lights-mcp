@@ -62,6 +62,7 @@ export interface IMenuItem<T extends MenuKey = MenuKey> {
   id: T | null;
   group?: string;
   label?: React.ReactNode;
+  description?: React.ReactNode;
   extra?: React.ReactNode;
   searchKey?: string;
   icon?: React.ReactNode | React.FC<{ className?: string }>;
