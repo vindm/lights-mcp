@@ -40,6 +40,7 @@ export type DropdownProps = Pick<
     popoverRef?: React.RefObject<HTMLElement>;
     buttonProps?: Partial<DropdownButtonProps>;
     buttonClassName?: DropdownButtonProps['className'];
+    openButtonClassName?: DropdownButtonProps['className'];
     containerClassName?: HTMLDivElement['className'];
     children: React.ReactNode;
     onOpenChange?: (isOpen: boolean) => void;
@@ -78,6 +79,7 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
     ToggleIcon,
     buttonProps: triggerButtonProps,
     buttonClassName,
+    openButtonClassName,
     containerClassName,
     triggerRef,
     popoverRef,
@@ -162,7 +164,11 @@ export const Dropdown = forwardRef((props: DropdownProps, ref) => {
             {...triggerButtonProps}
             toggleIconProps={toggleIconProps}
             contentClassName={contentClassName}
-            className={classNames(triggerButtonProps?.className, buttonClassName)}
+            className={classNames(
+              triggerButtonProps?.className,
+              buttonClassName,
+              isOpen ? openButtonClassName : ''
+            )}
             onClick={handleTriggerButtonClick}
             dragConfig={dragConfig}
             actions={actions}

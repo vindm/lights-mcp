@@ -12,13 +12,13 @@ export const mdComponents: Components = {
     <h2 className={'text-[16px] leading-6 mt-6 mb-2 border-t pt-6'} {...props} />
   ),
   h3: ({ node: _, ...props }) => (
-    <h3 className={'text-[14px] leading-6 mt-4 first:mt-2 mb-2'} {...props} />
+    <h3 className={'text-[14px] leading-6 mt-6 first:mt-2 mb-2'} {...props} />
   ),
   h4: ({ node: _, ...props }) => <h4 className={''} {...props} />,
   h5: ({ node: _, ...props }) => <h5 className={''} {...props} />,
   h6: ({ node: _, ...props }) => <h6 className={''} {...props} />,
   hr: ({ node: _, ...props }) => <hr className={'my-4'} {...props} />,
-  p: ({ node: _, ...props }) => <p className={'my-1'} {...props} />,
+  p: ({ node: _, ...props }) => <p className={'my-4'} {...props} />,
   img: ({ node: _, ...props }) => (
     <img src={props.src} alt={props.alt} className={'max-w-[100px]'} />
   ),
@@ -34,7 +34,7 @@ export const mdComponents: Components = {
     ),
   b: ({ node: _, ...props }) => <b className={'text-dark-950'} {...props} />,
   ul: ({ node: _, ...props }) => (
-    <ul className={'list-disc pl-4 space-y-1.5 mt-2 !mb-2'} {...props} />
+    <ul className={'list-disc pl-4 space-y-2 mt-2 !mb-2'} {...props} />
   ),
   ol: ({ node: _, ...props }) => (
     <ol className={'list-decimal pl-4 space-y-2 mt-2 !mb-2'} {...props} />

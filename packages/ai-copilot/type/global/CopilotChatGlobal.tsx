@@ -64,11 +64,35 @@ export const CopilotChatGlobal = (props) => {
     }
   }, [props.chatId]);
 
-  useEffect(() => {
-    if (pathname === '/research') {
-      chatMessagesState.startNewChat();
-    }
-  }, [pathname]);
+  const [expanded, setExpanded] = React.useState(false);
 
-  return <ResearchChat {...rest} {...chatMessagesState} shared={shared} />;
+  const startNewChat = useCallback(() => {
+    chatMessagesState.startNewChat();
+
+    const url = new URL(window.location.href);
+    url.pathname = `/research`;
+    window.history.pushState(null, '', url);
+  }, [chatMessagesState.selectChat]);
+
+  return (
+    <>
+      <style global jsx>{`
+        .intercom-app,
+        .intercom-lightweight-app,
+        .intercom-namespace div,
+        .intercom-namespace frame {
+          display: none !important;
+        }
+      `}</style>
+      <ResearchChat
+        key={'chat'}
+        {...rest}
+        {...chatMessagesState}
+        shared={shared}
+        expanded={expanded}
+        setExpanded={setExpanded}
+        startNewChat={startNewChat}
+      />
+    </>
+  );
 };

@@ -37,7 +37,7 @@ export async function setWorkspacePreferencesAction(prefs: Partial<Prefs>) {
 
   cookieStore.set(`${workspacePreferencesCookieName}-${workspaceId}`, JSON.stringify(prefs), {
     path: '/',
-    httpOnly: true
+    expires: new Date(Date.now() + 12 * 30 * 24 * 60 * 60 * 1000)
   });
 }
 

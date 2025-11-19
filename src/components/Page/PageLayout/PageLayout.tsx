@@ -329,7 +329,12 @@ export default function PageLayout(props: PageLayoutProps) {
               setSidebarOpen={setSidebarOpen}
             />
 
-            <PageMain className={isReportBlocked ? 'overflow-hidden' : mainClassName}>
+            <PageMain
+              className={classNames(
+                pathname.startsWith('/research') ? '' : 'p-4 lg:px-10 lg:pt-4 pb-6',
+                isReportBlocked ? 'overflow-hidden' : mainClassName
+              )}
+            >
               {children}
             </PageMain>
           </div>

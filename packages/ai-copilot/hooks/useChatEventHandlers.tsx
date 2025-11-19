@@ -24,10 +24,10 @@ export type Envelope = { id?: string; t?: string; d?: any; cid?: string; mid?: s
 
 const useDrainStatusQueue = (msgId) => {
   const statusQueue = useRef<string[]>([]);
-  const intervalRef = useRef<number>();
+  const intervalRef = useRef<number | null>(null);
 
   const reset = () => {
-    clearInterval(intervalRef.current);
+    intervalRef.current && clearInterval(intervalRef.current);
     intervalRef.current = null;
     statusQueue.current = [];
   };
@@ -66,9 +66,10 @@ export const useChatEventHandlers = (props: {
   msgId: IChatMessage['id'];
   setChatState: React.Dispatch<React.SetStateAction<IChatState>>;
   setMessages: Dispatch<SetStateAction<IChatMessage[]>>;
+  setIsNewChat: Dispatch<SetStateAction<boolean>>;
   onChatTitleUpdate: (chatId: IChat['id'], title: string) => Promise<void>;
 }) => {
-  const { msgId, setChatState, setMessages, onChatTitleUpdate } = props;
+  const { msgId, chatId, setChatState, setMessages, setIsNewChat, onChatTitleUpdate } = props;
 
   const queryClient = useQueryClient();
 
@@ -119,6 +120,10 @@ export const useChatEventHandlers = (props: {
 
   const handle = useCallback(
     (envelope: Envelope) => {
+      if (envelope.cid !== chatId) {
+        return;
+      }
+
       switch (envelope.t) {
         case 'start_chat': {
           // optional: server can send an explicit completion event
@@ -140,6 +145,8 @@ export const useChatEventHandlers = (props: {
             window.history.replaceState({}, '', `/research/${envelope.cid}`);
           }
 
+          setIsNewChat(false);
+
           break;
         }
 
@@ -159,10 +166,13 @@ export const useChatEventHandlers = (props: {
         }
 
         case 'status': {
-          const incoming: Partial<IChatState['status'] | IChatState['status'][]> = envelope.d;
+          const stage: string = envelope.d[0];
+          const incoming: Partial<IChatState['status'] | IChatState['status'][]> = envelope.d[1];
           const statuses = (Array.isArray(incoming) ? incoming : [incoming]).filter(
             (status) => typeof status === 'string'
           );
+
+          setChatState((prev) => ({ ...prev, stage }));
 
           statusQueue.current.push(...statuses);
 

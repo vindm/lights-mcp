@@ -6,7 +6,7 @@ export const useScrollOnResponseUpdate = (props: { message?: IChatMessage; share
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [isAtBottom, setIsAtBottom] = useState(!shared);
+  const [isAtBottom, setIsAtBottom] = useState(!shared && message);
 
   const scrollToEnd = () => {
     containerRef.current?.scrollTo({

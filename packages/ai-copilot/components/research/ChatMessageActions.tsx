@@ -16,7 +16,7 @@ const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
       key={id}
       size='sm'
       icon={icon}
-      color='neutral'
+      color='white'
       weight='outline'
       className='w-fit rounded-full p-1.5'
       aria-label={title}
@@ -71,9 +71,9 @@ export const ChatMessageActions = (props) => {
         icon={ShareIcon}
         buttonClassName={'w-fit rounded-full'}
         buttonProps={{
-          size: 'sm',
-          color: 'neutral',
-          weight: 'outline'
+          size: 'sm'
+          // color: 'primary',
+          // weight: 'solid'
         }}
         label={'Share'}
       />

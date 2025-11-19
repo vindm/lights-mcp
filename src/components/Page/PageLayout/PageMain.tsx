@@ -7,10 +7,7 @@ import { classNames } from '#/packages/ui/src/utils/classNames';
 export const PageMain: React.FC<React.ComponentProps<'main'>> = (props) => (
   <main
     {...props}
-    className={classNames(
-      'flex flex-1 flex-col min-h-full bg-white p-4 lg:px-10 lg:pt-4 pb-6 relative',
-      props?.className
-    )}
+    className={classNames('flex flex-1 flex-col min-h-full bg-white relative', props?.className)}
   >
     <ParentSize className={'flex flex-col flex-1'}>
       {(parent) => (

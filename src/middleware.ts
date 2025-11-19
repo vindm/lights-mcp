@@ -56,6 +56,7 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/settings') ||
     request.nextUrl.pathname.startsWith('/report/') ||
     request.nextUrl.pathname.startsWith('/board/') ||
+    request.nextUrl.pathname.startsWith('/research') ||
     request.nextUrl.pathname === '/'
   ) {
     if (!request.cookies.has(userIdCookieName)) {

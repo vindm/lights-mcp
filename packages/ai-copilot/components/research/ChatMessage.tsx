@@ -65,6 +65,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
       {message?.role === IChatMessageRole.ASSISTANT ? (
         <ChatStateWithResearch
           loading={loading}
+          stage={chatState.stage}
           status={isLast ? chatState.status : undefined}
           tasks={message.tasks}
           startedAt={message.researchStartedTime}
@@ -109,7 +110,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
 
                 {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (
                   <motion.div
-                    className={classNames('flex items-center justify-between mt-8 mb-1')}
+                    className={classNames('flex items-center justify-between mt-8 mb-4')}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 100, transition: { duration: 0.35, delay: 0.65 } }}
                   >
@@ -128,7 +129,7 @@ export const ChatMessage: React.FC<MessageProps> = ({
                 {!shared && isLast && message?.hints?.length ? (
                   <div
                     className={
-                      'flex flex-row flex-wrap justify-center items-center gap-2 mt-4 mx-4'
+                      'flex flex-row flex-wrap justify-center items-center gap-2 mt-8 mx-4'
                     }
                   >
                     <AnimatePresence>

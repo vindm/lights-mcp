@@ -56,7 +56,10 @@ export const PublicBoard = (props: { uuid: string; publicChildren: string[] }) =
     return (
       <PageMain
         key={publicKey}
-        className={classNames('mx-auto max-w-7xl !px-2 !py-0', disableUI ? '!py-4' : '!py-0')}
+        className={classNames(
+          'p-4 lg:px-10 lg:pt-4 pb-6 mx-auto max-w-7xl !px-2 !py-0',
+          disableUI ? '!py-4' : '!py-0'
+        )}
       >
         <style global jsx>{`
           .intercom-lightweight-app {
@@ -72,7 +75,7 @@ export const PublicBoard = (props: { uuid: string; publicChildren: string[] }) =
     <PageMain
       key={publicKey}
       data-updated-at={updatedAt}
-      className='mx-auto max-w-7xl min-h-[100vh]'
+      className='p-4 lg:px-10 lg:pt-4 pb-6 mx-auto max-w-7xl min-h-[100vh]'
     >
       <PageHeader
         breadcrumbs={

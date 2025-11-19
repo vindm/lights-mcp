@@ -1,44 +1,15 @@
 'use client';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { format, isThisMonth, isThisWeek, isThisYear, isToday, isYesterday } from 'date-fns';
 import React, { Fragment, useEffect, useRef } from 'react';
+import { useHistory } from '#/src/app/(dashboard)/(reporting)/research/useHistory';
 import { Chat } from '#/src/app/(dashboard)/adgen/types';
 import MenuItem from '#/src/components/Page/MenuItem';
-import backendHttpClient from '#/src/libs/api/backendHttpClient';
-import { useWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
-export const MenuContentItems: React.FC = () => {
-  return (
-    <div
-      className='flex flex-1 flex-col overflow-y-auto scrollbar px-2.5 pb-6'
-      data-userflow-id='sidebar-reports'
-      style={{ scrollbarGutter: 'stable' }}
-    >
-      <ResearchContentItems />
-    </div>
-  );
-};
-
-const PAGE_SIZE = 30;
-
-export const ResearchContentItems = () => {
+export const ResearchContentItems = (props) => {
   const loaderRef = useRef<HTMLDivElement | null>(null);
-  const workspaceId = useWorkspaceId();
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<
-    Chat[],
-    Error
-  >({
-    queryKey: ['global-chats', workspaceId],
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) =>
-      lastPage.length === PAGE_SIZE ? allPages.flat().length : undefined,
-    queryFn: ({ pageParam = 0, queryKey }) =>
-      backendHttpClient.get(
-        `/adgen/copilot/chats/workspace/${queryKey[1]}?limit=${PAGE_SIZE}&offset=${pageParam}`
-      )
-  });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useHistory();
 
   // 👇 Observe the loader at the bottom to trigger fetching next page
   useEffect(() => {
@@ -62,8 +33,8 @@ export const ResearchContentItems = () => {
   const groupedChats = groupChatsByDate(allChats);
 
   return (
-    <div className={'flex flex-col flex-grow-0'}>
-      <ul role='list' className='flex flex-col gap-1'>
+    <div className={'flex flex-col flex-grow-0 w-full py-1.5'}>
+      <ul role='list' className='flex flex-col gap-1 w-full'>
         {isLoading ? (
           <li className='text-sm text-gray-500 px-2'>Loading chats...</li>
         ) : allChats.length === 0 ? (
@@ -71,16 +42,22 @@ export const ResearchContentItems = () => {
         ) : (
           Object.entries(groupedChats).map(([label, chats]) => (
             <Fragment key={label}>
-              <h6 className='text-xs text-gray-400 px-2 pt-4 first:pt-0 pb-2 sticky top-0 bg-secondary-100'>
+              <h6 className='text-xs text-gray-400 px-2 pt-2 pb-2 sticky top-0 bg-secondary-50'>
                 {label}
               </h6>
               {chats.map((chat) => (
                 <MenuItem
                   key={chat.id}
-                  buttonClassName={'py-2'}
-                  // icon={ChatBubbleLeftEllipsisIcon}
+                  current={props.chatId === chat.id}
                   name={chat.title || 'Untitled chat'}
-                  href={`/research/${chat.id}`}
+                  onClick={() => {
+                    props.selectChat(chat.id);
+
+                    const url = new URL(window.location.href);
+
+                    url.pathname = `/research/${chat.id}`;
+                    window.history.pushState(null, '', url);
+                  }}
                 />
               ))}
             </Fragment>

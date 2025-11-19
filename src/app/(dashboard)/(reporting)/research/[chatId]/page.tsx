@@ -6,7 +6,7 @@ import {
 } from '#/packages/ai-copilot/hooks/useChatHistory';
 import { serverFetch } from '#/src/libs/api/serverFetch';
 import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
-import Content from '../content';
+import BasePage from '../page';
 
 export default async function Page(props) {
   const queryClient = getQueryClient();
@@ -25,7 +25,7 @@ export default async function Page(props) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Content chatId={chatId} />
+      <BasePage chatId={chatId} />
     </HydrationBoundary>
   );
 }

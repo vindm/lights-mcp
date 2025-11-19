@@ -3,7 +3,7 @@ import React, { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { Envelope } from '#/packages/ai-copilot/hooks/useChatEventHandlers';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
-import { IChatMessage, IChatState } from '#/packages/ai-copilot/types';
+import { IChatMessage, IChatStage, IChatState } from '#/packages/ai-copilot/types';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { config } from '#/src/config';
 import { useWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
@@ -80,7 +80,12 @@ export const useSendMessage = (props: {
       return;
     }
 
-    setChatState((prevState) => ({ ...prevState, streamedMessage: undefined }));
+    setChatState((prevState) => ({
+      ...prevState,
+      streamedMessage: undefined,
+      status: 'Analyzing',
+      stage: IChatStage.SENDING
+    }));
 
     // Otherwise, proceed with the mutation
     sendMessageMutation.mutate(newMessages);

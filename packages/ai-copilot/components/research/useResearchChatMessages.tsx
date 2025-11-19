@@ -107,6 +107,7 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
     msgId: `msg_${chatId}_${messages.length + 1}`,
     setChatState,
     setMessages,
+    setIsNewChat,
     onChatTitleUpdate: updateChatTitle
   });
 

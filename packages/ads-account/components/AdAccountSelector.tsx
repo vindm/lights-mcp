@@ -28,6 +28,7 @@ import {
 export const AdAccountSelector = forwardRef<
   HTMLButtonElement,
   {
+    prefix?: string | null;
     adsAccounts?: AdsAccount[];
     value?: AdsAccount['id'][];
     onChange: (value: string[]) => void;
@@ -48,6 +49,7 @@ export const AdAccountSelector = forwardRef<
     adsAccounts = workspace?.adsAccount,
     onChange,
     onMultipleSwitch: initialOnMultipleSwitch,
+    prefix,
     ...rest
   } = props;
 
@@ -179,7 +181,11 @@ export const AdAccountSelector = forwardRef<
       placeholder={'Select ad account'}
       multiple
       open={open}
-      prefix={`${pluralize(selectedProperties.length, 'Account')}:`}
+      prefix={
+        typeof prefix === 'undefined'
+          ? `${pluralize(selectedProperties.length, 'Account')}:`
+          : prefix
+      }
     />
   );
 
