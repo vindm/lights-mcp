@@ -11,7 +11,7 @@ export const useGlobalChats = () => {
     (chatId: string) => {
       const pagination = queryClient.getQueryData(['global-chats', workspaceId]);
 
-      return pagination.pages.some((page) => page.some((chat) => chat.id === chatId));
+      return pagination?.pages?.some((page) => page.some((chat) => chat.id === chatId));
     },
     [queryClient]
   );
@@ -19,10 +19,10 @@ export const useGlobalChats = () => {
   const addChatOptimistically = useCallback(
     async (chat: IChat) => {
       await queryClient.setQueryData(['chat', chat.id], chat);
-      await queryClient.setQueryData(['global-chats', workspaceId], (prev) => {
+      await queryClient.setQueryData(['global-chats', workspaceId], (prev = { pages: [] }) => {
         return {
           ...prev,
-          pages: [[chat, ...prev.pages[0]], ...prev.pages.slice(1)]
+          pages: [[chat, ...(prev.pages[0] || [])], ...prev.pages.slice(1)]
         };
       });
     },

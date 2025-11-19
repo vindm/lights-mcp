@@ -4,8 +4,10 @@ import {
   Cog8ToothIcon,
   HomeIcon,
   MegaphoneIcon,
-  PlusCircleIcon
+  PlusCircleIcon,
+  SparklesIcon
 } from '@heroicons/react/24/outline';
+import { useFlag } from '@unleash/nextjs';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback } from 'react';
 import { ContentItem } from '#/packages/content-item';
@@ -23,9 +25,19 @@ export const MenuItems = () => {
     onCreated: useCallback((data: ContentItem) => navigate.push('/board/' + data.id), [navigate])
   });
 
+  const withResearch = useFlag('superads.ai-research.enabled');
+
   return (
     <ul role='list' className='flex flex-col gap-1 mx-2.5'>
       <MenuItem name='Home' href='/' icon={HomeIcon} />
+      {withResearch ? (
+        <MenuItem
+          name='Research'
+          href='/research'
+          icon={SparklesIcon}
+          current={pathname.startsWith('/research')}
+        />
+      ) : null}
       <MenuItem
         name='Settings'
         href={`/settings/workspace-members`}

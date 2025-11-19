@@ -22,7 +22,7 @@ export const MobileHeader = (props) => {
       className={classNames(
         'lg:hidden sticky z-40 transition-all',
         scrollDirection === 'down' ? '-top-24' : 'top-0',
-        'flex h-12 mb-1 px-2 gap-x-2 shrink-0 items-center',
+        'flex h-12 px-2 gap-x-2 shrink-0 items-center',
         'bg-secondary-100'
       )}
     >

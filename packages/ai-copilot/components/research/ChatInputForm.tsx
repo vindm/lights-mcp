@@ -3,7 +3,6 @@ import { ArrowUpIcon } from '@heroicons/react/20/solid';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext } from 'react';
 import { AdAccountSelector } from '#/packages/ads-account/components/AdAccountSelector';
-import { EffortSelector } from '#/packages/ai-copilot/components/research/EffortSelector';
 import { Button, TextArea, classNames } from '#/packages/ui';
 import { UserPreferencesContext } from '#/src/libs/session/user/UserPreferencesProvider';
 
@@ -11,15 +10,17 @@ export const ChatInputForm = (props) => {
   const {
     message,
     setMessage,
+    isNewChat,
     isMessageComplete,
     onSendMessage,
     className,
     disabled,
-    scrollToEnd
+    scrollToEnd,
+    rows = 2,
+    animating
   } = props;
 
-  const { adsAccountIds, setAccountIds, researchEffort, setResearchEffort } =
-    useContext(UserPreferencesContext);
+  const { adsAccountIds, setAccountIds } = useContext(UserPreferencesContext);
 
   const handleSendMessage = () => {
     if (isMessageComplete) {
@@ -59,17 +60,18 @@ export const ChatInputForm = (props) => {
         ) : null}
       </AnimatePresence>
 
-      <div className='relative z-10 flex flex-col rounded-2xl shadow-xl bg-white border border-gray-200 hover:border-primary-500 focus-within:!border-primary-600 transition-all'>
+      <div className='relative z-10 flex flex-col rounded-lg shadow-lg bg-gray-50 border border-gray-200 hover:border-primary-500 focus-within:!border-primary-600 transition-all'>
         <TextArea
           value={message}
           autoFocus
-          rows={2}
+          rows={rows}
+          disableResize={animating}
           data-test-id={'ask-ai-input'}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder='Ask anything...'
+          placeholder={isNewChat ? 'Ask anything...' : 'Ask follow up questions'}
           className={classNames(
             'pb-2 pt-4 px-4 text-sm !border-0 w-full !ring-0 !outline-0 resize-none bg-transparent',
-            'focus:h-50'
+            'focus:h-50 placeholder:text-dark-700 placeholder:font-medium placeholder:text-md'
           )}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -82,19 +84,22 @@ export const ChatInputForm = (props) => {
         <div className='flex flex-row items-center justify-between w-full mb-2'>
           <div className='flex flex-row items-center gap-4 ml-2 text-xs text-dark-800 justify-between w-full'>
             <AdAccountSelector
-              buttonClassName={'rounded-2xl pl-2 border-gray-200'}
-              weight={'solid'}
+              prefix={null}
+              buttonClassName={'rounded-lg pl-2 text-gray-500'}
+              openButtonClassName={'text-gray-200'}
+              weight={'ghost'}
               color={'white'}
               value={adsAccountIds}
+              withChevron={false}
               onChange={setAccountIds}
             />
-            <EffortSelector
-              buttonClassName={'rounded-2xl pl-2 border-gray-200'}
-              weight={'solid'}
-              color={'white'}
-              value={researchEffort}
-              onChange={setResearchEffort}
-            />
+            {/*<EffortSelector*/}
+            {/*  buttonClassName={'rounded-2xl pl-2 border-gray-200'}*/}
+            {/*  weight={'solid'}*/}
+            {/*  color={'white'}*/}
+            {/*  value={researchEffort}*/}
+            {/*  onChange={setResearchEffort}*/}
+            {/*/>*/}
           </div>
 
           <Button

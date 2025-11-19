@@ -70,7 +70,7 @@ export const PublicReport = (props: { uuid: string; isExport?: boolean }) => {
 
   if (disableUI) {
     return (
-      <PageMain key={publicKey} className='mx-auto max-w-7xl !px-2 !py-0'>
+      <PageMain key={publicKey} className='p-4 lg:px-10 lg:pt-4 pb-6 mx-auto max-w-7xl !px-2 !py-0'>
         <style global jsx>{`
           .intercom-lightweight-app {
             display: none;
@@ -85,7 +85,7 @@ export const PublicReport = (props: { uuid: string; isExport?: boolean }) => {
     <PageMain
       key={publicKey}
       data-updated-at={updatedAt}
-      className='mx-auto max-w-7xl min-h-screen flex pb-12'
+      className='p-4 lg:px-10 lg:pt-4 mx-auto max-w-7xl min-h-screen flex pb-12'
     >
       <PageHeader
         breadcrumbs={

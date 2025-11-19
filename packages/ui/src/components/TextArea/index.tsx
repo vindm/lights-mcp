@@ -14,10 +14,11 @@ export const TextArea = (props) => {
     disabled,
     className,
     autoFocusDelay = false,
+    rows,
     ...rest
   } = props;
 
-  const ref = useTextAreaAutoSizer({ value: rest.value });
+  const ref = useTextAreaAutoSizer({ value: rest.value, rows });
   const localRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -34,9 +35,9 @@ export const TextArea = (props) => {
     <BaseTextArea
       key={rest.name}
       ref={mergeRefs([ref, localRef])}
-      rows={1}
       data-gramm={'false'}
       {...rest}
+      rows={rows}
       className={classNames(
         'w-full rounded appearance-none focus:outline-[0] focus:ring-1 focus:ring-inset focus:ring-primary-500 focus:border-primary-500 transition-all ease-in-out duration-150',
         { 'leading-4 h-7 px-2 text-xs': size === 'xs' },

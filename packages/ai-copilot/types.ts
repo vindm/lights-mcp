@@ -53,6 +53,7 @@ export interface IChatAction {
 
 export type IChatState = {
   status: string | null;
+  stage: IChatStage | null;
   plan: IChatExecutablePlan;
   adgen_urls?: string[];
   selected_adgen_url_index?: number;
@@ -67,6 +68,18 @@ export enum IChatExecutableTaskStatus {
   PROGRESS = 'progress',
   COMPLETED = 'completed',
   FAILED = 'failed'
+}
+
+export enum IChatStage {
+  SENDING = 'sending',
+  CLARIFIER = 'clarifier',
+  HINTER = 'hinter',
+  PLANNER = 'planner',
+  SUPERVISOR = 'supervisor',
+  RESEARCHER = 'researcher',
+  REPORT_PLANNER = 'report_planner',
+  REPORT_COMPOSER = 'report_composer',
+  TOPICS_GENERATOR = 'topics_generator'
 }
 
 export type IChatExecutableTask = {

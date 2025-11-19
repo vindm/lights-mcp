@@ -58,15 +58,14 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
     return (
       <div
         className={classNames(
-          `relative flex flex-col justify-stretch items-stretch overflow-x-auto no-scrollbar my-4`
+          `relative flex flex-col justify-stretch items-stretch overflow-x-auto no-scrollbar my-8 first:mt-0 last:mb-0`
         )}
         style={
           type === 'table'
             ? {
                 width: width ? `${availableWidth}px` : '100%',
                 transform: `translateX(-${paddingLeft}px)`,
-                paddingLeft: `${paddingLeft}px`,
-                marginBottom: '24px'
+                paddingLeft: `${paddingLeft}px`
               }
             : {}
         }

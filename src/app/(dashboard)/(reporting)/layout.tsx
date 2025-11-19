@@ -4,6 +4,8 @@ import { ChatWithDataProvider } from '#/packages/ai-copilot/components/ChatWithD
 import { SidebarMenu } from '#/src/app/(dashboard)/(reporting)/menu';
 import PageLayout from '#/src/components/Page/PageLayout';
 import { workspaceBelongsToUserCookieName } from '#/src/libs/session/consts';
+import { UserPreferencesProvider } from '#/src/libs/session/user/UserPreferencesProvider';
+import { getWorkspacePreferences } from '#/src/libs/session/workspace/workspacePreferences';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -16,15 +18,20 @@ const ReportingLayout = async (props: LayoutProps) => {
   const workspaceBelongsToUser =
     (await cookies()).get(workspaceBelongsToUserCookieName)?.value !== '0';
 
+  const prefs = await getWorkspacePreferences();
+
   return (
     <ChatWithDataProvider>
-      <PageLayout
-        desktopSidebar={<SidebarMenu />}
-        initialHiddenSidebar={initialHiddenSidebar}
-        workspaceBelongsToUser={workspaceBelongsToUser}
-      >
-        {props.children}
-      </PageLayout>
+      <UserPreferencesProvider {...prefs}>
+        <PageLayout
+          mainWrapClassName={'h-screen'}
+          desktopSidebar={<SidebarMenu />}
+          initialHiddenSidebar={initialHiddenSidebar}
+          workspaceBelongsToUser={workspaceBelongsToUser}
+        >
+          {props.children}
+        </PageLayout>
+      </UserPreferencesProvider>
     </ChatWithDataProvider>
   );
 };

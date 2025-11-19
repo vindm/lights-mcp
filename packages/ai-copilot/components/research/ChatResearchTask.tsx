@@ -18,11 +18,7 @@ export const Task = memo((props) => {
       )}
       onClick={onClick}
     >
-      <div
-        className={classNames(
-          'flex shrink-0 items-center justify-center relative z-1 w-8 h-5 transition-all'
-        )}
-      >
+      <div className={classNames('flex shrink-0 items-center relative z-1 w-8 h-5 transition-all')}>
         {status === IChatExecutableTaskStatus.PROGRESS ? (
           <Spinner
             size={'sm'}
@@ -32,7 +28,7 @@ export const Task = memo((props) => {
         <Circle
           status={status}
           className={classNames(
-            'size-[6px]',
+            'size-[7px] mx-auto',
             status === IChatExecutableTaskStatus.PROGRESS ||
               status === IChatExecutableTaskStatus.PENDING
               ? 'animate-pulse'
@@ -47,7 +43,7 @@ export const Task = memo((props) => {
           'leading-5 transition-all text-sm text-black'
         )}
       >
-        <Text
+        <AnimatedText
           inProgress={status === IChatExecutableTaskStatus.PROGRESS}
           className={classNames(
             'shrink-1 text-sm overflow-hidden text-ellipsis max-w-fit',
@@ -55,7 +51,7 @@ export const Task = memo((props) => {
           )}
         >
           {item.title}
-        </Text>
+        </AnimatedText>
 
         {expandable && Boolean(item.children.length) ? (
           <ChevronDownIcon
@@ -70,7 +66,7 @@ export const Task = memo((props) => {
   );
 });
 
-export const Text: React.FC<{
+export const AnimatedText: React.FC<{
   inProgress: boolean;
   className?: string;
   children: any;
@@ -89,17 +85,17 @@ export const SubTask = memo((props) => {
 
   return (
     <div className='flex shrink-0 items-stretch max-w-full'>
-      <div className={'relative flex shrink-0 items-center justify-center w-8 h-4'}>
-        {status === IChatExecutableTaskStatus.PROGRESS && expanded ? (
-          <Spinner
-            size={'sm'}
-            className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'}
-          />
-        ) : null}
+      <div className={'relative flex shrink-0 items-center w-8 h-4 '}>
+        {/*{status === IChatExecutableTaskStatus.PROGRESS && expanded ? (*/}
+        {/*  <Spinner*/}
+        {/*    size={'sm'}*/}
+        {/*    className={'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'}*/}
+        {/*  />*/}
+        {/*) : null}*/}
         <Circle
           status={status}
           className={classNames(
-            'size-[4px]',
+            'size-[5px] mx-auto',
             !expanded
               ? 'bg-transparent'
               : status === IChatExecutableTaskStatus.PROGRESS
@@ -109,7 +105,7 @@ export const SubTask = memo((props) => {
         />
       </div>
       <div className={'flex flex-1 overflow-hidden'}>
-        <Text
+        <AnimatedText
           inProgress={inProgress && status === IChatExecutableTaskStatus.PROGRESS}
           className={classNames(
             'text-xs font-normal',
@@ -120,7 +116,7 @@ export const SubTask = memo((props) => {
           )}
         >
           {child.description}
-        </Text>
+        </AnimatedText>
       </div>
     </div>
   );
@@ -136,7 +132,7 @@ const Circle = memo((props) => {
         status === IChatExecutableTaskStatus.COMPLETED
           ? 'bg-accent-1'
           : status === IChatExecutableTaskStatus.PROGRESS
-            ? 'bg-gray-300'
+            ? 'bg-dark-600/70'
             : status === IChatExecutableTaskStatus.FAILED
               ? 'bg-red-600/70'
               : 'bg-gray-300',

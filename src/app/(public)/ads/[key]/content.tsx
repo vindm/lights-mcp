@@ -18,7 +18,7 @@ export const Content: React.FC<ContentProps> = (props) => {
   const { workspaceId, adId, assets, ad } = props;
 
   return (
-    <PageMain className='mx-auto max-w-7xl min-h-screen flex pb-12'>
+    <PageMain className='p-4 lg:px-10 lg:pt-4 mx-auto max-w-7xl min-h-screen flex pb-12'>
       <Link
         href={workspaceId ? `/` : `https://superads.ai?utm_from=${PUBLIC_AD_SOURCE}`}
         target={workspaceId ? '_self' : '_blank'}

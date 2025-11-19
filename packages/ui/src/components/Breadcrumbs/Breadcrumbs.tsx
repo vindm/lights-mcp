@@ -8,6 +8,7 @@ import {
   BreadcrumbsProps
 } from 'react-aria-components';
 import { twMerge } from 'tailwind-merge';
+import { Button } from '#/packages/ui';
 import { NavButton } from '#/src/components/NavButton';
 import { classNames } from '../../utils';
 
@@ -45,6 +46,16 @@ export function Breadcrumb(props: BreadcrumbProps) {
         >
           {props.children as ReactNode}
         </NavButton>
+      ) : props.onClick ? (
+        <Button
+          {...linkProps}
+          onClick={props.onClick}
+          className={
+            'text-xs p-0 text-gray-500 whitespace-nowrap font-medium hover:text-gray-700 transition-colors max-w-96 truncate'
+          }
+        >
+          {props.children as ReactNode}
+        </Button>
       ) : typeof props.children === 'string' ? (
         <span
           className={
