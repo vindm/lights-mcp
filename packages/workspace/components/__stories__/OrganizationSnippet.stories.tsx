@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs';
 import { expect, screen, userEvent, waitFor, within } from '@storybook/test';
 import { HttpResponse, http } from 'msw';
 import {
+  OrganizationType,
   UseReadOrganizationResponse,
   UseReadOrganizationsResponse
 } from '#/packages/api/organization';
@@ -14,7 +15,7 @@ const ORGANIZATION_ID = 'org-123';
 const mockOrganization: UseReadOrganizationResponse = {
   id: ORGANIZATION_ID,
   name: 'Acme Corporation',
-  organizationType: 'ORGANIZATION',
+  organizationType: OrganizationType.ORGANIZATION,
   logo: 'https://i.pravatar.cc/150?u=org123',
   subscriptionType: SubscriptionType.PROFESSIONAL,
   createdAt: Date.now(),
@@ -24,7 +25,7 @@ const mockOrganization: UseReadOrganizationResponse = {
 const mockOrganizationFree: UseReadOrganizationResponse = {
   id: 'org-456',
   name: 'Startup Inc',
-  organizationType: 'ORGANIZATION',
+  organizationType: OrganizationType.ORGANIZATION,
   subscriptionType: SubscriptionType.COMMUNITY,
   createdAt: Date.now(),
   updatedAt: Date.now()
@@ -36,7 +37,7 @@ const mockOrganizationsList: UseReadOrganizationsResponse = [
   {
     id: 'org-789',
     name: 'Agency Partners',
-    organizationType: 'AGENCY',
+    organizationType: OrganizationType.AGENCY,
     logo: 'https://i.pravatar.cc/150?u=org789',
     subscriptionType: SubscriptionType.PROFESSIONAL,
     createdAt: Date.now(),

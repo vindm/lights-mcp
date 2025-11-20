@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { Meta, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
-import SelectWorkspaceScreen from '../SelectWorkspaceScreen';
+import SelectWorkspaceScreen from '../../steps/SelectWorkspaceScreen';
 
 const meta: Meta<typeof SelectWorkspaceScreen> = {
   title: 'Pages/Workspaces',
