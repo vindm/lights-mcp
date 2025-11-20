@@ -55,8 +55,8 @@ const ComposedDashboardLayout = compose(
   WithUserProvider,
   WithQueryClientProvider,
   WithAnalyticsProvider,
-  WithWorkspaceProvider,
   WithFlagProvider,
+  WithWorkspaceProvider,
   WithToastProvider
 )(DashboardLayout);
 

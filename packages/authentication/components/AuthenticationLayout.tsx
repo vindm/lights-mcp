@@ -9,7 +9,6 @@ import { LoginPageQuote } from '../assets/LoginPageQuote';
 
 export interface AuthenticationLayoutProps {
   id?: string;
-  from?: string;
   header?: React.ReactNode;
   isModal?: boolean;
   withTerms?: boolean;
@@ -45,10 +44,10 @@ const AuthenticationLayout = memo((props: AuthenticationLayoutProps) => {
             </div>
           </div>
         )}
-        <div className='w-full sm:w-1/2'>
+        <div className='w-full max-w-[600px]'>
           <div
             className={classNames(
-              'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[480px] sm:rounded-xl',
+              'max-sm:flex max-sm:flex-col max-sm:flex-1 z-20 relative backdrop-blur-lg sm:mx-auto sm:w-full sm:max-w-[600px] sm:rounded-xl',
               'transition-all duration-1000',
               isModal ? 'max-sm:h-full' : '',
               'bg-white',

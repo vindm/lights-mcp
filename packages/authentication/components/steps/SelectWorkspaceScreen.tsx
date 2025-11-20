@@ -1,5 +1,6 @@
 'use client';
 import { keepPreviousData } from '@tanstack/react-query';
+import { useFlag } from '@unleash/nextjs';
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
@@ -23,10 +24,12 @@ import { useAcceptInviteMutation } from '#/packages/workspace-member/queries/use
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import AuthenticationLayout from '../AuthenticationLayout';
+import { OnboardingScreen } from '../OnboardingSteps/OnboardingScreen';
 
 export default function SelectWorkspaceScreen(props: { from?: string; workspaces: Workspace[] }) {
   const analytics = useAnalytics();
   const [workspace, setWorkspace] = useWorkspace();
+  const isOrganizationCreationEnabled = useFlag('superads.sign-up.organization');
 
   const workspacesQuery = useWorkspacesQuery();
 
@@ -182,7 +185,11 @@ export default function SelectWorkspaceScreen(props: { from?: string; workspaces
     pendingWorkspacesQuery.isSuccess &&
     !pendingWorkspacesQuery.data?.length
   ) {
-    return <CreateWorkspaceScreen from={props.from} />;
+    return isOrganizationCreationEnabled ? (
+      <OnboardingScreen />
+    ) : (
+      <CreateWorkspaceScreen from={props.from} />
+    );
   }
 
   return (
