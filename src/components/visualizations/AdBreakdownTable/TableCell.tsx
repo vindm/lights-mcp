@@ -36,7 +36,7 @@ export const TableCell: React.FC<TableCellProps> = memo((props) => {
   return (
     <td
       className={classNames(
-        'p-0 text-sm text-gray-900',
+        'px-0 py-0 text-sm text-gray-900',
         isFirst ? 'border-l border-l-transparent' : 'border-r border-r-transparent',
         isLastRow ? (isFirst ? 'rounded-bl' : isLast ? 'rounded-br' : '') : '',
         className

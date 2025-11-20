@@ -6,14 +6,13 @@ import {
   PencilSquareIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import classNames from 'classnames';
 import { useRouter } from 'next/navigation';
 import { Dispatch, SetStateAction } from 'react';
 import { isFolderContentItem } from '#/packages/content-item';
 import { useContentItemsActionsContext } from '#/packages/content-item/components/ContentItemActionsProvider';
 import { ContentItemDropMenuItems } from '#/packages/content-item/hooks/useContentItemDropMenu';
 import { useDuplicateContentItemMutation } from '#/packages/content-item/queries/useDuplicateContentItemMutation';
-import { Dropdown, DropdownMenu } from '#/packages/ui';
+import { Dropdown, DropdownMenu, classNames } from '#/packages/ui';
 
 export const ReportMenuDropdown: React.FC<{
   isFolder: boolean;

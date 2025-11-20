@@ -1,6 +1,6 @@
-import classNames from 'classnames';
 import Image from 'next/image';
 import { Fragment } from 'react';
+import { classNames } from '#/packages/ui';
 import { Message } from '#/src/app/(dashboard)/adgen/types';
 
 interface MessageDisplayProps {

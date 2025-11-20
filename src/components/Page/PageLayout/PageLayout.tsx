@@ -1,6 +1,5 @@
 'use client';
 
-import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, {
@@ -22,7 +21,7 @@ import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { findParentPath } from '#/packages/content-item/utils';
 import { UpgradePromoModal } from '#/packages/subscription/components/UpgradePromoModal';
 import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
-import { ResizeHandler, Spinner, useResizableElement } from '#/packages/ui';
+import { ResizeHandler, Spinner, classNames, useResizableElement } from '#/packages/ui';
 import { useWorkspaceListener } from '#/packages/workspace/hooks/useWorkspaceListener';
 import { MobileHeader } from '#/src/components/Page/PageLayout/MobileHeader';
 import { PageMain } from '#/src/components/Page/PageLayout/PageMain';

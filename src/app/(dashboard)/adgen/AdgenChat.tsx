@@ -2,12 +2,11 @@
 
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import classNames from 'classnames';
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import { TextArea } from 'react-aria-components';
 import { useForm } from 'react-hook-form';
-import { Button, Modal } from '#/packages/ui';
+import { Button, Modal, classNames } from '#/packages/ui';
 import { BrandSelector } from '#/src/app/(dashboard)/adgen/BrandSelector';
 import { MessageDisplay } from '#/src/app/(dashboard)/adgen/MessageDisplay';
 import { Ad, Message } from '#/src/app/(dashboard)/adgen/types';
@@ -18,6 +17,7 @@ export enum FlowState {
   Answer = 'answer',
   Chat = 'chat'
 }
+
 interface AdgenChatProps {
   chatId?: string | null;
   initialMessages?: Partial<Message>[];
@@ -473,6 +473,7 @@ function SendIcon({ className }: any) {
     </svg>
   );
 }
+
 interface ActiveAdModalProps {
   ad: Ad;
   onClose: () => void;
