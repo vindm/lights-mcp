@@ -2,9 +2,9 @@ import React from 'react';
 import AuthenticationLayout from '../AuthenticationLayout';
 
 export interface OnboardingStepLayoutProps {
-  currentStep: number;
-  totalSteps: number;
   title: string;
+  currentStep?: number;
+  totalSteps?: number;
   children: React.ReactNode;
 }
 
@@ -18,9 +18,11 @@ export const OnboardingStepLayout = ({
     <AuthenticationLayout
       header={
         <div className='flex flex-col gap-1 items-center'>
-          <p className='text-sm font-medium text-neutral-600'>
-            {currentStep}/{totalSteps}
-          </p>
+          {currentStep && totalSteps ? (
+            <p className='text-sm font-medium text-neutral-600'>
+              {currentStep}/{totalSteps}
+            </p>
+          ) : null}
           <h2 className='text-2xl font-medium text-neutral-900'>{title}</h2>
         </div>
       }

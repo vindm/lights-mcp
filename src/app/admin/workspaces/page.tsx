@@ -4,7 +4,8 @@ import { notFound, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
-import { SearchResultsMenu } from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
+
+import { SearchResultsMenu } from '#/packages/authentication/components/steps/SelectWorkspaceMenu';
 import { SUBSCRIPTION_TYPE_TITLE } from '#/packages/subscription/constants/subscription-info';
 import {
   AvatarInitials,

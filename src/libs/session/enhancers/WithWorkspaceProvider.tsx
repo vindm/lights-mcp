@@ -1,7 +1,7 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { cookies } from 'next/headers';
 import React from 'react';
-import SelectWorkspaceScreen from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
+import { SelectWorkspaceScreen } from '#/packages/authentication/components/steps/SelectWorkspaceScreen';
 import { ErrorPage } from '#/src/components/ErrorPage';
 import { getQueryClient } from '#/src/libs/queryClient/getQueryClient';
 import { URL_FROM_PARAM } from '#/src/libs/session/consts';
@@ -19,7 +19,6 @@ export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> 
     const from = (await cookies()).get(URL_FROM_PARAM)?.value;
     const queryClient = getQueryClient();
 
-    let workspaces;
     let workspaceId = await getSessionWorkspaceId();
     let unauthorized;
     let organizationId = await getSessionOrganizationId();
@@ -37,7 +36,7 @@ export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> 
 
       if (!workspace && !unauthorized) {
         const query = await fetchSessionWorkspaces(queryClient, { mandatory: false });
-        workspaces = query.data;
+
         unauthorized = query.isUnauthorized;
       }
 
@@ -60,7 +59,7 @@ export const WithWorkspaceProvider: Enhancer<{ isWorkspaceOptional?: boolean }> 
           {workspaceId || opts?.isWorkspaceOptional ? (
             <Component {...props} />
           ) : (
-            <SelectWorkspaceScreen from={from} workspaces={workspaces || []} />
+            <SelectWorkspaceScreen />
           )}
         </WorkspaceProvider>
       </HydrationBoundary>

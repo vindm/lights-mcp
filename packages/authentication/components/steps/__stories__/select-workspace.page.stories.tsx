@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { Meta, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
-import SelectWorkspaceScreen from '../../steps/SelectWorkspaceScreen';
+import { SelectWorkspaceScreen } from '../../steps/SelectWorkspaceScreen';
 
 const meta: Meta<typeof SelectWorkspaceScreen> = {
   title: 'Pages/Workspaces',
@@ -47,6 +47,18 @@ const meta: Meta<typeof SelectWorkspaceScreen> = {
         }),
         http.post('/api/workspace-members/accept/:inviteId', () => {
           return HttpResponse.json({ success: true });
+        }),
+        http.get('/api/organizations', () => {
+          return HttpResponse.json([
+            {
+              id: 'org-1',
+              name: 'Organization 1',
+              organizationType: 'ORGANIZATION',
+              subscriptionType: 'PROFESSIONAL',
+              createdAt: Date.now(),
+              updatedAt: Date.now()
+            }
+          ]);
         })
       ]
     }
@@ -66,10 +78,13 @@ export const Empty: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('/api/workspaces', () => {
+        http.get('/api/workspace?include_members=true', () => {
           return HttpResponse.json([]);
         }),
-        http.get('/api/workspaces/pending', () => {
+        http.get('/api/invite/pending?include_members=true', () => {
+          return HttpResponse.json([]);
+        }),
+        http.get('/api/organizations', () => {
           return HttpResponse.json([]);
         })
       ]
@@ -81,12 +96,16 @@ export const Loading: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('/api/workspaces', async () => {
-          await new Promise(() => {}); // infinite delay
+        http.get('/api/workspace?include_members=true', async () => {
+          await new Promise(() => {});
           return HttpResponse.json([]);
         }),
-        http.get('/api/workspaces/pending', async () => {
-          await new Promise(() => {}); // infinite delay
+        http.get('/api/invite/pending?include_members=true', async () => {
+          await new Promise(() => {});
+          return HttpResponse.json([]);
+        }),
+        http.get('/api/organizations', async () => {
+          await new Promise(() => {});
           return HttpResponse.json([]);
         })
       ]
