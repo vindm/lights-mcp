@@ -60,7 +60,7 @@ export const MenuSectionHeader: React.FC<MenuSectionHeaderProps> = (props) => {
     <Header
       data-testid={typeof group === 'string' ? `${group}-header` : ''}
       className={classNames(
-        'group font-medium py-2 pb-1 pl-2 text-xs text-gray-600 tracking-wide sticky top-0 z-10 bg-gradient-to-t from-transparent via-white to-white via-[10%] transition-all',
+        'group font-medium py-2 pb-1 pl-2 text-xs text-gray-600 tracking-wide sticky top-0 z-20 bg-gradient-to-t from-transparent via-white to-white via-[10%] transition-all',
         onExpanded || actions ? 'flex gap-2 justify-between' : '',
         onExpanded ? 'hover:text-gray-700 cursor-pointer' : '',
         onExpanded && expanded ? 'text-gray-600' : '',

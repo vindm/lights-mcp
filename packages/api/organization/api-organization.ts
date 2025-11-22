@@ -42,12 +42,9 @@ export const useReadOrganization = () => {
 export type UseReadOrganizationsResponse = UseReadOrganizationResponse[];
 
 export const useReadOrganizations = () => {
-  const organizationId = useSessionOrganizationId();
-
   return useQuery<UseReadOrganizationsResponse>({
     queryKey: organizationQueryKeys.list(),
-    queryFn: () => httpClient.get<UseReadOrganizationsResponse>('/organizations'),
-    enabled: !!organizationId
+    queryFn: () => httpClient.get<UseReadOrganizationsResponse>('/organizations')
   });
 };
 
