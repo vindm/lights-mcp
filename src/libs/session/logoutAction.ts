@@ -19,7 +19,7 @@ export async function logoutAction() {
   const cookieStore = await cookies();
 
   cookieStore.getAll().forEach((cookie) => {
-    if (whitelist.every((excluded) => cookie.name.startsWith(excluded))) {
+    if (whitelist.some((excluded) => cookie.name.startsWith(excluded))) {
       return;
     }
     cookieStore.delete(cookie.name);
