@@ -70,13 +70,21 @@ export const initConfig = (
     config.activeTab = config.activeTab ?? 0;
   }
 
-  const uniqueCurrencies = [...new Set(context?.adsAccounts?.map((account) => account.currency))];
+  const uniqueCurrencies = [
+    ...new Set(
+      context?.adsAccounts
+        ?.filter((account) => config.adsAccountIds?.includes(account.id))
+        .map((account) => account.currency)
+    )
+  ];
   const preselectedCurrency = uniqueCurrencies[0];
 
   config.convertToCurrency =
     value?.config?.adsAccountIds?.length && value?.config?.adsAccountIds?.length > 1
-      ? config.convertToCurrency || preselectedCurrency
-      : null;
+      ? uniqueCurrencies.includes(config.convertToCurrency || '')
+        ? config.convertToCurrency
+        : preselectedCurrency
+      : undefined;
 
   if (!config.customSince) {
     config.customSince = { start: today(getLocalTimeZone()).subtract({ days: 4 }).toString() };
