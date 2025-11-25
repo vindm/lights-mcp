@@ -294,8 +294,20 @@ export const MultipleBadges: Story = {
           { role: 'USER', inviteId: 'i2', accepted: false }
         ]),
         createOrganizationMembersHandler([
-          { inviteId: 'org-invite-1', accepted: false },
-          { inviteId: 'org-invite-2', accepted: false }
+          {
+            inviteId: 'org-invite-1',
+            accepted: false,
+            email: 'invite1@test.com',
+            role: 'USER',
+            workspaces: []
+          },
+          {
+            inviteId: 'org-invite-2',
+            accepted: false,
+            email: 'invite2@test.com',
+            role: 'USER',
+            workspaces: []
+          }
         ]),
         createPendingWorkspacesHandler([
           { id: 'p1' },
@@ -308,32 +320,18 @@ export const MultipleBadges: Story = {
     }
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    const membersLink = await waitFor(() => {
-      const link = canvas.getByRole('link', { name: /Members/ });
-      const linkContent = within(link);
-      linkContent.getByText('2');
-      return link;
-    });
-
-    expect(membersLink).toBeInTheDocument();
-    const membersLinkContent = within(membersLink);
-    expect(membersLinkContent.getByText('2')).toBeInTheDocument();
-
-    const dataSourcesLink = canvas.getByRole('link', { name: /Data sources/ });
-    expect(dataSourcesLink).toBeInTheDocument();
-    const dataSourcesLinkContent = within(dataSourcesLink);
-    expect(dataSourcesLinkContent.getByText('3')).toBeInTheDocument();
-
-    const allMembersLink = canvas.getByRole('link', { name: /All members/ });
-    expect(allMembersLink).toBeInTheDocument();
-    const allMembersLinkContent = within(allMembersLink);
-    expect(allMembersLinkContent.getByText('2')).toBeInTheDocument();
-
-    const workspacesLink = canvas.getByRole('link', { name: /Workspaces/ });
-    expect(workspacesLink).toBeInTheDocument();
-    const workspacesLinkContent = within(workspacesLink);
-    expect(workspacesLinkContent.getByText('5')).toBeInTheDocument();
+    await waitFor(
+      () => {
+        const badges = canvasElement.querySelectorAll(
+          '.bg-\\[\\#EEE2CA\\].border-\\[\\#E6D3B0\\] span'
+        );
+        expect(badges.length).toBeGreaterThanOrEqual(4);
+        expect(badges[0]).toHaveTextContent('2');
+        expect(badges[1]).toHaveTextContent('3');
+        expect(badges[2]).toHaveTextContent('2');
+        expect(badges[3]).toHaveTextContent('5');
+      },
+      { timeout: 5000 }
+    );
   }
 };

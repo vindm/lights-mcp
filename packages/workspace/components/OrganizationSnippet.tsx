@@ -6,19 +6,39 @@ import {
   PlusIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
-import { type ComponentType, type FC, SVGProps, useMemo, useState } from 'react';
+import {
+  type ComponentType,
+  type FC,
+  type Key,
+  SVGProps,
+  useCallback,
+  useMemo,
+  useState
+} from 'react';
 import { useReadOrganization, useReadOrganizations } from '#/packages/api/organization';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { Badge, Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { AvatarInitials } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { hashToId } from '#/packages/ui/src/utils/hashToId';
+import { Workspace } from '#/packages/workspace/types/Workspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+import { useOrganizationActionsContext } from './OrganizationActionsProvider';
 
 export const OrganizationSnippet: FC = () => {
+  const {
+    openCreateOrganizationModal,
+    openLeaveOrganizationModal,
+    openDeleteOrganizationModal,
+    openOrganizationSettingsModal
+  } = useOrganizationActionsContext();
+
   const { data: organization, isLoading: isLoadingOrganization } = useReadOrganization();
   const { data: organizationsList = [], isLoading: isLoadingOrganizationsList } =
     useReadOrganizations();
 
   const [open, setOpen] = useState(false);
+  const [, setWorkspace] = useWorkspace();
   const items = useMemo(
     () => [
       ...(organizationsList.length > 1
@@ -62,7 +82,24 @@ export const OrganizationSnippet: FC = () => {
                     size={'sm'}
                     name={organization?.name}
                   />
-                )
+                ),
+                onClick: async () => {
+                  try {
+                    const workspaces = await httpClient.get<Workspace[]>(
+                      `/organizations/${organization.id}/workspaces`
+                    );
+
+                    if (workspaces && workspaces.length > 0) {
+                      setOpen(false);
+                      setWorkspace(workspaces[0], {
+                        redirectTo: '/',
+                        belongsToUser: true
+                      });
+                    }
+                  } catch (error) {
+                    console.error('Failed to switch organization:', error);
+                  }
+                }
               }))
             }
           ]
@@ -70,7 +107,10 @@ export const OrganizationSnippet: FC = () => {
       {
         id: 'create-organization',
         label: 'Create new organization',
-        icon: <OrganizationActionIcon icon={PlusIcon} />
+        icon: <OrganizationActionIcon icon={PlusIcon} />,
+        buttonProps: {
+          className: 'font-normal'
+        }
       },
       {
         id: 'leave-organization',
@@ -80,11 +120,7 @@ export const OrganizationSnippet: FC = () => {
       {
         id: 'organization-settings',
         label: 'Organization settings',
-        icon: <OrganizationActionIcon icon={Cog6ToothIcon} />,
-        href: '/settings/members',
-        buttonProps: {
-          className: 'font-normal'
-        }
+        icon: <OrganizationActionIcon icon={Cog6ToothIcon} />
       },
       {
         id: 'delete-organization',
@@ -99,7 +135,33 @@ export const OrganizationSnippet: FC = () => {
         )
       }
     ],
-    [organizationsList]
+    [organizationsList, setWorkspace]
+  );
+
+  const handleAction = useCallback(
+    (key: Key | Key[]) => {
+      Array.isArray(key) && (key = key[0]);
+
+      if (key === 'create-organization') {
+        setOpen(false);
+        openCreateOrganizationModal?.();
+      } else if (key === 'leave-organization') {
+        setOpen(false);
+        openLeaveOrganizationModal?.();
+      } else if (key === 'delete-organization') {
+        setOpen(false);
+        openDeleteOrganizationModal?.();
+      } else if (key === 'organization-settings') {
+        setOpen(false);
+        openOrganizationSettingsModal?.();
+      }
+    },
+    [
+      openCreateOrganizationModal,
+      openLeaveOrganizationModal,
+      openDeleteOrganizationModal,
+      openOrganizationSettingsModal
+    ]
   );
 
   const isLoading = isLoadingOrganization || isLoadingOrganizationsList;
@@ -120,7 +182,7 @@ export const OrganizationSnippet: FC = () => {
         />
       </Skeleton>
 
-      <div className='flex flex-col'>
+      <div className='flex flex-col truncate w-full'>
         <Skeleton active={isLoading}>
           <span className={'text-sm font-semibold truncate'}>
             {isLoading ? '..................' : organization?.name}
@@ -153,7 +215,12 @@ export const OrganizationSnippet: FC = () => {
         open={open}
         onOpenChange={setOpen}
       >
-        <DropdownMenu items={items} selectedKeys={[]} selectionMode='single' />
+        <DropdownMenu
+          items={items}
+          selectedKeys={[]}
+          selectionMode='single'
+          onAction={handleAction}
+        />
       </Dropdown>
     </div>
   );
