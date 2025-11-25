@@ -137,18 +137,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
       items: organizationWorkspaces.map((ws) => ({
         id: ws.id,
         searchKey: ws.name,
-        label: (
-          <div className='flex items-center gap-2 max-w-full w-full truncate cursor-pointer'>
-            <span className='truncate'>{ws.name}</span>
-            <Badge
-              size={'sm'}
-              color={ws.subscriptionType === SubscriptionType.PROFESSIONAL ? undefined : 'callout'}
-              className={'py-0 px-0.5 tracking-wide !leading-tight mt-px cursor-pointer'}
-            >
-              {ws.subscriptionType === SubscriptionType.PROFESSIONAL ? 'PRO' : 'FREE'}
-            </Badge>
-          </div>
-        ),
+        label: ws.name,
         icon: ws.logo ? (
           <img alt={ws.name} src={ws.logo} className='h-4 w-4 rounded-full' />
         ) : (

@@ -8,6 +8,7 @@ import { AuthRedirecting } from '#/packages/authentication/components/AuthRedire
 import { usePendingWorkspacesQuery } from '#/packages/workspace/queries/usePendingWorkspacesQuery';
 import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+import { AcceptOrganizationWorkspacesInvitationsScreen } from './AcceptOrganizationWorkspacesInvitationsScreen';
 import CreateWorkspaceScreen from './CreateWorkspaceScreen';
 import { SelectWorkspaceMenu } from './SelectWorkspaceMenu';
 import { OnboardingScreen } from '../OnboardingSteps/OnboardingScreen';
@@ -58,6 +59,21 @@ export const SelectWorkspaceScreen: FC = () => {
 
   if (!workspace && !workspacesList?.length && !pendingWorkspacesList?.length && isSuccess) {
     return isOrganizationCreationEnabled ? <OnboardingScreen /> : <CreateWorkspaceScreen />;
+  }
+
+  if (
+    pendingWorkspacesList &&
+    pendingWorkspacesList?.length > 0 &&
+    workspacesList?.length === 0 &&
+    organizationsList?.length > 0
+  ) {
+    return (
+      <AcceptOrganizationWorkspacesInvitationsScreen
+        organizationsList={organizationsList}
+        pendingWorkspacesList={pendingWorkspacesList}
+        isLoading={isLoading}
+      />
+    );
   }
 
   return (

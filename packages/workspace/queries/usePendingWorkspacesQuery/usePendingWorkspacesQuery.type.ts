@@ -4,7 +4,7 @@ export type WorkspaceInviteOrganization = {
   id: string;
   name: string;
   logo: string;
-  sampleMemebers: {
+  sampleMembers: {
     email: string;
     firstName: string;
     lastName: string;
