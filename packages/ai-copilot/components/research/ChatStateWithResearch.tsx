@@ -39,7 +39,8 @@ export const ChatStateWithResearch = (props: {
   const completedTasks = tasks?.filter(
     (t) => t.status === IChatExecutableTaskStatus.COMPLETED
   ).length;
-  const realProgress = totalTasks ? completedTasks / totalTasks : 0;
+  const realProgress =
+    totalTasks && props.stage !== IChatStage.PLANNER ? completedTasks / totalTasks : 0;
 
   const progress = useFakeProgress({
     stage: completedTasks + 1,
@@ -111,7 +112,9 @@ export const ChatStateWithResearch = (props: {
             <ChatStateStatus
               status={
                 !completedAt && rootNodes?.length
-                  ? 'Researching'
+                  ? props.stage === IChatStage.PLANNER
+                    ? 'Planing steps'
+                    : 'Researching'
                   : status === 'Researching'
                     ? 'Analysing'
                     : status
@@ -120,9 +123,7 @@ export const ChatStateWithResearch = (props: {
               loading={props.completedAt}
               statusClassName={completedAt ? 'text-xs' : ''}
             />
-            {rootNodes.length &&
-            rootNodes.length !== completedNodes.length &&
-            props.stage !== IChatStage.PLANNER ? (
+            {rootNodes.length && rootNodes.length !== completedNodes.length ? (
               <DropdownButton
                 key={'chev'}
                 isOpen={planExpanded}

@@ -100,12 +100,17 @@ export const ChatMessage: React.FC<MessageProps> = ({
                 {message.role === IChatMessageRole.USER ? (
                   <div className='whitespace-pre-wrap'>{message.content.trim()}</div>
                 ) : (
-                  <ChatMessageResponse
-                    inited={inited}
-                    ref={markdownRef}
-                    message={message}
-                    width={width}
-                  />
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                  >
+                    <ChatMessageResponse
+                      inited={inited}
+                      ref={markdownRef}
+                      message={message}
+                      width={width}
+                    />
+                  </motion.div>
                 )}
 
                 {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (
