@@ -9,6 +9,7 @@ import {
 import { usePathname, useRouter } from 'next/navigation';
 import React, { Key, useCallback, useContext, useMemo, useState } from 'react';
 import userflow from 'userflow.js';
+import { useReadOrganizationWorkspaces } from '#/packages/api/organization/api-organization-workspace';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import {
   AvatarInitials,
@@ -32,12 +33,14 @@ import { useWorkspacesQuery } from '#/packages/workspace/queries/useWorkspacesQu
 import { LayoutContext } from '#/src/components/Page/PageLayout/PageLayout';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
+import { OrganizationActionsProvider } from './OrganizationActionsProvider';
 import { OrganizationSnippet } from './OrganizationSnippet';
 
 type WorkspaceDropdownProps = Omit<DropdownProps, 'button' | 'children'> & {
   disableOptions?: boolean;
   toggleSidebar?: () => void;
 };
+
 export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   const { toggleSidebar, ...rest } = props;
   const navigate = useRouter();
@@ -53,14 +56,19 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
     enabled: queryEnabled
   });
 
+  const { data: organizationWorkspaces, isLoading: isOrgWorkspacesLoading } =
+    useReadOrganizationWorkspaces();
+
   const [workspace, setWorkspace, isLoading] = useWorkspace();
+
+  const isLoadingData = isWorkspacesLoading || isOrgWorkspacesLoading;
 
   const { themeSwitchMenu } = useTheme();
 
   const menuItems = useMemo<IMenuItem[]>(
     () =>
       data?.map((it) => ({
-        id: it.id,
+        id: 'no-organization-' + it.id,
         searchKey: it.name,
         label: (
           <div className='flex items-center gap-2 max-w-full w-full truncate cursor-pointer'>
@@ -119,11 +127,44 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
     )
   });
 
+  const organizationWorkspacesGroup = useMemo(() => {
+    if (!organizationWorkspaces || organizationWorkspaces.length === 0) {
+      return null;
+    }
+
+    return {
+      className: 'pb-2',
+      items: organizationWorkspaces.map((ws) => ({
+        id: ws.id,
+        searchKey: ws.name,
+        label: (
+          <div className='flex items-center gap-2 max-w-full w-full truncate cursor-pointer'>
+            <span className='truncate'>{ws.name}</span>
+            <Badge
+              size={'sm'}
+              color={ws.subscriptionType === SubscriptionType.PROFESSIONAL ? undefined : 'callout'}
+              className={'py-0 px-0.5 tracking-wide !leading-tight mt-px cursor-pointer'}
+            >
+              {ws.subscriptionType === SubscriptionType.PROFESSIONAL ? 'PRO' : 'FREE'}
+            </Badge>
+          </div>
+        ),
+        icon: ws.logo ? (
+          <img alt={ws.name} src={ws.logo} className='h-4 w-4 rounded-full' />
+        ) : (
+          <AvatarInitials id={hashToId(ws.id)} size={'sm'} name={ws?.name} />
+        )
+      }))
+    };
+  }, [organizationWorkspaces]);
+
   const finalGroups = useMemo(
     () => [
+      ...(organizationWorkspacesGroup ? [organizationWorkspacesGroup] : []),
       ...groups.map((group) => ({
         ...(group as MenuItemsGroup),
-        className: 'pb-2'
+        className: 'pb-2',
+        ...(organizationWorkspacesGroup && { header: 'No organization', expanded: true })
       })),
       {
         className: 'sticky bottom-0 bg-white border-t pt-2',
@@ -177,7 +218,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
         ].filter(Boolean) as IMenuItem[]
       }
     ],
-    [groups, navigate, openResourceCenter, themeSwitchMenu]
+    [groups, navigate, openResourceCenter, themeSwitchMenu, organizationWorkspacesGroup]
   );
 
   const handleAction: (key: Key | Key[]) => void = useCallback(
@@ -198,7 +239,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   );
 
   return (
-    <>
+    <OrganizationActionsProvider>
       <CreateWorkspaceModal show={createWorkspaceModalOpen} setOpen={setCreateWorkspaceModalOpen} />
       <Skeleton active={isLoading}>
         <div className='relative'>
@@ -244,7 +285,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           >
             <OrganizationSnippet />
 
-            {(data?.length || 0) > 5 || isWorkspacesLoading ? (
+            {(data?.length || 0) > 5 || isLoadingData ? (
               <DropdownMenuSearchField
                 autoFocus={open}
                 value={filter}
@@ -263,7 +304,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
               emptyList={
                 filter ? (
                   <MenuSearchEmptyResult label={'No workspaces found'} />
-                ) : isWorkspacesLoading ? (
+                ) : isLoadingData ? (
                   <div className={'flex items-center justify-start gap-2.5 w-full py-3 px-4'}>
                     <Spinner size={'md'} className={'grow-0 w-auto'} />{' '}
                     <span className={'flex flex-1 text-xs'}>Loading...</span>
@@ -280,6 +321,6 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
           </Dropdown>
         </div>
       </Skeleton>
-    </>
+    </OrganizationActionsProvider>
   );
 }

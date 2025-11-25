@@ -8,6 +8,7 @@ import {
 } from '#/packages/api/organization';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
+import { OrganizationActionsProvider } from '../OrganizationActionsProvider';
 import { OrganizationSnippet } from '../OrganizationSnippet';
 
 const ORGANIZATION_ID = 'org-123';
@@ -67,9 +68,11 @@ const meta = {
   decorators: [
     (Story, { parameters }) => (
       <WorkspaceProvider organizationId={parameters.organizationId || ORGANIZATION_ID}>
-        <div className='max-w-md'>
-          <Story />
-        </div>
+        <OrganizationActionsProvider>
+          <div className='max-w-md'>
+            <Story />
+          </div>
+        </OrganizationActionsProvider>
       </WorkspaceProvider>
     )
   ]

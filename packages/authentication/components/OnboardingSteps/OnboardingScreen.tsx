@@ -2,11 +2,9 @@ import React, { useState } from 'react';
 import { useAnalytics } from '#/packages/analytics';
 import { OrganizationType, useCreateOrganization } from '#/packages/api/organization';
 import { LoaderOverlay } from '#/packages/ui';
+import { CreateOrganizationFormData } from '#/packages/workspace/components/CreateOrganizationForm';
 import { OnboardingStepBusinessTypeSelect } from './OnboardingStepBusinessTypeSelect';
-import {
-  CreateOrganizationFormData,
-  OnboardingStepOrganizationCreate
-} from './OnboardingStepOrganizationCreate';
+import { OnboardingStepOrganizationCreate } from './OnboardingStepOrganizationCreate';
 import {
   CreateWorkspaceFormData,
   OnboardingStepWorkspaceCreate
