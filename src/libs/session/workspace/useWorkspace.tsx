@@ -53,7 +53,7 @@ const useWorkspace = (): [
         }
       });
     },
-    [queryClient, setWorkspaceId, router]
+    [setWorkspaceId, setOrganizationId, queryClient, router]
   );
 
   return [workspace, setWorkspace, isLoading];
