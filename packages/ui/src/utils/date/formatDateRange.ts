@@ -15,7 +15,8 @@ export function formatDateRange<DateType extends Date>(
     locale: 'en-GB',
     day: 'numeric',
     month: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'UTC'
   };
   const { locale, ...format } = opts || {};
   const mergedFormats: DateFormat = { ...defaultFormat, ...format };
@@ -52,7 +53,7 @@ export function formatDateRange<DateType extends Date>(
       .join('');
   }
 
-  if (from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
+  if (from.getUTCMonth() === to.getUTCMonth() && from.getUTCFullYear() === to.getUTCFullYear()) {
     const fromFormat = getDatePartValueByType('day', fromFormattedParts);
     const toFormat = getDatePartValueByType('day', toFormattedParts);
 
@@ -68,7 +69,7 @@ export function formatDateRange<DateType extends Date>(
       .join('');
   }
 
-  if (from.getFullYear() === to.getFullYear()) {
+  if (from.getUTCFullYear() === to.getUTCFullYear()) {
     const fromFormat: string[] = [];
     const toFormat: string[] = [];
 
