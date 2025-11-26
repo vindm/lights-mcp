@@ -1,29 +1,16 @@
 'use client';
 
-import {
-  Cog8ToothIcon,
-  HomeIcon,
-  MegaphoneIcon,
-  PlusCircleIcon,
-  SparklesIcon
-} from '@heroicons/react/24/outline';
+import { Cog8ToothIcon, HomeIcon, MegaphoneIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import { useFlag } from '@unleash/nextjs';
-import { usePathname, useRouter } from 'next/navigation';
-import React, { useCallback } from 'react';
-import { ContentItem } from '#/packages/content-item';
-import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
+import { usePathname } from 'next/navigation';
+import React from 'react';
 import MenuItem from '#/src/components/Page/MenuItem';
 import { useReditus } from '#/src/hooks/useReditus';
+import { MenuItemCreateNew } from './MenuItemCreateNew';
 
 export const MenuItems = () => {
-  const navigate = useRouter();
   const pathname = usePathname();
   const { showReferralProgram, isLoading: isReditusLoading } = useReditus();
-
-  const { createContentItem, isContentItemCreating } = useCreateContentItems({
-    source: 'create-board-menu-item',
-    onCreated: useCallback((data: ContentItem) => navigate.push('/board/' + data.id), [navigate])
-  });
 
   const withResearch = useFlag('superads.ai-research.enabled');
 
@@ -57,13 +44,7 @@ export const MenuItems = () => {
         isLoading={isReditusLoading}
       />
 
-      <MenuItem
-        name='Create board'
-        icon={PlusCircleIcon}
-        current={false}
-        onClick={() => createContentItem({ isFolder: true })}
-        isLoading={isContentItemCreating}
-      />
+      <MenuItemCreateNew />
     </ul>
   );
 };

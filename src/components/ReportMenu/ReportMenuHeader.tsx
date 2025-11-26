@@ -5,14 +5,15 @@ import { ChartBarIcon, ViewColumnsIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ContentItem } from '#/packages/content-item';
 import { useBoardParentsDropMenu } from '#/packages/content-item/hooks/useBoardParentsDropMenu';
 import { useContentItems } from '#/packages/content-item/hooks/useContentItems';
 import { useCreateContentItems } from '#/packages/content-item/hooks/useCreateContentItems';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
-import { Dropdown, DropdownMenu } from '#/packages/ui';
+import { Dropdown, DropdownMenu, IMenuItemsGroup } from '#/packages/ui';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
-enum DropdownItemGroupsId {
+export enum DropdownItemGroupsId {
   CREATE_REPORT = 'create-report',
   CREATE_BOARD = 'create-board'
 }
@@ -31,10 +32,13 @@ export const ReportMenuHeader: React.FC = () => {
 
   const { createContentItem, isContentItemCreating } = useCreateContentItems({
     source: 'report-menu-root',
-    onCreated: useCallback((data) => {
-      navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
-      setDropOpened(false);
-    }, []),
+    onCreated: useCallback(
+      (data: ContentItem) => {
+        navigate.push(`/${isFolderContentItem(data) ? 'board' : 'report'}/${data.id}`);
+        setDropOpened(false);
+      },
+      [navigate]
+    ),
     onReject: useCallback(() => {
       setDropOpened?.(false);
     }, [])
@@ -69,13 +73,13 @@ export const ReportMenuHeader: React.FC = () => {
     [boardParents, contentItemsRootId, createContentItem, setBoardParents]
   );
 
-  const noAdAccounts = workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0;
+  const hasAdAccounts = workspace?.adsAccount?.length && workspace?.adsAccount?.length > 0;
 
   return (
     <>
       <div className='flex items-center justify-between sticky top-0 left-0 bg-secondary-100 z-20 group'>
         <h3 className={'text-sm font-normal text-dark-700 mx-2'}>Boards</h3>
-        {noAdAccounts ? (
+        {hasAdAccounts ? (
           <Dropdown
             size={'sm'}
             type={'menu'}
@@ -102,11 +106,12 @@ export const ReportMenuHeader: React.FC = () => {
               }
             }}
             controlled
+            actions={[]}
           >
             <DropdownMenu
               selectedKeys={[]}
               hiddenKeys={hiddenKeys}
-              groups={dropdownItemGroups}
+              groups={dropdownItemGroups as IMenuItemsGroup[]}
               onAction={(key) => {
                 currentKey.current = key.toString();
               }}
@@ -114,7 +119,7 @@ export const ReportMenuHeader: React.FC = () => {
           </Dropdown>
         ) : null}
       </div>
-      {noAdAccounts || isLoading || sidebarContentItems.length > 0 ? null : (
+      {hasAdAccounts || isLoading || sidebarContentItems.length > 0 ? null : (
         <div className='mx-2 my-2 text-gray-500 text-xs leading-normal'>
           You don't have any board yet.
           <br />

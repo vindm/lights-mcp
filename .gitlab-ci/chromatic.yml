@@ -41,7 +41,7 @@ Chromatic review:
       when: never
     - if: $CI_COMMIT_REF_NAME =~ $TEST_BRANCH_NAME_RX
       when: never
-    - if: '$CI_COMMIT_REF_SLUG !~ /^(main)$/ && $CI_COMMIT_REF_SLUG =~ /pass-pipeline/'
+    - if: '$CI_COMMIT_REF_SLUG !~ /^(main)$/ && ($CI_COMMIT_REF_SLUG =~ /pass-pipeline/ || $CI_MERGE_REQUEST_LABELS =~ /pass pipeline/)'
       when: on_success
       changes:
         - src/**/*
