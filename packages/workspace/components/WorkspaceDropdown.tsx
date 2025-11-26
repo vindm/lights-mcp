@@ -67,28 +67,36 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
 
   const menuItems = useMemo<IMenuItem[]>(
     () =>
-      data?.map((it) => ({
-        id: 'no-organization-' + it.id,
-        searchKey: it.name,
-        label: (
-          <div className='flex items-center gap-2 max-w-full w-full truncate cursor-pointer'>
-            <span className='truncate'>{it.name}</span>
-            <Badge
-              size={'sm'}
-              color={it.subscriptionType === SubscriptionType.PROFESSIONAL ? undefined : 'callout'}
-              className={'py-0 px-0.5 tracking-wide !leading-tight mt-px cursor-pointer'}
-            >
-              {it.subscriptionType === SubscriptionType.PROFESSIONAL ? 'PRO' : 'FREE'}
-            </Badge>
-          </div>
-        ),
-        icon: it.logo ? (
-          <img alt={it.name} src={it.logo} className='h-4 w-4 rounded-full' />
-        ) : (
-          <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
+      data
+        ?.filter((it) =>
+          organizationWorkspaces && organizationWorkspaces?.length > 0
+            ? it.organizationId === null
+            : true
         )
-      })) || [],
-    [data]
+        .map((it) => ({
+          id: it.id,
+          searchKey: it.name,
+          label: (
+            <div className='flex items-center gap-2 max-w-full w-full truncate cursor-pointer'>
+              <span className='truncate'>{it.name}</span>
+              <Badge
+                size={'sm'}
+                color={
+                  it.subscriptionType === SubscriptionType.PROFESSIONAL ? undefined : 'callout'
+                }
+                className={'py-0 px-0.5 tracking-wide !leading-tight mt-px cursor-pointer'}
+              >
+                {it.subscriptionType === SubscriptionType.PROFESSIONAL ? 'PRO' : 'FREE'}
+              </Badge>
+            </div>
+          ),
+          icon: it.logo ? (
+            <img alt={it.name} src={it.logo} className='h-4 w-4 rounded-full' />
+          ) : (
+            <AvatarInitials id={hashToId(it.id)} size={'sm'} name={it?.name} />
+          )
+        })) || [],
+    [data, organizationWorkspaces]
   );
 
   const openResourceCenter = useCallback(() => {
