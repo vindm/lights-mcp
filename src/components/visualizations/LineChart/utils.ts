@@ -1,4 +1,3 @@
-import { setHours, setMinutes, setSeconds } from 'date-fns';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
@@ -26,14 +25,22 @@ export const getFieldLabel = (
   return formatValueFull(value, format, currency, countAdId);
 };
 
-export const normalizeData = (data: Data[], key) =>
-  data.map((item: Data) => ({
-    ...item,
-    [key]: item[key] || 0,
-    ['dateStart']:
-      item['dateStart'] &&
-      new Date(setSeconds(setMinutes(setHours(item['dateStart'], 0), 0), 0)).getTime()
-  }));
+export const normalizeData = (data: Data[], key: string) =>
+  data.map((item: Data) => {
+    let normalizedDateStart = item['dateStart'];
+
+    if (normalizedDateStart) {
+      const date = new Date(normalizedDateStart);
+      date.setUTCHours(0, 0, 0, 0);
+      normalizedDateStart = date.getTime();
+    }
+
+    return {
+      ...item,
+      [key]: item[key] || 0,
+      ['dateStart']: normalizedDateStart
+    };
+  });
 
 export enum SummaryField {
   FROM_PREV_FRAME = 'fromPrevPeriod',
