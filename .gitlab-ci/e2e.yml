@@ -44,7 +44,7 @@ E2E Test:
   rules:
     - if: $CI_COMMIT_REF_SLUG =~ $HIGH_PRIORITY_CI_COMMIT_REGEX
       when: never
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/ && $CI_COMMIT_REF_SLUG =~ /pass-pipeline/'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_SLUG !~ /^(main)$/ && ($CI_COMMIT_REF_SLUG =~ /pass-pipeline/ || $CI_MERGE_REQUEST_LABELS =~ /pass pipeline/)'
       when: on_success
       changes:
         - src/**/*
