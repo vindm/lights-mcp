@@ -2,6 +2,7 @@
 
 import { format, isThisMonth, isThisWeek, isThisYear, isToday, isYesterday } from 'date-fns';
 import React, { Fragment, useEffect, useRef } from 'react';
+import { classNames } from '#/packages/ui';
 import { useHistory } from '#/src/app/(dashboard)/(reporting)/research/useHistory';
 import { Chat } from '#/src/app/(dashboard)/adgen/types';
 import MenuItem from '#/src/components/Page/MenuItem';
@@ -33,7 +34,7 @@ export const ResearchContentItems = (props) => {
   const groupedChats = groupChatsByDate(allChats);
 
   return (
-    <div className={'flex flex-col flex-grow-0 w-full py-1.5'}>
+    <div className={classNames('flex flex-col flex-grow-0 w-full', props.className)}>
       <ul role='list' className='flex flex-col gap-1 w-full'>
         {isLoading ? (
           <li className='text-sm text-gray-500 px-2'>Loading chats...</li>

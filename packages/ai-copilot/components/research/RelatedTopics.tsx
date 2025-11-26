@@ -123,16 +123,22 @@ export const RelatedTopicsGroups = (props: { selectSuggestion: (hint: string) =>
                 expanded={expanded === i}
                 setExpanded={() => setExpanded(i)}
                 title={
-                  <div className={'flex  justify-between items-center px-4 pr-3.5'}>
+                  <div className={'flex relative justify-between items-center px-4 pr-3.5'}>
                     <h3
                       className={
-                        'text-xs text-dark-700 font-medium whitespace-nowrap  overflow-hidden overflow-ellipsis max-w-full'
+                        'text-xs text-dark-700 font-medium whitespace-nowrap  overflow-hidden overflow-ellipsis max-w-full select-none'
                       }
                     >
                       {datum.title}
                     </h3>
                     {expanded === i ? (
-                      <Button icon={XMarkIcon} onClick={() => setExpanded(null)} />
+                      <Button
+                        weight={'ghost'}
+                        color={'white'}
+                        clickArea
+                        icon={XMarkIcon}
+                        onClick={() => setExpanded(null)}
+                      />
                     ) : null}
                   </div>
                 }

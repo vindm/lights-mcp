@@ -37,13 +37,15 @@ export const useScrollOnResponseUpdate = (props: { message?: IChatMessage; share
       setIsAtBottom(isAtBottom);
     };
 
+    handleScroll();
+
     el?.addEventListener('scroll', handleScroll);
 
     return () => {
       el?.removeEventListener('scroll', handleScroll);
       clearTimeout(timeout);
     };
-  }, []);
+  }, [message]);
 
   useEffect(() => {
     if (isAtBottom && !isScrolling) {

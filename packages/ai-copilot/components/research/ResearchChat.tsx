@@ -89,10 +89,8 @@ export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) 
             : { width: 120, height: 64, opacity: 1 }
         }
       >
-        <div
-          className={'flex flex-col h-full p-4 gap-2 overflow-x-hidden overflow-y-auto scrollbar'}
-        >
-          <div className={'flex items-center justify-between '}>
+        <div className={'flex flex-col h-full  overflow-x-hidden overflow-y-auto scrollbar'}>
+          <div className={'flex items-center justify-between p-4 pb-2'}>
             <Button
               size={'md'}
               noBorder
@@ -123,7 +121,28 @@ export const ResearchChat = memo((props: ResearchChatProps & ChatMessagesState) 
               />
             )}
           </div>
-          {expanded ? <ResearchContentItems selectChat={props.selectChat} chatId={chatId} /> : null}
+          {expanded ? (
+            <motion.div
+              initial={{ height: 0, opacity: 0, visibility: 'hidden', display: 'none' }}
+              animate={{
+                height: 'auto',
+                opacity: 1,
+                visibility: 'visible',
+                display: 'block',
+                transition: {
+                  delayChildren: 0.3,
+                  staggerChildren: 0.2
+                }
+              }}
+              exit={{ height: 0, opacity: 0, visibility: 'hidden', transition: { delay: 0 } }}
+            >
+              <ResearchContentItems
+                className={'px-4 py-1.5'}
+                selectChat={props.selectChat}
+                chatId={chatId}
+              />
+            </motion.div>
+          ) : null}
         </div>
       </motion.div>
 

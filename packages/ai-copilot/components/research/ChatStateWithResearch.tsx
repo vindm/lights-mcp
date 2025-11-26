@@ -35,12 +35,13 @@ export const ChatStateWithResearch = (props: {
 
   const [planExpanded, setPlanExpanded] = useState(false);
 
-  const totalTasks = tasks?.length;
+  const isExecuting = props.stage === IChatStage.SUPERVISOR;
+
+  const totalTasks = isExecuting ? tasks?.length : 0;
   const completedTasks = tasks?.filter(
     (t) => t.status === IChatExecutableTaskStatus.COMPLETED
   ).length;
-  const realProgress =
-    totalTasks && props.stage !== IChatStage.PLANNER ? completedTasks / totalTasks : 0;
+  const realProgress = totalTasks ? completedTasks / totalTasks : 0;
 
   const progress = useFakeProgress({
     stage: completedTasks + 1,
@@ -113,7 +114,7 @@ export const ChatStateWithResearch = (props: {
               status={
                 !completedAt && rootNodes?.length
                   ? props.stage === IChatStage.PLANNER
-                    ? 'Planing steps'
+                    ? 'Planing research steps'
                     : 'Researching'
                   : status === 'Researching'
                     ? 'Analysing'
@@ -135,7 +136,7 @@ export const ChatStateWithResearch = (props: {
                   'mr-2 p-0 text-dark-800 shrink-0 self-start flex items-start gap-2 min-h-7 leading-5'
                 }
                 children={
-                  completedNodes.length
+                  isExecuting && completedNodes.length
                     ? `${completedNodes.length}/${rootNodes.length} ${pluralize(completedNodes.length, 'step')} completed`
                     : `${rootNodes.length} ${pluralize(completedNodes.length, 'step')}`
                 }
@@ -143,7 +144,7 @@ export const ChatStateWithResearch = (props: {
               />
             ) : null}
           </div>
-          {inProgress ? (
+          {inProgress && isExecuting ? (
             <Progressbar className='flex-1 rounded-full' percentage={progress} disablePulse fake />
           ) : null}
         </div>

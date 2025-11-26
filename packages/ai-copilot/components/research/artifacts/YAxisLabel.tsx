@@ -4,7 +4,7 @@ export const YAxisLabel = (props) => {
   const { index, title, color, viewBox } = props;
 
   const isRight = index > 0;
-  const label = index > 1 ? `${title.slice(0, 4)}...` : title;
+  const label = index > 1 && title.length > 4 ? `${title.slice(0, 4)}...` : title;
 
   return (
     <g transform={`translate(${viewBox.x + (isRight ? -0 : 60)}, ${viewBox.y - 16})`}>
