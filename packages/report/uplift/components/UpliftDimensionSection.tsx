@@ -6,7 +6,7 @@ import {
   ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type {
   AdBreakdownSpecsFilter,
   AdBreakdownSpecsPeriod
@@ -17,26 +17,31 @@ import {
   useUpliftQuery
 } from '#/packages/report/uplift/queries/useUpliftQuery';
 import { Button } from '#/packages/ui';
-import { UPLIFT_DIMENSION_OPTIONS, type UpliftDimension } from '../constants';
 import { UpliftDimensionSectionSkeleton } from './UpliftDimensionSectionSkeleton';
 import { UpliftDimensionSectionWithData } from './UpliftDimensionSectionWithData';
 
 export const UpliftDimensionSection: React.FC<{
   adsAccountId: string;
-  dimension: UpliftDimension;
+  dimension: string;
   metric?: string;
   filters: AdBreakdownSpecsFilter[];
   period: AdBreakdownSpecsPeriod | null;
   timeRangeType: TIME_RANGE_TYPE;
   openMediaModal: (data: any) => void;
-}> = ({ adsAccountId, dimension, metric, filters, period, openMediaModal }) => {
+  onImpactScoreUpdate?: (dimension: string, impactScore: number) => void;
+}> = ({
+  adsAccountId,
+  dimension,
+  metric,
+  filters,
+  period,
+  openMediaModal,
+  onImpactScoreUpdate
+}) => {
   const [errorExpanded, setErrorExpanded] = useState(false);
 
   const params = useMemo<UpliftScoresRequest | null>(() => {
     if (!metric || !period) return null;
-
-    const dimensionName =
-      UPLIFT_DIMENSION_OPTIONS.find((opt) => opt.value === dimension)?.lowerCase || dimension;
 
     const startDate = typeof period.start === 'string' ? period.start : period.start.toString();
     const endDate = typeof period.end === 'string' ? period.end : period.end.toString();
@@ -44,7 +49,7 @@ export const UpliftDimensionSection: React.FC<{
     return {
       adsAccountId,
       optimisationTarget: metric,
-      registeredDimensions: [dimensionName],
+      registeredDimensions: [dimension],
       dateRange: {
         start: startDate,
         end: endDate
@@ -57,9 +62,6 @@ export const UpliftDimensionSection: React.FC<{
 
   const loading = isLoading || isFetching;
 
-  const dimensionLabel =
-    UPLIFT_DIMENSION_OPTIONS.find((opt) => opt.value === dimension)?.label || dimension;
-
   const responseStatus = useMemo(() => {
     if (!data) return { type: 'loading' as const };
 
@@ -68,6 +70,12 @@ export const UpliftDimensionSection: React.FC<{
       data
     };
   }, [data]);
+
+  useEffect(() => {
+    if (data?.impactScore !== undefined && onImpactScoreUpdate) {
+      onImpactScoreUpdate(dimension, data.impactScore);
+    }
+  }, [data?.impactScore, dimension, onImpactScoreUpdate]);
 
   return (
     <div className='flex flex-col gap-3'>
@@ -126,11 +134,12 @@ export const UpliftDimensionSection: React.FC<{
         <UpliftDimensionSectionWithData
           responseStatus={responseStatus}
           openMediaModal={openMediaModal}
+          adsAccountIds={[adsAccountId]}
         />
       ) : null}
 
       {loading && (
-        <UpliftDimensionSectionSkeleton dimensionLabel={dimensionLabel} metric={metric || ''} />
+        <UpliftDimensionSectionSkeleton dimensionLabel={dimension} metric={metric || ''} />
       )}
     </div>
   );

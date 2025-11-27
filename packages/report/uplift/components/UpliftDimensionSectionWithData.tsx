@@ -3,20 +3,24 @@
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
-import { Button, classNames } from '#/packages/ui';
+import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
+import { useModelFieldsByAdsAccountIds } from '#/packages/model-field/hooks/useModelFieldsByAdsAccountIds';
+import { Button, Tooltip, classNames } from '#/packages/ui';
 import { UpliftScoresTable } from './UpliftScoresTable';
 import { UpliftScoresResponse } from '../../types';
-import { UPLIFT_DIMENSION_OPTIONS } from '../constants';
 
 export const UpliftDimensionSectionWithData: React.FC<{
   responseStatus: {
     data: UpliftScoresResponse;
   };
   openMediaModal?: (data: any) => void;
-}> = ({ responseStatus }) => {
+  adsAccountIds?: AdsAccount['id'][];
+}> = ({ responseStatus, adsAccountIds }) => {
+  const { modelFieldsMap } = useModelFieldsByAdsAccountIds(adsAccountIds);
+
   const [expanded, setExpanded] = useState(true);
 
-  const impactScorePercent = responseStatus.data.impactScore * 100;
+  const impactScorePercent = Number((responseStatus.data.impactScore * 100).toFixed(2));
   const isHighImpact = impactScorePercent >= 66;
   const isMediumImpact = impactScorePercent >= 33;
   const isLowImpact = impactScorePercent < 33;
@@ -45,17 +49,17 @@ export const UpliftDimensionSectionWithData: React.FC<{
             }}
           />
           <div>
-            <div className='text-xs text-gray-600'>Creative dimension:</div>
-            <div className='ont-medium'>
-              {UPLIFT_DIMENSION_OPTIONS.find(
-                (opt) => opt.lowerCase === responseStatus.data.dimension
-              )?.label || responseStatus.data.dimension}
+            <div className='font-medium'>
+              {modelFieldsMap?.get(responseStatus.data.dimension)?.name}
             </div>
           </div>
         </div>
         <div className='flex items-start flex-col'>
           <div className='text-xs text-gray-600'>Impact score:</div>
-          <div className='flex items-center gap-2'>
+          <div
+            className='flex items-center gap-2'
+            data-tooltip-id={'impact-score-tooltip' + responseStatus.data.dimension}
+          >
             <div className='font-medium'>
               {isHighImpact ? 'High' : isMediumImpact ? 'Medium' : 'Low'}
             </div>
@@ -73,6 +77,10 @@ export const UpliftDimensionSectionWithData: React.FC<{
               ></div>
             </div>
           </div>
+
+          <Tooltip id={'impact-score-tooltip' + responseStatus.data.dimension}>
+            {impactScorePercent}%
+          </Tooltip>
         </div>
       </div>
 
