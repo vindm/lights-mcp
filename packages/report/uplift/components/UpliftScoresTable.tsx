@@ -25,7 +25,7 @@ export const UpliftScoresTable: React.FC<{
   const hiddenCount = sorted.length - 6;
 
   return (
-    <div className='rounded overflow-hidden mt-8'>
+    <div className='rounded'>
       <div className='overflow-x-auto'>
         <table className='w-full border rounded min-w-[800px]'>
           <thead>

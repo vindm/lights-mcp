@@ -15,7 +15,6 @@ import type {
   DateRangeFilterValueOnChange
 } from '#/src/components/filters/date-range/types';
 import { createPeriodFromRangeType } from '#/src/utils/date/createPeriodFromRangeType';
-import { type UpliftDimension } from '../constants';
 import { UpliftDimensionSection } from './UpliftDimensionSection';
 import { UpliftReportFilters } from './UpliftReportFilters';
 import { useUpliftMetricsQuery } from '../queries/useUpliftMetricsQuery';
@@ -65,10 +64,8 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
     []
   );
 
-  const [dimensions, setDimensions] = useState<UpliftDimension[]>([
-    'campaignName' as UpliftDimension,
-    'aiEmotion' as UpliftDimension
-  ]);
+  const [dimensions, setDimensions] = useState<string[]>(['campaignName', 'aiEmotion']);
+  const [dimensionScores, setDimensionScores] = useState<Record<string, number>>({});
   const { data: upliftMetrics } = useUpliftMetricsQuery({ adsAccountId: adsAccountIds[0] });
   const [optimizeFor, setOptimizeFor] = useState<string>();
   const [isMediaModalShown, setIsMediaModalShown] = useState(false);
@@ -80,6 +77,13 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
   }, []);
   const hideCreativeModal = useCallback(() => setIsMediaModalShown(false), []);
 
+  const handleImpactScoreUpdate = useCallback((dimension: string, impactScore: number) => {
+    setDimensionScores((prev) => ({
+      ...prev,
+      [dimension]: impactScore
+    }));
+  }, []);
+
   const breakdowns = useMemo(() => {
     return dimensions as unknown as Breakdown[];
   }, [dimensions]);
@@ -87,6 +91,7 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
   const handleBreakdownsChange = useCallback(
     (newBreakdowns: (Breakdown | Partial<CustomDimension>)[]) => {
       setDimensions(newBreakdowns as unknown as UpliftDimension[]);
+      setDimensionScores({});
     },
     []
   );
@@ -96,6 +101,14 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
       setOptimizeFor(upliftMetrics?.[0]?.name);
     }
   }, [upliftMetrics, optimizeFor]);
+
+  const sortedDimensions = useMemo(() => {
+    return [...dimensions].sort((a, b) => {
+      const scoreA = dimensionScores[a] ?? -1;
+      const scoreB = dimensionScores[b] ?? -1;
+      return scoreB - scoreA;
+    });
+  }, [dimensions, dimensionScores]);
 
   const isUpliftLoading = loading;
 
@@ -130,8 +143,8 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
           onChange={handleBreakdownsChange}
         />
 
-        <div className='flex flex-col gap-6'>
-          {dimensions.map((d) => (
+        <div className='flex flex-col gap-6 mb-8'>
+          {sortedDimensions.map((d) => (
             <UpliftDimensionSection
               key={d}
               adsAccountId={(adsAccountIds || [])[0] || ''}
@@ -141,6 +154,7 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
               period={period}
               timeRangeType={timeRangeType}
               openMediaModal={openMediaModal}
+              onImpactScoreUpdate={handleImpactScoreUpdate}
             />
           ))}
         </div>

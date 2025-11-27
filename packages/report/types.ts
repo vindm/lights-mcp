@@ -1,7 +1,4 @@
 import { ContentItemType } from '#/packages/content-item/types/ContentItem';
-import { UPLIFT_DIMENSIONS } from './uplift/constants';
-
-export type UpliftDimension = (typeof UPLIFT_DIMENSIONS)[keyof typeof UPLIFT_DIMENSIONS];
 
 export interface ReportProps {
   uuid: string;

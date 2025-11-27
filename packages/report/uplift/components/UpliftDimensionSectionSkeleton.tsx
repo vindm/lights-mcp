@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { Skeleton, Spinner } from '#/packages/ui';
-import { UPLIFT_DIMENSION_OPTIONS } from '../constants';
 
 export const UpliftDimensionSectionSkeleton = ({
   dimensionLabel,
@@ -22,10 +21,7 @@ export const UpliftDimensionSectionSkeleton = ({
         </div>
         <div className='flex flex-col items-start'>
           <span className='text-gray-600 text-sm font-medium mb-1'>
-            Analyzing{' '}
-            {UPLIFT_DIMENSION_OPTIONS.find((opt) => opt.value === dimensionLabel)?.label ||
-              dimensionLabel}{' '}
-            impact on {metric.toUpperCase()}
+            Analyzing {dimensionLabel} impact on {metric.toUpperCase()}
           </span>
           <span className='text-gray-500 text-xs'>This may take up to 60 seconds...</span>
         </div>
