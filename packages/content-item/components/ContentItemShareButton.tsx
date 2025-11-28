@@ -9,6 +9,7 @@ import {
 } from '#/packages/content-item/queries/usePublishReportMutation';
 import { ContentItem } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem, isReportContentItem } from '#/packages/content-item/utils/type';
+import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import {
   Button,
   Dropdown,
@@ -41,6 +42,7 @@ const copyTextFn = (published?: boolean, publicKey?: string | null) => {
 };
 
 export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, ...rest }) => {
+  const { subscription } = useSubscription();
   const { data: contentItem, isLoading } = useContentItemQuery(id);
   const { published, publicKey, updatedAt, type, isFolder } = contentItem || {};
 
@@ -114,6 +116,8 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
     [analytics, contentItem, copy, publishReport, published, textType, unpublishReport]
   );
 
+  const boardPublishDisabled = isBoard && !subscription?.paid;
+
   return (
     <Dropdown
       size={'md'}
@@ -122,6 +126,7 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
       width={'400px'}
       placement={'bottom end'}
       label={published ? 'Published' : 'Unpublished'}
+      disabled={boardPublishDisabled}
       icon={
         <div
           className={classNames(
@@ -139,21 +144,31 @@ export const ContentItemShareButton: React.FC<ShareReportButtonProps> = ({ id, .
               title: `This ${textType} is published`,
               content: `Anyone with the link can view this ${textType} (no login needed)${showPublicStatusDiff ? `.\nCurrently displaying ${publicItemsInPublicBoardAmount} of ${items.length} reports.\nPublish other reports to make them visible.` : ''}`
             }
-          : {
-              positionStrategy: 'fixed',
-              title: `This ${textType} is not published`,
-              content: `Only people in your workspace can view this ${textType} (login needed)`
-            }
+          : boardPublishDisabled
+            ? {
+                positionStrategy: 'fixed',
+                title: `Pro plan is required to publish boards`,
+                content: `Only people in your workspace can view this board (login needed)`
+              }
+            : {
+                positionStrategy: 'fixed',
+                title: `This ${textType} is not published`,
+                content: `Only people in your workspace can view this ${textType} (login needed)`
+              }
       }
       {...rest}
       buttonProps={{
         noBorder: true,
-        className: published
-          ? 'bg-primary-100 hover:bg-primary-200 text-primary-800'
-          : 'bg-neutral-100 hover:bg-neutral-200 text-primary-800',
+        className: classNames(
+          published
+            ? 'bg-primary-100 hover:bg-primary-200 text-primary-800'
+            : 'bg-neutral-100 hover:bg-neutral-200 text-primary-800',
+          boardPublishDisabled && 'opacity-50 cursor-not-allowed'
+        ),
         tipProps: {
           style: { maxWidth: '240px' }
         },
+        isDisabled: boardPublishDisabled,
         ...(rest.buttonProps || {}),
         ...(rest.size !== 'xs' && {
           'data-userflow-id': 'share-report'
