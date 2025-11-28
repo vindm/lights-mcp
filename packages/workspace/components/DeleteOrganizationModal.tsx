@@ -115,10 +115,12 @@ export function DeleteOrganizationModal(props: DeleteOrganizationModalProps) {
             />
             <div>
               <p className='font-medium text-sm'>{organization?.name}</p>
-              <p className='text-xs text-gray-600'>
-                {workspacesCount} {pluralize(workspacesCount, 'workspace')} {membersCount}{' '}
-                {pluralize(membersCount, 'member')}
-              </p>
+              <div className='flex flex-row gap-2'>
+                <p className='text-xs text-gray-600'>
+                  {workspacesCount} {pluralize(workspacesCount, 'workspace')}, {membersCount}{' '}
+                  {pluralize(membersCount, 'member')}
+                </p>
+              </div>
             </div>
           </div>
         </div>
