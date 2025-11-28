@@ -33,8 +33,14 @@ export function LeaveOrganizationModal(props: LeaveOrganizationModalProps) {
   const leaveHandler = useDeleteOrganizationMember();
 
   const formHandler = async () => {
-    if (organization && user?.user.id) {
-      await leaveHandler.mutateAsync({ params: { memberId: user?.user.id } });
+    if (!organization || !user?.user.id) {
+      console.error('Organization or user data not available');
+      props.setOpen?.(false);
+      return;
+    }
+
+    try {
+      await leaveHandler.mutateAsync({ params: { memberId: user.user.id } });
 
       const remainingOrganizations = organizationsList.filter((org) => org.id !== organization.id);
 
@@ -58,7 +64,9 @@ export function LeaveOrganizationModal(props: LeaveOrganizationModalProps) {
       } else {
         router.push('/logout');
       }
-
+    } catch (error) {
+      console.error('Failed to leave organization:', error);
+    } finally {
       props.setOpen?.(false);
     }
   };
