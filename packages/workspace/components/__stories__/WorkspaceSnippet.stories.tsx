@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
+import { Platform } from '#/packages/ads-account/constants/Platform';
+import { OrganizationWorkspace } from '#/packages/api/organization';
+import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { WorkspaceSnippet } from '../WorkspaceSnippet';
 
 const meta: Meta<typeof WorkspaceSnippet> = {
@@ -19,50 +22,71 @@ const meta: Meta<typeof WorkspaceSnippet> = {
 export default meta;
 type Story = StoryObj<typeof WorkspaceSnippet>;
 
-const mockWorkspace = {
+const mockWorkspace: OrganizationWorkspace = {
   id: '1',
   name: 'Sample Workspace',
-  members: [
+  createdAt: 1722414584,
+  updatedAt: 1722414584,
+  deletedAt: null,
+  logo: 'https://i.pravatar.cc/150?u=1',
+  website: 'https://example.com',
+  airbyteWorkspaceId: '1',
+  timezone: 'Asia/Kuala_Lumpur',
+  subscriptionType: SubscriptionType.COMMUNITY,
+  sampleMembers: [
     {
-      id: '1',
       userId: '1',
-      role: 'OWNER',
-      user: {
-        id: '1',
-        name: 'John Doe',
-        email: 'john@example.com',
-        avatar: 'https://i.pravatar.cc/150?u=1'
-      }
+      email: 'john@example.com',
+      role: 'ADMIN',
+      firstName: 'John',
+      lastName: 'Doe',
+      profilePictureUrl: 'https://i.pravatar.cc/150?u=1',
+      accepted: true,
+      memberId: '1'
     },
     {
-      id: '2',
       userId: '2',
-      role: 'MEMBER',
-      user: {
-        id: '2',
-        name: 'Jane Smith',
-        email: 'jane@example.com',
-        avatar: 'https://i.pravatar.cc/150?u=2'
-      }
+      email: 'jane@example.com',
+      role: 'USER',
+      firstName: 'Jane',
+      lastName: 'Smith',
+      profilePictureUrl: 'https://i.pravatar.cc/150?u=2',
+      accepted: true,
+      memberId: '2'
     }
   ],
   adsAccount: [
-    { id: '1', name: 'Ads Account 1' },
-    { id: '2', name: 'Ads Account 2' }
-  ],
-  adsAccounts: [
-    { id: '1', name: 'Ads Account 1' },
-    { id: '2', name: 'Ads Account 2' }
+    {
+      id: '1',
+      adsAccountName: 'Ads Account 1',
+      createdAt: 1722414584,
+      updatedAt: 1722414584,
+      deletedAt: null,
+      type: Platform.GOOGLE_ADS,
+      adsAccountId: '1',
+      workspaceId: '1',
+      userId: '1',
+      accessToken: '1234567890',
+      expiredSession: false,
+      lastSync: 1722414584,
+      currency: 'USD'
+    },
+    {
+      id: '2',
+      adsAccountName: 'Ads Account 2',
+      createdAt: 1722414584,
+      updatedAt: 1722414584,
+      deletedAt: null,
+      type: Platform.GOOGLE_ADS,
+      adsAccountId: '2',
+      workspaceId: '1',
+      userId: '2',
+      accessToken: '1234567890',
+      expiredSession: false,
+      lastSync: 1722414584,
+      currency: 'USD'
+    }
   ]
-};
-
-const mockInvite = {
-  id: '1',
-  email: 'invited@example.com',
-  role: 'MEMBER',
-  workspace: mockWorkspace,
-  workspaceId: '1',
-  status: 'PENDING'
 };
 
 export const Default: Story = {
@@ -79,8 +103,13 @@ export const Loading: Story = {
 
 export const WithInvite: Story = {
   args: {
-    workspace: mockWorkspace,
-    workspaceInvite: mockInvite
+    workspace: {
+      ...mockWorkspace,
+      invite: {
+        id: '1',
+        fromName: 'John Doe'
+      }
+    }
   }
 };
 

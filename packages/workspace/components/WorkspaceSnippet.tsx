@@ -1,6 +1,14 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/20/solid';
-import React, { useState } from 'react';
-import { Dropdown, DropdownButtonProps, DropdownMenu, IMenuItem, Skeleton } from '#/packages/ui';
+import React, { useCallback, useState } from 'react';
+import { OrganizationWorkspace } from '#/packages/api/organization';
+import {
+  Badge,
+  Dropdown,
+  DropdownButtonProps,
+  DropdownMenu,
+  IMenuItem,
+  Skeleton
+} from '#/packages/ui';
 import { DeleteWorkspaceModal } from '#/packages/workspace/components/DeleteWorkspaceModal';
 import { LeaveWorkspaceModal } from '#/packages/workspace/components/LeaveWorkspaceModal';
 import { useWorkspaceActions } from '#/packages/workspace/components/useWorkspaceActions';
@@ -10,9 +18,6 @@ import { WorkspaceInviteBadge } from '#/packages/workspace/components/WorkspaceI
 import { WorkspaceInviteButton } from '#/packages/workspace/components/WorkspaceInviteButton';
 import { WorkspaceMembersStack } from '#/packages/workspace/components/WorkspaceMembersStack';
 import { WorkspaceSelectButton } from '#/packages/workspace/components/WorkspaceSelectButton';
-import { useWorkspaceUserMember } from '#/packages/workspace/hooks/useWorkspaceUserMember';
-import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
-import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 import { Snippet } from '#/src/components/Snippet';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 import { RenameWorkspaceModal } from './RenameWorkspaceModal';
@@ -22,21 +27,12 @@ const WorkspaceDropdown: React.FC<{
   setLeaveModal: React.Dispatch<React.SetStateAction<boolean>>;
   setRenameModal: React.Dispatch<React.SetStateAction<boolean>>;
   setDeleteWorkspaceModal: React.Dispatch<React.SetStateAction<boolean>>;
-  workspace?: WorkspaceWithMembers;
-  workspaceInvite?: WorkspaceInvite;
-}> = ({
-  buttonProps,
-  setLeaveModal,
-  setRenameModal,
-  setDeleteWorkspaceModal,
-  workspace,
-  workspaceInvite
-}) => {
+  workspace?: OrganizationWorkspace;
+}> = ({ buttonProps, setLeaveModal, setRenameModal, setDeleteWorkspaceModal, workspace }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const dropdown = useWorkspaceActions({
     workspace,
-    workspaceInvite,
     onLeave: () => setLeaveModal(true),
     onRename: () => setRenameModal(true),
     onDeleteWorkspace: () => setDeleteWorkspaceModal(true)
@@ -69,17 +65,11 @@ const WorkspaceDropdown: React.FC<{
 
 export const WorkspaceSnippet: React.FC<{
   index?: number;
-  workspace?: WorkspaceWithMembers;
-  workspaceInvite?: WorkspaceInvite;
+  workspace?: OrganizationWorkspace;
   isLoading?: boolean;
   Component?: React.ComponentType;
 }> = (props) => {
-  const {
-    isLoading = false,
-    workspace,
-    workspaceInvite,
-    Component = isLoading ? 'div' : Snippet
-  } = props;
+  const { isLoading = false, workspace, Component = isLoading ? 'div' : Snippet } = props;
 
   const [leaveModal, setLeaveModal] = useState(false);
   const [renameModal, setRenameModal] = useState(false);
@@ -87,17 +77,32 @@ export const WorkspaceSnippet: React.FC<{
   const workspaceId = useSessionWorkspaceId();
 
   const isActiveWorkspace = workspaceId === workspace?.id;
-  const { member } = useWorkspaceUserMember({ workspace });
+
+  const renderActionButton = useCallback(() => {
+    if (workspace?.invite) {
+      return <WorkspaceInviteButton invite={workspace.invite} />;
+    }
+
+    if (isActiveWorkspace) {
+      return (
+        <Badge color={'constructive'} className='rounded-full'>
+          Active
+        </Badge>
+      );
+    }
+
+    return <WorkspaceSelectButton workspace={workspace} />;
+  }, [workspace, isActiveWorkspace]);
 
   return (
     <Component
       data-test-id={workspace?.id}
       data-active={isActiveWorkspace}
-      data-invited={Boolean(workspaceInvite)}
+      data-invited={Boolean(workspace?.invite)}
       color={
         isLoading
           ? undefined
-          : workspaceInvite
+          : workspace?.invite
             ? 'callout'
             : isActiveWorkspace
               ? 'neutral'
@@ -107,7 +112,7 @@ export const WorkspaceSnippet: React.FC<{
     >
       {leaveModal && (
         <LeaveWorkspaceModal
-          workspaceMember={member}
+          workspaceMember={workspace?.membership}
           workspace={workspace}
           onClose={() => setLeaveModal(false)}
         />
@@ -140,7 +145,6 @@ export const WorkspaceSnippet: React.FC<{
           setRenameModal={setRenameModal}
           setDeleteWorkspaceModal={setDeleteWorkspaceModal}
           workspace={workspace}
-          workspaceInvite={workspaceInvite}
         />
       </div>
 
@@ -150,10 +154,10 @@ export const WorkspaceSnippet: React.FC<{
 
       <div className={'flex flex-1 sm:min-w-[300px] max-md:justify-between'}>
         <div className={'flex md:flex-1 shrink-1 sm:items-center min-w-20 px-4 pb-4 md:p-4'}>
-          {workspaceInvite ? (
+          {workspace?.invite ? (
             <Skeleton active={isLoading}>
               <div className={'flex flex-1 items-center sm:min-w-16 max-w-full'}>
-                <WorkspaceInviteBadge workspace={workspace} workspaceInvite={workspaceInvite} />
+                <WorkspaceInviteBadge workspace={workspace} />
               </div>
             </Skeleton>
           ) : (
@@ -167,13 +171,7 @@ export const WorkspaceSnippet: React.FC<{
             'flex justify-end gap-x-4 pl-4 max-md:pr-4 max-md:pb-4 items-center sm:min-w-28'
           }
         >
-          <Skeleton active={isLoading}>
-            {workspaceInvite ? (
-              <WorkspaceInviteButton invite={workspaceInvite} />
-            ) : (
-              <WorkspaceSelectButton workspace={workspace} />
-            )}
-          </Skeleton>
+          <Skeleton active={isLoading}>{renderActionButton()}</Skeleton>
         </div>
       </div>
 
@@ -185,7 +183,6 @@ export const WorkspaceSnippet: React.FC<{
             setRenameModal={setRenameModal}
             setDeleteWorkspaceModal={setDeleteWorkspaceModal}
             workspace={workspace}
-            workspaceInvite={workspaceInvite}
           />
         </Skeleton>
       </div>

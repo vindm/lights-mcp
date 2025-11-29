@@ -105,6 +105,15 @@ describe('usePendingWorkspacesQuery - Response Transformation', () => {
     expect(result.current.data?.[0]).toEqual(
       asJsonResponse({
         ...mockWorkspaceInvite,
+        workspace: {
+          ...mockWorkspaceInvite.workspace,
+          invite: {
+            id: mockWorkspaceInvite.id,
+            fromName: mockWorkspaceInvite.fromName
+          },
+          memberCount: mockWorkspaceInvite.workspace.members.length,
+          sampleMembers: [mockWorkspaceInvite.workspace.members[0]]
+        },
         organization: mockOrganization
       })
     );
@@ -141,12 +150,30 @@ describe('usePendingWorkspacesQuery - Response Transformation', () => {
     expect(result.current.data?.[0]).toEqual(
       asJsonResponse({
         ...mockWorkspaceInvite,
+        workspace: {
+          ...mockWorkspaceInvite.workspace,
+          invite: {
+            id: mockWorkspaceInvite.id,
+            fromName: mockWorkspaceInvite.fromName
+          },
+          memberCount: mockWorkspaceInvite.workspace.members.length,
+          sampleMembers: [mockWorkspaceInvite.workspace.members[0]]
+        },
         organization: mockOrganization
       })
     );
     expect(result.current.data?.[1]).toEqual(
       asJsonResponse({
         ...invite2,
+        workspace: {
+          ...invite2.workspace,
+          invite: {
+            id: invite2.id,
+            fromName: invite2.fromName
+          },
+          memberCount: invite2.workspace.members.length,
+          sampleMembers: [invite2.workspace.members[0]]
+        },
         organization: organization2
       })
     );

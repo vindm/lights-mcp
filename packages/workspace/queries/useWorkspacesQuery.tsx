@@ -1,16 +1,23 @@
 import { UseQueryResult, useQuery } from '@tanstack/react-query';
-import type { Workspace } from '#/packages/workspace/types/Workspace';
+import { OrganizationWorkspace } from '#/packages/api/organization';
 import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
+import { transformToOrganizationWorkspace } from '../../api/lib/transform-to-organization-workspace.helper';
 
 export type WorkspacesQueryKey = [string];
 export const getWorkspacesQueryKey = (): WorkspacesQueryKey => ['getWorkspaces'];
 export const getWorkspacesQueryUrl = () => '/workspace?include_members=true';
 
-export function useWorkspacesQuery(opts?: any): UseQueryResult<WorkspaceWithMembers[]> {
-  return useQuery<WorkspaceWithMembers[]>({
+export function useWorkspacesQuery(opts?: any): UseQueryResult<OrganizationWorkspace[]> {
+  return useQuery<WorkspaceWithMembers[], Error, OrganizationWorkspace[]>({
     queryKey: getWorkspacesQueryKey(),
-    queryFn: () => httpClient.get<Workspace[]>(getWorkspacesQueryUrl()),
+    queryFn: () => httpClient.get<WorkspaceWithMembers[]>(getWorkspacesQueryUrl()),
+    select: (data) =>
+      data.map((workspace) =>
+        transformToOrganizationWorkspace({
+          workspace
+        })
+      ),
     ...opts
   });
 }

@@ -1,27 +1,24 @@
 import { nanoid } from 'nanoid';
 import React from 'react';
+import { OrganizationWorkspace } from '#/packages/api/organization';
 import { AvatarInitials, Skeleton, Tooltip, classNames, hashToId } from '#/packages/ui';
 import { Initials } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { AvatarStack } from '#/packages/ui/src/components/Avatar/AvatarStack';
-import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
-import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
+import { WorkspaceMemberAccepted } from '#/packages/workspace/types/WorkspaceMember';
 
 export const WorkspaceMembersStack: React.FC<{
   size?: 'sm' | 'md' | 'lg';
-  workspace?: WorkspaceWithMembers;
+  workspace?: OrganizationWorkspace;
   isLoading?: boolean;
   hideName?: boolean;
   limit?: number;
 }> = (props) => {
   const { size = 'lg', workspace, isLoading, limit = 5, hideName = false } = props;
 
-  const members = workspace?.members || [];
-  const acceptedMembers = [
-    members[0],
-    ...members.slice(1).sort((a) => (a.profilePictureUrl ? -1 : 1))
-  ];
+  const sampleMembers = workspace?.sampleMembers || [];
 
-  if (!isLoading && acceptedMembers?.length === 1) {
+  if (!isLoading && sampleMembers.length === 1) {
+    const firstSampleMember = sampleMembers[0];
     const tooltipId = nanoid();
 
     return (
@@ -33,34 +30,34 @@ export const WorkspaceMembersStack: React.FC<{
           <AvatarInitials
             className={'outline outline-white shadow-md'}
             size={size}
-            id={hashToId(acceptedMembers[0]?.userId || acceptedMembers[0]?.inviteId)}
-            name={
-              [acceptedMembers[0]?.firstName, acceptedMembers[0]?.lastName]
-                .filter(Boolean)
-                .join(' ') || acceptedMembers[0]?.email
-            }
-            picture={acceptedMembers[0]?.profilePictureUrl}
+            id={hashToId(firstSampleMember.memberId)}
+            name={`${firstSampleMember.firstName} ${firstSampleMember.lastName}`}
+            picture={firstSampleMember.profilePictureUrl}
           />
           {hideName ? null : (
             <span className={'text-sm font-medium truncate'}>
-              {acceptedMembers[0]?.firstName || acceptedMembers[0]?.lastName}
+              {`${firstSampleMember.firstName} ${firstSampleMember.lastName}`}
             </span>
           )}
         </div>
 
         <Tooltip id={`avatar-${tooltipId}`} positionStrategy={'fixed'}>
-          <UserSnippet user={acceptedMembers[0]} />
+          <UserSnippet user={firstSampleMember} />
         </Tooltip>
       </>
     );
   }
 
-  if (!isLoading && !acceptedMembers?.length) {
+  if (!isLoading && !sampleMembers?.length) {
     return <span className={'text-xs text-gray-600 italic'}>No members</span>;
   }
 
   return (
-    <AvatarStack size={size} total={isLoading ? undefined : acceptedMembers?.length} limit={limit}>
+    <AvatarStack
+      size={size}
+      total={isLoading ? undefined : (workspace?.memberCount || 0) - (sampleMembers?.length || 0)}
+      limit={limit}
+    >
       {isLoading
         ? new Array(3)
             .fill(0)
@@ -74,30 +71,29 @@ export const WorkspaceMembersStack: React.FC<{
                 className={'rounded-full bg-gray-300'}
               />
             ))
-        : acceptedMembers
+        : sampleMembers
             .slice(0, limit)
             .reverse()
-            .map((user) => (
+            .map((member) => (
               <Initials
-                key={user.userId}
+                key={member.memberId}
                 className={'outline outline-white shadow-md'}
                 size={size}
-                id={hashToId(user.userId || user.inviteId)}
-                name={[user?.firstName, user?.lastName].filter(Boolean).join(' ') || user.email}
-                picture={user?.profilePictureUrl}
-                tooltip={<UserSnippet user={user} />}
+                id={hashToId(member.memberId)}
+                name={[member?.firstName, member?.lastName].filter(Boolean).join(' ')}
+                picture={member?.profilePictureUrl}
               />
             ))}
     </AvatarStack>
   );
 };
 
-const UserSnippet = (props: { user: WorkspaceMember }) => {
+const UserSnippet = (props: { user: WorkspaceMemberAccepted }) => {
   const { user } = props;
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
   const email = user?.email;
 
-  const id = hashToId(user?.userId || user?.inviteId);
+  const id = hashToId(user?.memberId);
 
   return (
     <div className={'flex flex-1 items-center gap-x-4 truncate'}>

@@ -1,6 +1,7 @@
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { OrganizationWorkspace } from '#/packages/api/organization';
 import {
   AvatarInitials,
   Button,
@@ -10,11 +11,10 @@ import {
   hashToId,
   pluralize
 } from '#/packages/ui';
-import { WorkspaceWithMembers } from '#/packages/workspace/types/Workspace';
 import { useDeleteWorkspaceMutation } from '#/packages/workspace-member/queries/useDeleteWorkspace';
 
 export function DeleteWorkspaceModal(props: {
-  workspace?: WorkspaceWithMembers;
+  workspace?: OrganizationWorkspace;
   onClose: () => void;
 }) {
   const { workspace, onClose } = props;
@@ -71,8 +71,7 @@ export function DeleteWorkspaceModal(props: {
             <div>
               <p className='font-medium text-sm'>{workspace?.name}</p>
               <p className='text-xs text-gray-600'>
-                {workspace?.members?.length || 0}{' '}
-                {pluralize(workspace?.members?.length || 0, 'member')}
+                {workspace?.memberCount || 0} {pluralize(workspace?.memberCount || 0, 'member')}
               </p>
             </div>
           </div>

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
+import { OrganizationWorkspace } from '#/packages/api/organization';
+import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import AdminWorkspaces from '../page';
 
 const mockWorkspaces = {
@@ -26,6 +28,23 @@ const mockWorkspaces = {
     }
   ]
 };
+
+const mockOrganizationWorkspaces: OrganizationWorkspace[] = [
+  {
+    id: 'workspace-1',
+    name: 'Test Workspace 1',
+    createdAt: 1722414584,
+    updatedAt: 1722414584,
+    deletedAt: null,
+    logo: 'https://i.pravatar.cc/150?u=1',
+    website: 'https://example.com',
+    airbyteWorkspaceId: '1',
+    timezone: 'Asia/Kuala_Lumpur',
+    subscriptionType: SubscriptionType.COMMUNITY,
+    sampleMembers: [],
+    adsAccount: []
+  }
+];
 
 const meta = {
   title: 'Pages/Admin/Workspaces',
@@ -54,6 +73,9 @@ export const Default: Story = {
       handlers: [
         http.get('/api/workspace/all?include_members=true', () => {
           return HttpResponse.json(mockWorkspaces);
+        }),
+        http.get('/api/workspace?include_members=true', () => {
+          return HttpResponse.json(mockOrganizationWorkspaces);
         })
       ]
     }
@@ -67,6 +89,10 @@ export const Loading: Story = {
         http.get('/api/workspace/all?include_members=true', async () => {
           await new Promise((resolve) => setTimeout(resolve, 2000));
           return HttpResponse.json(mockWorkspaces);
+        }),
+        http.get('/api/workspace?include_members=true', async () => {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+          return HttpResponse.json(mockOrganizationWorkspaces);
         })
       ]
     }
@@ -78,6 +104,9 @@ export const Empty: Story = {
     msw: {
       handlers: [
         http.get('/api/workspace/all?include_members=true', () => {
+          return HttpResponse.json([]);
+        }),
+        http.get('/api/workspace?include_members=true', () => {
           return HttpResponse.json([]);
         })
       ]

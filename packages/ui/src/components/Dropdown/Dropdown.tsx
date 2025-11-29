@@ -25,7 +25,7 @@ export type DropdownProps = Pick<
   | 'tip'
 > &
   Pick<PopoverProps, 'triggerRef' | 'offset' | 'crossOffset' | 'placement'> &
-  Pick<DropdownButtonProps, 'dragConfig' | 'actions'> & {
+  Pick<DropdownButtonProps, 'dragConfig'> & {
     label?: React.ReactNode;
     type?: 'dialog' | 'menu';
     className?: string;

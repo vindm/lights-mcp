@@ -17,11 +17,11 @@ export type WorkspaceInvitesResponseWithOrganizations = {
   organizations: WorkspaceInviteOrganization[];
 };
 
-type WorkspaceInvitesResponseWihtoutOrganizations = WorkspaceInvite[];
+type WorkspaceInvitesResponseWithoutOrganizations = WorkspaceInvite[];
 
 export type WorkspaceInvitesResponse =
   | WorkspaceInvitesResponseWithOrganizations
-  | WorkspaceInvitesResponseWihtoutOrganizations;
+  | WorkspaceInvitesResponseWithoutOrganizations;
 
 export type WorkspaceInvites = (Omit<WorkspaceInvite, 'organizationId'> & {
   organization?: WorkspaceInviteOrganization;

@@ -57,7 +57,7 @@ export default function WorkspaceDropdown(props: WorkspaceDropdownProps) {
   });
 
   const { data: organizationWorkspaces, isLoading: isOrgWorkspacesLoading } =
-    useReadOrganizationWorkspaces();
+    useReadOrganizationWorkspaces({ params: {} });
 
   const [workspace, setWorkspace, isLoading] = useWorkspace();
 

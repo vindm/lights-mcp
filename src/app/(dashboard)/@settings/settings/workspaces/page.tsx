@@ -50,13 +50,12 @@ export default function WorkspacesPage() {
               <WorkspaceSnippet isLoading />
             </>
           ) : (
-            workspaces?.map((it, index) => (
+            workspaces?.map((workspace, index) => (
               <WorkspaceSnippet
                 isLoading={false}
-                key={it.workspace.id}
+                key={workspace.id}
                 index={index}
-                workspace={it.workspace}
-                workspaceInvite={it.workspaceInvite}
+                workspace={workspace}
               />
             ))
           )}

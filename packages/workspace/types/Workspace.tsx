@@ -1,6 +1,6 @@
 import { AdsAccount } from '#/packages/ads-account/types/AdsAccount';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
-import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
+import { WorkspaceMemberAccepted } from '#/packages/workspace/types/WorkspaceMember';
 import { AdSpendRange } from './AdSpendRange';
 import { IndustryType } from '../components/IndustryType';
 
@@ -24,5 +24,5 @@ export type Workspace = {
 };
 
 export type WorkspaceWithMembers = Workspace & {
-  members: WorkspaceMember[];
+  members: WorkspaceMemberAccepted[];
 };
