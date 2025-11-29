@@ -1,13 +1,12 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import { OrganizationWorkspace } from '#/packages/api/organization';
 import { Button, Modal } from '#/packages/ui';
-import { Workspace } from '#/packages/workspace/types/Workspace';
-import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { useDeleteInvitationOrMemberMutation } from '#/packages/workspace-member/queries/useDeleteInvitationOrMemberMutation';
 
 export function LeaveWorkspaceModal(props: {
-  workspace?: Workspace;
-  workspaceMember?: WorkspaceMember;
+  workspace?: OrganizationWorkspace;
+  workspaceMember?: OrganizationWorkspace['membership'];
   onClose: () => void;
 }) {
   const { workspace, workspaceMember, onClose } = props;
@@ -20,7 +19,7 @@ export function LeaveWorkspaceModal(props: {
   const deleteHandler = useDeleteInvitationOrMemberMutation();
   const formHandler = () => {
     if (workspace && workspaceMember) {
-      return deleteHandler.mutateAsync({ workspace, workspaceMember }).then(onClose);
+      return deleteHandler.mutateAsync({ workspace }).then(onClose);
     }
   };
 

@@ -32,7 +32,7 @@ export function DeleteOrganizationModal(props: DeleteOrganizationModalProps) {
   const [, setWorkspace] = useWorkspace();
   const { data: organization } = useReadOrganization();
   const { data: organizationsList = [] } = useReadOrganizations();
-  const { data: organizationWorkspaces = [] } = useReadOrganizationWorkspaces();
+  const { data: organizationWorkspaces = [] } = useReadOrganizationWorkspaces({ params: {} });
   const { data: organizationMembers = [] } = useReadOrganizationMembers();
   const [nameConfirmation, setNameConfirmation] = useState('');
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { classNameByAvatarSize } from './consts';
 import { AvatarSize } from './types';
 import { classNames } from '../../utils/classNames';
@@ -120,10 +120,25 @@ export const Initials: React.FC<
 > = (props) => {
   const { picture, name } = props;
   const initial = name?.length ? name.substring(0, 1).toUpperCase() : '';
+  const [imageError, setImageError] = useState(false);
 
-  return picture ? (
-    <img src={picture} alt={'Your picture'} className='object-cover w-full h-full' />
-  ) : (
-    <span className='font-medium leading-none text-white'>{initial}</span>
+  const handleError = () => {
+    setImageError(true);
+  };
+
+  if (!picture || imageError) {
+    return <span className='font-medium leading-none text-white'>{initial}</span>;
+  }
+
+  return (
+    <img
+      src={picture}
+      alt={'Your picture'}
+      className='object-cover w-full h-full'
+      onError={handleError}
+      loading='lazy'
+      referrerPolicy='no-referrer'
+      decoding='async'
+    />
   );
 };

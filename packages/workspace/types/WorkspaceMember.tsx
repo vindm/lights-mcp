@@ -5,7 +5,7 @@ type WorkspaceMemberBase = {
   role: Role;
 };
 
-type WorkspaceMemberAccepted = WorkspaceMemberBase & {
+export type WorkspaceMemberAccepted = WorkspaceMemberBase & {
   accepted: true;
   firstName: string;
   lastName: string;

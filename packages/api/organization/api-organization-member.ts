@@ -3,11 +3,11 @@ import { Role } from '#/packages/permissions/permissions';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
-import { ApiQueryArgs } from '../api-type-utils';
+import { ApiQueryArgs } from '../lib/api-type-utils';
 import {
   OptimisticMutationContext,
   createOptimisticMutationHandlers
-} from '../optimistic-update.helper';
+} from '../lib/optimistic-update.helper';
 
 const organizationMemberQueryKeys = {
   list: (organizationId: string) => ['organization-members', organizationId]

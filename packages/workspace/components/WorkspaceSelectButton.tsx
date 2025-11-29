@@ -1,13 +1,13 @@
 import React from 'react';
-import { Badge, Button } from '#/packages/ui';
+import { Button } from '#/packages/ui';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 export const WorkspaceSelectButton: React.FC<{ workspace?: Workspace }> = (props) => {
   const { workspace } = props;
-  const [currentWorkspace, setWorkSpace] = useWorkspace();
+  const [, setWorkSpace] = useWorkspace();
 
-  return workspace?.id !== currentWorkspace?.id ? (
+  return (
     <Button
       data-test-id={'select-workspace-btn'}
       color={'neutral'}
@@ -18,9 +18,5 @@ export const WorkspaceSelectButton: React.FC<{ workspace?: Workspace }> = (props
     >
       Switch workspace
     </Button>
-  ) : (
-    <Badge color={'constructive'} className='rounded-full'>
-      Active
-    </Badge>
   );
 };

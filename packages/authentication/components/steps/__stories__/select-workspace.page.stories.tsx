@@ -1,7 +1,47 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { Meta, StoryObj } from '@storybook/nextjs';
 import { HttpResponse, http } from 'msw';
+import { OrganizationWorkspace } from '#/packages/api/organization';
+import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { SelectWorkspaceScreen } from '../../steps/SelectWorkspaceScreen';
+
+const mockWorkspaces: OrganizationWorkspace[] = [
+  {
+    id: 'workspace-1',
+    name: 'Workspace 1',
+    logo: null,
+    website: 'https://example.com',
+    airbyteWorkspaceId: '1',
+    timezone: 'Asia/Kuala_Lumpur',
+    subscriptionType: SubscriptionType.COMMUNITY,
+    createdAt: 1722414584,
+    updatedAt: 1722414584,
+    deletedAt: null,
+    adsAccount: [],
+    sampleMembers: [
+      {
+        userId: '1',
+        email: 'user1@example.com',
+        role: 'ADMIN',
+        firstName: 'User',
+        lastName: '1',
+        profilePictureUrl: 'https://example.com/user1.jpg',
+        accepted: true,
+        memberId: '1'
+      },
+      {
+        userId: '2',
+        email: 'user2@example.com',
+        role: 'USER',
+        firstName: 'User',
+        lastName: '2',
+        profilePictureUrl: 'https://example.com/user2.jpg',
+        accepted: true,
+        memberId: '2'
+      }
+    ]
+  }
+];
 
 const meta: Meta<typeof SelectWorkspaceScreen> = {
   title: 'Pages/Workspaces',
@@ -10,26 +50,7 @@ const meta: Meta<typeof SelectWorkspaceScreen> = {
     msw: {
       handlers: [
         http.get('/api/workspace?include_members=true', () => {
-          return HttpResponse.json([
-            {
-              id: '1',
-              name: 'Workspace 1',
-              logo: null,
-              members: [
-                { id: '1', name: 'User 1', picture: null },
-                { id: '2', name: 'User 2', picture: null }
-              ]
-            },
-            {
-              id: '2',
-              name: 'Workspace 2',
-              logo: null,
-              members: [
-                { id: '3', name: 'User 3', picture: null },
-                { id: '4', name: 'User 4', picture: null }
-              ]
-            }
-          ]);
+          return HttpResponse.json(mockWorkspaces);
         }),
         http.get('/api/invite/pending?include_members=true', () => {
           return HttpResponse.json([
@@ -39,7 +60,16 @@ const meta: Meta<typeof SelectWorkspaceScreen> = {
                 id: '3',
                 name: 'Pending Workspace',
                 logo: null,
-                members: [{ id: '5', name: 'User 5', picture: null }]
+                sampleMembers: [
+                  {
+                    userId: '5',
+                    memberId: '5',
+                    email: 'user5@example.com',
+                    role: 'USER',
+                    firstName: 'User',
+                    lastName: '5'
+                  }
+                ]
               },
               fromName: 'John Doe'
             }

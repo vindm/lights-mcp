@@ -3,19 +3,17 @@ import {
   Cog6ToothIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
+import { OrganizationWorkspace } from '#/packages/api/organization';
 import { MenuItems } from '#/packages/ui';
-import { Workspace } from '#/packages/workspace/types/Workspace';
-import { WorkspaceInvite } from '#/packages/workspace/types/WorkspaceInvite';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useWorkspaceActions = (props: {
-  workspace?: Workspace;
-  workspaceInvite?: WorkspaceInvite;
+  workspace?: OrganizationWorkspace;
   onLeave: () => void;
   onRename: () => void;
   onDeleteWorkspace: () => void;
 }): MenuItems => {
-  const { workspace, workspaceInvite, onLeave, onRename, onDeleteWorkspace } = props;
+  const { workspace, onLeave, onRename, onDeleteWorkspace } = props;
   const currentWorkspaceId = useSessionWorkspaceId();
 
   return [
@@ -25,7 +23,7 @@ export const useWorkspaceActions = (props: {
       icon: Cog6ToothIcon,
       onClick: () => onRename()
     },
-    workspaceInvite
+    workspace?.invite
       ? {
           id: 'leave',
           label: 'Reject invite',

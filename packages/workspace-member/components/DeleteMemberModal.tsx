@@ -13,7 +13,12 @@ export function DeleteMemberModal(props) {
   const deleteHandler = useDeleteInvitationOrMemberMutation();
   const formHandler = (form: any) => {
     return deleteHandler
-      .mutateAsync({ workspace: currentWorkspace, workspaceMember: props.member })
+      .mutateAsync({
+        workspace: {
+          ...currentWorkspace,
+          membership: { memberId: props.member.memberId, inviteId: props.member.inviteId }
+        }
+      })
       .then(props.onClose);
   };
 
