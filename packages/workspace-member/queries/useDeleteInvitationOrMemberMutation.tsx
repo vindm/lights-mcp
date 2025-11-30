@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { OrganizationWorkspace } from '#/packages/api/organization';
+import { OrganizationWorkspace, organizationWorkspaceQueryKeys } from '#/packages/api/organization';
 import { getWorkspaceQueryKey } from '#/packages/workspace/queries/useWorkspaceQuery';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
@@ -13,7 +13,6 @@ export function useDeleteInvitationOrMemberMutation() {
   return useMutation<any, any, { workspace: OrganizationWorkspace }>({
     mutationFn: (params) => {
       const { workspace } = params;
-
       if (workspace?.membership?.inviteId) {
         return httpClient.del<void>(`/invite/${workspace.membership.inviteId}`);
       } else {
@@ -22,10 +21,16 @@ export function useDeleteInvitationOrMemberMutation() {
         );
       }
     },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: getMembersQueryKey(variables.workspace?.id) });
+    onSuccess: (_, { workspace }) => {
+      queryClient.invalidateQueries({ queryKey: getMembersQueryKey(workspace?.id) });
       queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
-      queryClient.invalidateQueries({ queryKey: getWorkspaceQueryKey(variables.workspace?.id) });
+      queryClient.invalidateQueries({ queryKey: getWorkspaceQueryKey(workspace?.id) });
+
+      if (workspace.organizationId) {
+        queryClient.invalidateQueries({
+          queryKey: organizationWorkspaceQueryKeys.list(workspace.organizationId)
+        });
+      }
     }
   });
 }

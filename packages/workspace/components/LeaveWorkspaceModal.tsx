@@ -6,10 +6,9 @@ import { useDeleteInvitationOrMemberMutation } from '#/packages/workspace-member
 
 export function LeaveWorkspaceModal(props: {
   workspace?: OrganizationWorkspace;
-  workspaceMember?: OrganizationWorkspace['membership'];
   onClose: () => void;
 }) {
-  const { workspace, workspaceMember, onClose } = props;
+  const { workspace, onClose } = props;
 
   const {
     handleSubmit,
@@ -18,7 +17,7 @@ export function LeaveWorkspaceModal(props: {
 
   const deleteHandler = useDeleteInvitationOrMemberMutation();
   const formHandler = () => {
-    if (workspace && workspaceMember) {
+    if (workspace) {
       return deleteHandler.mutateAsync({ workspace }).then(onClose);
     }
   };

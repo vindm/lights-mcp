@@ -87,6 +87,18 @@ const MENU_ITEMS = {
       />
     )
   }),
+  workspacesNew: (from: string, badgeCount?: number): MenuItemConfig => ({
+    id: 'workspaces-new',
+    render: () => (
+      <MenuItem
+        icon={Squares2X2Icon}
+        name='Workspaces (new)'
+        replace
+        href={`/settings/workspaces-new?from=${from}`}
+        badge={badgeCount ? <MenuItemCounterBadge count={badgeCount} /> : undefined}
+      />
+    )
+  }),
   myWorkspaces: (from: string, badgeCount?: number): MenuItemConfig => ({
     id: 'my-workspaces',
     render: () => (
@@ -130,6 +142,7 @@ const MENU_ITEMS = {
 export const getMenuItems = (
   role: IUserInfo['user']['role'],
   hasOrganization: boolean,
+  isOrganizationSuperside: boolean,
   fromUrl: string,
   badgeCounts: {
     pendingWorkspaceMembers?: number;
@@ -176,6 +189,12 @@ export const getMenuItems = (
           items: [
             MENU_ITEMS.organizationMembers(fromUrl, badgeCounts.pendingOrganizationMembers),
             MENU_ITEMS.workspaces(fromUrl, badgeCounts.pendingWorkspaces),
+            // ODO - SUP-607
+            // workspacesNew settings section is a temporary solution to display non-org workspaces for members of the Superside workspace
+            // MENU_ITEMS.workspacesNew MUST replace MENU_ITEMS.workspaces BEFORE organization layer (incl. migration) is launched
+            ...(isOrganizationSuperside
+              ? [MENU_ITEMS.workspacesNew(fromUrl, badgeCounts.pendingWorkspaces)]
+              : []),
             MENU_ITEMS.subscription()
           ]
         },

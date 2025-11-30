@@ -1,0 +1,1 @@
+export { WorkspaceJoinButton } from './WorkspaceJoinButton';

@@ -33,21 +33,23 @@ export const SettingsSidebarMenu = () => {
   const connectedAccounts = workspace?.adsAccount;
 
   const hasOrganization = Boolean(workspace?.organizationId);
+  const isOrganizationSuperside =
+    workspace?.organizationId === '99f61528-4495-483a-b93f-a79b8896961b';
   const userRole = auth?.user?.role || 'ADMIN';
 
   useEffect(() => {
     const pendingWorkspaceMembers = workspaceMembersQuery.data?.filter(
-      (member) => member.inviteId && !member.accepted
+      (member) => !member.accepted
     );
     const pendingOrganizationMembers = organizationMembersQuery.data?.filter(
-      (member) => member.inviteId && !member.accepted
+      (member) => !member.accepted
     );
     const pendingWorkspaces = pendingWorkspacesQuery.data;
     const expiredDataSources = connectedAccounts?.filter((acc) => acc.expiredSession);
     const fromUrl = searchParams.get('from') || '/';
 
     setMenuItems(
-      getMenuItems(userRole, hasOrganization, fromUrl, {
+      getMenuItems(userRole, hasOrganization, isOrganizationSuperside, fromUrl, {
         pendingWorkspaceMembers: pendingWorkspaceMembers?.length,
         pendingOrganizationMembers: pendingOrganizationMembers?.length,
         expiredDataSources: expiredDataSources?.length,
@@ -61,7 +63,8 @@ export const SettingsSidebarMenu = () => {
     pendingWorkspacesQuery.data,
     searchParams,
     userRole,
-    organizationMembersQuery.data
+    organizationMembersQuery.data,
+    isOrganizationSuperside
   ]);
 
   return (
