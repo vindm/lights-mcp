@@ -1,11 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import { WorkspaceMemberAccepted } from '#/packages/workspace/types/WorkspaceMember';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
 import { ApiQueryArgs } from '../lib/api-type-utils';
 
-const organizationWorkspaceQueryKeys = {
+export const organizationWorkspaceQueryKeys = {
   list: (organizationId: string) => ['organization-workspaces', organizationId] as const
 };
 
@@ -32,9 +32,14 @@ type UseReadOrganizationWorkspacesQueryArgs = ApiQueryArgs<{
   };
 }>;
 
-export const useReadOrganizationWorkspaces = ({
-  params: { includeAll = false, includePending = false, includeMembers = false }
-}: UseReadOrganizationWorkspacesQueryArgs) => {
+export const useReadOrganizationWorkspaces = (
+  {
+    params: { includeAll = false, includePending = false, includeMembers = false }
+  }: UseReadOrganizationWorkspacesQueryArgs,
+  {
+    enabled
+  }: Omit<UseQueryOptions<UseReadOrganizationWorkspacesResponse>, 'queryKey' | 'queryFn'> = {}
+) => {
   const organizationId = useSessionOrganizationId();
 
   const queryParams = new URLSearchParams({
@@ -51,6 +56,6 @@ export const useReadOrganizationWorkspaces = ({
       httpClient.get<UseReadOrganizationWorkspacesResponse>(
         `/organizations/${organizationId}/workspaces?${queryParams}`
       ),
-    enabled: !!organizationId
+    enabled: !!organizationId && enabled
   });
 };

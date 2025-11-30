@@ -15,6 +15,7 @@ const WORKSPACE_ID = 'test-workspace-id';
 const USER_ID = 'user-1';
 const FROM_URL = '/dashboard';
 const ORGANIZATION_ID = 'org-1';
+const SUPERSIDE_ORGANIZATION_ID = '99f61528-4495-483a-b93f-a79b8896961b';
 
 const createWorkspaceHandler = (workspace: Record<string, unknown>) =>
   http.get(`*/workspace/${WORKSPACE_ID}`, () => {
@@ -42,8 +43,11 @@ const createWorkspaceMembersHandler = (members: Partial<WorkspaceMember>[]) =>
     return HttpResponse.json<Partial<WorkspaceMember>[]>(members);
   });
 
-const createOrganizationMembersHandler = (members: Partial<OrganizationMember>[]) =>
-  http.get(`*/organizations/${ORGANIZATION_ID}/members`, () => {
+const createOrganizationMembersHandler = (
+  members: Partial<OrganizationMember>[],
+  organizationId: string = ORGANIZATION_ID
+) =>
+  http.get(`*/organizations/${organizationId}/members`, () => {
     return HttpResponse.json<Partial<OrganizationMember>[]>(members);
   });
 
@@ -52,9 +56,15 @@ const createPendingWorkspacesHandler = (workspaces: Partial<WorkspaceInvite>[]) 
     return HttpResponse.json<Partial<WorkspaceInvite>[]>(workspaces);
   });
 
-const StoryWrapper = ({ children }: { children: React.ReactNode }) => (
+const StoryWrapper = ({
+  children,
+  organizationId = ORGANIZATION_ID
+}: {
+  children: React.ReactNode;
+  organizationId?: string;
+}) => (
   <UserProvider userId={USER_ID}>
-    <WorkspaceProvider workspaceId={WORKSPACE_ID} organizationId={ORGANIZATION_ID}>
+    <WorkspaceProvider workspaceId={WORKSPACE_ID} organizationId={organizationId}>
       <div className='w-64 h-screen bg-white border-r'>{children}</div>
     </WorkspaceProvider>
   </UserProvider>
@@ -137,6 +147,8 @@ export const AdminWithOrganization: Story = {
       expect(canvas.getByRole('heading', { name: 'Organization' })).toBeInTheDocument();
     });
     expect(canvas.getByRole('link', { name: 'All members' })).toBeInTheDocument();
+    expect(canvas.getByRole('link', { name: /^Workspaces$/ })).toBeInTheDocument();
+    expect(canvas.queryByRole('link', { name: 'Workspaces (new)' })).not.toBeInTheDocument();
 
     expect(canvas.getByRole('heading', { name: 'Account' })).toBeInTheDocument();
     expect(canvas.getByRole('link', { name: 'My profile' })).toBeInTheDocument();
@@ -270,6 +282,11 @@ export const NavigationURLs: Story = {
       `/settings/organization-members?from=${FROM_URL}`
     );
 
+    const workspacesLink = canvas.getByRole('link', { name: /^Workspaces$/ });
+    expect(workspacesLink).toHaveAttribute('href', `/settings/workspaces?from=${FROM_URL}`);
+
+    expect(canvas.queryByRole('link', { name: 'Workspaces (new)' })).not.toBeInTheDocument();
+
     const myProfileLink = canvas.getByRole('link', { name: 'My profile' });
     expect(myProfileLink).toHaveAttribute('href', `/settings/profile?from=${FROM_URL}`);
   }
@@ -320,18 +337,75 @@ export const MultipleBadges: Story = {
     }
   },
   play: async ({ canvasElement }) => {
-    await waitFor(
-      () => {
-        const badges = canvasElement.querySelectorAll(
-          '.bg-\\[\\#EEE2CA\\].border-\\[\\#E6D3B0\\] span'
-        );
-        expect(badges.length).toBeGreaterThanOrEqual(4);
-        expect(badges[0]).toHaveTextContent('2');
-        expect(badges[1]).toHaveTextContent('3');
-        expect(badges[2]).toHaveTextContent('2');
-        expect(badges[3]).toHaveTextContent('5');
-      },
-      { timeout: 5000 }
-    );
+    const canvas = within(canvasElement);
+
+    const membersLink = await waitFor(() => {
+      const link = canvas.getByRole('link', { name: /Members/ });
+      const linkContent = within(link);
+      linkContent.getByText('2');
+      return link;
+    });
+
+    expect(membersLink).toBeInTheDocument();
+    const membersLinkContent = within(membersLink);
+    expect(membersLinkContent.getByText('2')).toBeInTheDocument();
+
+    const dataSourcesLink = canvas.getByRole('link', { name: /Data sources/ });
+    expect(dataSourcesLink).toBeInTheDocument();
+    const dataSourcesLinkContent = within(dataSourcesLink);
+    expect(dataSourcesLinkContent.getByText('3')).toBeInTheDocument();
+
+    const allMembersLink = canvas.getByRole('link', { name: /All members/ });
+    expect(allMembersLink).toBeInTheDocument();
+    const allMembersLinkContent = within(allMembersLink);
+    await waitFor(() => {
+      expect(allMembersLinkContent.getByText('2')).toBeInTheDocument();
+    });
+
+    const workspacesLink = canvas.getByText(/^Workspaces$/).closest('a');
+    expect(workspacesLink).toBeInTheDocument();
+    const workspacesLinkContent = within(workspacesLink as HTMLElement);
+    expect(workspacesLinkContent.getByText('5')).toBeInTheDocument();
+
+    expect(canvas.queryByText('Workspaces (new)')).not.toBeInTheDocument();
+  }
+};
+
+export const AdminWithSupersideOrganization: Story = {
+  decorators: [
+    (Story) => <StoryWrapper organizationId={SUPERSIDE_ORGANIZATION_ID}>{<Story />}</StoryWrapper>
+  ],
+  parameters: {
+    msw: {
+      handlers: [
+        createWorkspaceHandler({ organizationId: SUPERSIDE_ORGANIZATION_ID }),
+        createUserHandler('ADMIN'),
+        createWorkspaceMembersHandler([]),
+        createOrganizationMembersHandler([], SUPERSIDE_ORGANIZATION_ID),
+        createPendingWorkspacesHandler([])
+      ]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitFor(() => {
+      expect(canvas.getByRole('heading', { name: 'Workspace' })).toBeInTheDocument();
+    });
+
+    expect(canvas.getByRole('link', { name: 'Members' })).toBeInTheDocument();
+    expect(canvas.getByRole('link', { name: 'Data sources' })).toBeInTheDocument();
+    expect(canvas.getByRole('link', { name: 'Custom breakdowns' })).toBeInTheDocument();
+
+    await waitFor(() => {
+      // unsure to why, but specifically this assertions requires its own waitFor
+      expect(canvas.getByRole('heading', { name: 'Organization' })).toBeInTheDocument();
+    });
+    expect(canvas.getByRole('link', { name: 'All members' })).toBeInTheDocument();
+    expect(canvas.getByRole('link', { name: /^Workspaces$/ })).toBeInTheDocument();
+    expect(canvas.getByRole('link', { name: 'Workspaces (new)' })).toBeInTheDocument();
+
+    expect(canvas.getByRole('heading', { name: 'Account' })).toBeInTheDocument();
+    expect(canvas.getByRole('link', { name: 'My profile' })).toBeInTheDocument();
   }
 };

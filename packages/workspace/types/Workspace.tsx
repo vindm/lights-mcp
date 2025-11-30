@@ -20,7 +20,7 @@ export type Workspace = {
   subscriptionType: SubscriptionType;
   adSpendRange?: keyof typeof AdSpendRange;
   industryType?: keyof typeof IndustryType;
-  organizationId?: string;
+  organizationId?: string | null;
 };
 
 export type WorkspaceWithMembers = Workspace & {

@@ -5,6 +5,7 @@ import { useAnalytics } from '#/packages/analytics';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
+import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
 
 export function createWorkspace(data: Partial<Workspace>): Promise<Workspace> {
   if (typeof tolt_referral === 'string') {
@@ -18,9 +19,10 @@ export const useCreateWorkspaceMutation = (props: {
 }) => {
   const analytics = useAnalytics();
   const queryClient = useQueryClient();
+  const organizationId = useSessionOrganizationId();
 
   return useMutation({
-    mutationFn: createWorkspace,
+    mutationFn: (data: Partial<Workspace>) => createWorkspace({ ...data, organizationId }),
     onSuccess: async (workspace: Workspace) => {
       await queryClient.invalidateQueries({ queryKey: getWorkspacesQueryKey() });
 

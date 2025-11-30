@@ -18,10 +18,13 @@ import { WorkspaceInviteBadge } from '#/packages/workspace/components/WorkspaceI
 import { WorkspaceInviteButton } from '#/packages/workspace/components/WorkspaceInviteButton';
 import { WorkspaceMembersStack } from '#/packages/workspace/components/WorkspaceMembersStack';
 import { WorkspaceSelectButton } from '#/packages/workspace/components/WorkspaceSelectButton';
+import { WorkspaceJoinButton } from '#/src/app/(dashboard)/@settings/settings/lib/workspace-join-button';
 import { Snippet } from '#/src/components/Snippet';
 import { useSessionWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 import { RenameWorkspaceModal } from './RenameWorkspaceModal';
 
+// TODO - SUP-607
+// move to @settings/settings/lib and write tests for it
 const WorkspaceDropdown: React.FC<{
   buttonProps: Partial<DropdownButtonProps>;
   setLeaveModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -79,7 +82,11 @@ export const WorkspaceSnippet: React.FC<{
   const isActiveWorkspace = workspaceId === workspace?.id;
 
   const renderActionButton = useCallback(() => {
-    if (workspace?.invite) {
+    if (!workspace) {
+      return null;
+    }
+
+    if (workspace.invite) {
       return <WorkspaceInviteButton invite={workspace.invite} />;
     }
 
@@ -91,7 +98,11 @@ export const WorkspaceSnippet: React.FC<{
       );
     }
 
-    return <WorkspaceSelectButton workspace={workspace} />;
+    if (workspace.membership?.memberId) {
+      return <WorkspaceSelectButton workspace={workspace} />;
+    }
+
+    return <WorkspaceJoinButton workspace={workspace} />;
   }, [workspace, isActiveWorkspace]);
 
   return (
@@ -111,11 +122,7 @@ export const WorkspaceSnippet: React.FC<{
       className={'relative flex flex-col md:flex-row md:items-center rounded border'}
     >
       {leaveModal && (
-        <LeaveWorkspaceModal
-          workspaceMember={workspace?.membership}
-          workspace={workspace}
-          onClose={() => setLeaveModal(false)}
-        />
+        <LeaveWorkspaceModal workspace={workspace} onClose={() => setLeaveModal(false)} />
       )}
 
       {renameModal && (
