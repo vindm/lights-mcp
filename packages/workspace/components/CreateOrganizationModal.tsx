@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { OrganizationType, useCreateOrganization } from '#/packages/api/organization';
 import { LoaderOverlay, Modal } from '#/packages/ui';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { CreateOrganizationForm, CreateOrganizationFormData } from './CreateOrganizationForm';
 
 interface CreateOrganizationModalProps {
@@ -11,12 +12,19 @@ interface CreateOrganizationModalProps {
 
 export default function CreateOrganizationModal(props: CreateOrganizationModalProps) {
   const navigate = useRouter();
+  const [, setWorkspace] = useWorkspace();
   const [redirecting, setRedirecting] = useState(false);
 
   const createOrganizationMutation = useCreateOrganization({
-    onSuccess: async () => {
+    onSuccess: async (organization) => {
       setRedirecting(true);
       props.setOpen?.(false);
+      if (organization.firstWorkspace) {
+        setWorkspace(organization.firstWorkspace, {
+          redirectTo: '/',
+          belongsToUser: true
+        });
+      }
 
       navigate.replace('/');
     },

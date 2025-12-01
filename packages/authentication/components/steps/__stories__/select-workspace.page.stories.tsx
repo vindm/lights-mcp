@@ -142,3 +142,76 @@ export const Loading: Story = {
     }
   }
 };
+
+export const PendingWorkspacesWithOrganizations: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('/api/workspace?include_members=true', () => {
+          return HttpResponse.json([]);
+        }),
+        http.get('/api/invite/pending?include_members=true', () => {
+          return HttpResponse.json([
+            {
+              id: '123',
+              workspace: {
+                id: '3',
+                name: 'Marketing Workspace',
+                logo: null,
+                sampleMembers: []
+              },
+              organization: {
+                id: 'org-1',
+                name: 'Organization 1',
+                sampleMembers: [
+                  {
+                    userId: '5',
+                    memberId: '5',
+                    email: 'john@example.com',
+                    role: 'ADMIN',
+                    firstName: 'John',
+                    lastName: 'Doe',
+                    profilePictureUrl: 'https://example.com/john.jpg',
+                    accepted: true
+                  },
+                  {
+                    userId: '6',
+                    memberId: '6',
+                    email: 'sarah@example.com',
+                    role: 'USER',
+                    firstName: 'Sarah',
+                    lastName: 'Smith',
+                    profilePictureUrl: 'https://example.com/sarah.jpg',
+                    accepted: true
+                  },
+                  {
+                    userId: '7',
+                    memberId: '7',
+                    email: 'mike@example.com',
+                    role: 'USER',
+                    firstName: 'Mike',
+                    lastName: 'Johnson',
+                    accepted: true
+                  }
+                ]
+              },
+              fromName: 'John Doe'
+            }
+          ]);
+        }),
+        http.get('/api/organizations', () => {
+          return HttpResponse.json([
+            {
+              id: 'org-1',
+              name: 'Organization 1',
+              organizationType: 'ORGANIZATION',
+              subscriptionType: 'PROFESSIONAL',
+              createdAt: Date.now(),
+              updatedAt: Date.now()
+            }
+          ]);
+        })
+      ]
+    }
+  }
+};

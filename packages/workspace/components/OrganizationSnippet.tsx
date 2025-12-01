@@ -20,8 +20,6 @@ import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { Badge, Dropdown, DropdownMenu, Skeleton } from '#/packages/ui';
 import { AvatarInitials } from '#/packages/ui/src/components/Avatar/AvatarInitials';
 import { hashToId } from '#/packages/ui/src/utils/hashToId';
-import { Workspace } from '#/packages/workspace/types/Workspace';
-import httpClient from '#/src/libs/api/backendHttpClient';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { useOrganizationActionsContext } from './OrganizationActionsProvider';
 
@@ -85,13 +83,11 @@ export const OrganizationSnippet: FC = () => {
                 ),
                 onClick: async () => {
                   try {
-                    const workspaces = await httpClient.get<Workspace[]>(
-                      `/organizations/${organization.id}/workspaces`
-                    );
+                    const firstWorkspace = organization.firstWorkspace;
 
-                    if (workspaces && workspaces.length > 0) {
+                    if (firstWorkspace) {
                       setOpen(false);
-                      setWorkspace(workspaces[0], {
+                      setWorkspace(firstWorkspace, {
                         redirectTo: '/',
                         belongsToUser: true
                       });
@@ -200,7 +196,6 @@ export const OrganizationSnippet: FC = () => {
       </div>
 
       <Dropdown
-        actions={[]}
         icon={EllipsisHorizontalIcon}
         color={'neutral'}
         weight={'ghost'}

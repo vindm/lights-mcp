@@ -81,7 +81,7 @@ const OrganizationWorkspacesInvitation: FC<{
 
         <WorkspaceMembersStack
           workspace={{
-            members:
+            sampleMembers:
               pendingWorkspacesList.find((invite) => invite.organization?.id === organization.id)
                 ?.organization?.sampleMembers || []
           }}

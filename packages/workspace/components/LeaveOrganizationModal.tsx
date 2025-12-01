@@ -9,8 +9,6 @@ import {
 import { useDeleteOrganizationMember } from '#/packages/api/organization/api-organization-member';
 import { Button, Modal } from '#/packages/ui';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
-import { Workspace } from '#/packages/workspace/types/Workspace';
-import httpClient from '#/src/libs/api/backendHttpClient';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 interface LeaveOrganizationModalProps {
@@ -47,12 +45,10 @@ export function LeaveOrganizationModal(props: LeaveOrganizationModalProps) {
       if (remainingOrganizations.length > 0) {
         const nextOrg = remainingOrganizations[0];
         try {
-          const workspaces = await httpClient.get<Workspace[]>(
-            `/organizations/${nextOrg.id}/workspaces`
-          );
+          const firstWorkspace = nextOrg.firstWorkspace;
 
-          if (workspaces && workspaces.length > 0) {
-            setWorkspace(workspaces[0], {
+          if (firstWorkspace) {
+            setWorkspace(firstWorkspace, {
               redirectTo: '/',
               belongsToUser: true
             });
