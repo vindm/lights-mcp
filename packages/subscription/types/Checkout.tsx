@@ -59,5 +59,6 @@ export enum PAYWALL_TYPE {
   MULTIPLE_DIMENSIONS = 'multiple-dimensions',
   AI_BREAKDOWN_SUGGESTIONS = 'ai-breakdown-suggestions',
   INITIAL_AFTER_AD_ACCOUNT_SYNC = 'initial-after-ad-account-sync',
-  CATEGORIZATION_REPORT = 'categorization-report'
+  CATEGORIZATION_REPORT = 'categorization-report',
+  ADDITIONAL_WORKSPACE = 'additional-workspace'
 }
