@@ -6,6 +6,7 @@ import {
   ModelFieldGroupName,
   ModelFieldType
 } from '#/packages/model-field/types/ModelField';
+import { isDimension } from '../utils';
 
 export const useGroupedDimensionModelFields = (
   adsAccountIds?: AdsAccount['id'][],
@@ -29,8 +30,7 @@ export const useGroupedDimensionModelFields = (
       .filter((field) => {
         return (
           (!used.current[field.propertyName] || (used.current[field.propertyName] = true)) &&
-          (field.fieldType === ModelFieldType.DIMENSION ||
-            field.fieldType === ModelFieldType.CUSTOM_DIMENSION) &&
+          isDimension(field) &&
           !opts.excludeTypes?.includes(field.fieldType) &&
           !opts.excludeGroups?.includes(field.groupName) &&
           !opts.exclude?.includes(field.propertyName) &&

@@ -10,8 +10,8 @@ import {
 import { AdBreakdownSpecsColumn } from '#/packages/model/types/AdBreakdownModel';
 import { ChartType } from '#/packages/model/types/ChartType';
 import { visualizationsConfig } from '#/packages/model/visualizationsConfig';
+import { isDimension } from '#/packages/model-field';
 import { Breakdown } from '#/packages/model-field/types/Breakdown';
-import { ModelFieldType } from '#/packages/model-field/types/ModelField';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { shouldIncludeThumbnail } from '../../utils';
 
@@ -31,10 +31,7 @@ export const updateVisualizationColumnsByBreakdown = (
       column.propertyName === 'dateStart' ||
       column.propertyName === 'countAdId' ||
       !modelFieldsMap ||
-      (field &&
-        ![ModelFieldType.DIMENSION, ModelFieldType.CUSTOM_DIMENSION].includes(
-          field.fieldType as ModelFieldType
-        ))
+      (field && !isDimension(field))
     );
   });
 

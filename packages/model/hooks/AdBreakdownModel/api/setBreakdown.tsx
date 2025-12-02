@@ -23,7 +23,7 @@ import {
   tablesConfig,
   visualizationsConfig
 } from '#/packages/model/visualizationsConfig';
-import { ModelFieldType, isDimension } from '#/packages/model-field';
+import { isDimension } from '#/packages/model-field';
 import type { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 
@@ -61,13 +61,18 @@ export const setBreakdown = (
       : br;
   });
 
+  const columnsForUpdate = modelData.columns.filter((column) => {
+    const field = modelFieldsMap?.get(column.propertyName);
+    const isDimensionField = isDimension(field);
+
+    const isAllowed = !allowedColumns || allowedColumns.includes(column.propertyName);
+
+    return !isDimensionField && isAllowed;
+  });
+
   const nextColumns = updateSpecsColumnsByBreakdown(
     breakdownsWithCustom,
-    modelData.columns.filter(
-      (column) =>
-        modelFieldsMap?.get(column.propertyName)?.fieldType !== ModelFieldType.DIMENSION &&
-        (!allowedColumns || allowedColumns.includes(column.propertyName))
-    ),
+    columnsForUpdate,
     modelFieldsMap
   );
 
