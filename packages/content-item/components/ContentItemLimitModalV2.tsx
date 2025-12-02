@@ -37,8 +37,8 @@ export const ContentItemLimitModalV2: React.FC<{
       withClose={false}
       // Using inline style for z-index because Tailwind has a bug with arbitrary z-index values (z-[100001]).
       // In production builds, Tailwind incorrectly transforms large arbitrary z-index values (e.g., z-[100001] becomes z-index: 17).
-      // Inline styles bypass this issue and ensure the paywall modal always appears above dropdowns.
-      overlayStyle={{ zIndex: 100001 }}
+      // Inline styles bypass this issue and ensure the paywall modal always appears above dropdowns and other modals.
+      overlayStyle={{ zIndex: 10000000001 }}
     >
       <ModalCloseButton
         onPress={onClose}

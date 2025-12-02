@@ -136,10 +136,10 @@ export const Default: Story = {
 
     await waitFor(() => {
       expect(screen.getByText('Acme Corporation')).toBeInTheDocument();
+      expect(screen.getByText(/2 workspaces/i)).toBeInTheDocument();
+      expect(screen.getByText(/2 members/i)).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/2 workspaces/i)).toBeInTheDocument();
-    expect(screen.getByText(/2 members/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Cancel/i })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Permanently delete organization/i })

@@ -65,6 +65,10 @@ export const PAYWALL_DATA = (daysInDateRangeLimit: number) =>
     [PAYWALL_TYPE.MULTIPLE_DIMENSIONS]: {
       subtitle:
         'Upgrade to utilize secondary dimensions in your reports and unlock all Superads premium features to enhance your creative and marketing performance.'
+    },
+    [PAYWALL_TYPE.ADDITIONAL_WORKSPACE]: {
+      subtitle:
+        'Upgrade to create multiple workspaces and unlock all Superads premium features to enhance your creative and marketing performance.'
     }
   }) as Record<PAYWALL_TYPE, { subtitle: string }>;
 
