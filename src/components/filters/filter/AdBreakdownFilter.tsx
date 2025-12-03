@@ -32,7 +32,6 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
     contentItemId,
     currency,
     prefix,
-    className,
     onOpenChange,
     ...rest
   } = props;
@@ -117,7 +116,7 @@ export const AdBreakdownFilter: React.FC<AdBreakdownFilterProps> = memo((props) 
             prefix={prefix}
             isActive={isOpen}
             label={
-              <span className={'truncate'}>
+              <span className={'truncate max-w-[600px]'}>
                 <AdBreakdownFilterLabel
                   adsAccounts={adsAccounts}
                   value={value}

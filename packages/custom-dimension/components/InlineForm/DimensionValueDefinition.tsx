@@ -162,56 +162,60 @@ export function DimensionValueDefinition(props: {
           <div className={'flex gap-2 items-center flex-wrap'}>
             {fields.map((it, ruleIndex) => {
               return (
-                <FormField
-                  className={'max-w-full'}
-                  key={it.id}
-                  errors={[
-                    errors.expressions?.[index]?.rules?.[ruleIndex] && 'Please select group rules'
-                  ]}
-                >
-                  <div
-                    data-testid='dimension-value-rule'
-                    className={'flex group/rule relative items-center truncate max-w-full'}
+                <React.Fragment key={it.id}>
+                  {ruleIndex > 0 && fields.length > 1 && (
+                    <span className={'text-xs leading-7'}>or</span>
+                  )}
+                  <FormField
+                    className={'max-w-full'}
+                    errors={[
+                      errors.expressions?.[index]?.rules?.[ruleIndex] && 'Please select group rules'
+                    ]}
                   >
-                    <Controller
-                      name={`expressions.${index}.rules.${ruleIndex}`}
-                      control={control}
-                      rules={{
-                        required: true,
-                        validate: (value) => {
-                          if (!value?.conditions?.length) {
-                            return false;
-                          }
-                        }
-                      }}
-                      render={({ field }) => {
-                        return (
-                          <DimensionValueRuleFilters
-                            weight={!field.value?.conditions?.length ? 'ghost' : 'outline'}
-                            color={'white'}
-                            size={'sm'}
-                            disabled={!adAccountIds?.length}
-                            placeholder={'Add rule'}
-                            containerClassName={
-                              field.value?.conditions?.length ? 'min-w-[150px] max-w-[400px]' : ''
+                    <div
+                      data-testid='dimension-value-rule'
+                      className={'flex group/rule relative items-center truncate max-w-full'}
+                    >
+                      <Controller
+                        name={`expressions.${index}.rules.${ruleIndex}`}
+                        control={control}
+                        rules={{
+                          required: true,
+                          validate: (value) => {
+                            if (!value?.conditions?.length) {
+                              return false;
                             }
-                            buttonProps={{
-                              className: 'flex flex-1 font-medium truncate',
-                              'data-testid': 'add-breakdown-value-rule'
-                            }}
-                            currency={currency}
-                            adAccountIds={adAccountIds}
-                            setValue={setValue}
-                            onReset={() => {
-                              handleRemoveFilter(ruleIndex);
-                            }}
-                            {...field}
-                          />
-                        );
-                      }}
-                    />
-                  </div>
-                </FormField>
+                          }
+                        }}
+                        render={({ field }) => {
+                          return (
+                            <DimensionValueRuleFilters
+                              weight={!field.value?.conditions?.length ? 'ghost' : 'outline'}
+                              color={'white'}
+                              size={'sm'}
+                              disabled={!adAccountIds?.length}
+                              placeholder={'Add rule'}
+                              containerClassName={
+                                field.value?.conditions?.length ? 'min-w-[150px] max-w-[400px]' : ''
+                              }
+                              buttonProps={{
+                                className: 'flex flex-1 font-medium truncate',
+                                'data-testid': 'add-breakdown-value-rule'
+                              }}
+                              currency={currency}
+                              adAccountIds={adAccountIds}
+                              setValue={setValue}
+                              onReset={() => {
+                                handleRemoveFilter(ruleIndex);
+                              }}
+                              {...field}
+                            />
+                          );
+                        }}
+                      />
+                    </div>
+                  </FormField>
+                </React.Fragment>
               );
             })}
             {watchedRules[watchedRules.length - 1]?.conditions?.length ? (
