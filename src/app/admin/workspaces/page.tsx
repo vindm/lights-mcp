@@ -1,7 +1,9 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { notFound, useSearchParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 import AuthenticationLayout from '#/packages/authentication/components/AuthenticationLayout';
 import { AuthRedirecting } from '#/packages/authentication/components/AuthRedirecting';
 
@@ -9,6 +11,7 @@ import { SearchResultsMenu } from '#/packages/authentication/components/steps/Se
 import { SUBSCRIPTION_TYPE_TITLE } from '#/packages/subscription/constants/subscription-info';
 import {
   AvatarInitials,
+  Button,
   DropdownMenuSearchField,
   IMenuItem,
   LoaderOverlay,
@@ -23,8 +26,21 @@ import {
 } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { AdSpendRange } from '#/packages/workspace/types/AdSpendRange';
 import { Workspace } from '#/packages/workspace/types/Workspace';
+import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionUserId } from '#/src/libs/session/user/useUser';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
+
+const useCacheInvalidationMutation = () => {
+  return useMutation({
+    mutationFn: () => httpClient.post('/maintenance/cache-invalidation', {}),
+    onSuccess: () => {
+      toast.success('Cache invalidated successfully');
+    },
+    onError: () => {
+      toast.error('Failed to invalidate cache');
+    }
+  });
+};
 
 const useWorkspaceOptions = (props: {
   onAction: (it: Workspace) => void;
@@ -98,6 +114,24 @@ export default function AdminWorkspaces() {
   const searchParams = useSearchParams();
 
   const userId = useSessionUserId();
+  const cacheInvalidationMutation = useCacheInvalidationMutation();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const confirmTimeoutRef = useRef<NodeJS.Timeout>(null);
+
+  const handleCacheInvalidation = useCallback(() => {
+    if (isConfirming) {
+      cacheInvalidationMutation.mutate();
+      setIsConfirming(false);
+      if (confirmTimeoutRef.current) {
+        clearTimeout(confirmTimeoutRef.current);
+      }
+    } else {
+      setIsConfirming(true);
+      confirmTimeoutRef.current = setTimeout(() => {
+        setIsConfirming(false);
+      }, 3000);
+    }
+  }, [isConfirming, cacheInvalidationMutation]);
 
   const [workspace, setWorkspace] = useWorkspace();
   const searchParamUuid = searchParams.get('uuid');
@@ -220,6 +254,9 @@ export default function AdminWorkspaces() {
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
       }
+      if (confirmTimeoutRef.current) {
+        clearTimeout(confirmTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -266,6 +303,17 @@ export default function AdminWorkspaces() {
             <Spinner size={'sm'} />
           </div>
         )}
+      </div>
+      <div className='border-t border-gray-200 mt-4 pt-4 flex justify-center'>
+        <Button
+          color={isConfirming ? 'destructive' : 'primary'}
+          weight='outline'
+          size='sm'
+          isLoading={cacheInvalidationMutation.isPending}
+          onClick={handleCacheInvalidation}
+        >
+          {isConfirming ? 'Are you sure?' : 'Invalidate Cache'}
+        </Button>
       </div>
     </AuthenticationLayout>
   );
