@@ -28,7 +28,7 @@ export default function DashboardHome() {
 
       {isLoading || data?.length ? (
         <>
-          {isHomepageWidgetsEnabled ? (
+          {isHomepageWidgetsEnabled && workspace?.id ? (
             <InsightsRow />
           ) : (
             <PageSection title={'Quick actions'}>

@@ -4,9 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import { getWorkspacesQueryKey } from '#/packages/workspace/queries/useWorkspacesQuery';
 import { AdSpendRange } from '#/packages/workspace/types/AdSpendRange';
+import { Workspace } from '#/packages/workspace/types/Workspace';
 import httpClient from '#/src/libs/api/backendHttpClient';
 import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
-import { ApiQueryArgs } from '../api-type-utils';
+import { ApiQueryArgs } from '../lib/api-type-utils';
 
 export const organizationQueryKeys = {
   detail: (organizationId: string) => ['organization', organizationId] as const,
@@ -30,6 +31,7 @@ export interface UseReadOrganizationResponse {
   createdAt: number;
   updatedAt: number;
   subscriptionType: SubscriptionType;
+  firstWorkspace?: Workspace;
 }
 
 export const useReadOrganization = () => {

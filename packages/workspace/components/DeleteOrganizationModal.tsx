@@ -18,8 +18,6 @@ import {
   hashToId,
   pluralize
 } from '#/packages/ui';
-import { Workspace } from '#/packages/workspace/types/Workspace';
-import httpClient from '#/src/libs/api/backendHttpClient';
 import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 
 interface DeleteOrganizationModalProps {
@@ -53,12 +51,10 @@ export function DeleteOrganizationModal(props: DeleteOrganizationModalProps) {
       if (remainingOrganizations.length > 0) {
         const nextOrg = remainingOrganizations[0];
         try {
-          const workspaces = await httpClient.get<Workspace[]>(
-            `/organizations/${nextOrg.id}/workspaces`
-          );
+          const firstWorkspace = nextOrg.firstWorkspace;
 
-          if (workspaces && workspaces.length > 0) {
-            setWorkspace(workspaces[0], {
+          if (firstWorkspace) {
+            setWorkspace(firstWorkspace, {
               redirectTo: '/',
               belongsToUser: true
             });
