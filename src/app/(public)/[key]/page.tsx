@@ -5,7 +5,8 @@ import React from 'react';
 import {
   ContentItemByPublicKeyQueryKey,
   getContentItemByPublicKeyQueryKey,
-  getContentItemByPublicKeyQueryUrl
+  getContentItemByPublicKeyQueryUrl,
+  isPublicKeyValid
 } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import type { ContentItemByPublicKey } from '#/packages/content-item/types/ContentItem';
 import { isFolderContentItem } from '#/packages/content-item/utils/type';
@@ -34,6 +35,10 @@ export async function generateMetadata(
   const params = await props?.params;
   const id = params?.key;
 
+  if (!isPublicKeyValid(id)) {
+    return {};
+  }
+
   const previousTitle = (await parent)?.title?.absolute || '';
   const res: ContentItemByPublicKey = await serverFetch(getContentItemByPublicKeyQueryUrl(id));
 
@@ -52,15 +57,17 @@ export default async function PublicReportPage(props: PageProps) {
   let publicReportData = null;
 
   try {
-    publicReportData = await queryClient.fetchQuery<
-      ContentItemByPublicKey,
-      DefaultError,
-      ContentItemByPublicKey,
-      ContentItemByPublicKeyQueryKey
-    >({
-      queryKey: getContentItemByPublicKeyQueryKey(key),
-      queryFn: ({ queryKey }) => serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]))
-    });
+    if (isPublicKeyValid(key)) {
+      publicReportData = await queryClient.fetchQuery<
+        ContentItemByPublicKey,
+        DefaultError,
+        ContentItemByPublicKey,
+        ContentItemByPublicKeyQueryKey
+      >({
+        queryKey: getContentItemByPublicKeyQueryKey(key),
+        queryFn: ({ queryKey }) => serverFetch(getContentItemByPublicKeyQueryUrl(queryKey[1]))
+      });
+    }
   } catch (e) {
     console.error('[ERROR] Failed to fetch public report data');
   }
