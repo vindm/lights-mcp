@@ -3,10 +3,9 @@ import React, { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { Envelope } from '#/packages/ai-copilot/hooks/useChatEventHandlers';
 import { useCopilotType } from '#/packages/ai-copilot/hooks/useCopilotTypeContext';
+import { useCopilotPayload } from '#/packages/ai-copilot/type/global/CopilotChatGlobal';
 import { IChatMessage, IChatStage, IChatState } from '#/packages/ai-copilot/types';
-import { useSubscription } from '#/packages/subscription/hooks/useSubscription';
 import { config } from '#/src/config';
-import { useWorkspaceId } from '#/src/libs/session/workspace/useWorkspace';
 
 export const useSendMessage = (props: {
   chatId: string;
@@ -33,8 +32,6 @@ export const useSendMessage = (props: {
   } = props;
 
   const { copilotApiSlug } = useCopilotType();
-  const { subscription } = useSubscription();
-  const workspaceId = useWorkspaceId();
 
   const fetchAbortController = useRef<AbortController | null>(null);
   const streamReader = useRef<ReadableStreamDefaultReader | null>(null);
@@ -98,6 +95,8 @@ export const useSendMessage = (props: {
 
   const isHttpStream = copilotApiSlug === 'global' && config.copilotStreamChannel === 'http';
 
+  useCopilotWarmup();
+
   const sendMessageMutation = useMutation({
     onMutate: (newMessages: typeof messages) => {
       fetchAbortController.current?.abort();
@@ -119,8 +118,6 @@ export const useSendMessage = (props: {
       const payload = buildMessagePayload({
         chat_id: chatId,
         msg_id: responseMessage?.id,
-        workspace_id: workspaceId,
-        subscription,
         messages: newMessages.map((message) => {
           return { id: message.id, role: message.role, content: message.content };
         })
@@ -196,4 +193,25 @@ export const useSendMessage = (props: {
   return {
     sendMessage
   };
+};
+
+const useCopilotWarmup = () => {
+  const { contextPayload } = useCopilotPayload();
+
+  const mutation = useMutation({
+    mutationKey: ['copilot/warmup'],
+    mutationFn: () => {
+      return fetch(`/api/adgen/copilot/global/warmup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(contextPayload)
+      });
+    }
+  });
+
+  useEffect(() => {
+    mutation.mutate();
+  }, [contextPayload]);
 };

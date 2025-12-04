@@ -40,16 +40,18 @@ export const MessageLinkSource: FC<{ href: string }> = ({ href }) => {
   const artifactModal = (
     <Modal size={'10/12'} title={artifact?.title} bodyClassName={'overflow-auto'}>
       <div className='flex flex-col gap-8 pr-8'>
-        <p className={'bg-neutral-50 p-4 rounded grow-1 max-w-[800px] text-sm leading-5'}>
-          {artifact?.summary}
-        </p>
+        {artifact?.summary ? (
+          <p className={'bg-neutral-50 p-4 rounded grow-1 max-w-[800px] text-sm leading-5'}>
+            {artifact?.summary}
+          </p>
+        ) : null}
         <div className={'flex flex-1 overflow-x-auto'}>
           <ParentSize key={artifact?.id}>
             {(parent) => (
               <InlineArtifactContent
                 expanded
                 type={ChatArtifactType.TABLE}
-                data={artifact?.result?.data}
+                data={artifact?.result?.result?.data}
                 width={parent.width}
               />
             )}
