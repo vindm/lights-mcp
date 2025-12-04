@@ -65,6 +65,7 @@ export const getMeasurementFields = (modelFields?: ModelField[]) => {
 export const isMeasurementField = (field: ModelField) =>
   field?.visible && !isDimension(field) && isMeasurableField(field.propertyName);
 
+// TODO: Group name should be foundation
 export const isSuperadsMetric = (propertyName?: string) =>
   propertyName && Object.values(SuperadsMetrics).includes(propertyName as SuperadsMetrics);
 

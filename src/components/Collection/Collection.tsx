@@ -2,7 +2,10 @@
 
 import { useQueries } from '@tanstack/react-query';
 import React from 'react';
-import { getContentItemByPublicKeyQueryKey } from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
+import {
+  getContentItemByPublicKeyQueryKey,
+  isPublicKeyValid
+} from '#/packages/content-item/queries/useContentItemByPublicKeyQuery';
 import {
   ContentItemQueryKey,
   getContentItemQueryUrl
@@ -42,7 +45,7 @@ export const Collection: React.FC<{
 
         return httpClient.get(getContentItemQueryUrl(queryKey[1]));
       },
-      enabled: publicMode
+      enabled: publicMode && isPublicKeyValid(key.toString())
     }))
   });
 

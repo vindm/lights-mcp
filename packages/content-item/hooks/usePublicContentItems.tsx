@@ -9,7 +9,8 @@ import type {
 import httpClient from '#/src/libs/api/backendHttpClient';
 import {
   getContentItemByPublicKeyQueryKey,
-  getContentItemByPublicKeyQueryUrl
+  getContentItemByPublicKeyQueryUrl,
+  isPublicKeyValid
 } from '../queries/useContentItemByPublicKeyQuery';
 
 export const usePublicContentItemsQuery = (
@@ -18,7 +19,7 @@ export const usePublicContentItemsQuery = (
   const queries = (publicChildren || []).map((id) => ({
     queryKey: getContentItemByPublicKeyQueryKey(id),
     queryFn: () => httpClient.get<ContentItemByPublicKey>(getContentItemByPublicKeyQueryUrl(id)),
-    enabled: Boolean(id),
+    enabled: isPublicKeyValid(id),
     retry: (failureCount: number, error: AxiosError) => {
       if (error.response?.status === 404) return false;
       return failureCount < 3;
