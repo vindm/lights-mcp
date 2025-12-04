@@ -8,7 +8,7 @@ import {
   type AdBreakdownSpecsPeriod
 } from '#/packages/model/types/AdBreakdownModel';
 import { TIME_RANGE_TYPE } from '#/packages/model/types/TimeRangeType';
-import { Breakdown } from '#/packages/model-field/types/Breakdown';
+import { Breakdown } from '#/packages/model-field';
 import { BreakdownControl } from '#/src/components/filters/breakdown/BreakdownControl';
 import type {
   DateRangeFilterValue,
@@ -64,7 +64,10 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
     []
   );
 
-  const [dimensions, setDimensions] = useState<string[]>(['campaignName', 'aiEmotion']);
+  const [dimensions, setDimensions] = useState<Breakdown[]>([
+    Breakdown.CAMPAIGN_NAME,
+    Breakdown.AI_EMOTION
+  ]);
   const [dimensionScores, setDimensionScores] = useState<Record<string, number>>({});
   const { data: upliftMetrics } = useUpliftMetricsQuery({ adsAccountId: adsAccountIds[0] });
   const [optimizeFor, setOptimizeFor] = useState<string>();
@@ -84,13 +87,9 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
     }));
   }, []);
 
-  const breakdowns = useMemo(() => {
-    return dimensions as unknown as Breakdown[];
-  }, [dimensions]);
-
   const handleBreakdownsChange = useCallback(
     (newBreakdowns: (Breakdown | Partial<CustomDimension>)[]) => {
-      setDimensions(newBreakdowns as unknown as UpliftDimension[]);
+      setDimensions(newBreakdowns as Breakdown[]);
       setDimensionScores({});
     },
     []
@@ -103,10 +102,27 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
   }, [upliftMetrics, optimizeFor]);
 
   const sortedDimensions = useMemo(() => {
+    const scoresCount = Object.keys(dimensionScores).length;
+    if (scoresCount === 0) {
+      return dimensions;
+    }
+
     return [...dimensions].sort((a, b) => {
-      const scoreA = dimensionScores[a] ?? -1;
-      const scoreB = dimensionScores[b] ?? -1;
-      return scoreB - scoreA;
+      const hasScoreA = dimensionScores[a] !== undefined;
+      const hasScoreB = dimensionScores[b] !== undefined;
+
+      if (hasScoreA && !hasScoreB) return -1;
+      if (!hasScoreA && hasScoreB) return 1;
+      if (!hasScoreA && !hasScoreB) {
+        return dimensions.indexOf(a) - dimensions.indexOf(b);
+      }
+
+      const scoreA = dimensionScores[a];
+      const scoreB = dimensionScores[b];
+      if (scoreB !== scoreA) {
+        return scoreB - scoreA;
+      }
+      return dimensions.indexOf(a) - dimensions.indexOf(b);
     });
   }, [dimensions, dimensionScores]);
 
@@ -134,7 +150,7 @@ export const UpliftReport: React.FC<{ model: AdBreakdownModel; loading: boolean 
       />
       <div className='mt-4 flex flex-col gap-4'>
         <BreakdownControl
-          value={breakdowns}
+          value={dimensions}
           adsAccounts={model.adsAccounts}
           adsAccountIds={adsAccountIds}
           columns={model.modelData.columns}

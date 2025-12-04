@@ -2758,6 +2758,20 @@ const modelFields = [
     groupName: 'Default',
     fillEmptyValues: false,
     expressions: null
+  },
+  {
+    propertyName: 'aiEmotion',
+    name: 'AI Emotion',
+    fieldType: 'DIMENSION',
+    aggregationType: 'null',
+    sql: 'AI_EMOTION',
+    visible: true,
+    includeThumbnail: false,
+    renderFormat: 'STRING',
+    description: '',
+    groupName: 'Default',
+    fillEmptyValues: false,
+    expressions: null
   }
 ];
 

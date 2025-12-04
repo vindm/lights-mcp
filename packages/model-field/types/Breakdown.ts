@@ -31,5 +31,7 @@ export enum Breakdown {
   COMMENTS = 'comments',
 
   DYNAMIC_IMAGE_HASH = 'dynamicImageHash',
-  DYNAMIC_VIDEO_ID = 'dynamicVideoId'
+  DYNAMIC_VIDEO_ID = 'dynamicVideoId',
+
+  AI_EMOTION = 'aiEmotion'
 }
