@@ -22,10 +22,10 @@ export const Suggestion = (props: {
         size={size}
         color={'white'}
         weight={'outline'}
+        noBorder
         className={classNames(
-          'text-xs font-normal rounded px-3 py-0.5 whitespace-normal break-words',
-          'text-black  bg-white border-primary-600/20 ease-out font-medium',
-          icon ? 'px-3 py-0.5 pr-5' : '',
+          'flex flex-col bg-neutral-50 rounded-2xl overflow-hidden',
+          'py-2 cursor-pointer hover:bg-neutral-100 [&>p]:m-0',
           buttonClassName
         )}
         onClick={() => onSelect(hint)}

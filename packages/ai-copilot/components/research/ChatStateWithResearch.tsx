@@ -138,7 +138,7 @@ export const ChatStateWithResearch = (props: {
                 children={
                   isExecuting && completedNodes.length
                     ? `${completedNodes.length}/${rootNodes.length} ${pluralize(completedNodes.length, 'step')} completed`
-                    : `${rootNodes.length} ${pluralize(completedNodes.length, 'step')}`
+                    : `${rootNodes.length} ${pluralize(rootNodes.length, 'step')}`
                 }
                 onClick={() => setPlanExpanded((prev) => !prev)}
               />

@@ -5,6 +5,7 @@ import { YAxisLabel } from '#/packages/ai-copilot/components/research/artifacts/
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
 import { ModelFieldsMap } from '#/packages/model-field';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
+import { getSuperadsScoreLabel } from '#/packages/model-field/utils/getSuperadsScoreLabel';
 import {
   useColumnsColorScale,
   useRowsColorScale
@@ -168,7 +169,11 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
               tickFormatter={(value) => {
                 const field = modelFields?.get(yKey);
 
-                return field ? formatValueFull(value, field.renderFormat) : value;
+                if (field?.groupName === 'Superads scores') {
+                  return getSuperadsScoreLabel(value);
+                } else {
+                  return field ? formatValueFull(value, field.renderFormat) : value;
+                }
               }}
             />
           ))}

@@ -6,8 +6,8 @@ export type Artifact = {
   title?: string;
   summary?: string;
   result?: {
-    data: any;
-    columns: any;
+    isError?: boolean;
+    result?: any;
   };
 };
 
