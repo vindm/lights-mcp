@@ -54,12 +54,12 @@ export const UpliftDimensionSectionWithData: React.FC<{
             </div>
           </div>
         </div>
-        <div className='flex items-start flex-col'>
+        <div
+          className='flex items-start flex-col'
+          data-tooltip-id={'impact-score-tooltip' + responseStatus.data.dimension}
+        >
           <div className='text-xs text-gray-600'>Impact score:</div>
-          <div
-            className='flex items-center gap-2'
-            data-tooltip-id={'impact-score-tooltip' + responseStatus.data.dimension}
-          >
+          <div className='flex items-center gap-2'>
             <div className='font-medium'>
               {isHighImpact ? 'High' : isMediumImpact ? 'Medium' : 'Low'}
             </div>
@@ -77,11 +77,11 @@ export const UpliftDimensionSectionWithData: React.FC<{
               ></div>
             </div>
           </div>
-
-          <Tooltip id={'impact-score-tooltip' + responseStatus.data.dimension}>
-            {impactScorePercent}%
-          </Tooltip>
         </div>
+
+        <Tooltip id={'impact-score-tooltip' + responseStatus.data.dimension}>
+          {impactScorePercent}%
+        </Tooltip>
       </div>
 
       <AnimatePresence>
