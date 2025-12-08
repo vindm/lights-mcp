@@ -1,9 +1,13 @@
 'use client';
 
+import { ArrowPathIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useContext, useRef } from 'react';
 import { ChatCanvasSize } from '#/packages/ai-copilot/components/research/ChatCanvasSize';
-import { ChatMessageActions } from '#/packages/ai-copilot/components/research/ChatMessageActions';
+import {
+  ChatActionButton,
+  ChatMessageActions
+} from '#/packages/ai-copilot/components/research/ChatMessageActions';
 import { ChatMessageRelatedTopics } from '#/packages/ai-copilot/components/research/ChatMessageRelatedTopics';
 import { ChatMessageResponse } from '#/packages/ai-copilot/components/research/ChatMessageResponse';
 import { ChatStateWithResearch } from '#/packages/ai-copilot/components/research/ChatStateWithResearch';
@@ -104,16 +108,41 @@ export const ChatMessage: React.FC<MessageProps> = ({
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                   >
-                    <ChatMessageResponse
-                      inited={inited}
-                      ref={markdownRef}
-                      message={message}
-                      width={width}
-                    />
+                    {message.status === 'error' && isLast ? (
+                      <div
+                        className={
+                          'p-4 bg-red-100/50 rounded-3xl flex justify-between items-center w-fit gap-8'
+                        }
+                      >
+                        <div className={'flex items-center gap-3 text-red-600'}>
+                          <ExclamationCircleIcon className={'text-red-600 size-6'} />
+                          <span>Something went wrong...</span>
+                        </div>
+                        <ChatActionButton
+                          id='regenerate'
+                          title='Try again'
+                          icon={ArrowPathIcon}
+                          tip={{ content: 'Try again' }}
+                          onClick={() => onResponseRegenerate?.(message)}
+                        >
+                          Retry
+                        </ChatActionButton>
+                      </div>
+                    ) : (
+                      <ChatMessageResponse
+                        inited={inited}
+                        ref={markdownRef}
+                        message={message}
+                        width={width}
+                      />
+                    )}
                   </motion.div>
                 )}
 
-                {!shared && !loading && message.role === IChatMessageRole.ASSISTANT ? (
+                {message.status !== 'error' &&
+                !shared &&
+                !loading &&
+                message.role === IChatMessageRole.ASSISTANT ? (
                   <motion.div
                     className={classNames('flex items-center justify-between mt-8 mb-4')}
                     initial={{ opacity: 0 }}

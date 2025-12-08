@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { parse } from 'best-effort-json-parser';
-import { usePathname } from 'next/navigation';
 import React, {
   Dispatch,
   SetStateAction,
@@ -73,8 +72,6 @@ export const useChatEventHandlers = (props: {
 
   const queryClient = useQueryClient();
 
-  const pathname = usePathname();
-
   const { statusQueue, drainStatusQueue } = useDrainStatusQueue(msgId);
 
   const [isMessageComplete, setIsMessageComplete] = useState(true);
@@ -129,6 +126,9 @@ export const useChatEventHandlers = (props: {
           // optional: server can send an explicit completion event
           setChatState((prev) => ({ ...prev, status: 'Thinking' }));
           setIsMessageComplete(false);
+
+          window.history.replaceState({}, '', `/research/${envelope.cid}`);
+
           break;
         }
 
@@ -141,11 +141,9 @@ export const useChatEventHandlers = (props: {
           queryClient.invalidateQueries({ queryKey: ['global-chats'] });
           queryClient.invalidateQueries({ queryKey: ['chat', envelope.cid] });
 
-          if (pathname === '/research') {
-            window.history.replaceState({}, '', `/research/${envelope.cid}`);
-          }
-
           setIsNewChat(false);
+
+          window.history.replaceState({}, '', `/research/${envelope.cid}`);
 
           break;
         }

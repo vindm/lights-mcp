@@ -25,7 +25,8 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
     return null;
   }
 
-  const compareValue = item.compareValue || item.compareValue === 0 || item.compareValue === null;
+  const withCompareValue =
+    item.compareValue || item.compareValue === 0 || item.compareValue === null;
 
   return (
     <div
@@ -64,10 +65,10 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
             className={classNames('shrink-0', ['xs', 'sm'].includes(size) ? 'my-0.5' : '')}
           >
             <span className={classNames('metricsList__item-value ml-3 shrink-0')}>
-              {withPrevValue && compareValue ? (
+              {withPrevValue && withCompareValue ? (
                 <span className={'whitespace-nowrap'}>
                   {formatValueFull(
-                    compareValue,
+                    item.compareValue,
                     loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
                     currency,
                     item.countAdId
@@ -90,7 +91,7 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
               )}
             </span>
           </Skeleton>
-          {compareValue ? (
+          {withCompareValue ? (
             <Skeleton
               active={loading}
               height={['xs', 'sm'].includes(size) ? '12px' : undefined}

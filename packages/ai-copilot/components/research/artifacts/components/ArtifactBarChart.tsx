@@ -1,7 +1,6 @@
 import React, { Fragment, memo, useContext, useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
-import { getToolltipItems } from '#/packages/ai-copilot/components/research/artifacts/utils';
 import { YAxisLabel } from '#/packages/ai-copilot/components/research/artifacts/YAxisLabel';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { classNames } from '#/packages/ui';
@@ -81,7 +80,7 @@ export const ArtifactBarChart = memo((props) => {
           ))}
           <Tooltip
             content={(props) => {
-              const items = getToolltipItems(props);
+              const items = getBarChartToolltipItems(props, yKeys);
 
               if (!items.length) {
                 return;
@@ -99,7 +98,7 @@ export const ArtifactBarChart = memo((props) => {
                   )}
                 >
                   <ChartSeriesSnippet
-                    label={props.payload?.[0]?.payload.breakdown}
+                    label={props.label || props.payload?.[0]?.payload.breakdown}
                     className={classNames(
                       'bg-gray-100 border-b border-gray-100 -m-2 mb-0 rounded-t',
                       'py-3 px-3.5 gap-2.5'
@@ -144,3 +143,26 @@ export const ArtifactBarChart = memo((props) => {
     </div>
   );
 });
+
+const getBarChartToolltipItems = (props, yKeys) => {
+  const data = props?.payload?.[0]?.payload;
+
+  if (!data) return [];
+
+  return yKeys
+    .map((key) => {
+      if (
+        !key ||
+        (key.endsWith('_prev') && typeof data[key.replace('_prev', '')] !== 'undefined')
+      ) {
+        return;
+      }
+
+      return {
+        key,
+        value: data[key],
+        compareValue: data[`${key}_prev`]
+      };
+    })
+    .filter(Boolean);
+};
