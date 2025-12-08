@@ -1,8 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Role } from '#/packages/permissions/permissions';
 import { Workspace } from '#/packages/workspace/types/Workspace';
+import { getMembersQueryKey } from '#/packages/workspace-member/queries/useMembersQuery';
 import httpClient from '#/src/libs/api/backendHttpClient';
-import { useSessionOrganizationId } from '#/src/libs/session/workspace/useWorkspace';
+import {
+  useSessionOrganizationId,
+  useSessionWorkspaceId
+} from '#/src/libs/session/workspace/useWorkspace';
 import { ApiQueryArgs } from '../lib/api-type-utils';
 import {
   OptimisticMutationContext,
@@ -68,15 +72,20 @@ type UseDeleteOrganizationInviteQueryArgs = ApiQueryArgs<{ params: { inviteId: s
 export const useDeleteOrganizationInvite = () => {
   const queryClient = useQueryClient();
   const organizationId = useSessionOrganizationId();
+  const workspaceId = useSessionWorkspaceId();
 
   return useMutation({
     mutationFn: ({ params: { inviteId } }: UseDeleteOrganizationInviteQueryArgs) =>
       httpClient.del<void>(`/organizations/${organizationId}/invites/${inviteId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        // organizationId is guaranteed to be defined since onSuccess wouldn't have been called if it wasn't
+        // organizationId and workspaceId are guaranteed to be defined since onSuccess wouldn't have been called if they were not
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         queryKey: organizationMemberQueryKeys.list(organizationId!)
+      });
+      queryClient.invalidateQueries({
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        queryKey: getMembersQueryKey(workspaceId!)
       });
     }
   });
@@ -186,6 +195,63 @@ export const useUpdateOrganizationInviteRole = () => {
         // organizationId is guaranteed to be defined since onSuccess wouldn't have been called if it wasn't
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         queryKey: organizationMemberQueryKeys.list(organizationId!)
+      });
+    }
+  });
+};
+
+export type InviteOrganizationMemberRequest = {
+  email: string;
+  role: Role;
+  workspaceIds: string[];
+};
+
+export type InviteOrganizationMemberResponse = {
+  invites: {
+    email: string;
+    workspaceIds: string[];
+    role: Role;
+    from: string;
+    isEmailSent: boolean;
+    error?: string;
+  }[];
+  summary: {
+    totalInvites: number;
+    emailsSent: number;
+    emailsFailed: number;
+  };
+};
+
+export type UseInviteOrganizationMembersResponse = InviteOrganizationMemberResponse;
+
+type UseInviteOrganizationMembersQueryArgs = ApiQueryArgs<{
+  payload: InviteOrganizationMemberRequest[];
+}>;
+
+export const useInviteOrganizationMembers = () => {
+  const organizationId = useSessionOrganizationId();
+  const workspaceId = useSessionWorkspaceId();
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    UseInviteOrganizationMembersResponse,
+    unknown,
+    UseInviteOrganizationMembersQueryArgs
+  >({
+    mutationFn: ({ payload }) =>
+      httpClient.post<UseInviteOrganizationMembersResponse>(
+        `/organizations/${organizationId}/invites`,
+        payload
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        // organizationId and workspaceId are guaranteed to be defined since onSuccess wouldn't have been called if they were not
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        queryKey: organizationMemberQueryKeys.list(organizationId!)
+      });
+      queryClient.invalidateQueries({
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        queryKey: getMembersQueryKey(workspaceId!)
       });
     }
   });

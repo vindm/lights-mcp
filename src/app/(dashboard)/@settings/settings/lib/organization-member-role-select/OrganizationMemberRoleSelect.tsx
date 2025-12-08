@@ -1,13 +1,13 @@
 import React from 'react';
 import { Header } from 'react-aria-components';
-import { toast } from 'react-toastify';
-import {
-  OrganizationMember,
-  useUpdateOrganizationInviteRole,
-  useUpdateOrganizationMemberRole
-} from '#/packages/api/organization';
 import { Role, hasPermission, roles } from '#/packages/permissions';
-import { Dropdown, DropdownMenu, IMenuItemsGroup, MenuProps } from '#/packages/ui';
+import {
+  Dropdown,
+  DropdownButtonProps,
+  DropdownMenu,
+  IMenuItemsGroup,
+  MenuProps
+} from '#/packages/ui';
 import { useUserQuery } from '#/packages/user/queries/useUserQuery';
 
 const getRoleLabel = (roleKey: Role) => {
@@ -42,47 +42,30 @@ const getRoleOptions = (role: Role): IMenuItemsGroup => {
 };
 
 type OrganizationMemberRoleSelectProps = {
-  member: OrganizationMember;
+  role: Role;
+  onChange: (role: Role) => void;
+  disabled?: boolean;
+  buttonProps?: Partial<DropdownButtonProps>;
 };
 
-export const OrganizationMemberRoleSelect = ({ member }: OrganizationMemberRoleSelectProps) => {
+export const OrganizationMemberRoleSelect = ({
+  role,
+  onChange,
+  disabled = false,
+  buttonProps
+}: OrganizationMemberRoleSelectProps) => {
   const { data: currentUser } = useUserQuery();
-  const { mutateAsync: updateOrganizationMemberRole } = useUpdateOrganizationMemberRole();
-  const { mutateAsync: updateOrganizationInviteRole } = useUpdateOrganizationInviteRole();
 
   if (!currentUser) {
     return null;
   }
 
-  const roleLabel = getRoleLabel(member.role);
+  const roleLabel = getRoleLabel(role);
+  const currentUserRole = currentUser.user.role;
 
-  const handleRoleSelect: MenuProps['onAction'] = async (key) => {
-    if (member.accepted) {
-      try {
-        await updateOrganizationMemberRole({
-          params: { userId: member.userId },
-          payload: { role: key as Role }
-        });
-      } catch (error) {
-        toast.error('Failed to update organization member role.');
-        console.error('Error updating organization member role:', error);
-      }
-    } else {
-      try {
-        await updateOrganizationInviteRole({
-          params: { inviteId: member.inviteId },
-          payload: { role: key as Role }
-        });
-      } catch (error) {
-        toast.error('Failed to update organization invite role.');
-        console.error('Error updating organization invite role:', error);
-      }
-    }
+  const handleRoleSelect: MenuProps['onAction'] = (key) => {
+    onChange(key as Role);
   };
-
-  if (!currentUser) {
-    return null;
-  }
 
   return (
     <Dropdown
@@ -93,17 +76,17 @@ export const OrganizationMemberRoleSelect = ({ member }: OrganizationMemberRoleS
       buttonClassName='min-w-[6rem]'
       buttonProps={{
         noBorder: true,
-        ['aria-label']: 'Select role'
+        ['aria-label']: 'Select role',
+        ...buttonProps
       }}
-      actions={[]}
       label={roleLabel}
       withChevron
-      disabled={!hasPermission(currentUser?.user?.role, member.role)}
+      disabled={disabled}
     >
       <DropdownMenu
         onAction={handleRoleSelect}
         className='w-[17rem] max-w-[17rem]'
-        groups={[getRoleOptions(currentUser?.user?.role)]}
+        groups={[getRoleOptions(currentUserRole)]}
         MenuSectionHeaderComponent={({ group }) => (
           <Header className='px-2 pt-3 pb-2 text-sm font-semibold text-gray-500'>{group}</Header>
         )}
