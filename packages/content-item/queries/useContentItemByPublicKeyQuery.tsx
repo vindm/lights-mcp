@@ -15,18 +15,11 @@ export const getContentItemByPublicKeyQueryKey = (
 export const getContentItemByPublicKeyQueryUrl = (id?: ContentItemPublicKey | null) =>
   `/content-item/public-key/${id}`;
 
-const excludedKeys = ['draft', 'undefined'];
+const UUID_SUFFIX_PATTERN =
+  /^[a-z0-9-]*[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 export const isPublicKeyValid = (key?: ContentItemPublicKey | null) => {
-  if (!key) {
-    return false;
-  }
-
-  const isValid = /^[a-z0-9-]+$/.test(key);
-
-  if (!key || excludedKeys.includes(key) || !isValid) {
-    // eslint-disable-next-line no-console
-    console.log('Public key is not valid', key);
+  if (!key || !UUID_SUFFIX_PATTERN.test(key)) {
     return false;
   }
 
