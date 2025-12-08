@@ -1,0 +1,1 @@
+export { WorkspaceInviteForm } from './WorkspaceInviteForm';

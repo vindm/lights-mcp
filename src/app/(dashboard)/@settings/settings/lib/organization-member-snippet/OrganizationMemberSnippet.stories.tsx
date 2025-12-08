@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs';
 import { expect, screen, userEvent, waitFor, within } from '@storybook/test';
 import { HttpResponse, http } from 'msw';
 import { fn } from 'storybook/test';
-import { OrganizationMember } from '#/packages/api/organization';
+import { OrganizationMember, useReadOrganizationMembers } from '#/packages/api/organization';
+import { Role } from '#/packages/permissions/permissions';
 import { IUserInfo } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
 import { OrganizationMemberSnippet } from './OrganizationMemberSnippet';
@@ -53,6 +54,8 @@ const createResendInviteHandler = (inviteId: string, spy?: ReturnType<typeof fn>
     spy?.(body);
     return new HttpResponse(null, { status: 204 });
   });
+
+const ORGANIZATION_ID = 'organization-1';
 
 const mockAcceptedMember: OrganizationMember = {
   userId: 'user-789',
@@ -428,5 +431,294 @@ export const RemoveMemberAndRevokeInviteDisabledWhenCurrentUserIsGuest: Story = 
     expect(
       screen.queryByRole('button', { name: 'Toggle organization member actions' })
     ).not.toBeInTheDocument();
+  }
+};
+
+const updateOrganizationMemberRoleSpy = fn();
+const updateOrganizationInviteRoleSpy = fn();
+// Track role updates for members
+const memberRoleOptimisticUpdates = new Map<string, Role>();
+// Track role updates for invites
+const inviteRoleOptimisticUpdates = new Map<string, Role>();
+
+export const RoleSelectorDisabledWhenUserEditsAdmin: Story = {
+  args: {
+    user: { ...mockAcceptedMember, role: 'ADMIN' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('USER')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('Jane Smith')).toBeInTheDocument();
+      const roleButton = canvas.getByRole('button', { name: 'Select role' });
+      expect(roleButton).toBeDisabled();
+    });
+  }
+};
+
+export const RoleSelectorDisabledWhenGuestEditsUser: Story = {
+  args: {
+    user: { ...mockAcceptedMember, role: 'USER' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('GUEST')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('Jane Smith')).toBeInTheDocument();
+      const roleButton = canvas.getByRole('button', { name: 'Select role' });
+      expect(roleButton).toBeDisabled();
+    });
+  }
+};
+
+export const RoleSelectorDisabledWhenGuestEditsAdmin: Story = {
+  args: {
+    user: { ...mockAcceptedMember, role: 'ADMIN' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('GUEST')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('Jane Smith')).toBeInTheDocument();
+      const roleButton = canvas.getByRole('button', { name: 'Select role' });
+      expect(roleButton).toBeDisabled();
+    });
+  }
+};
+
+export const SuccessfulAcceptedMemberRoleUpdate: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        http.get(`*/organizations/${ORGANIZATION_ID}/members`, () => {
+          const members: OrganizationMember[] = [
+            {
+              ...mockAcceptedMember,
+              role: memberRoleOptimisticUpdates.get(mockAcceptedMember.userId) ?? 'USER'
+            }
+          ];
+          return HttpResponse.json<OrganizationMember[]>(members);
+        }),
+        http.patch(
+          `*/organizations/${ORGANIZATION_ID}/members/${mockAcceptedMember.userId}`,
+          async ({ request }) => {
+            const body = (await request.json()) as { role: Role };
+            updateOrganizationMemberRoleSpy(body);
+            memberRoleOptimisticUpdates.set(mockAcceptedMember.userId, body.role);
+            return HttpResponse.json({ success: true });
+          }
+        )
+      ]
+    }
+  },
+  decorators: [
+    (Story, context) => {
+      const { data: members } = useReadOrganizationMembers();
+      const member = members?.find((member) => member.accepted);
+      // Override args.member with the member from query cache (which includes optimistic updates)
+      return <Story {...context} args={{ ...context.args, user: member ?? context.args.user }} />;
+    }
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('User')).toBeInTheDocument();
+    });
+    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
+    await userEvent.click(roleButton);
+    const dropdownMenu = within(screen.getByRole('menu'));
+    await userEvent.click(dropdownMenu.getByText('Admin'));
+
+    await waitFor(() => {
+      expect(updateOrganizationMemberRoleSpy).toHaveBeenCalledWith({ role: 'ADMIN' });
+      expect(updateOrganizationMemberRoleSpy).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(canvas.getByText('Admin')).toBeInTheDocument();
+    });
+  }
+};
+
+export const FailedAcceptedMemberRoleUpdate: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        http.get(`*/organizations/${ORGANIZATION_ID}/members`, () => {
+          const members: OrganizationMember[] = [
+            {
+              ...mockAcceptedMember,
+              role: memberRoleOptimisticUpdates.get(mockAcceptedMember.userId) ?? 'USER'
+            }
+          ];
+          return HttpResponse.json<OrganizationMember[]>(members);
+        }),
+        http.patch(
+          `*/organizations/${ORGANIZATION_ID}/members/${mockAcceptedMember.userId}`,
+          async () => {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            // Clear the optimistic update from the map since the mutation failed
+            memberRoleOptimisticUpdates.delete(mockAcceptedMember.userId);
+            return HttpResponse.json(
+              { error: 'Failed to update organization member role.' },
+              { status: 500 }
+            );
+          }
+        )
+      ]
+    }
+  },
+  decorators: [
+    (Story, context) => {
+      const { data: members } = useReadOrganizationMembers();
+      const member = members?.find((member) => member.accepted);
+      // Override args.member with the member from query cache (which includes optimistic updates)
+      return <Story {...context} args={{ ...context.args, user: member ?? context.args.user }} />;
+    }
+  ],
+  play: async ({ canvasElement }) => {
+    // Clear any previous optimistic updates to ensure clean state
+    memberRoleOptimisticUpdates.clear();
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('User')).toBeInTheDocument();
+    });
+    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
+    await userEvent.click(roleButton);
+    const dropdownMenu = within(screen.getByRole('menu'));
+    await userEvent.click(dropdownMenu.getByText('Admin'));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(canvas.getByText('Admin')).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Failed to update organization member role.')).toBeInTheDocument();
+      expect(canvas.getByText('User')).toBeInTheDocument();
+    });
+  }
+};
+
+export const SuccessfulPendingMemberRoleUpdate: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        http.get(`*/organizations/${ORGANIZATION_ID}/members`, () => {
+          const invites: OrganizationMember[] = [
+            {
+              ...mockPendingMember,
+              role: inviteRoleOptimisticUpdates.get(mockPendingMember.inviteId) ?? 'USER'
+            }
+          ];
+          return HttpResponse.json<OrganizationMember[]>(invites);
+        }),
+        http.patch(
+          `*/organizations/${ORGANIZATION_ID}/invites/${mockPendingMember.inviteId}`,
+          async ({ request }) => {
+            const body = (await request.json()) as { role: Role };
+            updateOrganizationInviteRoleSpy(body);
+            inviteRoleOptimisticUpdates.set(mockPendingMember.inviteId, body.role);
+            return HttpResponse.json({ success: true });
+          }
+        )
+      ]
+    }
+  },
+  decorators: [
+    (Story, context) => {
+      const { data: members } = useReadOrganizationMembers();
+      const pendingMember = members?.find((member) => !member.accepted);
+      // Override args.member with the member from query cache (which includes optimistic updates)
+      return (
+        <Story {...context} args={{ ...context.args, user: pendingMember ?? context.args.user }} />
+      );
+    }
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('User')).toBeInTheDocument();
+    });
+    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
+    await userEvent.click(roleButton);
+    const dropdownMenu = within(screen.getByRole('menu'));
+    await userEvent.click(dropdownMenu.getByText('Admin'));
+    await waitFor(() => {
+      expect(updateOrganizationInviteRoleSpy).toHaveBeenCalledWith({ role: 'ADMIN' });
+      expect(updateOrganizationInviteRoleSpy).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(canvas.getByText('Admin')).toBeInTheDocument();
+    });
+  }
+};
+
+export const FailedPendingMemberRoleUpdate: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        http.get(`*/organizations/${ORGANIZATION_ID}/members`, () => {
+          const invites: OrganizationMember[] = [
+            {
+              ...mockPendingMember,
+              role: 'USER'
+            }
+          ];
+          return HttpResponse.json<OrganizationMember[]>(invites);
+        }),
+        http.patch(
+          `*/organizations/${ORGANIZATION_ID}/invites/${mockPendingMember.inviteId}`,
+          async () => {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            return HttpResponse.json(
+              { error: 'Failed to update organization invite role.' },
+              { status: 500 }
+            );
+          }
+        )
+      ]
+    }
+  },
+  decorators: [
+    (Story, context) => {
+      const { data: members } = useReadOrganizationMembers();
+      const pendingMember = members?.find((member) => !member.accepted);
+      // Override args.member with the member from query cache (which includes optimistic updates)
+      return (
+        <Story {...context} args={{ ...context.args, user: pendingMember ?? context.args.user }} />
+      );
+    }
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('User')).toBeInTheDocument();
+    });
+    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
+    await userEvent.click(roleButton);
+    const dropdownMenu = within(screen.getByRole('menu'));
+    await userEvent.click(dropdownMenu.getByText('Admin'));
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(canvas.getByText('Admin')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Failed to update organization invite role.')).toBeInTheDocument();
+      expect(canvas.getByText('User')).toBeInTheDocument();
+    });
   }
 };

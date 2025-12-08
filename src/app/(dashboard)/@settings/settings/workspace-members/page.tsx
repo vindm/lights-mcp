@@ -3,6 +3,7 @@ import React from 'react';
 import { Skeleton } from '#/packages/ui';
 import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import { PageHeader } from '#/src/components/Page/PageHeader';
+import { useWorkspace } from '#/src/libs/session/workspace/useWorkspace';
 import { AddMemberModalTriggerButton } from './AddMemberModalTriggerButton';
 import { Content } from './content';
 
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 
 function WorkspaceMembersPage() {
   const { data, isLoading, isSuccess } = useMembersQuery();
+  const [workspace] = useWorkspace();
 
   return (
     <div data-testid='workspace-members-page'>
@@ -20,7 +22,10 @@ function WorkspaceMembersPage() {
         }
         actions={
           <Skeleton active={isLoading}>
-            <AddMemberModalTriggerButton existingUsers={data} />
+            <AddMemberModalTriggerButton
+              hasOrganization={!!workspace?.organizationId}
+              existingUsers={data}
+            />
           </Skeleton>
         }
         disableToggleSidebar

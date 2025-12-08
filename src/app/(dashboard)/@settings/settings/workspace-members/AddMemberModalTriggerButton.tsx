@@ -1,11 +1,26 @@
 'use client';
 import React, { useState } from 'react';
 import { DialogTrigger } from 'react-aria-components';
-import { Button } from '#/packages/ui';
+import { Button, Modal } from '#/packages/ui';
+import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
 import { AddMemberModal } from '#/packages/workspace-member/components/AddMemberModal';
+import { WorkspaceInviteForm } from '../lib/workspace-invite-form';
 
-export const AddMemberModalTriggerButton = (props) => {
+type AddMemberModalTriggerButtonProps = React.ComponentProps<typeof Button> & {
+  hasOrganization: boolean;
+  existingUsers?: WorkspaceMember[];
+};
+
+export const AddMemberModalTriggerButton = ({
+  existingUsers,
+  hasOrganization,
+  ...props
+}: AddMemberModalTriggerButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleModalClose = () => {
+    setIsOpen(false);
+  };
 
   return (
     <DialogTrigger>
@@ -19,12 +34,24 @@ export const AddMemberModalTriggerButton = (props) => {
         Invite member
       </Button>
 
-      <AddMemberModal
-        show={isOpen}
-        onClose={() => setIsOpen(false)}
-        onAdded={() => setIsOpen(false)}
-        existingUsers={props.existingUsers}
-      />
+      {hasOrganization ? (
+        <Modal
+          show={isOpen}
+          onClose={handleModalClose}
+          title='Invite members to the workspace'
+          subtitle='Collaborate with your team members and build reports seamlessly'
+          size='xl'
+        >
+          <WorkspaceInviteForm onSuccess={handleModalClose} onClose={handleModalClose} />
+        </Modal>
+      ) : (
+        <AddMemberModal
+          show={isOpen}
+          onClose={() => setIsOpen(false)}
+          onAdded={() => setIsOpen(false)}
+          existingUsers={existingUsers}
+        />
+      )}
     </DialogTrigger>
   );
 };
