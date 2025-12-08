@@ -8,9 +8,9 @@ import {
 } from '@heroicons/react/24/outline';
 import React from 'react';
 import { ResearchShareButton } from '#/packages/ai-copilot/components/research/ChatShareButton';
-import { Button } from '#/packages/ui';
+import { Button, classNames } from '#/packages/ui';
 
-const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
+export const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
   return (
     <Button
       key={id}
@@ -18,7 +18,7 @@ const ChatActionButton = ({ id, title, icon, tip, onClick, ...rest }) => {
       icon={icon}
       color='white'
       weight='outline'
-      className='w-fit rounded-full p-1.5'
+      className={classNames('w-fit rounded-full p-1.5', rest.children ? 'pl-2.5 pr-3' : '')}
       aria-label={title}
       tip={!tip || typeof tip === 'string' ? { content: title } : tip}
       onClick={onClick}

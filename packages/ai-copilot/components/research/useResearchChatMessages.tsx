@@ -96,6 +96,8 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
     enabled: Boolean(chatId) && !isNewChat
   });
 
+  const msgIdPostfix = `_msg_${messages.length + 1}`;
+
   const {
     responseMessage,
     isMessageComplete,
@@ -104,7 +106,7 @@ export const useResearchChatMessages = (props): ChatMessagesState => {
     complete: stopResponse
   } = useChatEventHandlers({
     chatId,
-    msgId: `msg_${chatId}_${messages.length + 1}`,
+    msgId: [chatId.slice(0, chatId.length - msgIdPostfix.length), msgIdPostfix].join(''),
     setChatState,
     setMessages,
     setIsNewChat,

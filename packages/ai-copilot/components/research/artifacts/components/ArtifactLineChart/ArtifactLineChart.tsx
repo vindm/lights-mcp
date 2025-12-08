@@ -72,7 +72,7 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
       const seriesValue = item[seriesKey];
 
       yKeys.forEach((yKey) => {
-        const key = `${seriesValue}_${yKey}`;
+        const key = seriesValue ? `${seriesValue}_${yKey}` : yKey;
         dateData[key] = item[yKey];
 
         if (typeof item[`${yKey}_prev`] !== 'undefined') {
