@@ -5,8 +5,11 @@ import { fn } from 'storybook/test';
 import { OrganizationMember, useReadOrganizationMembers } from '#/packages/api/organization';
 import { Role } from '#/packages/permissions/permissions';
 import { IUserInfo } from '#/packages/user/queries/useUserQuery';
+import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
+import { useMembersQuery } from '#/packages/workspace-member/queries/useMembersQuery';
 import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
 import { OrganizationMemberSnippet } from './OrganizationMemberSnippet';
+import { WorkspaceMemberSnippet } from '../workspace-member-snippet/WorkspaceMemberSnippet';
 
 const CURRENT_USER_ID = 'current-user-123';
 
@@ -440,6 +443,28 @@ const updateOrganizationInviteRoleSpy = fn();
 const memberRoleOptimisticUpdates = new Map<string, Role>();
 // Track role updates for invites
 const inviteRoleOptimisticUpdates = new Map<string, Role>();
+// Track role updates for workspace members (invites)
+const workspaceMemberRoleOptimisticUpdates = new Map<string, Role>();
+
+const WORKSPACE_ID = 'workspace-1';
+
+const mockWorkspacePendingMember: WorkspaceMember = {
+  accepted: false,
+  inviteId: mockPendingMember.inviteId,
+  email: mockPendingMember.email,
+  role: 'USER'
+};
+
+const mockWorkspaceAcceptedMember: WorkspaceMember = {
+  accepted: true,
+  userId: mockAcceptedMember.userId,
+  memberId: mockAcceptedMember.memberId,
+  email: mockAcceptedMember.email,
+  firstName: mockAcceptedMember.firstName,
+  lastName: mockAcceptedMember.lastName,
+  profilePictureUrl: mockAcceptedMember.profilePictureUrl,
+  role: 'USER'
+};
 
 export const RoleSelectorDisabledWhenUserEditsAdmin: Story = {
   args: {
@@ -512,6 +537,15 @@ export const SuccessfulAcceptedMemberRoleUpdate: Story = {
           ];
           return HttpResponse.json<OrganizationMember[]>(members);
         }),
+        http.get(`*/workspace/${WORKSPACE_ID}/member`, () => {
+          const workspaceMembers: WorkspaceMember[] = [
+            {
+              ...mockWorkspaceAcceptedMember,
+              role: memberRoleOptimisticUpdates.get(mockAcceptedMember.userId) ?? 'USER'
+            }
+          ];
+          return HttpResponse.json<WorkspaceMember[]>(workspaceMembers);
+        }),
         http.patch(
           `*/organizations/${ORGANIZATION_ID}/members/${mockAcceptedMember.userId}`,
           async ({ request }) => {
@@ -526,19 +560,51 @@ export const SuccessfulAcceptedMemberRoleUpdate: Story = {
   },
   decorators: [
     (Story, context) => {
-      const { data: members } = useReadOrganizationMembers();
-      const member = members?.find((member) => member.accepted);
-      // Override args.member with the member from query cache (which includes optimistic updates)
-      return <Story {...context} args={{ ...context.args, user: member ?? context.args.user }} />;
+      const { data: orgMembers } = useReadOrganizationMembers();
+      const { data: workspaceMembers } = useMembersQuery();
+      const orgAcceptedMember = orgMembers?.find((member) => member.accepted);
+      const workspaceAcceptedMember = workspaceMembers?.find(
+        (member) => member.accepted && member.userId === mockAcceptedMember.userId
+      );
+
+      return (
+        <div className='flex flex-col gap-4 p-4'>
+          <div className='border-b pb-4'>
+            <h3 className='text-sm font-semibold mb-2'>Organization Member</h3>
+            <OrganizationMemberSnippet
+              user={orgAcceptedMember ?? context.args.user}
+              isLoading={!orgAcceptedMember}
+            />
+          </div>
+          <div>
+            <h3 className='text-sm font-semibold mb-2'>Workspace Member</h3>
+            <WorkspaceMemberSnippet
+              user={workspaceAcceptedMember ?? mockWorkspaceAcceptedMember}
+              isLoading={!workspaceAcceptedMember}
+            />
+          </div>
+        </div>
+      );
     }
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+
     await waitFor(() => {
-      expect(canvas.getByText('User')).toBeInTheDocument();
+      expect(canvas.getByText('Organization Member')).toBeInTheDocument();
+      expect(canvas.getByText('Workspace Member')).toBeInTheDocument();
     });
-    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
-    await userEvent.click(roleButton);
+
+    const orgMemberSection = canvas.getByText('Organization Member').closest('div');
+    const orgMemberCanvas = orgMemberSection ? within(orgMemberSection as HTMLElement) : canvas;
+
+    await waitFor(() => {
+      expect(orgMemberCanvas.getByText('User')).toBeInTheDocument();
+    });
+
+    const orgRoleButton = orgMemberCanvas.getByRole('button', { name: 'Select role' });
+    await userEvent.click(orgRoleButton);
+
     const dropdownMenu = within(screen.getByRole('menu'));
     await userEvent.click(dropdownMenu.getByText('Admin'));
 
@@ -546,7 +612,12 @@ export const SuccessfulAcceptedMemberRoleUpdate: Story = {
       expect(updateOrganizationMemberRoleSpy).toHaveBeenCalledWith({ role: 'ADMIN' });
       expect(updateOrganizationMemberRoleSpy).toHaveBeenCalledTimes(1);
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-      expect(canvas.getByText('Admin')).toBeInTheDocument();
+      expect(orgMemberCanvas.getByText('Admin')).toBeInTheDocument();
+      const workspaceMemberSection = canvas.getByText('Workspace Member').closest('div');
+      const workspaceMemberCanvas = workspaceMemberSection
+        ? within(workspaceMemberSection as HTMLElement)
+        : canvas;
+      expect(workspaceMemberCanvas.getByText('Admin')).toBeInTheDocument();
     });
   }
 };
@@ -565,6 +636,15 @@ export const FailedAcceptedMemberRoleUpdate: Story = {
           ];
           return HttpResponse.json<OrganizationMember[]>(members);
         }),
+        http.get(`*/workspace/${WORKSPACE_ID}/member`, () => {
+          const workspaceMembers: WorkspaceMember[] = [
+            {
+              ...mockWorkspaceAcceptedMember,
+              role: memberRoleOptimisticUpdates.get(mockAcceptedMember.userId) ?? 'USER'
+            }
+          ];
+          return HttpResponse.json<WorkspaceMember[]>(workspaceMembers);
+        }),
         http.patch(
           `*/organizations/${ORGANIZATION_ID}/members/${mockAcceptedMember.userId}`,
           async () => {
@@ -582,33 +662,77 @@ export const FailedAcceptedMemberRoleUpdate: Story = {
   },
   decorators: [
     (Story, context) => {
-      const { data: members } = useReadOrganizationMembers();
-      const member = members?.find((member) => member.accepted);
-      // Override args.member with the member from query cache (which includes optimistic updates)
-      return <Story {...context} args={{ ...context.args, user: member ?? context.args.user }} />;
+      const { data: orgMembers } = useReadOrganizationMembers();
+      const { data: workspaceMembers } = useMembersQuery();
+      const orgAcceptedMember = orgMembers?.find((member) => member.accepted);
+      const workspaceAcceptedMember = workspaceMembers?.find(
+        (member) => member.accepted && member.userId === mockAcceptedMember.userId
+      );
+
+      return (
+        <div className='flex flex-col gap-4 p-4'>
+          <div className='border-b pb-4'>
+            <h3 className='text-sm font-semibold mb-2'>Organization Member</h3>
+            <OrganizationMemberSnippet
+              user={orgAcceptedMember ?? context.args.user}
+              isLoading={!orgAcceptedMember}
+            />
+          </div>
+          <div>
+            <h3 className='text-sm font-semibold mb-2'>Workspace Member</h3>
+            <WorkspaceMemberSnippet
+              user={workspaceAcceptedMember ?? mockWorkspaceAcceptedMember}
+              isLoading={!workspaceAcceptedMember}
+            />
+          </div>
+        </div>
+      );
     }
   ],
   play: async ({ canvasElement }) => {
     // Clear any previous optimistic updates to ensure clean state
     memberRoleOptimisticUpdates.clear();
     const canvas = within(canvasElement);
+
     await waitFor(() => {
-      expect(canvas.getByText('User')).toBeInTheDocument();
+      expect(canvas.getByText('Organization Member')).toBeInTheDocument();
+      expect(canvas.getByText('Workspace Member')).toBeInTheDocument();
     });
-    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
+
+    const orgMemberSection = canvas.getByText('Organization Member').closest('div');
+    const orgMemberCanvas = orgMemberSection ? within(orgMemberSection as HTMLElement) : canvas;
+
+    const workspaceMemberSection = canvas.getByText('Workspace Member').closest('div');
+    const workspaceMemberCanvas = workspaceMemberSection
+      ? within(workspaceMemberSection as HTMLElement)
+      : canvas;
+
+    await waitFor(() => {
+      expect(orgMemberCanvas.getByText('User')).toBeInTheDocument();
+      expect(workspaceMemberCanvas.getByText('User')).toBeInTheDocument();
+    });
+
+    const roleButton = orgMemberCanvas.getByRole('button', { name: 'Select role' });
     await userEvent.click(roleButton);
     const dropdownMenu = within(screen.getByRole('menu'));
     await userEvent.click(dropdownMenu.getByText('Admin'));
 
+    // Verify optimistic update appears in both snippets
     await waitFor(() => {
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-      expect(canvas.getByText('Admin')).toBeInTheDocument();
+      expect(orgMemberCanvas.getByText('Admin')).toBeInTheDocument();
+      expect(workspaceMemberCanvas.getByText('Admin')).toBeInTheDocument();
     });
 
-    await waitFor(() => {
-      expect(screen.getByText('Failed to update organization member role.')).toBeInTheDocument();
-      expect(canvas.getByText('User')).toBeInTheDocument();
-    });
+    // Verify rollback after error
+    await waitFor(
+      () => {
+        expect(screen.getByText('Failed to update organization member role.')).toBeInTheDocument();
+        expect(orgMemberCanvas.getByText('User')).toBeInTheDocument();
+        expect(workspaceMemberCanvas.getByText('User')).toBeInTheDocument();
+      },
+      { timeout: 1000 }
+    );
   }
 };
 
@@ -626,12 +750,22 @@ export const SuccessfulPendingMemberRoleUpdate: Story = {
           ];
           return HttpResponse.json<OrganizationMember[]>(invites);
         }),
+        http.get(`*/workspace/${WORKSPACE_ID}/member`, () => {
+          const workspaceMembers: WorkspaceMember[] = [
+            {
+              ...mockWorkspacePendingMember,
+              role: workspaceMemberRoleOptimisticUpdates.get(mockPendingMember.inviteId) ?? 'USER'
+            }
+          ];
+          return HttpResponse.json<WorkspaceMember[]>(workspaceMembers);
+        }),
         http.patch(
           `*/organizations/${ORGANIZATION_ID}/invites/${mockPendingMember.inviteId}`,
           async ({ request }) => {
             const body = (await request.json()) as { role: Role };
             updateOrganizationInviteRoleSpy(body);
             inviteRoleOptimisticUpdates.set(mockPendingMember.inviteId, body.role);
+            workspaceMemberRoleOptimisticUpdates.set(mockPendingMember.inviteId, body.role);
             return HttpResponse.json({ success: true });
           }
         )
@@ -640,28 +774,70 @@ export const SuccessfulPendingMemberRoleUpdate: Story = {
   },
   decorators: [
     (Story, context) => {
-      const { data: members } = useReadOrganizationMembers();
-      const pendingMember = members?.find((member) => !member.accepted);
-      // Override args.member with the member from query cache (which includes optimistic updates)
+      const { data: orgMembers } = useReadOrganizationMembers();
+      const { data: workspaceMembers } = useMembersQuery();
+      const orgPendingMember = orgMembers?.find((member) => !member.accepted);
+      const workspacePendingMember = workspaceMembers?.find(
+        (member) =>
+          !member.accepted && 'inviteId' in member && member.inviteId === mockPendingMember.inviteId
+      );
+
+      // Render both snippets stacked vertically
       return (
-        <Story {...context} args={{ ...context.args, user: pendingMember ?? context.args.user }} />
+        <div className='flex flex-col gap-4 p-4'>
+          <div className='border-b pb-4'>
+            <h3 className='text-sm font-semibold mb-2'>Organization Member</h3>
+            <OrganizationMemberSnippet
+              user={orgPendingMember ?? context.args.user}
+              isLoading={!orgPendingMember}
+            />
+          </div>
+          <div>
+            <h3 className='text-sm font-semibold mb-2'>Workspace Member</h3>
+            <WorkspaceMemberSnippet
+              user={workspacePendingMember ?? mockWorkspacePendingMember}
+              isLoading={!workspacePendingMember}
+            />
+          </div>
+        </div>
       );
     }
   ],
   play: async ({ canvasElement }) => {
+    // Clear any previous optimistic updates
+    inviteRoleOptimisticUpdates.clear();
+    workspaceMemberRoleOptimisticUpdates.clear();
+
     const canvas = within(canvasElement);
+
     await waitFor(() => {
-      expect(canvas.getByText('User')).toBeInTheDocument();
+      expect(canvas.getByText('Organization Member')).toBeInTheDocument();
+      expect(canvas.getByText('Workspace Member')).toBeInTheDocument();
     });
-    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
-    await userEvent.click(roleButton);
+
+    const orgMemberSection = canvas.getByText('Organization Member').closest('div');
+    const orgMemberCanvas = orgMemberSection ? within(orgMemberSection as HTMLElement) : canvas;
+
+    await waitFor(() => {
+      expect(orgMemberCanvas.getByText('User')).toBeInTheDocument();
+    });
+
+    const orgRoleButton = orgMemberCanvas.getByRole('button', { name: 'Select role' });
+    await userEvent.click(orgRoleButton);
+
     const dropdownMenu = within(screen.getByRole('menu'));
     await userEvent.click(dropdownMenu.getByText('Admin'));
+
     await waitFor(() => {
       expect(updateOrganizationInviteRoleSpy).toHaveBeenCalledWith({ role: 'ADMIN' });
       expect(updateOrganizationInviteRoleSpy).toHaveBeenCalledTimes(1);
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-      expect(canvas.getByText('Admin')).toBeInTheDocument();
+      expect(orgMemberCanvas.getByText('Admin')).toBeInTheDocument();
+      const workspaceMemberSection = canvas.getByText('Workspace Member').closest('div');
+      const workspaceMemberCanvas = workspaceMemberSection
+        ? within(workspaceMemberSection as HTMLElement)
+        : canvas;
+      expect(workspaceMemberCanvas.getByText('Admin')).toBeInTheDocument();
     });
   }
 };
@@ -680,6 +856,15 @@ export const FailedPendingMemberRoleUpdate: Story = {
           ];
           return HttpResponse.json<OrganizationMember[]>(invites);
         }),
+        http.get(`*/workspace/${WORKSPACE_ID}/member`, () => {
+          const workspaceMembers: WorkspaceMember[] = [
+            {
+              ...mockWorkspacePendingMember,
+              role: 'USER'
+            }
+          ];
+          return HttpResponse.json<WorkspaceMember[]>(workspaceMembers);
+        }),
         http.patch(
           `*/organizations/${ORGANIZATION_ID}/invites/${mockPendingMember.inviteId}`,
           async () => {
@@ -695,30 +880,79 @@ export const FailedPendingMemberRoleUpdate: Story = {
   },
   decorators: [
     (Story, context) => {
-      const { data: members } = useReadOrganizationMembers();
-      const pendingMember = members?.find((member) => !member.accepted);
-      // Override args.member with the member from query cache (which includes optimistic updates)
+      const { data: orgMembers } = useReadOrganizationMembers();
+      const { data: workspaceMembers } = useMembersQuery();
+      const orgPendingMember = orgMembers?.find((member) => !member.accepted);
+      const workspacePendingMember = workspaceMembers?.find(
+        (member) =>
+          !member.accepted && 'inviteId' in member && member.inviteId === mockPendingMember.inviteId
+      );
+
       return (
-        <Story {...context} args={{ ...context.args, user: pendingMember ?? context.args.user }} />
+        <div className='flex flex-col gap-4 p-4'>
+          <div className='border-b pb-4'>
+            <h3 className='text-sm font-semibold mb-2'>Organization Member</h3>
+            <OrganizationMemberSnippet
+              user={orgPendingMember ?? context.args.user}
+              isLoading={!orgPendingMember}
+            />
+          </div>
+          <div>
+            <h3 className='text-sm font-semibold mb-2'>Workspace Member</h3>
+            <WorkspaceMemberSnippet
+              user={workspacePendingMember ?? mockWorkspacePendingMember}
+              isLoading={!workspacePendingMember}
+            />
+          </div>
+        </div>
       );
     }
   ],
   play: async ({ canvasElement }) => {
+    // Clear any previous optimistic updates
+    inviteRoleOptimisticUpdates.clear();
+    workspaceMemberRoleOptimisticUpdates.clear();
+
     const canvas = within(canvasElement);
+
     await waitFor(() => {
-      expect(canvas.getByText('User')).toBeInTheDocument();
+      expect(canvas.getByText('Organization Member')).toBeInTheDocument();
+      expect(canvas.getByText('Workspace Member')).toBeInTheDocument();
     });
-    const roleButton = await canvas.findByRole('button', { name: 'Select role' });
+
+    const orgMemberSection = canvas.getByText('Organization Member').closest('div');
+    const orgMemberCanvas = orgMemberSection ? within(orgMemberSection as HTMLElement) : canvas;
+
+    const workspaceMemberSection = canvas.getByText('Workspace Member').closest('div');
+    const workspaceMemberCanvas = workspaceMemberSection
+      ? within(workspaceMemberSection as HTMLElement)
+      : canvas;
+
+    await waitFor(() => {
+      expect(orgMemberCanvas.getByText('User')).toBeInTheDocument();
+      expect(workspaceMemberCanvas.getByText('User')).toBeInTheDocument();
+    });
+
+    const roleButton = orgMemberCanvas.getByRole('button', { name: 'Select role' });
     await userEvent.click(roleButton);
     const dropdownMenu = within(screen.getByRole('menu'));
     await userEvent.click(dropdownMenu.getByText('Admin'));
+
+    // Verify optimistic update appears in both snippets
     await waitFor(() => {
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-      expect(canvas.getByText('Admin')).toBeInTheDocument();
+      expect(orgMemberCanvas.getByText('Admin')).toBeInTheDocument();
+      expect(workspaceMemberCanvas.getByText('Admin')).toBeInTheDocument();
     });
-    await waitFor(() => {
-      expect(screen.getByText('Failed to update organization invite role.')).toBeInTheDocument();
-      expect(canvas.getByText('User')).toBeInTheDocument();
-    });
+
+    // Verify rollback after error
+    await waitFor(
+      () => {
+        expect(screen.getByText('Failed to update organization invite role.')).toBeInTheDocument();
+        expect(orgMemberCanvas.getByText('User')).toBeInTheDocument();
+        expect(workspaceMemberCanvas.getByText('User')).toBeInTheDocument();
+      },
+      { timeout: 1000 }
+    );
   }
 };
