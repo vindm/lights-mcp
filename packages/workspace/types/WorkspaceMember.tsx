@@ -14,7 +14,7 @@ export type WorkspaceMemberAccepted = WorkspaceMemberBase & {
   memberId: string;
 };
 
-type WorkspaceMemberPending = WorkspaceMemberBase & {
+export type WorkspaceMemberPending = WorkspaceMemberBase & {
   accepted: false;
   inviteId: string;
 };

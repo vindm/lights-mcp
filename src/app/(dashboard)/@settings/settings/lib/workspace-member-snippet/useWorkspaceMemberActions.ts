@@ -13,8 +13,8 @@ type UseWorkspaceMemberActionsParams = {
 
 type UseWorkspaceMemberActionsReturn = {
   actions: NonUndefined<MenuProps['items']>;
-  activeActionModal: 'remove-member' | null;
-  setActiveActionModal: (modal: 'remove-member' | null) => void;
+  activeActionModal: 'remove-member' | 'revoke-invite' | null;
+  setActiveActionModal: (modal: 'remove-member' | 'revoke-invite' | null) => void;
 };
 
 export const useWorkspaceMemberActions = ({
@@ -50,11 +50,11 @@ export const useWorkspaceMemberActions = ({
       return [];
     }
 
-    const canRemoveMember =
+    const canRemoveMemberOrInvokeInvite =
       hasPermission(currentUserRole, 'USER') && hasPermission(currentUserRole, user.role);
     const canResendInvite = hasPermission(currentUserRole, 'USER');
 
-    if (user.accepted && canRemoveMember) {
+    if (user.accepted && canRemoveMemberOrInvokeInvite) {
       return [
         {
           id: 'remove-workspace-member',
@@ -74,6 +74,16 @@ export const useWorkspaceMemberActions = ({
               icon: PaperAirplaneIcon,
               iconProps: { className: '-rotate-45' },
               onClick: () => handleInviteResend()
+            }
+          ]
+        : []),
+      ...(canRemoveMemberOrInvokeInvite && !user.accepted
+        ? [
+            {
+              id: 'revoke-workspace-invite',
+              label: 'Revoke invite',
+              icon: TrashIcon,
+              onClick: () => setActiveActionModal('revoke-invite')
             }
           ]
         : [])

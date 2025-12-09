@@ -1,6 +1,7 @@
 import React from 'react';
 import { WorkspaceMember } from '#/packages/workspace/types/WorkspaceMember';
-import { DeleteMemberModal } from '#/packages/workspace-member/components/DeleteMemberModal';
+import { RemoveWorkspaceMemberModal } from '../remove-workspace-member-modal';
+import { RevokeWorkspaceInviteModal } from '../revoke-workspace-invite-modal';
 import { useWorkspaceMemberActions } from './useWorkspaceMemberActions';
 import { MemberSnippetBase } from '../member-snippet-base/MemberSnippetBase';
 
@@ -25,6 +26,10 @@ export const WorkspaceMemberSnippet = ({
 }: WorkspaceMemberSnippetProps) => {
   const { actions, activeActionModal, setActiveActionModal } = useWorkspaceMemberActions({ user });
 
+  const handleModalClose = () => {
+    setActiveActionModal(null);
+  };
+
   const roleLabel = user ? getRoleLabel(user.role) : 'loading';
 
   if (isLoading) {
@@ -37,8 +42,20 @@ export const WorkspaceMemberSnippet = ({
 
   return (
     <>
-      {activeActionModal === 'remove-member' && (
-        <DeleteMemberModal member={user} onClose={() => setActiveActionModal(null)} />
+      {user.accepted && (
+        <RemoveWorkspaceMemberModal
+          isOpen={activeActionModal === 'remove-member'}
+          member={user}
+          onClose={handleModalClose}
+        />
+      )}
+
+      {!user.accepted && (
+        <RevokeWorkspaceInviteModal
+          isOpen={activeActionModal === 'revoke-invite'}
+          member={user}
+          onClose={handleModalClose}
+        />
       )}
 
       <MemberSnippetBase

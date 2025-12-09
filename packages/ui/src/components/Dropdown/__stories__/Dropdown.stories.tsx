@@ -1,5 +1,5 @@
-import type { Meta, StoryFn, StoryObj } from '@storybook/react';
-import { expect, screen, userEvent, within } from '@storybook/test';
+import type { Meta, StoryFn, StoryObj } from '@storybook/nextjs';
+import { expect, screen, userEvent, waitFor, within } from '@storybook/test';
 import React, { useState } from 'react';
 import { ButtonColor, ButtonWeight } from '../../Button/types';
 import { Dropdown } from '../Dropdown';
@@ -81,10 +81,10 @@ export const Default: Story = {
 
     expect(searchInput).toHaveValue('1');
 
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    expect(screen.getByText('Option 1')).toBeVisible();
-    expect(screen.queryByText('Option 2')).not.toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByText('Option 1')).toBeVisible();
+      expect(screen.queryByText('Option 2')).not.toBeVisible();
+    });
   }
 };
 
