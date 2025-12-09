@@ -23,8 +23,30 @@ const createUserHandler = (userId: string = CURRENT_USER_ID) =>
     });
   });
 
+const createUserHandlerWithRole = (role: IUserInfo['user']['role']) =>
+  http.get('*/user/me', () => {
+    return HttpResponse.json<IUserInfo>({
+      user: {
+        id: CURRENT_USER_ID,
+        email: 'john.doe@example.com',
+        firstName: 'John',
+        lastName: 'Doe',
+        role,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        lastLogin: Date.now()
+      }
+    });
+  });
+
 const createResendInviteHandler = (inviteId: string, spy?: ReturnType<typeof fn>) =>
   http.post(`*/invite/${inviteId}/resend`, async () => {
+    spy?.();
+    return new HttpResponse(null, { status: 204 });
+  });
+
+const createRevokeInviteHandler = (inviteId: string, spy?: ReturnType<typeof fn>) =>
+  http.delete(`*/invite/${inviteId}`, async () => {
     spy?.();
     return new HttpResponse(null, { status: 204 });
   });
@@ -170,5 +192,206 @@ export const ResendInvite: Story = {
       expect(resendInviteSpy).toHaveBeenCalledTimes(1);
       expect(screen.getByText('Invitation resent successfully')).toBeInTheDocument();
     });
+  }
+};
+
+const revokeInviteSpy = fn();
+
+export const RevokeInvite: Story = {
+  args: {
+    user: mockPendingMember
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        createRevokeInviteHandler(mockPendingMember.inviteId, revokeInviteSpy)
+      ]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    revokeInviteSpy.mockClear?.();
+    const canvas = within(canvasElement);
+
+    await waitFor(async () => {
+      expect(canvas.getAllByText(mockPendingMember.email)).toHaveLength(2);
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
+    });
+
+    const revokeButton = await screen.findByRole('button', { name: /Revoke invite/i });
+    await userEvent.click(revokeButton);
+
+    const modal = await screen.findByRole('alertdialog');
+    const modalContent = within(modal);
+    expect(modalContent.getByText(mockPendingMember.email)).toBeInTheDocument();
+
+    const confirmButton = screen.getByRole('button', { name: /^Revoke$/i });
+    await userEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(revokeInviteSpy).toHaveBeenCalledTimes(1);
+    });
+  }
+};
+
+export const ResendInviteFailure: Story = {
+  args: {
+    user: mockPendingMember
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        http.post(`*/invite/${mockPendingMember.inviteId}/resend`, () =>
+          HttpResponse.json(
+            { message: 'Unable to resend invite' },
+            {
+              status: 500,
+              statusText: 'Internal Server Error'
+            }
+          )
+        )
+      ]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(async () => {
+      expect(canvas.getAllByText(mockPendingMember.email)).toHaveLength(2);
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
+    });
+
+    const resendButton = await screen.findByRole('button', { name: /Resend invite/i });
+    await userEvent.click(resendButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Failed to resend invitation')).toBeInTheDocument();
+    });
+  }
+};
+
+export const RemoveMemberVisibleWhenCurrentUserGteMember: Story = {
+  args: {
+    user: { ...mockAcceptedMember, role: 'ADMIN' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('ADMIN')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(async () => {
+      expect(canvas.getByText('John Doe')).toBeInTheDocument();
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
+      expect(screen.getByRole('button', { name: /Remove member/i })).toBeEnabled();
+    });
+  }
+};
+
+export const RemoveMemberHiddenWhenCurrentUserLtMember: Story = {
+  args: {
+    user: { ...mockAcceptedMember, role: 'ADMIN' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('USER')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('John Doe')).toBeInTheDocument();
+    });
+
+    expect(
+      canvas.queryByRole('button', { name: 'Toggle workspace member actions' })
+    ).not.toBeInTheDocument();
+  }
+};
+
+export const RevokeInviteVisibleWhenCurrentUserGteMember: Story = {
+  args: {
+    user: { ...mockPendingMember, role: 'ADMIN' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('ADMIN')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(async () => {
+      expect(canvas.getAllByText(mockPendingMember.email)).toHaveLength(2);
+      const menuButton = canvas.getByRole('button', { name: 'Toggle workspace member actions' });
+      await userEvent.click(menuButton);
+      expect(screen.getByRole('button', { name: /Revoke invite/i })).toBeEnabled();
+    });
+  }
+};
+
+export const RevokeInviteHiddenWhenCurrentUserLtMember: Story = {
+  args: {
+    user: { ...mockPendingMember, role: 'ADMIN' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('USER')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getAllByText(mockPendingMember.email)).toHaveLength(2);
+    });
+
+    expect(
+      canvas.queryByRole('button', { name: 'Toggle workspace member actions' })
+    ).not.toBeInTheDocument();
+  }
+};
+
+export const RevokeInviteDisabledWhenCurrentUserIsGuest: Story = {
+  args: {
+    user: { ...mockPendingMember, role: 'GUEST' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('GUEST')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getAllByText(mockPendingMember.email)).toHaveLength(2);
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'Toggle workspace member actions' })
+    ).not.toBeInTheDocument();
+  }
+};
+
+export const RemoveMemberAndRevokeInviteDisabledWhenCurrentUserIsGuest: Story = {
+  args: {
+    user: { ...mockAcceptedMember, role: 'GUEST' }
+  },
+  parameters: {
+    msw: {
+      handlers: [createUserHandlerWithRole('GUEST')]
+    }
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.getByText('John Doe')).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'Toggle workspace member actions' })
+    ).not.toBeInTheDocument();
   }
 };

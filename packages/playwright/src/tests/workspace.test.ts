@@ -203,7 +203,7 @@ test.describe.serial(`${specName}`, () => {
     );
     await settingsAndMembersSteps.clickOnActionButtonForMember(newInviteUser.userEmail);
     await settingsAndMembersSteps.clickOnUIButton(buttons.RemoveMember);
-    await settingsAndMembersSteps.clickOnUIButton(buttons.Delete);
+    await settingsAndMembersSteps.clickOnUIButton(buttons.Remove);
     await settingsAndMembersSteps.memberItemShouldBeDisplayed(newInviteUser.userEmail, false);
     Logger.log(
       `End test: ${UserShouldBeAbleToInviteANewUserToWorkspaceResendInvitationAndRemoveUserFromIt}`

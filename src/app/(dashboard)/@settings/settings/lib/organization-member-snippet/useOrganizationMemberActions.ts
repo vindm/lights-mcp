@@ -1,5 +1,5 @@
 import { PaperAirplaneIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { OrganizationMember, useResendOrganizationInvite } from '#/packages/api/organization';
 import { Role, hasPermission } from '#/packages/permissions';
@@ -26,7 +26,7 @@ export const useOrganizationMemberActions = ({
 
   const { mutateAsync: resendInvitation } = useResendOrganizationInvite();
 
-  const handleInviteResend = async () => {
+  const handleInviteResend = useCallback(async () => {
     if (user?.accepted || !user?.inviteId) {
       console.error('[useOrganizationMemberActions] Invite ID is required for resending invite');
       return;
@@ -38,7 +38,7 @@ export const useOrganizationMemberActions = ({
     } catch (error) {
       toast.error('Failed to resend invite');
     }
-  };
+  }, [resendInvitation, user]);
 
   const actions: UseOrganizationMemberActionsReturn['actions'] = useMemo(() => {
     const currentUserRole = currentUser?.user?.role as Role | undefined;
