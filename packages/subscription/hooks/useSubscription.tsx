@@ -42,7 +42,7 @@ export const useSubscription = () => {
   const contentItemReportsLeft = calculateContentItemReportsLeft(
     createdReports,
     limits.reports,
-    subscriptionData?.flags.contentItemReportsLeft
+    subscriptionData?.flags?.contentItemReportsLeft
   );
 
   // TODO: Move price fetching to the backend
