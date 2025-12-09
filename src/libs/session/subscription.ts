@@ -2,7 +2,8 @@ import type { DefaultError, QueryClient } from '@tanstack/react-query';
 import {
   SubscriberQueryKey,
   getSubscriberQueryKey,
-  getSubscriberQueryUrl
+  getSubscriberQueryUrl,
+  selectSubscriber
 } from '#/packages/subscription/queries/useSubscriberQuery';
 import { Subscriber } from '#/packages/subscription/types/Checkout';
 import { serverFetch } from '#/src/libs/api/serverFetch';
@@ -36,5 +37,5 @@ export async function getSessionSubscription(queryClient: QueryClient, opts) {
 
   const [sessionSubscription] = res as [Subscriber | null | undefined];
 
-  return sessionSubscription;
+  return selectSubscriber(sessionSubscription ?? null);
 }
