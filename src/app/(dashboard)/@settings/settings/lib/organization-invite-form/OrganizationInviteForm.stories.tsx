@@ -5,12 +5,15 @@ import React from 'react';
 import { fn, within } from 'storybook/test';
 import {
   InviteOrganizationMemberResponse,
-  OrganizationWorkspace
+  OrganizationMember,
+  OrganizationWorkspace,
+  UseInviteOrganizationMembersQueryArgs
 } from '#/packages/api/organization';
 import { SubscriptionType } from '#/packages/subscription/types/Checkout';
 import type { IUserInfo } from '#/packages/user/queries/useUserQuery';
 import { WorkspaceProvider } from '#/src/libs/session/workspace/WorkspaceProvider';
 import { OrganizationInviteForm } from './OrganizationInviteForm';
+import OrganizationMembersPage from '../../organization-members/page';
 
 const ORGANIZATION_ID = 'organization-1';
 
@@ -64,6 +67,27 @@ const createUserHandlerWithRole = (role: IUserInfo['user']['role']) =>
 const createWorkspacesHandler = (workspaces: OrganizationWorkspace[]) =>
   http.get('*/organizations/:organizationId/workspaces', () => HttpResponse.json(workspaces));
 
+// Track optimistic invites for organization members
+const optimisticOrganizationInvites = new Map<
+  string,
+  { email: string; role: string; workspaceIds: string[]; inviteId: string }
+>();
+
+const createOrganizationMembersHandler = (members: OrganizationMember[]) =>
+  http.get('*/organizations/:organizationId/members', () => {
+    const result = [...members];
+    optimisticOrganizationInvites.forEach((invite) => {
+      result.push({
+        accepted: false,
+        email: invite.email,
+        role: invite.role as OrganizationMember['role'],
+        workspaces: invite.workspaceIds.map((id) => ({ id, name: '' })),
+        inviteId: invite.inviteId
+      });
+    });
+    return HttpResponse.json(result);
+  });
+
 const createInviteHandler = (invites: InviteOrganizationMemberResponse['invites']) => {
   const response: InviteOrganizationMemberResponse = {
     invites,
@@ -73,7 +97,23 @@ const createInviteHandler = (invites: InviteOrganizationMemberResponse['invites'
       emailsFailed: invites.filter((invite) => invite.error).length
     }
   };
-  return http.post('*/organizations/:organizationId/invites', () => HttpResponse.json(response));
+  return http.post('*/organizations/:organizationId/invites', async ({ request }) => {
+    const payload = (await request.json()) as UseInviteOrganizationMembersQueryArgs['payload'];
+
+    // Add invites to optimistic tracking maps BEFORE returning response
+    // This ensures the map is populated when React Query re-fetches
+    payload.forEach((invite) => {
+      const inviteId = `invite-${invite.email}-${Date.now()}`;
+      optimisticOrganizationInvites.set(invite.email, {
+        email: invite.email,
+        role: invite.role,
+        workspaceIds: invite.workspaceIds,
+        inviteId
+      });
+    });
+
+    return HttpResponse.json(response);
+  });
 };
 
 const createErrorInviteHandler = () =>
@@ -460,6 +500,114 @@ export const ApiErrorHandling: Story = {
       const list = canvas.getByRole('list', { name: /workspaces and roles/i });
       expect(within(list).getByText('user1@example.com')).toBeInTheDocument();
       expect(canvas.getByText('Failed to invite members. Please try again.')).toBeInTheDocument();
+    });
+  }
+};
+
+export const OptimisticUpdateInMemberList: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        createUserHandlerWithRole('ADMIN'),
+        createWorkspacesHandler(mockWorkspaces),
+        createOrganizationMembersHandler([
+          {
+            accepted: true,
+            email: 'existing.member@example.com',
+            role: 'USER',
+            userId: 'user-1',
+            memberId: 'member-1',
+            firstName: 'Existing',
+            lastName: 'Member',
+            profilePictureUrl: '',
+            workspaces: []
+          }
+        ]),
+        createInviteHandler([
+          {
+            email: 'new.organization.member@example.com',
+            workspaceIds: ['workspace-1'],
+            role: 'USER',
+            from: 'current.user@example.com',
+            isEmailSent: true
+          }
+        ])
+      ]
+    }
+  },
+  decorators: [
+    (Story) => {
+      return (
+        <WorkspaceProvider workspaceId='workspace-1' organizationId={ORGANIZATION_ID}>
+          <div className='flex flex-col gap-4 p-4'>
+            <div className='border-b pb-4' data-testid='organization-members'>
+              <OrganizationMembersPage />
+            </div>
+            <div data-testid='organization-invite-form'>
+              <Story
+                onSuccess={() => {
+                  // Modal close handled by form
+                }}
+                onClose={() => {
+                  // Modal close handled by form
+                }}
+              />
+            </div>
+          </div>
+        </WorkspaceProvider>
+      );
+    }
+  ],
+  play: async ({ canvasElement }) => {
+    // Clear optimistic updates before test
+    optimisticOrganizationInvites.clear();
+
+    const canvas = within(canvasElement);
+    onSuccessMock.mockClear();
+    onCloseMock.mockClear();
+
+    const membersCanvas = within(canvas.getByTestId('organization-members'));
+    const inviteFormCanvas = within(canvas.getByTestId('organization-invite-form'));
+
+    await waitFor(() => {
+      expect(membersCanvas.getByText('existing.member@example.com')).toBeInTheDocument();
+    });
+
+    expect(
+      membersCanvas.queryByText('new.organization.member@example.com')
+    ).not.toBeInTheDocument();
+
+    const input = inviteFormCanvas.getByRole('textbox');
+    await userEvent.type(input, 'new.organization.member@example.com');
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(async () => {
+      const workspacesList = inviteFormCanvas.getByRole('list', { name: /workspaces and roles/i });
+      expect(
+        within(workspacesList).getByText('new.organization.member@example.com')
+      ).toBeInTheDocument();
+      const workspaceSelector = within(workspacesList).getByRole('button', {
+        name: /select workspaces/i
+      });
+      await userEvent.click(workspaceSelector);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('menu')).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByText('Workspace 1'));
+
+    await userEvent.click(canvasElement);
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    const submitButton = inviteFormCanvas.getByRole('button', { name: /invite/i });
+    await userEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(membersCanvas.getAllByText('new.organization.member@example.com')).toHaveLength(2);
     });
   }
 };

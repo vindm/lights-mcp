@@ -1,50 +1,54 @@
 import { QueryClient, QueryKey } from '@tanstack/react-query';
 
-export type OptimisticMutationContext<TQueryData> = {
+export type OptimisticMutationContext = {
   queryKey: QueryKey;
-  previousData?: TQueryData;
+  previousData?: unknown;
 };
 
-type OptimisticMutationOptions<TQueryData, TVariables> = {
-  queryClient: QueryClient;
+type QueryConfig<TVariables> = {
   getQueryKey: (variables: TVariables) => QueryKey;
-  updateQueryData: (
-    currentData: TQueryData | undefined,
-    variables: TVariables
-  ) => TQueryData | undefined;
+  updateQueryData: (currentData: unknown, variables: TVariables) => unknown;
 };
 
-export const createOptimisticMutationHandlers = <TQueryData, TVariables>({
+type OptimisticMutationOptions<TVariables> = {
+  queryClient: QueryClient;
+  queries: QueryConfig<TVariables>[];
+};
+
+export const createOptimisticMutationHandlers = <TVariables>({
   queryClient,
-  getQueryKey,
-  updateQueryData
-}: OptimisticMutationOptions<TQueryData, TVariables>) => {
-  const onMutate = async (
-    variables: TVariables
-  ): Promise<OptimisticMutationContext<TQueryData>> => {
-    const queryKey = getQueryKey(variables);
+  queries
+}: OptimisticMutationOptions<TVariables>) => {
+  const onMutate = async (variables: TVariables): Promise<OptimisticMutationContext[]> => {
+    const queryKeys = queries.map((query) => query.getQueryKey(variables));
+    await Promise.all(queryKeys.map((key) => queryClient.cancelQueries({ queryKey: key })));
 
-    await queryClient.cancelQueries({ queryKey });
+    const contexts: OptimisticMutationContext[] = queries.map((query) => {
+      const queryKey = query.getQueryKey(variables);
+      const previousData = queryClient.getQueryData(queryKey);
 
-    const previousData = queryClient.getQueryData<TQueryData>(queryKey);
+      queryClient.setQueryData(queryKey, (current: unknown) =>
+        query.updateQueryData(current, variables)
+      );
 
-    queryClient.setQueryData<TQueryData | undefined>(queryKey, (current) =>
-      updateQueryData(current, variables)
-    );
+      return { queryKey, previousData };
+    });
 
-    return { queryKey, previousData };
+    return contexts;
   };
 
   const onError = (
     _error: unknown,
     _variables: TVariables,
-    context?: OptimisticMutationContext<TQueryData>
+    context?: OptimisticMutationContext[]
   ) => {
     if (!context) {
       return;
     }
 
-    queryClient.setQueryData<TQueryData | undefined>(context.queryKey, context.previousData);
+    context.forEach(({ queryKey, previousData }) => {
+      queryClient.setQueryData(queryKey, previousData);
+    });
   };
 
   return {
