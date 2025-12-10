@@ -21,7 +21,14 @@ import { Breakdown } from '#/packages/model-field/types/Breakdown';
 import { ModelFieldsMap } from '#/packages/model-field/types/ModelFieldsMap';
 import { CATEGORIZATION_CONFIG } from '#/packages/report/categorization/const';
 
-const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl'];
+const clearColumns = ['thumbnailUrl', 'largeThumbnailUrl', 'assetType'];
+
+const modelShouldIncludeAssetType = (
+  breakdowns?: (Breakdown | CustomDimension | CustomBreakdown)[]
+) =>
+  [Breakdown.CREATIVE, Breakdown.AD_NAME, Breakdown.CREATIVE_NAME, Breakdown.AD_ID].some((b) =>
+    breakdowns?.includes(b)
+  );
 
 export const initColumns = (
   specs: Partial<AdBreakdownSpecs>,
@@ -116,6 +123,10 @@ export const initColumns = (
   });
 
   columns = columns.filter((column) => {
+    if (modelShouldIncludeAssetType(breakdowns) && column.propertyName === 'assetType') {
+      return true;
+    }
+
     const field = modelFieldsMap?.get(column.propertyName);
     const fieldIsDimension = isDimension(field);
     const isBreakdown = breakdowns?.includes(column.propertyName as Breakdown);
@@ -205,6 +216,10 @@ export const updateSpecsColumnsByBreakdown = (
 
     if (withThumbnail) {
       appendColumn(columns, createBaseColumn('thumbnailUrl'));
+    }
+
+    if (modelShouldIncludeAssetType(breakdowns)) {
+      appendColumn(columns, createBaseColumn('assetType'));
     }
   }
 
