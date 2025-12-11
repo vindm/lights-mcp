@@ -43,7 +43,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
 
           <Skeleton active={isLoading} width={'50px'}>
             <span className='text-lg font-normal'>
-              {formatValueShort(sum, FieldRenderFormat.USD)}
+              {formatValueShort(sum, { format: FieldRenderFormat.USD })}
             </span>
           </Skeleton>
         </div>
@@ -56,7 +56,7 @@ export const UpgradeSliderButton: React.FC<{ sum: number; isLoading?: boolean }>
           <Skeleton active={isLoading} width={'90px'}>
             <span className='text-lg font-normal'>
               {typeof estimatedPrice === 'number'
-                ? `${formatValueFull(estimatedPrice, FieldRenderFormat.USD)}/month`
+                ? `${formatValueFull(estimatedPrice, { format: FieldRenderFormat.USD })}/month`
                 : estimatedPrice}
             </span>
           </Skeleton>

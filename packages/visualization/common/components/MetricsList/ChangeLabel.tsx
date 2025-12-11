@@ -65,7 +65,7 @@ export const ChangeLabel = (props: {
               -
             </div>
           ) : (
-            formatValueShort(Math.abs(diff), format)
+            formatValueShort(Math.abs(diff), { format })
           )}
         </span>
       </div>

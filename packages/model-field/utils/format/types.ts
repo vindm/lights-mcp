@@ -8,3 +8,11 @@ export const NUMERIC_FORMATS = [
   FieldRenderFormat.FLOAT,
   FieldRenderFormat.SUPERADS_SCORE
 ];
+
+export interface FormatValueOpts {
+  format?: FieldRenderFormat;
+  currency?: string;
+  countAdId?: number;
+  rawValue?: boolean;
+  withUnit?: boolean;
+}

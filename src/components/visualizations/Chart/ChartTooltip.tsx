@@ -102,7 +102,7 @@ export const SummaryItem: React.FC<{
     >
       <MetricLabel className={'grow whitespace-nowrap font-medium'} name={label} />
       <span className={'ml-3 truncate font-medium'}>
-        {value === 0 ? 0 : formatValueShort(value, format)}
+        {value === 0 ? 0 : formatValueShort(value, { format })}
       </span>
     </div>
   );

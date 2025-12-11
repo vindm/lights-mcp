@@ -1,16 +1,13 @@
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { FormatValueOpts } from '#/packages/model-field/utils/format/types';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberFormatter';
 import { getActiveAdsLabel } from '../getActiveAdsLabel';
 import { getSuperadsScoreLabel } from '../getSuperadsScoreLabel';
 
-export function formatValueShort(
-  value: string | number,
-  format?: FieldRenderFormat,
-  currency?: string,
-  countAdId?: number,
-  rawValue?: boolean
-) {
+export function formatValueShort(value: string | number, opts?: FormatValueOpts) {
+  const { format, currency, countAdId, rawValue, withUnit = true } = opts || {};
+
   if (value == null) {
     return 'None';
   }
@@ -55,7 +52,8 @@ export function formatValueShort(
   }
 
   if (format === FieldRenderFormat.PERCENTAGE) {
-    return numeral(absNumericValue >= 0.01 ? '.0~%' : '.1~%')(
+    const unit = withUnit ? '%' : '';
+    return numeral(absNumericValue >= 0.01 ? `.0~${unit}` : `.1~${unit}`)(
       Math.max(absNumericValue, 0.0001) * (numericValue < 0 ? -1 : 1)
     );
   }

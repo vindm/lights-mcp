@@ -32,12 +32,13 @@ export const TableSummaryCell: React.FC<
           <div className={'flex flex-col gap-1 truncate'}>
             <span className={'text-xs text-gray-900 truncate'}>
               {summary.sum
-                ? formatValueFull(summary.sum, renderFormat, currency, undefined, true)
+                ? formatValueFull(summary.sum, { format: renderFormat, currency, rawValue: true })
                 : '-'}
             </span>
             {summary.avg && renderFormat ? (
               <span className={'text-gray-500 text-xs truncate'}>
-                Avg. {formatValueFull(summary.avg, renderFormat, currency, undefined, true)}
+                Avg.{' '}
+                {formatValueFull(summary.avg, { format: renderFormat, currency, rawValue: true })}
               </span>
             ) : null}
           </div>

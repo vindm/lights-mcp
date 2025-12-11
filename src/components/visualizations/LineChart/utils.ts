@@ -11,7 +11,7 @@ export const axisTickFormat = (
 ) => {
   const renderFormat = modelFieldsMap?.get(propertyName)?.renderFormat;
 
-  return formatValueShort(value, renderFormat, currency, undefined, true);
+  return formatValueShort(value, { format: renderFormat, currency, rawValue: true });
 };
 export const getFieldLabel = (
   propertyName: string,
@@ -22,7 +22,7 @@ export const getFieldLabel = (
 ) => {
   const format = modelFieldsMap?.get(propertyName)?.renderFormat;
 
-  return formatValueFull(value, format, currency, countAdId);
+  return formatValueFull(value, { format, currency, countAdId });
 };
 
 export const normalizeData = (data: Data[], key: string) =>

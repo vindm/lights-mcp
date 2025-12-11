@@ -44,7 +44,7 @@ export const useAxisScale = (props: {
     (v) => {
       return key
         ? relative
-          ? formatValueShort(v / 100, FieldRenderFormat.PERCENTAGE, currency)
+          ? formatValueShort(v / 100, { format: FieldRenderFormat.PERCENTAGE, currency })
           : axisTickFormat(key, v, modelFieldsMap, currency)
         : '';
     },

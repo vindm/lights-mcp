@@ -75,7 +75,7 @@ export const InsightsMetricsListItemValue: React.FC<{
     (renderFormat === 'assetType' && (
       <AssetTypeBadge assetType={value} size={'md'} color={'neutral'} />
     )) ||
-    formatValueFull(value, renderFormat as FieldRenderFormat, currency);
+    formatValueFull(value, { format: renderFormat as FieldRenderFormat, currency });
 
   const finalLabel = preFinalLabel && (
     <div className={'flex items-center gap-x-1.5'}>

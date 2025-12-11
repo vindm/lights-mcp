@@ -75,12 +75,13 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
                 size === 'xxs' && 'ml-0'
               )}
             >
-              {formatValueFull(
-                value,
-                loading ? FieldRenderFormat.STRING : (column?.renderFormat as FieldRenderFormat),
+              {formatValueFull(value, {
+                format: loading
+                  ? FieldRenderFormat.STRING
+                  : (column?.renderFormat as FieldRenderFormat),
                 currency,
                 countAdId
-              )}{' '}
+              })}{' '}
             </span>
           </Skeleton>
           {size !== 'xxs' && (compareValue || compareValue === 0 || compareValue === null) ? (

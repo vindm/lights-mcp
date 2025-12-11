@@ -1,11 +1,12 @@
 import { format } from 'date-fns';
-import React, { FC, Fragment, useMemo } from 'react';
+import React, { FC, Fragment, useContext, useMemo } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
 import { YAxisLabel } from '#/packages/ai-copilot/components/research/artifacts/YAxisLabel';
 import { TimeBucket } from '#/packages/model/types/AdBreakdownModel';
-import { ModelFieldsMap } from '#/packages/model-field';
+import { ModelField, ModelFieldsMap } from '#/packages/model-field';
 import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
-import { getSuperadsScoreLabel } from '#/packages/model-field/utils/getSuperadsScoreLabel';
+import { formatValueShort } from '#/packages/model-field/utils/format/formatValueShort';
 import {
   useColumnsColorScale,
   useRowsColorScale
@@ -21,6 +22,7 @@ interface ArtifactLineChartProps {
   modelFields: ModelFieldsMap;
   xKey?: string;
   height?: number;
+  width?: number;
 }
 
 export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
@@ -29,7 +31,8 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
   timeBucket,
   modelFields,
   xKey = 'dateStart',
-  height = 400
+  height = 400,
+  width
 }) => {
   const xKeys = useMemo(() => columns.filter((c) => c.axis === 'x').map((c) => c.key), [columns]);
   const yKeys = useMemo(() => columns.filter((c) => c.axis === 'y').map((c) => c.key), [columns]);
@@ -37,6 +40,8 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
     () => columns.filter((c) => c.axis === 'series').map((c) => c.key)?.[0] || 'adName',
     [columns]
   );
+
+  const { currency = 'USD' } = useContext(ChatWithDataContext);
 
   const xColorsScale = useRowsColorScale({
     rows: xKeys
@@ -86,7 +91,7 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
 
   return (
     <div className='w-full pt-4 pb-2' style={{ height }}>
-      <ResponsiveContainer>
+      <ResponsiveContainer width={width}>
         <LineChart data={transformedData} margin={{ top: 32 }}>
           {series
             ? series.map((breakdownValue) =>
@@ -158,6 +163,8 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
                   <YAxisLabel
                     index={index}
                     title={modelFields.get(yKey)?.name}
+                    format={modelFields.get(yKey)?.renderFormat}
+                    currency={currency}
                     color={columnColorsScale(yKey)}
                     viewBox={props.viewBox}
                   />
@@ -166,15 +173,7 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
               tick={{ className: tickLabelClassName }}
               tickLine={{ className: tickLineClassName }}
               axisLine={{ className: tickLineClassName }}
-              tickFormatter={(value) => {
-                const field = modelFields?.get(yKey);
-
-                if (field?.groupName === 'Superads scores') {
-                  return getSuperadsScoreLabel(value);
-                } else {
-                  return field ? formatValueFull(value, field.renderFormat) : value;
-                }
-              }}
+              tickFormatter={(value) => formatFieldValueFull(modelFields?.get(yKey) || null, value)}
             />
           ))}
 
@@ -192,4 +191,24 @@ export const ArtifactLineChart: FC<ArtifactLineChartProps> = ({
       </ResponsiveContainer>
     </div>
   );
+};
+
+export const formatFieldValueFull = (field: ModelField | null, value: string): string => {
+  if (field?.groupName === 'Superads scores') {
+    return value;
+  } else {
+    return (
+      field ? formatValueFull(value, { format: field.renderFormat, withUnit: false }) : value
+    ) as string;
+  }
+};
+
+export const formatFieldValueShort = (field: ModelField | null, value: string): string => {
+  if (field?.groupName === 'Superads scores') {
+    return value;
+  } else {
+    return (
+      field ? formatValueShort(value, { format: field.renderFormat, withUnit: false }) : value
+    ) as string;
+  }
 };

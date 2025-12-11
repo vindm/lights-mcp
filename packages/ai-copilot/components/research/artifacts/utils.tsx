@@ -142,7 +142,7 @@ export const getToolltipItems = (props) => {
 };
 export const formatValue = (value, field) => {
   if (field) {
-    return formatValueShort(value, field.renderFormat, 'USD');
+    return formatValueShort(value, { format: field.renderFormat, currency: 'USD' });
   }
 
   return value || '-';

@@ -162,7 +162,10 @@ export const Insight: React.FC<{
 
   const isEmpty = !value && !isLoading;
   const shouldBePositive = metricModelField?.goalDirection === FieldGoalDirection.HIGHER;
-  const displayValue = formatValueShort(value, metricModelField?.renderFormat, convertToCurrency);
+  const displayValue = formatValueShort(value, {
+    format: metricModelField?.renderFormat,
+    currency: convertToCurrency
+  });
 
   return (
     <div
@@ -202,7 +205,7 @@ export const Insight: React.FC<{
         ) : (
           <Skeleton active={isLoading || !metricModelField} width='50%' height='40px'>
             <Tooltip
-              title={formatValueFull(value, metricModelField?.renderFormat)}
+              title={formatValueFull(value, { format: metricModelField?.renderFormat })}
               content={tipContent}
               id={`${selectedMetric}-tooltip`}
             />

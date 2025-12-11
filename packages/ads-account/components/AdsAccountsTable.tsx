@@ -153,11 +153,10 @@ export const AdsAccountsTable: React.FC<AdsAccountsTableProps> = ({
                         : ''}
                     </div>
                     <div className='flex flex-1 text-sm min-w-32 text-gray-500'>
-                      {formatValueFull(
-                        adAccount.amountSpent,
-                        FieldRenderFormat.MONEY,
-                        adAccount.currency
-                      )}
+                      {formatValueFull(adAccount.amountSpent, {
+                        format: FieldRenderFormat.MONEY,
+                        currency: adAccount.currency
+                      })}
                     </div>
                     <div className='flex flex-1 text-sm min-w-32 text-gray-500'>
                       <RelativeTimeStamp time={dateAge} />

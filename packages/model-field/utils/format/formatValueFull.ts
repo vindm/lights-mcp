@@ -1,4 +1,5 @@
 import { FieldRenderFormat } from '#/packages/model-field/types/ModelField';
+import { FormatValueOpts } from '#/packages/model-field/utils/format/types';
 import { formatURLLabel } from '#/packages/ui/src/utils/format/formatURLLabel';
 import { getNumberFormatter } from '#/packages/ui/src/utils/format/getNumberFormatter';
 import { getActiveAdsLabel } from '../getActiveAdsLabel';
@@ -6,11 +7,10 @@ import { getSuperadsScoreLabel } from '../getSuperadsScoreLabel';
 
 export function formatValueFull(
   value: string | number | null | undefined,
-  format?: FieldRenderFormat,
-  currency?: string,
-  countAdId?: number,
-  rawValue?: boolean
+  opts?: FormatValueOpts
 ): string | React.ReactNode {
+  const { format, currency, countAdId, rawValue, withUnit = true } = opts || {};
+
   if (format === FieldRenderFormat.SUPERADS_SCORE) {
     return getSuperadsScoreLabel(value, rawValue);
   }
@@ -38,7 +38,8 @@ export function formatValueFull(
     if (isNaN(numericValue)) {
       return 'None';
     }
-    return numeral('.2~%')(numericValue);
+    const unit = withUnit ? '%' : '';
+    return numeral(`.2~${unit}`)(numericValue);
   }
 
   if (format === FieldRenderFormat.USD || format === FieldRenderFormat.MONEY) {
@@ -46,7 +47,8 @@ export function formatValueFull(
       return 'None';
     }
 
-    return numeral(Math.abs(numericValue) < 1 ? '$.2~f' : '$,.2~f')(numericValue);
+    const unit = withUnit ? '$' : '';
+    return numeral(Math.abs(numericValue) < 1 ? `${unit}.2~f` : `${unit},.2~f`)(numericValue);
   }
 
   if (format === FieldRenderFormat.NUMBER || format === FieldRenderFormat.FLOAT) {

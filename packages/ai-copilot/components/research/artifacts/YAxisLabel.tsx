@@ -1,10 +1,12 @@
 import React from 'react';
+import { getFormatUnit } from '#/packages/model-field/utils/format/getFormatUnit';
 
 export const YAxisLabel = (props) => {
-  const { index, title, color, viewBox } = props;
+  const { index, title, color, viewBox, format, currency } = props;
 
   const isRight = index > 0;
   const label = index > 1 && title.length > 4 ? `${title.slice(0, 4)}...` : title;
+  const unit = getFormatUnit(format, currency);
 
   return (
     <g transform={`translate(${viewBox.x + (isRight ? -0 : 60)}, ${viewBox.y - 16})`}>
@@ -16,6 +18,7 @@ export const YAxisLabel = (props) => {
         textAnchor={isRight ? 'end' : 'start'}
       >
         {label}
+        {unit ? ` (${unit})` : ''}
       </text>
     </g>
   );

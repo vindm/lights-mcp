@@ -80,7 +80,9 @@ export const ActiveSubscriptionSnippet = () => {
               <span className='text-xs font-medium'>Current month spend:</span>
               <div className='h-6 flex items-center'>
                 <span className='text-sm font-medium'>
-                  {formatValueFull(subscription?.currentAdsSpent, FieldRenderFormat.USD)}
+                  {formatValueFull(subscription?.currentAdsSpent, {
+                    format: FieldRenderFormat.USD
+                  })}
                 </span>
               </div>
             </div>
@@ -89,7 +91,9 @@ export const ActiveSubscriptionSnippet = () => {
               <span className='text-xs font-medium'>Estimated subscription cost:</span>
               <div className='h-6 flex items-center'>
                 <span className={classNames('text-sm font-medium')}>
-                  {formatValueFull(subscription?.subscriptionCost, FieldRenderFormat.USD)}
+                  {formatValueFull(subscription?.subscriptionCost, {
+                    format: FieldRenderFormat.USD
+                  })}
                 </span>
 
                 {subscription.status === SubscriberStatus.TRIALING ? (

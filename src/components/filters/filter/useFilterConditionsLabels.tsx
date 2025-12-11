@@ -89,13 +89,11 @@ export const useFilterConditionsLabels = (props: {
 
                   return value
                     .map((value) =>
-                      formatValueFull(
-                        value,
-                        modelField.renderFormat as FieldRenderFormat,
+                      formatValueFull(value, {
+                        format: modelField.renderFormat as FieldRenderFormat,
                         currency,
-                        undefined,
-                        true
-                      )
+                        rawValue: true
+                      })
                     )
                     .join(', ');
                 })

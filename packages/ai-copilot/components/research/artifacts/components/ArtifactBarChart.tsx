@@ -1,8 +1,8 @@
 import React, { Fragment, memo, useContext, useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChatWithDataContext } from '#/packages/ai-copilot/components/ChatWithDataContext';
+import { formatFieldValueFull } from '#/packages/ai-copilot/components/research/artifacts/components/ArtifactLineChart/ArtifactLineChart';
 import { YAxisLabel } from '#/packages/ai-copilot/components/research/artifacts/YAxisLabel';
-import { formatValueFull } from '#/packages/model-field/utils/format/formatValueFull';
 import { classNames } from '#/packages/ui';
 import { MetricsList } from '#/src/components/metrics/MetricsList';
 import { ChartSeriesSnippet } from '#/src/components/visualizations/Chart/ChartSeriesSnippet';
@@ -44,7 +44,6 @@ export const ArtifactBarChart = memo((props) => {
             tickMargin={10}
             tick={{
               className: tickLabelClassName
-              // style: { textAnchor: 'middle' }
             }}
             tickLine={{ className: tickLineClassName }}
             axisLine={{ className: tickLineClassName }}
@@ -60,19 +59,13 @@ export const ArtifactBarChart = memo((props) => {
                 <YAxisLabel
                   index={index}
                   title={modelFields.get(yKey)?.name}
+                  format={modelFields.get(yKey)?.renderFormat}
+                  currency={currency}
                   color={columnColorsScale(yKey)}
                   viewBox={props.viewBox}
                 />
               )}
-              tickFormatter={(value) => {
-                const field = modelFields?.get(yKey);
-
-                if (field?.renderFormat) {
-                  return formatValueFull(value, field.renderFormat);
-                }
-
-                return value;
-              }}
+              tickFormatter={(value) => formatFieldValueFull(modelFields?.get(yKey), value)}
               tick={{ className: tickLabelClassName }}
               tickLine={{ className: tickLineClassName }}
               axisLine={{ className: tickLineClassName }}

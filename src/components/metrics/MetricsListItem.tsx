@@ -67,27 +67,30 @@ export const MetricsListItem: FC<MetricsListItemProps> = memo<MetricsListItemPro
             <span className={classNames('metricsList__item-value ml-3 shrink-0')}>
               {withPrevValue && withCompareValue ? (
                 <span className={'whitespace-nowrap'}>
-                  {formatValueFull(
-                    item.compareValue,
-                    loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                  {formatValueFull(item.compareValue, {
+                    format: loading
+                      ? FieldRenderFormat.STRING
+                      : (field?.renderFormat as FieldRenderFormat),
                     currency,
-                    item.countAdId
-                  )}
+                    countAdId: item.countAdId
+                  })}
                   {' -> '}
-                  {formatValueFull(
-                    item.value,
-                    loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                  {formatValueFull(item.value, {
+                    format: loading
+                      ? FieldRenderFormat.STRING
+                      : (field?.renderFormat as FieldRenderFormat),
                     currency,
-                    item.countAdId
-                  )}
+                    countAdId: item.countAdId
+                  })}
                 </span>
               ) : (
-                formatValueFull(
-                  item.value,
-                  loading ? FieldRenderFormat.STRING : (field?.renderFormat as FieldRenderFormat),
+                formatValueFull(item.value, {
+                  format: loading
+                    ? FieldRenderFormat.STRING
+                    : (field?.renderFormat as FieldRenderFormat),
                   currency,
-                  item.countAdId
-                )
+                  countAdId: item.countAdId
+                })
               )}
             </span>
           </Skeleton>

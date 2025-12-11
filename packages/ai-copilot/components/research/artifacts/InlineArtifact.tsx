@@ -72,7 +72,7 @@ export const InlineArtifact: React.FC<InlineArtifactProps> = memo(
       >
         <ParentSize key={identifier}>
           {(parent) => (
-            <div className={'w-fit'} style={{ minWidth, maxWidth }}>
+            <div className={'w-full'} style={{ minWidth, maxWidth }}>
               <div className='bg-dark-50 px-3 py-2 border border-neutral-100 rounded-t flex flex-1 justify-between items-center'>
                 <h4 className='text-sm font-medium text-gray-900 sticky left-3'>
                   {title || identifier || type}
